@@ -14,19 +14,62 @@
   },
   "pixel_size_um_fitted": 3.83024,
   "pixel_size_um_given": null,
-  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest",
+  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest (confirmed by the printed group numbers)",
   "group_numbers": {
-    "best": null,
-    "readable": 0,
+    "best": 42,
+    "readable": 2,
     "votes": {
       "-2 groups": 0,
-      "+0 groups": 0,
+      "+0 groups": 2,
       "+2 groups": 0
     },
     "references": {
-      "4": 1
+      "1": 1,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 2
     },
-    "readings": []
+    "transposed": true,
+    "readings": [
+      {
+        "group_under_K0": 4,
+        "predicted": {
+          "-2 groups": 2,
+          "+0 groups": 4,
+          "+2 groups": 6
+        },
+        "digit_scores": {
+          "1": 0.646,
+          "2": 0.424,
+          "3": 0.432,
+          "4": 0.943,
+          "5": 0.59,
+          "6": 0.55
+        },
+        "read_as": 4,
+        "vote": "+0 groups"
+      },
+      {
+        "group_under_K0": 5,
+        "predicted": {
+          "-2 groups": 3,
+          "+0 groups": 5,
+          "+2 groups": 7
+        },
+        "digit_scores": {
+          "1": 0.511,
+          "2": 0.551,
+          "3": 0.597,
+          "4": 0.472,
+          "5": 0.861,
+          "6": 0.676
+        },
+        "read_as": 5,
+        "vote": "+0 groups"
+      }
+    ]
   },
   "rotation_deg": 30.969,
   "polarity": "bright-bars",
@@ -322,7 +365,6 @@
   },
   "roi": null,
   "notes": [
-    "Group number assumed (finest visible pair taken as the slide's finest). Pass --pixel-size (approx. is fine) or --coarsest-group to confirm; the alternative is 2 groups coarser.",
     "Bars reach the camera's full scale (255) in 18 element(s) (G4E1-G6E6): clipped peaks bias contrast; lower the exposure if possible.",
     "The limit element has only 1.28 px per line: its contrast relies on sub-pixel averaging along the (tilted) bars. A single row of pixels reads -0.1% there. The result is close to the camera's sampling limit."
   ],

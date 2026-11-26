@@ -58,11 +58,20 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    check isn't possible and the result says the group number was assumed.
    **Printed group numbers.** Light at the next finer position can also mean the slide simply continues: the
    standard slide ends at group 7, high-resolution slides go on to group 9. So the printed group numbers are read
-   too (`group_digits.py`). The slide layout is mapped onto each detected group pair, every printed number is cut
-   out upright through that map, and each group number is compared with the slide's own element numbers (1–6, same
-   font, blur and exposure) for the digit each reading predicts. When they clearly favour one reading, it
-   replaces the assumption, and a slide that continues past group 7 is measured up to group 9. When the numbers
-   are too small or too few to read, nothing changes. A pixel size or `--coarsest-group` still takes precedence.
+   too (`group_digits.py`):
+   - The slide layout is mapped onto each detected group pair, so every printed number is sampled upright and
+     unmirrored. On an image turned by 90° the bars that look horizontal are the slide's vertical ones; which
+     way round they correspond is decided by which assignment the layout fits better.
+   - Real slides place and size the numbers a little differently from the layout (on some, the element numbers
+     stay one size down a column). So the element numbers 1–6 are found as digit-shaped blobs near their
+     expected spot, away from the bars, and kept only where most numbers of a column sit at the same offset.
+     They are the reference digits: same font, blur and exposure as the group numbers.
+   - The group number is the digit-shaped blob above its column. It is compared with every reference digit at
+     equal height and equal stroke weight (group numbers are often printed bolder). It counts only when it
+     reads clearly as one digit, ahead of all the others, so a blurred number never votes.
+   - Two clear readings, none against, decide. The result replaces the assumption, and a slide that continues
+     past group 7 is measured up to group 9. Otherwise nothing changes. A pixel size or `--coarsest-group` still
+     takes precedence.
 6. **Guided search**: if a group pair between the detected ones is missing (blurred or saturated), the matched filter
    is run again at only that pair's line widths, inside the coarser pair, at a lower threshold. A hit is kept only if
    at least 4 bar sets agree with the ¼-scale copy of the coarser pair, which rules out digits and noise.

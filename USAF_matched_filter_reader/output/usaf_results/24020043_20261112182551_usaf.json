@@ -17,43 +17,88 @@
   "identification": "layout (mod 12) + printed group numbers",
   "group_numbers": {
     "best": 48,
-    "readable": 3,
+    "readable": 2,
     "votes": {
       "+0 groups": 0,
       "+2 groups": 2
     },
     "references": {
       "1": 2,
-      "2": 4,
+      "2": 3,
       "3": 5,
       "4": 5,
       "5": 5,
       "6": 5
     },
+    "transposed": false,
     "readings": [
       {
-        "group_under_K0": 2,
-        "scores": {
-          "+0 groups": 0.564,
-          "+2 groups": 0.818
+        "group_under_K0": 0,
+        "predicted": {
+          "+0 groups": 0,
+          "+2 groups": 2
         },
+        "digit_scores": {
+          "1": 0.681,
+          "2": 0.265,
+          "3": 0.571,
+          "4": 0.61,
+          "5": 0.508,
+          "6": 0.446
+        },
+        "read_as": null,
+        "vote": null
+      },
+      {
+        "group_under_K0": 2,
+        "predicted": {
+          "+0 groups": 2,
+          "+2 groups": 4
+        },
+        "digit_scores": {
+          "1": 0.507,
+          "2": 0.603,
+          "3": 0.58,
+          "4": 0.872,
+          "5": 0.518,
+          "6": 0.584
+        },
+        "read_as": 4,
         "vote": "+2 groups"
       },
       {
         "group_under_K0": 3,
-        "scores": {
-          "+0 groups": 0.357,
-          "+2 groups": 0.54
+        "predicted": {
+          "+0 groups": 3,
+          "+2 groups": 5
         },
-        "vote": null
+        "digit_scores": {
+          "1": 0.604,
+          "2": 0.375,
+          "3": 0.606,
+          "4": 0.529,
+          "5": 0.97,
+          "6": 0.867
+        },
+        "read_as": 5,
+        "vote": "+2 groups"
       },
       {
         "group_under_K0": 4,
-        "scores": {
-          "+0 groups": 0.688,
-          "+2 groups": 0.901
+        "predicted": {
+          "+0 groups": 4,
+          "+2 groups": 6
         },
-        "vote": "+2 groups"
+        "digit_scores": {
+          "1": 0.569,
+          "2": 0.418,
+          "3": 0.631,
+          "4": 0.556,
+          "5": 0.861,
+          "6": 0.949
+        },
+        "read_as": null,
+        "vote": null
       }
     ]
   },

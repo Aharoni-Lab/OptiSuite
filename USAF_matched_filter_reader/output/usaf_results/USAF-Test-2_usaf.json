@@ -14,37 +14,78 @@
   },
   "pixel_size_um_fitted": 2.43054,
   "pixel_size_um_given": null,
-  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest",
+  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest (confirmed by the printed group numbers)",
   "group_numbers": {
-    "best": null,
-    "readable": 2,
+    "best": 46,
+    "readable": 3,
     "votes": {
       "-2 groups": 0,
-      "+0 groups": 0,
+      "+0 groups": 3,
       "+2 groups": 0
     },
     "references": {
+      "1": 1,
+      "2": 3,
       "3": 3,
       "4": 3,
       "5": 3,
       "6": 3
     },
+    "transposed": false,
     "readings": [
       {
-        "group_under_K0": 4,
-        "scores": {
-          "+0 groups": 0.613,
-          "+2 groups": 0.64
+        "group_under_K0": 3,
+        "predicted": {
+          "-2 groups": 1,
+          "+0 groups": 3,
+          "+2 groups": 5
         },
-        "vote": null
+        "digit_scores": {
+          "1": 0.726,
+          "2": 0.672,
+          "3": 0.938,
+          "4": 0.565,
+          "5": 0.728,
+          "6": 0.728
+        },
+        "read_as": 3,
+        "vote": "+0 groups"
+      },
+      {
+        "group_under_K0": 4,
+        "predicted": {
+          "-2 groups": 2,
+          "+0 groups": 4,
+          "+2 groups": 6
+        },
+        "digit_scores": {
+          "1": 0.617,
+          "2": 0.453,
+          "3": 0.454,
+          "4": 0.986,
+          "5": 0.635,
+          "6": 0.658
+        },
+        "read_as": 4,
+        "vote": "+0 groups"
       },
       {
         "group_under_K0": 5,
-        "scores": {
-          "-2 groups": 0.515,
-          "+0 groups": 0.606
+        "predicted": {
+          "-2 groups": 3,
+          "+0 groups": 5,
+          "+2 groups": 7
         },
-        "vote": null
+        "digit_scores": {
+          "1": 0.561,
+          "2": 0.523,
+          "3": 0.647,
+          "4": 0.584,
+          "5": 0.952,
+          "6": 0.825
+        },
+        "read_as": 5,
+        "vote": "+0 groups"
       }
     ]
   },
@@ -486,7 +527,6 @@
   },
   "roi": null,
   "notes": [
-    "Group number assumed (finest visible pair taken as the slide's finest). Pass --pixel-size (approx. is fine) or --coarsest-group to confirm; the alternative is 2 groups coarser.",
     "Bars reach the camera's full scale (255) in 25 element(s) (G2E1-G6E5): clipped peaks bias contrast; lower the exposure if possible.",
     "Not measurable, cut off by the image border (stepped over): G2E3, G2E4, G2E5, G2E6",
     "Bar sets moved to their layout position (detection was paired with another feature): G2E2 H, G6E2 H",
