@@ -29,7 +29,7 @@ python usaf_reader.py my_image.tif --workers 1           # no worker processes (
 ```
 
 Results go to `usaf_results/` next to the image: a JSON and CSV with every element,
-an overlay image (green = passes, red = fails, grey = cut off by the image border, purple/orange = located from the layout
+an overlay image (green = passes, red = fails, grey = cut off by the image border or obscured, purple/orange = located from the layout
 rather than detected, blue = the reported limit, yellow = scan lines, and a text box with the
 element limit and the CTF fit), and a contrast-vs-frequency (CTF) plot with the fitted curves.
 
@@ -81,6 +81,13 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    square, a digit, a neighbouring element), so it is moved to its predicted position and re-snapped.
    **Cut-off elements**: a bar set that isn't fully inside the image can't be measured. It is drawn grey, never passes,
    and is stepped over when looking for the limit. Both cases are listed in the notes.
+   **Obscured elements**: blur can only lower contrast as the bars get finer. So a failing element that reads far
+   below several finer ones (at least 3 of the next 6 are 30 points higher and 15 points above the threshold, in the
+   same line direction) isn't blurred: it is under slide damage or dirt, or not where the layout puts it. It is drawn
+   grey, stepped over like a cut-off element, left out of the CTF fit, and named in the notes (`obscured` in the CSV
+   and JSON). Defocus blur reverses contrast past the lens's first zero, but the reversed elements read only a few
+   percent, far from that test, so they still end the reading. On one photo with a flake of chrome missing over
+   G5E1–G5E2 this moves the limit from G4E6 to G7E4, where the CTF fit also crosses 20 %.
 7. **Contrast**: profile across each bar set, averaged along the central 60 % of the bars, interpolated once with cubic splines on the original image.
    *Michelson contrast* = (I_bar − I_gap)/(I_bar + I_gap), using the 3 bar centres and 2 gaps. It is signed, so contrast reversal shows as negative. A lock-in (sine fit at the element's frequency) modulation is also reported.
    An element passes when **both** horizontal and vertical lines reach the threshold.

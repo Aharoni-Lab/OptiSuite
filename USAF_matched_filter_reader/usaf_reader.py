@@ -53,6 +53,8 @@ Pipeline
                       predicted from the others: a bar set far off while its partner
                       agrees was paired with the wrong feature and is moved. Bar sets
                       not fully inside the image are flagged as cut off and skipped.
+                      A failing element that reads far below several finer elements
+                      (slide damage, dirt) is flagged as obscured and skipped too.
     8. Contrast     - per bar set, a profile across the bars (averaged over the
                       central 60 % of the bar length) gives
                         Michelson contrast  C = (I_bar - I_gap)/(I_bar + I_gap)
@@ -122,6 +124,12 @@ K_MIN, K_MAX = 6 * -2 + 0, 6 * 7 + 5
 K_MAX_HIRES = 6 * 9 + 5
 HV_DIST = (5.0, 9.5)        # centre distance between H and V sets of one element, in w
 ADJ_DIST = 12.5             # consecutive elements closer than this (in w) are column neighbours
+# Obscured elements: blur lowers contrast monotonically with frequency, so a failing element
+# that reads far below several finer elements is damaged, dirty or not where the layout put it.
+OBSCURED_GAP = 0.30         # the finer elements read at least this much more contrast ...
+OBSCURED_MIN_REF = 0.15     # ... and at least threshold + this,
+OBSCURED_N_REF = 3          # at least this many of them,
+OBSCURED_SPAN = 6           # among the measured elements up to one group finer
 
 
 def lp_per_mm_k(k: int) -> float:
@@ -1246,21 +1254,46 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                        "pixels_xy": [[a + off[0], b + off[1]] for a, b in e.meas["V"]["scan"]["pixels_xy"]]},
         })
 
+    # Obscured elements (slide damage, dirt, a mislocated element): a failing element that reads
+    # far below several finer ones in the same direction. Blur can't do that, so the element is
+    # stepped over like a cut-off one and left out of the CTF fit.
+    meas_ok = [r for r in rows if not r["cut_off"] and not r["undersampled"]]
+    for r in rows:
+        r["obscured"] = False
+        r["obscured_by"] = None
+    for r in meas_ok:
+        for q in ("H", "V"):
+            c = r[f"contrast_{q}"]
+            if c >= contrast:
+                continue
+            finer = sorted((s[f"contrast_{q}"] for s in meas_ok
+                            if r["k"] < s["k"] <= r["k"] + OBSCURED_SPAN), reverse=True)
+            if len(finer) >= OBSCURED_N_REF:
+                ref = finer[OBSCURED_N_REF - 1]
+                if ref >= c + OBSCURED_GAP and ref >= contrast + OBSCURED_MIN_REF:
+                    r["obscured"] = True
+                    r["obscured_by"] = r["obscured_by"] or {"lines": q, "contrast": round(c, 4),
+                                                            "finer_contrast": round(ref, 4)}
+        if r["obscured"]:
+            r["passes"] = r["passes_alt"] = False
+
     # Limit. "first-fail" (default): walk from the coarsest measured element towards finer
     # ones and stop at the first element that fails (or a missing one); the limit is the last
     # passing element before it. Up to `skip_isolated` failures are tolerated when they are
     # isolated, i.e. the very next element passes again (a single out-of-focus element at the
     # edge of the field should not end the reading). "finest-pass": the finest element that
     # passes at all.
-    # Elements cut off by the image border are not measurable and are stepped over.
+    # Elements cut off by the image border or obscured are not measurable and are stepped over.
+    gone = lambda r: r["cut_off"] or r["obscured"]
+
     def walk(key: str):
         ff, prev_k, skp = None, None, []
-        meas_rows = [r for r in rows if not r["cut_off"]]
+        meas_rows = [r for r in rows if not gone(r)]
         for r in rows:
             if prev_k is not None and r["k"] != prev_k + 1:
                 break
             prev_k = r["k"]
-            if r["cut_off"]:
+            if gone(r):
                 continue
             if r[key]:
                 ff = r
@@ -1268,7 +1301,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             j_m = meas_rows.index(r)
             nxt_r = meas_rows[j_m + 1] if j_m + 1 < len(meas_rows) else None
             isolated = nxt_r is not None and nxt_r[key] and all(
-                q["cut_off"] for q in rows if r["k"] < q["k"] < nxt_r["k"])
+                gone(q) for q in rows if r["k"] < q["k"] < nxt_r["k"])
             if isolated and len(skp) < skip_isolated:
                 skp.append(r)
                 continue
@@ -1294,13 +1327,20 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                         if dark_frame is None else
                         "The dark frame removes only the camera offset; stray light stays in the raw-image value too."))
 
-    sat = [_name(r) for r in rows if r["saturated"] and not r["cut_off"]]
+    sat = [_name(r) for r in rows if r["saturated"] and not gone(r)]
     if sat:
         notes.append(f"Bars reach the camera's full scale ({sat_level:.0f}) in {len(sat)} element(s) "
                      f"({sat[0]}-{sat[-1]}): clipped peaks bias contrast; lower the exposure if possible.")
     cut = [_name(r) for r in rows if r["cut_off"]]
     if cut:
         notes.append("Not measurable, cut off by the image border (stepped over): " + ", ".join(cut))
+    obs = [r for r in rows if r["obscured"]]
+    if obs:
+        notes.append("Obscured, stepped over and left out of the CTF fit (far less contrast than finer "
+                     "elements, which blur can't cause: slide damage, dirt, or an element not where the "
+                     "layout puts it): " + ", ".join(
+                         f"{_name(r)} ({r['obscured_by']['lines']} {100 * r['obscured_by']['contrast']:.0f}% "
+                         f"vs {100 * r['obscured_by']['finer_contrast']:.0f}% finer)" for r in obs))
     rel = [f"{_name(r)} {'+'.join(r['relocated'])}" for r in rows if r["relocated"]]
     if rel:
         notes.append("Bar sets moved to their layout position (detection was paired with another "
@@ -1312,7 +1352,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                          "treated as a local focus / field-of-view effect (--skip-isolated 0 to stop there).")
     if finest_pass_lim is not None and finest_pass_lim is not first_fail_lim:
         if limit_rule == "first-fail":
-            stop = next((r for r in rows if not r["cut_off"] and not r["passes"]
+            stop = next((r for r in rows if not gone(r) and not r["passes"]
                          and r["k"] not in {q["k"] for q in skipped}
                          and (first_fail_lim is None or r["k"] > first_fail_lim["k"])), None)
             if stop is not None:
@@ -1329,7 +1369,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                      "relies on sub-pixel averaging along the (tilted) bars. A single row of pixels reads "
                      f"{100 * sl:.1f}% there. The result is close to the camera's sampling limit.")
     if limit:
-        nxt = [r for r in rows if r["k"] > limit["k"] and not r["cut_off"]][:1]
+        nxt = [r for r in rows if r["k"] > limit["k"] and not gone(r)][:1]
         if not nxt:
             notes.append("The next finer element could not be measured (outside field / not located).")
         elif nxt[0]["undersampled"]:
@@ -1416,7 +1456,7 @@ def save_overlay(img: np.ndarray, res: dict, path: Path) -> None:
         col = (40, 220, 90) if r["passes"] else (235, 60, 60)
         if not r["detected"]:
             col = (255, 170, 40) if r["passes"] else (170, 70, 200)
-        if r["cut_off"]:
+        if r["cut_off"] or r["obscured"]:
             col = (140, 140, 140)
         if lim and r["group"] == lim["group"] and r["element"] == lim["element"]:
             col = (60, 200, 255)
@@ -1514,7 +1554,8 @@ def save_ctf_plot(res: dict, path: Path, title: str) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    rows = [r for r in res["elements"] if not r["cut_off"]]
+    obs = [r for r in res["elements"] if r.get("obscured") and not r["cut_off"]]
+    rows = [r for r in res["elements"] if not r["cut_off"] and not r.get("obscured")]
     f = np.array([r["lp_per_mm"] for r in rows])
     det = np.array([r["detected"] for r in rows])
     fig, ax = plt.subplots(figsize=(11.5, 5))
@@ -1530,6 +1571,10 @@ def save_ctf_plot(res: dict, path: Path, title: str) -> None:
         ax.scatter(f[det], c[det], marker=mk, color=colr, label=f"{key[-1]} lines (detected)", zorder=3)
         ax.scatter(f[~det], c[~det], marker=mk, facecolors="none", edgecolors=colr,
                    label=f"{key[-1]} lines (extrapolated)", zorder=3)
+    if obs:
+        for key, mk in (("contrast_H", "o"), ("contrast_V", "s")):
+            ax.scatter([r["lp_per_mm"] for r in obs], [r[key] for r in obs], marker="x", color="0.5",
+                       label="obscured (not used)" if key == "contrast_H" else None, zorder=3)
     fit = res.get("ctf_fit") or {}
     if fit.get("directions"):
         ff = np.geomspace(0.8 * f.min(), 1.25 * max(f.max(), 500.0 / res["pixel_size_um_fitted"]), 300)
@@ -1611,8 +1656,9 @@ def save_scanline_plot(res: dict, path: Path, title: str) -> None:
                      f"reader {100 * r[f'contrast_{key}']:.1f}%  scan {100 * sc['michelson']:.1f}%"
                      + ("" if r["detected"] else "  (located)")
                      + ("  CUT OFF" if r["cut_off"] else "")
+                     + ("  OBSCURED" if r.get("obscured") else "")
                      + (f"  (moved {'+'.join(r['relocated'])})" if r["relocated"] else ""),
-                     fontsize=8, color="0.5" if r["cut_off"] else ("tab:green" if ok else "tab:red"))
+                     fontsize=8, color="0.5" if r["cut_off"] or r.get("obscured") else ("tab:green" if ok else "tab:red"))
         ax.tick_params(labelsize=7)
         if r_i == len(rows) - 1 or i >= (nrows - 1) * ncols:
             ax.set_xlabel("position across bars [µm]", fontsize=7)
@@ -1679,7 +1725,7 @@ def main() -> None:
             "contrast_H", "contrast_V", "contrast_min", "lockin_H", "lockin_V",
             "scanline_contrast_H", "scanline_contrast_V",
             "contrast_H_raw", "contrast_V_raw", "contrast_H_corrected", "contrast_V_corrected",
-            "passes", "undersampled", "cut_off", "fit_H", "fit_V"]
+            "passes", "undersampled", "cut_off", "obscured", "fit_H", "fit_V"]
     # fitted contrast from the CTF fit, as extra columns; the measured values are written unchanged
     fitted = {(e["group"], e["element"], q): e["fitted"]
               for q, d in (res["ctf_fit"].get("directions") or {}).items() for e in d["per_element"]}
@@ -1712,6 +1758,8 @@ def main() -> None:
         st = "PASS" if r["passes"] else ("undersampled" if r["undersampled"] else "fail")
         if r["cut_off"]:
             st = "cut off"
+        elif r["obscured"]:
+            st = "obscured"
         st += "" if r["detected"] else " (extrapolated)"
         st += f" (moved {'+'.join(r['relocated'])})" if r["relocated"] else ""
         print(f"{r['group']:>3} {r['element']:>2} {r['lp_per_mm']:>8.2f} {r['line_width_um']:>7.3f} "

@@ -6537,7 +6537,9 @@
         "i_bar": 249.50990742239853,
         "i_gap": 7.5,
         "michelson": 0.9416364911748427
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -11995,7 +11997,9 @@
         "i_bar": 255.0,
         "i_gap": 11.539928656110806,
         "michelson": 0.9134093813689009
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -16869,7 +16873,9 @@
         "i_bar": 255.0,
         "i_gap": 15.0,
         "michelson": 0.8888888888888888
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -21215,7 +21221,9 @@
         "i_bar": 255.0,
         "i_gap": 14.592239270128536,
         "michelson": 0.8917458506251194
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -25105,7 +25113,9 @@
         "i_bar": 255.0,
         "i_gap": 15.341307958487839,
         "michelson": 0.8865041522929705
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -28579,7 +28589,9 @@
         "i_bar": 254.19726439783753,
         "i_gap": 13.653077552432812,
         "michelson": 0.898054432538543
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -31689,7 +31701,9 @@
         "i_bar": 253.54303419495315,
         "i_gap": 24.0,
         "michelson": 0.8270538472016429
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -34467,7 +34481,9 @@
         "i_bar": 254.71203805007426,
         "i_gap": 35.904946492083106,
         "michelson": 0.7529053812966346
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -36957,7 +36973,9 @@
         "i_bar": 254.7617882952816,
         "i_gap": 48.78414198630195,
         "michelson": 0.6785715957973973
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -39179,7 +39197,9 @@
         "i_bar": 229.19804907047816,
         "i_gap": 59.278625751691514,
         "michelson": 0.5890230931964701
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -41173,7 +41193,9 @@
         "i_bar": 206.031898500618,
         "i_gap": 64.88410611317119,
         "michelson": 0.5210020448539519
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -42963,7 +42985,9 @@
         "i_bar": 192.72786212900834,
         "i_gap": 74.82140952216173,
         "michelson": 0.4406906132810284
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -44565,7 +44589,9 @@
         "i_bar": 178.45474715042056,
         "i_gap": 103.87458400225758,
         "michelson": 0.26416016658159935
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -46003,7 +46029,9 @@
         "i_bar": 219.04537138340757,
         "i_gap": 162.2699643280554,
         "michelson": 0.14889358422844412
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -47297,7 +47325,9 @@
         "i_bar": 194.04796844748844,
         "i_gap": 164.33932938926938,
         "michelson": 0.08289534600568092
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -48455,7 +48485,9 @@
         "i_bar": 175.57994070077805,
         "i_gap": 164.42573159857068,
         "michelson": 0.03280595005011257
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -49501,7 +49533,9 @@
         "i_bar": 159.7644867358536,
         "i_gap": 162.67663494810978,
         "michelson": -0.009031565815946005
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -50451,7 +50485,9 @@
         "i_bar": 147.11730611891798,
         "i_gap": 158.62756462702734,
         "michelson": -0.03764661196123109
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -51301,7 +51337,9 @@
         "i_bar": 140.99310496600276,
         "i_gap": 150.61340945577686,
         "michelson": -0.03299070498767834
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -52067,7 +52105,9 @@
         "i_bar": 128.3149583827313,
         "i_gap": 142.9662544589931,
         "michelson": -0.05400778005519277
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -52769,7 +52809,9 @@
         "i_bar": 120.42927022831024,
         "i_gap": 130.29435896974897,
         "michelson": -0.039346465959320474
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -53395,7 +53437,9 @@
         "i_bar": 112.83916462779092,
         "i_gap": 120.75922392701285,
         "michelson": -0.03390459732286995
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -53965,7 +54009,9 @@
         "i_bar": 103.81968819685369,
         "i_gap": 112.1028042099085,
         "michelson": -0.03836152464121612
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -54511,7 +54557,9 @@
         "i_bar": 88.10713650738724,
         "i_gap": 98.90689115675684,
         "michelson": -0.05774836670950018
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     }
   ],
   "image": "output/USAF-Test-3.bmp"
