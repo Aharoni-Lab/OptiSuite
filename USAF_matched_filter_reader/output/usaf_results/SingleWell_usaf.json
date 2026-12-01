@@ -14,19 +14,62 @@
   },
   "pixel_size_um_fitted": 3.83024,
   "pixel_size_um_given": null,
-  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest",
+  "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest (confirmed by the printed group numbers)",
   "group_numbers": {
-    "best": null,
-    "readable": 0,
+    "best": 42,
+    "readable": 2,
     "votes": {
       "-2 groups": 0,
-      "+0 groups": 0,
+      "+0 groups": 2,
       "+2 groups": 0
     },
     "references": {
-      "4": 1
+      "1": 1,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 2
     },
-    "readings": []
+    "transposed": true,
+    "readings": [
+      {
+        "group_under_K0": 4,
+        "predicted": {
+          "-2 groups": 2,
+          "+0 groups": 4,
+          "+2 groups": 6
+        },
+        "digit_scores": {
+          "1": 0.646,
+          "2": 0.424,
+          "3": 0.432,
+          "4": 0.943,
+          "5": 0.59,
+          "6": 0.55
+        },
+        "read_as": 4,
+        "vote": "+0 groups"
+      },
+      {
+        "group_under_K0": 5,
+        "predicted": {
+          "-2 groups": 3,
+          "+0 groups": 5,
+          "+2 groups": 7
+        },
+        "digit_scores": {
+          "1": 0.511,
+          "2": 0.551,
+          "3": 0.597,
+          "4": 0.472,
+          "5": 0.861,
+          "6": 0.676
+        },
+        "read_as": 5,
+        "vote": "+0 groups"
+      }
+    ]
   },
   "rotation_deg": 30.969,
   "polarity": "bright-bars",
@@ -322,7 +365,6 @@
   },
   "roi": null,
   "notes": [
-    "Group number assumed (finest visible pair taken as the slide's finest). Pass --pixel-size (approx. is fine) or --coarsest-group to confirm; the alternative is 2 groups coarser.",
     "Bars reach the camera's full scale (255) in 18 element(s) (G4E1-G6E6): clipped peaks bias contrast; lower the exposure if possible.",
     "The limit element has only 1.28 px per line: its contrast relies on sub-pixel averaging along the (tilted) bars. A single row of pixels reads -0.1% there. The result is close to the camera's sampling limit."
   ],
@@ -2259,7 +2301,9 @@
         "i_bar": 254.54501947930726,
         "i_gap": 14.364941562078258,
         "michelson": 0.8931616998756884
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -3993,7 +4037,9 @@
         "i_bar": 255.0,
         "i_gap": 19.65683533902558,
         "michelson": 0.8568625804286869
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -5543,7 +5589,9 @@
         "i_bar": 255.0,
         "i_gap": 21.69507390459936,
         "michelson": 0.8431842417832164
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -6941,7 +6989,9 @@
         "i_bar": 255.0,
         "i_gap": 24.847057748252567,
         "michelson": 0.8224240201188414
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -8199,7 +8249,9 @@
         "i_bar": 255.0,
         "i_gap": 24.29045054553371,
         "michelson": 0.8260559893967907
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -9325,7 +9377,9 @@
         "i_bar": 194.0527472580086,
         "i_gap": 14.605198644572123,
         "michelson": 0.8600082198509607
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -10339,7 +10393,9 @@
         "i_bar": 253.25431276147103,
         "i_gap": 34.38038394357281,
         "michelson": 0.7609441118376041
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -11261,7 +11317,9 @@
         "i_bar": 255.0,
         "i_gap": 32.466221690607796,
         "michelson": 0.774121484606631
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -12083,7 +12141,9 @@
         "i_bar": 254.57315271422476,
         "i_gap": 38.10357145208634,
         "michelson": 0.7396200769936574
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -12837,7 +12897,9 @@
         "i_bar": 244.5107867330984,
         "i_gap": 70.01581288941998,
         "michelson": 0.554786062778474
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -13515,7 +13577,9 @@
         "i_bar": 252.4509304238202,
         "i_gap": 62.78818255743472,
         "michelson": 0.6016472577679896
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -14133,7 +14197,9 @@
         "i_bar": 255.0,
         "i_gap": 90.06603974088401,
         "michelson": 0.477977955706588
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -14695,7 +14761,9 @@
         "i_bar": 245.02429037097932,
         "i_gap": 88.87646094804356,
         "michelson": 0.46764743357449207
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -15229,7 +15297,9 @@
         "i_bar": 251.82968034421597,
         "i_gap": 131.94908438473203,
         "michelson": 0.3123690182393291
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -15739,7 +15809,9 @@
         "i_bar": 244.40036946812867,
         "i_gap": 124.26871909668066,
         "michelson": 0.32585224554385106
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -16237,7 +16309,9 @@
         "i_bar": 254.15343186538425,
         "i_gap": 203.52041444208152,
         "michelson": 0.11063122315555568
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -16723,7 +16797,9 @@
         "i_bar": 240.332011029485,
         "i_gap": 240.987390002177,
         "michelson": -0.001361630076176576
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -17197,7 +17273,9 @@
         "i_bar": 235.70160607947614,
         "i_gap": 236.90817837300185,
         "michelson": -0.002552998971283536
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -17659,7 +17737,9 @@
         "i_bar": 204.30727589806824,
         "i_gap": 151.17583478892556,
         "michelson": 0.1494626313088765
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -18109,7 +18189,9 @@
         "i_bar": 137.40554002544783,
         "i_gap": 147.7285522086891,
         "michelson": -0.036204061402677054
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -18547,7 +18629,9 @@
         "i_bar": 156.57013546433143,
         "i_gap": 154.16540947921112,
         "michelson": 0.0077388185041953345
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -18973,7 +19057,9 @@
         "i_bar": 170.507719031324,
         "i_gap": 176.509742495848,
         "michelson": -0.01729602723191505
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -19399,7 +19485,9 @@
         "i_bar": 166.1917918182038,
         "i_gap": 171.3212312272694,
         "michelson": -0.015197752557164351
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -19813,7 +19901,9 @@
         "i_bar": 148.8200690286908,
         "i_gap": 163.44737954403928,
         "michelson": -0.0468422519932994
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     }
   ],
   "image": "output/SingleWell.PNG"

@@ -19,7 +19,7 @@
   "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest",
   "group_numbers": {
     "best": null,
-    "readable": 1,
+    "readable": 0,
     "votes": {
       "-2 groups": 0,
       "+0 groups": 0,
@@ -27,21 +27,14 @@
     },
     "references": {
       "1": 1,
-      "3": 4,
+      "2": 3,
+      "3": 3,
       "4": 3,
       "5": 3,
       "6": 3
     },
-    "readings": [
-      {
-        "group_under_K0": 6,
-        "scores": {
-          "-2 groups": 0.653,
-          "+0 groups": 0.72
-        },
-        "vote": null
-      }
-    ]
+    "transposed": false,
+    "readings": []
   },
   "rotation_deg": -0.343,
   "polarity": "bright-bars",
@@ -6846,7 +6839,9 @@
         "i_bar": 219.936405670005,
         "i_gap": 117.05057606312593,
         "michelson": 0.3053109917710623
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -12592,7 +12587,9 @@
         "i_bar": 255.0,
         "i_gap": 121.83838391506048,
         "michelson": 0.35336531990582515
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -17722,7 +17719,9 @@
         "i_bar": 255.0,
         "i_gap": 125.46185552009462,
         "michelson": 0.34047603616616345
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -22312,7 +22311,9 @@
         "i_bar": 251.7041276330193,
         "i_gap": 122.97190427523552,
         "michelson": 0.3435827552195969
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -26406,7 +26407,9 @@
         "i_bar": 218.80272947590296,
         "i_gap": 116.61808748429338,
         "michelson": 0.304646094770366
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 4,
@@ -30072,7 +30075,9 @@
         "i_bar": 187.43404288211937,
         "i_gap": 116.32439553443709,
         "michelson": 0.23409933142389508
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -33346,7 +33351,9 @@
         "i_bar": 214.23108394398443,
         "i_gap": 136.97471196843702,
         "michelson": 0.2199746498341174
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -36268,7 +36275,9 @@
         "i_bar": 223.33333333333334,
         "i_gap": 142.9408861567224,
         "michelson": 0.21948704795149682
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -38882,7 +38891,9 @@
         "i_bar": 226.97457034672973,
         "i_gap": 140.61546388002364,
         "michelson": 0.23493320935200926
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -41232,7 +41243,9 @@
         "i_bar": 215.08990631924632,
         "i_gap": 135.4634755578062,
         "michelson": 0.22714495103449617
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -43334,7 +43347,9 @@
         "i_bar": 216.69192373164165,
         "i_gap": 129.1399327043897,
         "michelson": 0.2531634648395859
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 5,
@@ -45216,7 +45231,9 @@
         "i_bar": 199.85851072052984,
         "i_gap": 118.11216161523184,
         "michelson": 0.25708770090273547
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -46902,7 +46919,9 @@
         "i_bar": 206.3170232771732,
         "i_gap": 127.68677992109258,
         "michelson": 0.23541720963400362
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -48416,7 +48435,9 @@
         "i_bar": 225.61677380788612,
         "i_gap": 152.1358470995961,
         "michelson": 0.19452128891062465
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -49770,7 +49791,9 @@
         "i_bar": 225.74432954688743,
         "i_gap": 143.07525851950328,
         "michelson": 0.2241450120932921
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -51000,7 +51023,9 @@
         "i_bar": 212.89136319757736,
         "i_gap": 142.6460977687753,
         "michelson": 0.19757486380724854
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -52098,7 +52123,9 @@
         "i_bar": 199.61319874211276,
         "i_gap": 141.4005117767318,
         "michelson": 0.17070482848566904
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 6,
@@ -53088,7 +53115,9 @@
         "i_bar": 173.11379762472407,
         "i_gap": 143.07807655579467,
         "michelson": 0.09499207133887809
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -53986,7 +54015,9 @@
         "i_bar": 195.8417626771877,
         "i_gap": 146.8429784868849,
         "michelson": 0.1429850188947948
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -54796,7 +54827,9 @@
         "i_bar": 190.1522038672052,
         "i_gap": 143.21163337184075,
         "michelson": 0.14080882582865362
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -55526,7 +55559,9 @@
         "i_bar": 177.17800757289183,
         "i_gap": 143.42525670065046,
         "michelson": 0.10527887465126723
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -56196,7 +56231,9 @@
         "i_bar": 172.22095043427544,
         "i_gap": 143.2802029041218,
         "michelson": 0.09172945082426573
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -56794,7 +56831,9 @@
         "i_bar": 168.12366330188615,
         "i_gap": 146.43003364780515,
         "michelson": 0.06896637955442825
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     },
     {
       "group": 7,
@@ -57340,7 +57379,9 @@
         "i_bar": 162.66345490099332,
         "i_gap": 145.33412121142388,
         "michelson": 0.05626451320917
-      }
+      },
+      "obscured": false,
+      "obscured_by": null
     }
   ],
   "image": "output/STIMscopeLFOVImage.bmp"

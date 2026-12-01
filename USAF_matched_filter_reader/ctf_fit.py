@@ -140,12 +140,13 @@ def _fit_direction(w, c, pix_off, polarity, flare_min):
 def fit_ctf(rows: list[dict], pixel_um: float, angle_deg: float = 0.0, polarity: int = 1,
             threshold: float = 0.2, key_prefix: str = "contrast_", flare_min: float = 0.0) -> dict:
     """Fit the CTF model to the reader's element rows (needs group, element, lp_per_mm,
-    line_width_um, contrast_H/V, cut_off, undersampled). Returns a dict; the rows are not
+    line_width_um, contrast_H/V, cut_off, undersampled, obscured). Returns a dict; the rows are not
     modified. flare_min: lower bound of the stray-light level (0 on a raw image, where offset
     and stray light can only add light; slightly negative after a background correction)."""
     pix_off = _pixel_offsets(pixel_um, angle_deg)
     nyq = 500.0 / pixel_um
-    usable = [r for r in rows if not r.get("cut_off") and not r.get("undersampled")]
+    usable = [r for r in rows if not r.get("cut_off") and not r.get("undersampled")
+              and not r.get("obscured")]
     out: dict = {"model": "3 bars x PSF x camera pixel, plus uniform stray light; PSF Gaussian, "
                           "or a Gaussian core + wider Gaussian halo when that fits clearly better",
                  "threshold": threshold, "n_elements": len(usable),
