@@ -12,19 +12,28 @@ class PycroManagerStage:
     def __init__(self, mm_host="127.0.0.1", mm_port=4827):
         self.mm_host = mm_host
         self.mm_port = int(mm_port)
-        if not self._is_port_open(self.mm_host, self.mm_port):
-            raise RuntimeError(
-                f"Micro-Manager ZMQ server is not reachable at {self.mm_host}:{self.mm_port}. "
-                "Open Micro-Manager, load your hardware configuration, and enable the ZMQ server "
-                "on that port before starting this bridge."
-            )
-
         try:
             from pycromanager import Core
         except Exception as e:
             raise RuntimeError("pycromanager is not installed. Install it with: pip install pycromanager") from e
 
-        self.core = Core(port=self.mm_port)
+        deadline = time.monotonic() + 60
+        last_error = None
+        while time.monotonic() < deadline:
+            if not self._is_port_open(self.mm_host, self.mm_port):
+                time.sleep(1)
+                continue
+            try:
+                self.core = Core(port=self.mm_port, timeout=10000)
+                break
+            except Exception as e:
+                last_error = e
+                print(f"[PycroBridge] Core not ready yet: {e}", flush=True)
+                time.sleep(1)
+        else:
+            raise RuntimeError(
+                f"Micro-Manager Core was not ready at {self.mm_host}:{self.mm_port}: {last_error}"
+            )
         self.xy_stage = self._call_optional("get_xy_stage_device")
         self.z_stage = self._call_optional("get_focus_device")
 

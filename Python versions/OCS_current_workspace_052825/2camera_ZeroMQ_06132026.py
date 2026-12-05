@@ -223,14 +223,16 @@ class CameraApp(CameraAppHost):
         self._pycro_bridge_proc = None
         if self.hardware_backend == BACKEND_PYCRO:
             try:
-                self._start_pycro_headless()
+                headless_ready = self._start_pycro_headless()
             except Exception as e:
+                headless_ready = False
                 print(f"[Backend] failed to start headless MM: {e}")
 
-            try:
-                self._start_pycro_bridge()
-            except Exception as e:
-                print(f"[Backend] failed to start pycro stage bridge: {e}")
+            if headless_ready:
+                try:
+                    self._start_pycro_bridge()
+                except Exception as e:
+                    print(f"[Backend] failed to start pycro stage bridge: {e}")
 
 
         self.characterization_camera_source = os.environ.get("OPTISUITE_CHAR_CAMERA", "dmk:0").strip().lower()
@@ -1383,14 +1385,16 @@ class CameraApp(CameraAppHost):
 
         if backend == BACKEND_PYCRO:
             try:
-                self._start_pycro_headless()
+                headless_ready = self._start_pycro_headless()
             except Exception as e:
+                headless_ready = False
                 self.append_local_log(f"[Backend] failed to start headless MM: {e}")
 
-            try:
-                self._start_pycro_bridge()
-            except Exception as e:
-                self.append_local_log(f"[Backend] failed to start pycro stage bridge: {e}")
+            if headless_ready:
+                try:
+                    self._start_pycro_bridge()
+                except Exception as e:
+                    self.append_local_log(f"[Backend] failed to start pycro stage bridge: {e}")
 
         self.cam_mgr = self._create_camera_manager(backend)
         self._refresh_camera_ui_state()
@@ -1442,9 +1446,14 @@ class CameraApp(CameraAppHost):
                 time.sleep(0.25)
         return False
 
-    def _start_pycro_headless(self) -> None:
-        """Launch pycro_server_headless.py and wait for MM ZMQ port 4827."""
+    def _start_pycro_headless(self) -> bool:
+        """Launch pycro_server_headless.py and wait until Micro-Manager Core is ready."""
         base = Path(__file__).resolve().parent
+        ready_file = base / ".pycro_core_ready"
+        try:
+            ready_file.unlink()
+        except OSError:
+            pass
         kwargs = {"cwd": str(base)}
         if sys.platform == "win32":
             # Needed so we can send CTRL_BREAK_EVENT for graceful stop_headless().
@@ -1453,12 +1462,22 @@ class CameraApp(CameraAppHost):
             [sys.executable, str(base / "pycro_server_headless.py")],
             **kwargs,
         )
-        if not self._wait_for_local_port(4827):
-            msg = "[Backend] headless MM did not open port 4827 in time"
-            if hasattr(self, "stage_log"):
-                self.append_local_log(msg)
-            else:
-                print(msg)
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            if ready_file.exists():
+                return True
+            if self._pycro_headless_proc.poll() is not None:
+                if self._wait_for_local_port(4827, timeout_s=1.0):
+                    print("[Backend] headless exited but port 4827 is open; starting the stage bridge")
+                    return True
+                break
+            time.sleep(0.25)
+        msg = "[Backend] headless MM Core was not ready"
+        if hasattr(self, "stage_log"):
+            self.append_local_log(msg)
+        else:
+            print(msg)
+        return False
 
     def _start_pycro_bridge(self) -> None:
         """Launch pycro_manager_zmq_bridge.py after headless MM is up."""

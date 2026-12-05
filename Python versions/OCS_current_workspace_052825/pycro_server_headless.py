@@ -28,6 +28,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_MM_APP_PATH = r"C:\Program Files\Micro-Manager-2.0"
 DEFAULT_PORT = 4827
 DEFAULT_CONFIG = SCRIPT_DIR / "inSiliScope_Basic.cfg"
+CORE_READY_PATH = SCRIPT_DIR / ".pycro_core_ready"
 # DEFAULT_CONFIG = SCRIPT_DIR / "MMConfig_Optsuite.cfg"
 
 
@@ -107,19 +108,35 @@ def main():
     if args.java_loc:
         kwargs["java_loc"] = args.java_loc
 
+    try:
+        CORE_READY_PATH.unlink()
+    except OSError:
+        pass
+
     start_headless(mm_app_path, config_file, **kwargs)
 
-    try:
-        core = Core(port=port)
+    core = None
+    last_error = None
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        try:
+            core = Core(port=port, timeout=10000)
+            break
+        except Exception as e:
+            last_error = e
+            print(f"[PycroHeadless] Core not ready yet: {e}", flush=True)
+            time.sleep(1)
+    if core is None:
+        print(f"[PycroHeadless] Warning: started but Core probe failed: {last_error}", file=sys.stderr, flush=True)
+    else:
         camera = None
         try:
             camera = core.get_camera_device()
         except Exception:
             pass
-        print(f"[PycroHeadless] Core ready. Camera={camera!r}")
-        print("[PycroHeadless] Server running. Press Ctrl+C to stop.")
-    except Exception as e:
-        print(f"[PycroHeadless] Warning: started but Core probe failed: {e}", file=sys.stderr)
+        CORE_READY_PATH.write_text("ready", encoding="utf-8")
+        print(f"[PycroHeadless] Core ready. Camera={camera!r}", flush=True)
+        print("[PycroHeadless] Server running. Press Ctrl+C to stop.", flush=True)
 
     stopping = {"done": False}
 
@@ -127,6 +144,10 @@ def main():
         if stopping["done"]:
             return
         stopping["done"] = True
+        try:
+            CORE_READY_PATH.unlink()
+        except OSError:
+            pass
         print("\n[PycroHeadless] Stopping...")
         try:
             stop_headless()
