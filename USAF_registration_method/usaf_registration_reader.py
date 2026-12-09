@@ -1,0 +1,1200 @@
+#!/usr/bin/env python3
+"""
+Read a 1951 USAF target image by fitting the ideal template to the capture (OpenCV registration).
+
+The template is the synthetic slide made by ../USAF_matched_filter_reader/generate_usaf_target.py
+(USAF1951_G2-G7_0.5um_px.png: groups 2-7, 0.5 µm/px, bright bars). Its JSON sidecar gives the exact position
+of every bar set, so once the template is registered to the capture, every bar set's position in the capture
+is known and its contrast can be read from a profile across the bars.
+
+One global transform is not enough. The size of every bar set is fixed by the standard, but where the
+elements sit is not: real slides place the columns, the reference square and the nested group pairs
+differently from the template (on the example photo, a single affine fit is ~20 % off in scale and a
+whole element off at the edges). So the template is fitted coarse to fine, as a set of parts:
+
+1. Pose search (whole template). Dominant edge angle (mod 90°) from the image gradients, then normalised
+   cross-correlation (cv2.matchTemplate) of a 256-px-wide blurred copy of the capture against the template
+   rendered at every scale (5 % steps), 4 rotations, mirrored or not, bright or dark bars. Registering a
+   small copy first and scaling the result up is what keeps this to a few seconds.
+   The USAF pattern is self-similar (every group pair is a ¼-scale copy of the pair around it), so scale s
+   and 4s fit almost equally well here. All such candidates go on to steps 2-3, and the one whose parts fit
+   the capture best is kept.
+2. Group-pair blocks. Each pair's block (its 22 bar sets and the square, the nested pair blanked) is
+   searched with NCC around the position the coarser fit predicts, over a range of scales.
+3. Bar sets. Each of the 72 bar sets (3 bars, 5x5 line widths) is searched with NCC within 3 line widths of
+   where the bar sets already found around it put it, at the bar-set scale (which, unlike the layout, is
+   the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
+   A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
+4. Contrast. A grid across the bars (central 60 % of their length) is mapped into the capture and sampled
+   from the raw image with cubic interpolation. Michelson contrast from the 3 bar centres and 2 gap centres,
+   signed, as in the matched-filter reader.
+5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
+   threshold before the first one that doesn't. Elements outside the image are skipped.
+
+Feature matching (SIFT/ORB + RANSAC) was tried for step 1 and does not work on this target: the bars are all
+alike and the real slide's digits use a different font from the template's.
+
+Usage:
+    python usaf_registration_reader.py image.png
+    python usaf_registration_reader.py image.png --pixel-size 2.4 --contrast 0.2
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import cv2
+import numpy as np
+from scipy.ndimage import map_coordinates
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"
+ECC_CRIT = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 100, 1e-5)
+
+
+# --------------------------------------------------------------------------------------------------
+# small helpers
+# --------------------------------------------------------------------------------------------------
+
+def h3(M: np.ndarray) -> np.ndarray:
+    """2x3 -> 3x3."""
+    return np.vstack([M[:2], [0.0, 0.0, 1.0]]) if M.shape[0] == 2 else M.copy()
+
+
+def apply(M: np.ndarray, pts) -> np.ndarray:
+    pts = np.asarray(pts, float).reshape(-1, 2)
+    # written out (not pts @ M.T): numpy 2.0's macOS matmul raises spurious divide-by-zero warnings
+    x, y = pts[:, 0], pts[:, 1]
+    return np.stack([M[0, 0] * x + M[0, 1] * y + M[0, 2], M[1, 0] * x + M[1, 1] * y + M[1, 2]], 1)
+
+
+def scale_of(M: np.ndarray) -> float:
+    return math.sqrt(abs(np.linalg.det(M[:2, :2])))
+
+
+def rect_corners(b) -> np.ndarray:
+    x0, y0, x1, y1 = b
+    return np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], float)
+
+
+def center(b) -> np.ndarray:
+    return np.array([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2])
+
+
+def expand(b, m):
+    return [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
+
+
+def union(boxes):
+    a = np.array(boxes, float)
+    return [a[:, 0].min(), a[:, 1].min(), a[:, 2].max(), a[:, 3].max()]
+
+
+def similarity(s: float, th: float, mirror: bool) -> np.ndarray:
+    """2x2 linear part: mirror (x -> -x) first, then rotate by th, then scale."""
+    F = np.diag([-1.0, 1.0]) if mirror else np.eye(2)
+    R = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
+    return s * R @ F
+
+
+def sim_M(A: np.ndarray, x_t, x_c) -> np.ndarray:
+    """3x3 transform with linear part A that takes template point x_t to capture point x_c."""
+    M = np.eye(3)
+    M[:2, :2] = A
+    M[:2, 2] = np.asarray(x_c, float) - A @ np.asarray(x_t, float)
+    return M
+
+
+def fit_layout(src_t: np.ndarray, dst_c: np.ndarray, mirror: bool, A0: np.ndarray) -> np.ndarray:
+    """Least-squares similarity (with the known mirroring) taking template points to capture points.
+    One point: translation only, with linear part A0."""
+    if len(src_t) == 1:
+        return sim_M(A0, src_t[0], dst_c[0])
+    zt = src_t[:, 0] + 1j * src_t[:, 1]
+    if mirror:
+        zt = -np.conj(zt)              # x -> -x
+    zc = dst_c[:, 0] + 1j * dst_c[:, 1]
+    mt, mc = zt.mean(), zc.mean()
+    a = np.sum(np.conj(zt - mt) * (zc - mc)) / max(np.sum(np.abs(zt - mt) ** 2), 1e-12)
+    b = mc - a * mt
+    A = np.array([[a.real, -a.imag], [a.imag, a.real]])
+    if mirror:
+        A = A @ np.diag([-1.0, 1.0])
+    M = np.eye(3)
+    M[:2, :2] = A
+    M[:2, 2] = [b.real, b.imag]
+    return M
+
+
+# --------------------------------------------------------------------------------------------------
+# template and capture
+# --------------------------------------------------------------------------------------------------
+
+@dataclass
+class BarSet:
+    group: int
+    element: int
+    tag: str            # "H": horizontal lines (bars along x, modulation along y); "V": vertical lines
+    lp_per_mm: float
+    w_t: float          # line width in template px
+    box: list           # template px
+
+    @property
+    def elem(self):
+        return f"G{self.group}E{self.element}"
+
+    @property
+    def key(self):
+        return f"G{self.group}E{self.element}{self.tag}"
+
+
+class Template:
+    def __init__(self, path: Path = DEFAULT_TEMPLATE):
+        img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+        if img is None:
+            raise FileNotFoundError(path)
+        if img.ndim == 3:
+            img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        self.full_scale = float(np.iinfo(img.dtype).max) if img.dtype.kind == "u" else float(img.max())
+        meta = json.loads(path.with_suffix(".json").read_text())
+        self.pixel_um = float(meta["pixel_size_um"])
+        self.shape = img.shape
+        # pyramid kept in the source dtype (level 1 as float would be 0.5 GB)
+        self.pyr = {1: img}
+        d = 1
+        while d < 128:
+            self.pyr[2 * d] = cv2.resize(self.pyr[d], None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+            d *= 2
+        self.sets: list[BarSet] = []
+        self.elements = []
+        for e in sorted(meta["elements"], key=lambda e: e["lp_per_mm"]):
+            self.elements.append((e["group"], e["element"], e["lp_per_mm"], e["line_width_um"], e["line_width_px"]))
+            for tag, k in (("H", "horizontal_lines_bbox_px"), ("V", "vertical_lines_bbox_px")):
+                self.sets.append(BarSet(e["group"], e["element"], tag, e["lp_per_mm"], e["line_width_px"], e[k]))
+        self.squares = {s["pair_group"]: s["bbox_px"] for s in meta["reference_squares"]}
+        self.pairs = sorted({s.group - s.group % 2 for s in self.sets})
+        # self-similarity: pair g+2 is (nearly) pair g scaled by 1/4 about a fixed point. Fit the offset b in
+        # x_inner = x_outer / 4 + b from matching bar sets, so the nesting map is N(y) = 4 (y - b).
+        by = {s.key: s for s in self.sets}
+        d = [center(by[f"G{s.group + 2}E{s.element}{s.tag}"].box) - center(s.box) / 4
+             for s in self.sets if f"G{s.group + 2}E{s.element}{s.tag}" in by]
+        self.nest_b = np.mean(d, 0) if d else np.array([self.shape[1] / 2, self.shape[0] / 2])
+        self.bounds = [0.0, 0.0, float(self.shape[1]), float(self.shape[0])]
+
+    def pair_sets(self, g):
+        return [s for s in self.sets if s.group in (g, g + 1)]
+
+    def pair_box(self, g, nested=True):
+        """Bounding box of group pair (g, g+1), with or without the pairs nested inside it."""
+        sets = [s for s in self.sets if (s.group >= g if nested else s.group in (g, g + 1))]
+        boxes = [s.box for s in sets] + [self.squares[g]] if g in self.squares else [s.box for s in sets]
+        return union(boxes)
+
+    def render(self, M: np.ndarray, size) -> np.ndarray:
+        """Template warped by M (template px -> output px) into an image of size (w, h), float 0..1."""
+        M = h3(M)
+        a = scale_of(M)
+        lvl = 1
+        while lvl * 2 in self.pyr and a * lvl * 2 <= 1.0:
+            lvl *= 2
+        # template coordinates are those of the JSON sidecar: pixel edges at integers, so pixel j of pyramid
+        # level lvl is centred at (j + 0.5) * lvl. Output coordinates are pixel centres (as in the capture).
+        S = np.array([[lvl, 0, 0.5 * lvl], [0, lvl, 0.5 * lvl], [0, 0, 1.0]])
+        out = cv2.warpAffine(self.pyr[lvl], (M @ S)[:2], (int(size[0]), int(size[1])), flags=cv2.INTER_LINEAR,
+                             borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+        return out.astype(np.float32) / self.full_scale
+
+    def render_patch(self, A: np.ndarray, box, margin, blank=(), sigma=0.0, clip=1.0, polarity=1):
+        """Render template region `box` (+ margin, template px) with linear map A into a tight patch.
+        Returns (patch, M template->patch). Regions in `blank` are set to 0.
+
+        With sigma (Gaussian blur, in patch px), clip and polarity the patch is a model of how the bar set
+        looks in the capture: blurred by the optics, dark bars inverted, and clipped where the camera
+        saturates (clip < 1: everything above clip is flat, as a saturated bar is)."""
+        if sigma > 0:
+            margin = max(margin, 3.0 * sigma / scale_of(h3(np.hstack([A, [[0], [0]]]))))
+        b = expand(box, margin)
+        c = rect_corners(b) @ A.T
+        mn, mx = np.floor(c.min(0)), np.ceil(c.max(0))
+        M = np.eye(3)
+        M[:2, :2] = A
+        M[:2, 2] = -mn
+        size = (int(mx[0] - mn[0]) + 1, int(mx[1] - mn[1]) + 1)
+        patch = self.render(M, size)
+        for bb in blank:
+            cv2.fillConvexPoly(patch, np.round(apply(M, rect_corners(bb))).astype(np.int32), 0.0)
+        if sigma > 0.3:
+            patch = cv2.GaussianBlur(patch, (0, 0), sigma)
+        if polarity < 0:
+            patch = 1.0 - patch
+        if clip < 1.0:
+            patch = np.minimum(patch, clip) / clip
+        return patch, M
+
+
+def load_capture(path: Path) -> np.ndarray:
+    img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if img is None:
+        raise FileNotFoundError(path)
+    if img.ndim == 3:
+        img = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
+    return img.astype(np.float32)
+
+
+def fill_border_strips(img: np.ndarray, max_frac=0.1) -> tuple:
+    """Some exports pad the frame with uniform rows/columns (a white strip, a black bar). Their straight
+    edges would decide the edge angle and the correlation, so they are replaced, in place, by the nearest
+    real row/column. A strip is a run of border rows (columns) that are each nearly constant and differ
+    from the image inside. Returns (top, bottom, left, right) strip widths."""
+    H, W = img.shape
+    out = []
+    for axis, n in ((0, H), (0, H), (1, W), (1, W)):
+        end = len(out) % 2
+        lines = img if axis == 0 else img.T
+        k = 0
+        first = float(lines[n - 1 if end else 0].mean())
+        while k < int(max_frac * n):
+            line = lines[n - 1 - k if end else k]
+            # nearly constant (dithered padding is allowed a little ripple) and like the strip's first line
+            if line.std() > 0.05 or abs(float(line.mean()) - first) > 0.05:
+                break
+            k += 1
+        if k:
+            j = n - 1 - k if end else k
+            inner = lines[j]
+            if abs(float(lines[n - 1 if end else 0].mean()) - float(inner.mean())) < 0.05:
+                k = 0                                          # flat but like the inside: real background
+        out.append(k)
+    t, b, l, r = out
+    if t: img[:t] = img[t]
+    if b: img[H - b:] = img[H - b - 1]
+    if l: img[:, :l] = img[:, [l]]
+    if r: img[:, W - r:] = img[:, [W - r - 1]]
+    return tuple(out)
+
+
+class Pyramid:
+    """Normalised capture, downsampled by arbitrary factors (cached)."""
+
+    def __init__(self, img: np.ndarray):
+        self.img = img
+        lo, hi = np.percentile(img, [0.5, 99.5])
+        self.norm = np.clip((img - lo) / max(hi - lo, 1e-6), 0, 1.5).astype(np.float32)
+        self.border = fill_border_strips(self.norm)
+        self.bg = float(np.percentile(self.norm, 5))
+        self.cache = {}
+
+    def get(self, f: float):
+        """(image downsampled by about f, P) where P (3x3) maps capture px to that image's px exactly
+        (cv2.resize puts output pixel centres at (i + 0.5) * f - 0.5, and the size is rounded)."""
+        key = round(f, 3)
+        if key not in self.cache:
+            h, w = self.norm.shape
+            if key <= 1.0:
+                self.cache[key] = (self.norm, np.eye(3))
+            else:
+                nw, nh = max(8, round(w / key)), max(8, round(h / key))
+                img = cv2.resize(self.norm, (nw, nh), interpolation=cv2.INTER_AREA)
+                fx, fy = w / nw, h / nh
+                P = np.array([[1 / fx, 0, 0.5 / fx - 0.5], [0, 1 / fy, 0.5 / fy - 0.5], [0, 0, 1.0]])
+                self.cache[key] = (img, P)
+        return self.cache[key]
+
+
+# --------------------------------------------------------------------------------------------------
+# step 1: pose search
+# --------------------------------------------------------------------------------------------------
+
+def edge_angle(img: np.ndarray) -> float:
+    """Dominant edge angle mod 90° (radians), from the gradient structure."""
+    small = cv2.resize(img, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA) if img.shape[1] > 1500 else img
+    gx = cv2.Sobel(small, cv2.CV_32F, 1, 0, ksize=5)
+    gy = cv2.Sobel(small, cv2.CV_32F, 0, 1, ksize=5)
+    m2 = gx * gx + gy * gy
+    return float(np.angle(np.sum(m2 * np.exp(4j * np.arctan2(gy, gx)))) / 4)
+
+
+def bandpass(img, sigma, ratio=5.0):
+    return cv2.GaussianBlur(img, (0, 0), sigma) - cv2.GaussianBlur(img, (0, 0), sigma * ratio)
+
+
+def ncc(win: np.ndarray, patch: np.ndarray, min_sd=0.02) -> np.ndarray:
+    """matchTemplate TM_CCOEFF_NORMED with positions over (nearly) flat image set to -1
+    (OpenCV returns 1 for a flat window, which would win every search)."""
+    r = cv2.matchTemplate(win, patch, cv2.TM_CCOEFF_NORMED)
+    h, w = patch.shape
+    s1 = cv2.boxFilter(win, -1, (w, h), anchor=(0, 0), borderType=cv2.BORDER_CONSTANT)
+    s2 = cv2.boxFilter(win * win, -1, (w, h), anchor=(0, 0), borderType=cv2.BORDER_CONSTANT)
+    sd = np.sqrt(np.maximum(s2 - s1 * s1, 0))[: r.shape[0], : r.shape[1]]
+    r[(sd < min_sd) | ~np.isfinite(r)] = -1
+    return r
+
+
+@dataclass
+class Pose:
+    score: float
+    s: float            # template px -> capture px (layout scale)
+    th: float
+    mirror: bool
+    polarity: int       # +1 bright bars, -1 dark bars
+    M: np.ndarray = field(repr=False)
+
+    def same_family(self, o, tol=0.2):
+        return (self.mirror == o.mirror and self.polarity == o.polarity
+                and abs(math.remainder(self.th - o.th, 2 * math.pi)) < tol)
+
+
+def structure_roi(cap: Pyramid, max_area=0.3):
+    """Box (x0, y0, x1, y1) around the image's fine, bar-like structure, when it fills only a small part of
+    the frame; else None. Bars have energy in a fine band-pass, while large blobs of light (saturated
+    out-of-focus regions, a lit well) have it only along their soft edges. The pose search runs on the whole
+    frame at 256 px wide, where a target in a corner of a 4K frame is a few pixels of mush and bright blobs
+    decide the correlation, so it runs on this box as well."""
+    H, W = cap.norm.shape
+    k = max(1.0, W / 1024)
+    img, P = cap.get(k)
+    d = bandpass(img, 1.0, 3.0)
+    e = cv2.GaussianBlur(d * d, (0, 0), 12)
+    n, lab, st, _ = cv2.connectedComponentsWithStats((e > 0.2 * e.max()).astype(np.uint8))
+    if n < 2:
+        return None
+    i = 1 + int(np.argmax(st[1:, 4]))
+    x, y, w, h = st[i, :4]
+    # twice the size around its centre: the threshold trims the dimmer edges of the target
+    c = np.array([x + w / 2, y + h / 2]) * k
+    half = np.array([w, h]) * k
+    x0, y0 = np.maximum(np.floor(c - half), 0).astype(int)
+    x1, y1 = np.minimum(np.ceil(c + half), [W, H]).astype(int)
+    if (x1 - x0) * (y1 - y0) > max_area * W * H:       # the target fills the frame: the first search is enough
+        return None
+    return int(x0), int(y0), int(x1), int(y1)
+
+
+def pose_search(cap: Pyramid, tpl: Template, s_lo, s_hi, polarity="auto", width=256, sigma=3.0, step=1.05):
+    """Correlate a small, band-passed copy of the whole capture with the template rendered at every scale and
+    orientation (the template canvas is padded so the capture may extend past it)."""
+    H, W = cap.norm.shape
+    k = W / width
+    small, Pk = cap.get(k)
+    # band-pass (difference of Gaussians): uneven illumination, glare and large bright blobs out of the
+    # target would otherwise decide the correlation
+    small = bandpass(small, sigma)
+    Pk_inv = np.linalg.inv(Pk)
+    h, w = small.shape
+    th0 = edge_angle(cap.norm)
+    pols = {"auto": (1, -1), "bright": (1,), "dark": (-1,)}[polarity]
+    out = []
+    scales = np.exp(np.arange(math.log(s_lo), math.log(s_hi) + 1e-9, math.log(step)))
+    for mirror in (False, True):
+        for q in range(4):
+            th = th0 + q * math.pi / 2
+            for s in scales:
+                A = Pk[:2, :2] @ similarity(s, th, mirror)
+                c = rect_corners(tpl.bounds) @ A.T
+                mn, mx = c.min(0), c.max(0)
+                pad = np.array([w, h]) * 0.5
+                t = -mn + pad
+                size = (int(mx[0] - mn[0] + 2 * pad[0]) + 1, int(mx[1] - mn[1] + 2 * pad[1]) + 1)
+                Mk = h3(np.hstack([A, t[:, None]]))
+                canvas = bandpass(tpl.render(Mk, size), sigma)
+                r = ncc(canvas, small, min_sd=1e-4)
+                r[r <= -0.999] = 0              # flat canvas (ncc() marks it -1)
+                for p in pols:
+                    if p > 0:
+                        _, best, _, loc = cv2.minMaxLoc(r)
+                    else:
+                        best, _, loc, _ = cv2.minMaxLoc(r)
+                        best = -best
+                    # template px -> canvas -> small capture (minus loc) -> full capture
+                    T = np.array([[1, 0, -loc[0]], [0, 1, -loc[1]], [0, 0, 1.0]])
+                    out.append(Pose(float(best), float(s), float(th), mirror, p, Pk_inv @ T @ Mk))
+    out.sort(key=lambda c: -c.score)
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
+# steps 2-3: part-based registration
+# --------------------------------------------------------------------------------------------------
+
+def search_patch(cap: Pyramid, patch, M_tp, f, x_t, x_c_pred, radius_c, polarity):
+    """Find `patch` (rendered with template->patch map M_tp, in capture units / f) near the position that puts
+    template point x_t at capture point x_c_pred, within radius_c. Returns (M template->capture, score)."""
+    img, P = cap.get(f)
+    p_ref = apply(M_tp, [x_t])[0]
+    tl = apply(P, [x_c_pred])[0] - p_ref                      # predicted top-left of patch in img_f
+    r = max(2, int(math.ceil(radius_c * P[0, 0])))
+    ph, pw = patch.shape
+    x0, y0 = int(math.floor(tl[0])) - r, int(math.floor(tl[1])) - r
+    ww, wh = pw + 2 * r + 1, ph + 2 * r + 1
+    T = np.float32([[1, 0, -x0], [0, 1, -y0]])
+    win = cv2.warpAffine(img, T, (ww, wh), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT,
+                         borderValue=cap.bg)
+    pt = patch if polarity > 0 else 1.0 - patch      # polarity=1 when the patch is already a model
+    if pt.std() < 1e-4:
+        return None, -1.0
+    res = ncc(win, pt)
+    _, best, _, loc = cv2.minMaxLoc(res)
+    lx, ly = float(loc[0]), float(loc[1])
+    # sub-pixel peak (parabola through the 3 neighbours on each axis)
+    if 0 < loc[0] < res.shape[1] - 1:
+        a, b, c = res[loc[1], loc[0] - 1], res[loc[1], loc[0]], res[loc[1], loc[0] + 1]
+        if a - 2 * b + c < 0:
+            lx += 0.5 * (a - c) / (a - 2 * b + c)
+    if 0 < loc[1] < res.shape[0] - 1:
+        a, b, c = res[loc[1] - 1, loc[0]], res[loc[1], loc[0]], res[loc[1] + 1, loc[0]]
+        if a - 2 * b + c < 0:
+            ly += 0.5 * (a - c) / (a - 2 * b + c)
+    shift = np.array([[1, 0, x0 + lx], [0, 1, y0 + ly], [0, 0, 1]])
+    M = np.linalg.inv(P) @ shift @ M_tp
+    return M, float(best)
+
+
+def ecc_polish(cap: Pyramid, tpl: Template, M: np.ndarray, box, w_t, f, polarity, psf=(0.0, 1.0)):
+    """Translation-only ECC on one bar set (+ margin), against the blur/saturation model.
+    Returns (M, cc) or (None, 0)."""
+    img, P = cap.get(f)
+    Mf = P @ M
+    patch, M_tp = tpl.render_patch(Mf[:2, :2], box, 0.5 * w_t, sigma=psf[0] * P[0, 0], clip=psf[1],
+                                   polarity=polarity)
+    # the patch's offset in img_f
+    off = apply(Mf, [box[:2]])[0] - apply(M_tp, [box[:2]])[0]
+    W0 = np.float32([[1, 0, off[0]], [0, 1, off[1]]])
+    try:
+        cc, Wr = cv2.findTransformECC(patch, img, W0, cv2.MOTION_TRANSLATION, ECC_CRIT, None, 3)
+    except cv2.error:
+        return None, 0.0
+    Mn = np.linalg.inv(P) @ h3(Wr.astype(float)) @ M_tp
+    return Mn, float(cc)
+
+
+@dataclass
+class SetFit:
+    bs: BarSet
+    M: np.ndarray
+    score: float
+    how: str            # matched | predicted | outside | too-small
+
+
+@dataclass
+class PartsFit:
+    pose: Pose
+    s_size: float
+    fits: dict
+    pair_M: dict
+    score: float = 0.0
+    coverage: float = 0.0
+    dark: float = 0.0
+    beyond: float = 0.0
+    outer: float = 0.0
+    finest_pair: int = 0
+    nest_b: np.ndarray = None
+    log: list = field(default_factory=list)
+
+
+def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=None) -> PartsFit:
+    """psf = (sigma in capture px, clip level): match against blurred, clipped bar sets (see estimate_psf)."""
+    psf = psf or (0.0, 1.0)
+    H, W = cap.norm.shape
+    th, mir, pol = pose.th, pose.mirror, pose.polarity
+    s_size = s_size_hint
+    layout = pose.M                      # template -> capture, used to predict where the next block sits
+    fits: dict[str, SetFit] = {}
+    pair_M = {}
+    log = []
+    scales = []                          # bar-set scales measured on large bar sets (template -> capture)
+
+    def run_sets(psets, M_start, radius_f=3.0, min_sc=0.45, only_inside=False):
+        """Bar sets coarse to fine, each searched near where the ones already found (or M_start) put it."""
+        nonlocal s_size
+        found_t, found_c, found_g = [], [], []
+        for i, bs in enumerate(psets):
+            xt = center(bs.box)
+            if found_t:
+                d = np.linalg.norm(np.array(found_t) - xt, axis=1)
+                d = d * np.where(np.array(found_g) == bs.group, 0.5, 1.0)    # prefer its own column
+                idx = np.argsort(d)[:4]
+                L = fit_layout(np.array(found_t)[idx], np.array(found_c)[idx], mir, similarity(s_size, th, mir))
+                # don't trust a fit from points that all sit on one side far away
+                if len(idx) < 3 or abs(math.log(scale_of(L) / s_size)) > 0.4:
+                    L = sim_M(similarity(s_size, th, mir), found_t[idx[0]],
+                              found_c[idx[0]]) if len(idx) < 2 else L
+                xc = apply(L, [xt])[0]
+            else:
+                xc = apply(M_start, [xt])[0]
+            w_c = bs.w_t * s_size
+            A_full = similarity(s_size, th, mir)
+            M_pred = sim_M(A_full, xt, xc)
+            half = 2.5 * w_c
+            if not (-half < xc[0] < W + half and -half < xc[1] < H + half):
+                if not only_inside:
+                    fits[bs.key] = SetFit(bs, M_pred, -1.0, "outside")
+                continue
+            if only_inside and not inside(M_pred, bs.box, (H, W), margin=0.5 * w_c):
+                continue
+            if w_c < 0.6:
+                fits[bs.key] = SetFit(bs, M_pred, -1.0, "too-small")
+                continue
+            fb = max(1.0, w_c / 4.0)
+            if w_c >= 6 and len(scales) < 6:
+                rs = np.exp(np.linspace(math.log(0.85), math.log(1.18), 12)) if len(scales) < 2 else \
+                    np.array([0.95, 0.975, 1.0, 1.025, 1.05])
+            else:
+                rs = np.array([1.0])
+            bestb = (None, -1.0, 1.0)
+            for r in rs:
+                A = cap.get(fb)[1][:2, :2] @ similarity(s_size * r, th, mir)
+                patch, M_tp = tpl.render_patch(A, bs.box, 1.0 * bs.w_t, sigma=psf[0] * cap.get(fb)[1][0, 0],
+                                               clip=psf[1], polarity=pol)
+                M, sc = search_patch(cap, patch, M_tp, fb, xt, xc, radius_f * w_c, 1)
+                if M is not None and sc > bestb[1]:
+                    bestb = (M, sc, r)
+            M, sc, r = bestb
+            if M is None or sc < min_sc:
+                if not only_inside:
+                    fits[bs.key] = SetFit(bs, M_pred, sc, "predicted")
+                continue
+            if len(rs) > 1:
+                scales.append(s_size * r)
+                if len(scales) >= 2:
+                    s_size = float(np.median(scales))
+            # polish with ECC (translation), at full resolution up to 10 px per line
+            fe = max(1.0, w_c / 10.0)
+            Mp, cc = ecc_polish(cap, tpl, M, bs.box, bs.w_t, fe, pol, psf) if w_c >= 1.5 else (None, 0.0)
+            if Mp is not None and np.linalg.norm(apply(Mp, [xt]) - apply(M, [xt])) < 0.3 * w_c:
+                M = Mp
+            fits[bs.key] = SetFit(bs, M, sc, "matched")
+            found_t.append(xt)
+            found_c.append(apply(M, [xt])[0])
+            found_g.append(bs.group)
+
+        return found_t, found_c
+
+    first = True
+    for g in tpl.pairs:
+        s_use = s_size or pose.s
+        psets = sorted(tpl.pair_sets(g), key=lambda s: -s.w_t)
+        w_coarse_c = psets[0].w_t * s_use
+        box = tpl.pair_box(g, nested=False)
+        inner = [tpl.pair_box(g + 2)] if g + 2 in tpl.pairs else []
+        block_c = s_use * max(box[2] - box[0], box[3] - box[1])
+        if w_coarse_c < 0.7 or block_c > 4 * max(W, H):
+            why = "too small to see" if w_coarse_c < 0.7 else "much larger than the image"
+            log.append(f"pair G{g}/G{g + 1}: skipped ({why} at this scale)")
+            for bs in psets:
+                fits[bs.key] = SetFit(bs, sim_M(similarity(s_use, th, mir), center(bs.box), apply(layout, [center(bs.box)])[0]),
+                                      -1.0, "too-small" if w_coarse_c < 0.7 else "outside")
+            continue
+
+        # --- step 2: the pair's block
+        f = max(1.0, min(block_c / 350.0, psets[-1].w_t * s_use / 1.5))
+        if s_size is None:
+            ratios = np.exp(np.linspace(math.log(0.75), math.log(1.35), 15))
+        else:
+            ratios = np.array([0.97, 1.0, 1.03])
+        x_t = center(box)
+        x_pred = apply(layout, [x_t])[0]
+        radius = (0.35 if first else 0.5) * block_c
+        best = (None, -1.0, 1.0)
+        for r in ratios:
+            A = cap.get(f)[1][:2, :2] @ similarity(s_use * r, th, mir)
+            sig = max(1.0, psf[0] * cap.get(f)[1][0, 0])
+            patch, M_tp = tpl.render_patch(A, box, 2 * psets[0].w_t, blank=inner, sigma=sig, clip=psf[1],
+                                           polarity=pol)
+            M, sc = search_patch(cap, patch, M_tp, f, x_t, x_pred, radius, 1)
+            if M is not None and sc > best[1]:
+                best = (M, sc, r)
+        M_blk, sc_blk, r_blk = best
+        frac_in = 0.0
+        if M_blk is not None:          # share of the block's area inside the image
+            poly = apply(M_blk, rect_corners(box)).astype(np.float32)
+            frac_in = cv2.intersectConvexConvex(poly, np.float32([[0, 0], [W, 0], [W, H], [0, H]]))[0] / \
+                max(cv2.contourArea(poly), 1e-9)
+        if M_blk is None or sc_blk < 0.25 or frac_in < 0.4:
+            # a weak or mostly off-image block must not set the scale or the layout of the pairs inside it
+            why = f"NCC {sc_blk:.2f}" if frac_in >= 0.4 else f"only {100 * frac_in:.0f} % inside the image"
+            log.append(f"pair G{g}/G{g + 1}: block not found ({why}); its bar sets are predicted only")
+            for bs in psets:
+                xc = apply(layout, [center(bs.box)])[0]
+                fits[bs.key] = SetFit(bs, sim_M(similarity(s_use, th, mir), center(bs.box), xc), -1.0,
+                                      "predicted" if 0 <= xc[0] < W and 0 <= xc[1] < H else "outside")
+            continue
+        log.append(f"pair G{g}/G{g + 1}: block NCC {sc_blk:.3f} at scale x{r_blk:.3f}")
+        if s_size is None:
+            s_size = s_use * r_blk
+
+        # --- step 3: bar sets, coarse to fine, each predicted from those already found in this pair
+        found_t, found_c = run_sets(psets, M_blk)
+        if len(found_t) >= 2:
+            layout = fit_layout(np.array(found_t), np.array(found_c), mir, similarity(s_size, th, mir))
+        else:
+            layout = M_blk
+        pair_M[g] = layout
+        n_m = sum(1 for bs in psets if fits[bs.key].how == "matched")
+        log.append(f"pair G{g}/G{g + 1}: {n_m}/{len(psets)} bar sets matched; bar-set scale {s_size:.4f}"
+                   f" (≈{tpl.pixel_um / s_size:.3f} µm/px), layout scale {scale_of(layout):.4f}")
+        first = False
+
+    # --- outward pass: a coarser pair that is mostly outside the image (so its block couldn't be matched) may
+    # still have bar sets in view. Predict them from the layout of the finest pair found inside it and match
+    # those that lie inside the image (wider search, stricter acceptance).
+    for g in reversed(tpl.pairs):
+        if g in pair_M or s_size is None:
+            continue
+        inner = [g2 for g2 in tpl.pairs if g2 > g and g2 in pair_M]
+        if not inner:
+            continue
+        psets = sorted(tpl.pair_sets(g), key=lambda s_: -s_.w_t)
+        ft, fc = run_sets(psets, pair_M[min(inner)], radius_f=5.0, min_sc=0.6, only_inside=True)
+        if ft:
+            log.append(f"pair G{g}/G{g + 1}: {len(ft)} bar sets in view matched from the inner pair's layout")
+
+    pf = PartsFit(pose, s_size or pose.s, fits, pair_M, log=log)
+    pf.finest_pair, pf.coarsest_pair, pf.nest_b = tpl.pairs[-1], tpl.pairs[0], tpl.nest_b
+    # score: how well the matched bar sets fit, times how much of the capture's bright structure they explain
+    pf.coverage = coverage(cap, pf)
+    pf.dark = dark_fraction(cap, pf)
+    pf.score = float(sum(max(0.0, v.score) for v in fits.values() if v.how == "matched")) * pf.coverage \
+        * (1.0 - pf.dark) * (1.0 - 0.5 * pf.beyond) * (1.0 - 0.5 * pf.outer)
+    return pf
+
+
+def set_light(img: np.ndarray, M: np.ndarray, bs: BarSet):
+    """Mean of the image over a bar set widened by a line width or 4 px, whichever is more: blur spreads a
+    small bar set's light past its own footprint, but not far. None if it falls outside the image."""
+    H, W = img.shape
+    grow = max(1.0 * bs.w_t, 4.0 / scale_of(M))
+    pts = np.round(apply(M, rect_corners(expand(bs.box, grow)))).astype(np.int32)
+    x0, y0 = np.maximum(pts.min(0), 0)
+    x1, y1 = np.minimum(pts.max(0) + 1, [W, H])
+    if x1 - x0 < 1 or y1 - y0 < 1:
+        return None
+    m = np.zeros((y1 - y0, x1 - x0), np.uint8)
+    cv2.fillConvexPoly(m, pts - [x0, y0], 1)
+    return float(cv2.mean(img[y0:y1, x0:x1], m)[0]) if m.any() else None
+
+
+def light_reference(cap: Pyramid, pf) -> tuple:
+    """(background level, median light of the matched bar sets above it, sign) for the light tests."""
+    bg = float(np.percentile(cap.norm, 30))
+    sign = 1.0 if pf.pose.polarity > 0 else -1.0
+    ms = [set_light(cap.norm, v.M, v.bs) for v in pf.fits.values() if v.how == "matched"]
+    ms = [sign * (m - bg) for m in ms if m is not None]
+    return bg, (float(np.median(ms)) if ms else 0.0), sign
+
+
+def estimate_psf(cap: Pyramid, tpl: Template, pf) -> tuple:
+    """Blur (Gaussian sigma, capture px) and saturation (clip level of the blurred template) that make the
+    template look most like the capture, over the largest matched bar sets. Returns (sigma, clip, ncc)."""
+    # mid-sized bar sets at full resolution: on large ones a few pixels of blur barely change the picture
+    sets = sorted([v for v in pf.fits.values() if v.how == "matched" and 4 <= v.bs.w_t * scale_of(v.M) <= 30],
+                  key=lambda v: -v.bs.w_t)[:8]
+    if len(sets) < 2:
+        return 0.0, 1.0, 0.0
+    pol = pf.pose.polarity
+    sigmas = [0.0] + list(np.round(0.5 * 1.2 ** np.arange(20), 2))      # 0.5 ... 16 px
+    clips = [1.0, 0.85, 0.7, 0.55, 0.4, 0.3]
+    score = np.zeros((len(sigmas), len(clips)))
+    for v in sets:
+        img, P = cap.get(1.0)
+        PM = P @ v.M
+        sharp, M_tp = tpl.render_patch(PM[:2, :2], v.bs.box, 1.5 * v.bs.w_t)
+        Mq = M_tp @ np.linalg.inv(PM)                     # capture_f -> patch
+        C = cv2.warpAffine(img, Mq[:2], sharp.shape[::-1], flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        c = (C - C.mean()).ravel()
+        for i, sg in enumerate(sigmas):
+            sp = sg * P[0, 0]
+            b = cv2.GaussianBlur(sharp, (0, 0), sp) if sp > 0.3 else sharp
+            if pol < 0:
+                b = 1.0 - b
+            for j, cl in enumerate(clips):
+                m = (np.minimum(b, cl) / cl).ravel()
+                m = m - m.mean()
+                d = np.linalg.norm(m) * np.linalg.norm(c)
+                score[i, j] += float(np.sum(m * c)) / d if d > 0 else 0.0     # (not @: numpy 2 macOS warnings)
+    i, j = np.unravel_index(np.argmax(score), score.shape)
+    return sigmas[i], clips[j], float(score[i, j] / len(sets))
+
+
+def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
+    """Share of the bar sets inside the image that the fit puts on dark background.
+
+    A bar set blurred flat still puts its light where it is (about 60 % of a solid patch). So a predicted bar
+    set with no light at all means the pose is wrong: typically the self-similar sibling that puts the
+    template's finest pair where the slide has nothing (where groups 8/9 would be)."""
+    H, W = cap.norm.shape
+    bg, ref, sign = light_reference(cap, pf)
+    if ref <= 0:
+        return 0.0
+    mean_in = lambda v: set_light(cap.norm, v.M, v.bs)
+    pf.beyond = 0.0
+    g_f = max(pf.pair_M) if pf.pair_M else None
+    if g_f is not None and g_f == pf.finest_pair:
+        # light where a pair finer than the template's finest would sit (its 1/4 copy, nested inside it): the
+        # capture then has a finer pair the pose can't account for, so the pose numbers the groups 2 too coarse
+        b = pf.nest_b
+        lit = n = 0
+        for v in pf.fits.values():
+            if v.bs.group not in (g_f, g_f + 1):
+                continue
+            box = [v.bs.box[0] / 4 + b[0], v.bs.box[1] / 4 + b[1], v.bs.box[2] / 4 + b[0], v.bs.box[3] / 4 + b[1]]
+            ghost = SetFit(BarSet(v.bs.group + 2, v.bs.element, v.bs.tag, 0, v.bs.w_t / 4, box),
+                           pf.pair_M[g_f], 0, "predicted")
+            if not inside(ghost.M, box, (H, W)):
+                continue
+            m = mean_in(ghost)
+            if m is None:
+                continue
+            n += 1
+            lit += sign * (m - bg) >= 0.15 * ref
+        pf.beyond = lit / n if n >= 6 else 0.0
+    # the same test the other way: light where a pair coarser than the template's coarsest would sit (its 4x
+    # copy around it) means the image shows a coarser pair, and the pose numbers the groups 2 too fine
+    pf.outer = 0.0
+    g_c = min(pf.pair_M) if pf.pair_M else None
+    if g_c is not None and g_c == getattr(pf, "coarsest_pair", None):
+        b = pf.nest_b
+        lit = n = 0
+        for v in pf.fits.values():
+            if v.bs.group not in (g_c, g_c + 1):
+                continue
+            box = [4 * (v.bs.box[0] - b[0]), 4 * (v.bs.box[1] - b[1]), 4 * (v.bs.box[2] - b[0]),
+                   4 * (v.bs.box[3] - b[1])]
+            ghost = SetFit(BarSet(v.bs.group - 2, v.bs.element, v.bs.tag, 0, v.bs.w_t * 4, box),
+                           pf.pair_M[g_c], 0, "predicted")
+            if not inside(ghost.M, box, (H, W)):
+                continue
+            m = mean_in(ghost)
+            if m is None:
+                continue
+            n += 1
+            lit += sign * (m - bg) >= 0.15 * ref
+        pf.outer = lit / n if n >= 6 else 0.0
+    # only bar sets among the matched ones count: one beyond them all may be hidden by a field stop, the wall
+    # of a well or vignetting, which says nothing about the pose. A wrong sibling's empty pair is nested
+    # inside the matched ones, so it still counts.
+    pts = [apply(v.M, rect_corners(v.bs.box)) for v in pf.fits.values() if v.how == "matched"]
+    hull = cv2.convexHull(np.concatenate(pts).astype(np.float32)) if pts else None
+    n_in = n_dark = 0
+    for v in pf.fits.values():
+        if v.how not in ("matched", "predicted") or not inside(v.M, v.bs.box, (H, W)):
+            continue
+        if v.how == "predicted" and hull is not None:
+            c = apply(v.M, [center(v.bs.box)])[0]
+            if cv2.pointPolygonTest(hull, (float(c[0]), float(c[1])), False) < 0:
+                continue
+        n_in += 1
+        if v.how == "predicted":
+            m = mean_in(v)
+            if m is not None and sign * (m - bg) < 0.15 * ref:
+                n_dark += 1
+    return n_dark / n_in if n_in else 0.0
+
+
+def coverage(cap: Pyramid, pf: PartsFit) -> float:
+    """Fraction of the capture's bright bar-like pixels that lie on a matched bar set."""
+    f = max(1.0, cap.norm.shape[1] / 1024)
+    img, S = cap.get(f)
+    img = cv2.GaussianBlur(img, (0, 0), 1.0)
+    u8 = np.clip(img * 255, 0, 255).astype(np.uint8)
+    if pf.pose.polarity < 0:
+        u8 = 255 - u8
+    _, bright = cv2.threshold(u8, 0, 1, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    covered = np.zeros_like(bright)
+    for v in pf.fits.values():
+        if v.how == "matched":
+            pts = apply(S @ v.M, rect_corners(expand(v.bs.box, 0.5 * v.bs.w_t)))
+            cv2.fillConvexPoly(covered, np.round(pts).astype(np.int32), 1)
+    n = bright.sum()
+    return float((bright & covered).sum() / n) if n else 0.0
+
+
+# --------------------------------------------------------------------------------------------------
+# step 4: measurement
+# --------------------------------------------------------------------------------------------------
+
+def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
+    """Profile across a bar set (u in line widths, 0..5), averaged along the central 60 % of the bars."""
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    n_across = max(41, int(5 * w * scale_of(M) * 4))
+    u = np.linspace(0, 5 * w, n_across)
+    v = np.linspace(0.2, 0.8, n_along) * 5 * w
+    U, V = np.meshgrid(u, v)
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=3, mode="nearest").reshape(U.shape)
+    return u / w, vals.mean(0)
+
+
+def michelson(u_w, prof, polarity):
+    bars = np.interp([0.5, 2.5, 4.5], u_w, prof).mean()
+    gaps = np.interp([1.5, 3.5], u_w, prof).mean()
+    if polarity < 0:
+        bars, gaps = gaps, bars
+    return float((bars - gaps) / (bars + gaps)) if bars + gaps > 0 else float("nan")
+
+
+def lockin(u_w, prof, polarity):
+    """Amplitude of the fundamental (period 2 line widths) relative to the mean."""
+    m = prof.mean()
+    a = 2 * np.mean((prof - m) * np.cos(math.pi * (u_w - 0.5)))   # +1 at the bar centres
+    return float(polarity * a / m) if m > 0 else float("nan")
+
+
+def inside(M, box, shape, margin=1.0):
+    c = apply(M, rect_corners(box))
+    H, W = shape
+    return bool((c[:, 0] >= margin).all() and (c[:, 1] >= margin).all()
+                and (c[:, 0] <= W - 1 - margin).all() and (c[:, 1] <= H - 1 - margin).all())
+
+
+# --------------------------------------------------------------------------------------------------
+# main routine
+# --------------------------------------------------------------------------------------------------
+
+def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
+              out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1):
+    """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries."""
+    t_start = time.time()
+    image_path = Path(image_path)
+    raw = load_capture(image_path) - float(black_level)
+    cap = Pyramid(raw)
+    H, W = raw.shape
+    log = []
+
+    def say(msg):
+        log.append(msg)
+        if verbose:
+            print(msg, flush=True)
+
+    # --- step 1: pose search (template 1/8 to 2x the image width), then its self-similar siblings
+    Tw = tpl.shape[1]
+    t = time.time()
+    s_min, s_max = 0.12 * W / Tw, 16.0 * W / Tw          # whole template >= 1/8 image; finest pair <= image
+    poses = pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
+    say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
+
+    def top_families(poses, k=2):
+        out = []
+        for p in poses:
+            if all(not p.same_family(q) for q in out):
+                out.append(p)
+            if len(out) == k:
+                break
+        return out
+
+    # best pose per orientation family (top 2), each with its self-similar siblings s * 4^n
+    fams = top_families(poses)
+    roi = structure_roi(cap)
+    if roi is not None:
+        # the same search on the box around the fine structure (a small target in a large, busy frame)
+        x0, y0, x1, y1 = roi
+        t = time.time()
+        sub = Pyramid(cap.img[y0:y1, x0:x1])
+        Wr = x1 - x0
+        s_min = min(s_min, 0.12 * Wr / Tw)
+        T = np.array([[1.0, 0, x0], [0, 1, y0], [0, 0, 1]])
+        rp = [Pose(p.score, p.s, p.th, p.mirror, p.polarity, T @ p.M)
+              for p in pose_search(sub, tpl, 0.12 * Wr / Tw, 2.0 * Wr / Tw, polarity)]
+        rf = top_families(rp)
+        say(f"pose search on the fine structure at x {x0}-{x1}, y {y0}-{y1}: {time.time() - t:.1f}s")
+        for p in rf:
+            # skip a family already searched with a sibling scale (same orientation, s ratio a power of 4)
+            if not any(p.same_family(q) and abs(math.remainder(math.log(p.s / q.s, 4), 1)) < 0.08 for q in fams):
+                fams.append(p)
+    cands = []
+    N = np.array([[4.0, 0, -4 * tpl.nest_b[0]], [0, 4.0, -4 * tpl.nest_b[1]], [0, 0, 1]])
+    for p in fams:
+        for n in (-2, -1, 0, 1, 2, 3):
+            s = p.s * 4.0 ** n
+            if not (s_min <= s <= s_max):
+                continue
+            if pixel_size and abs(math.log(s / (tpl.pixel_um / pixel_size))) > math.log(2.0):
+                continue
+            # the same image content fitted by the pair n levels further in (n > 0) or out (n < 0)
+            M = p.M @ np.linalg.matrix_power(N, n) if n >= 0 else p.M @ np.linalg.matrix_power(np.linalg.inv(N), -n)
+            cands.append(Pose(p.score, s, p.th, p.mirror, p.polarity, M))
+    if not cands:
+        cands = [fams[0]]
+    say(f"  {len(cands)} candidate poses: " + ", ".join(
+        f"s={c.s:.4f} rot={math.degrees(c.th) % 360:.1f}° mir={c.mirror} pol={'+' if c.polarity > 0 else '-'}"
+        for c in cands))
+
+    # --- steps 2-3 per candidate; keep the best
+    t = time.time()
+    hint = tpl.pixel_um / pixel_size if pixel_size else None
+    fitsl = []
+    for c in cands:
+        pf = fit_parts(cap, tpl, c, hint)
+        n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
+        say(f"  candidate s={c.s:.4f}: {n_m} bar sets matched, coverage {pf.coverage:.2f}, "
+            f"on dark background {pf.dark:.2f}, light beyond the finest pair {pf.beyond:.2f}, outside the coarsest {pf.outer:.2f}, score {pf.score:.2f}")
+        fitsl.append(pf)
+    fitsl.sort(key=lambda p: -p.score)
+    pf = fitsl[0]
+    # the runner-up is a different reading: another orientation or another nesting level (the box search can
+    # find the winner's own pose again)
+    others = [q for q in fitsl[1:] if not (q.pose.same_family(pf.pose)
+                                            and abs(math.log(q.s_size / pf.s_size)) < math.log(1.5))]
+    runner_up = others[0].score / pf.score if others and pf.score > 0 else 0.0
+    # --- refit the winning pose against blurred, clipped bar sets: a blurred bar set is a soft blob, and a
+    # sharp template has no well-defined best position on it (half a line width off reads ~0 contrast)
+    sigma, clip, psf_ncc = estimate_psf(cap, tpl, pf)
+    say(f"blur and saturation model: sigma {sigma:.2f} px (≈{sigma * tpl.pixel_um / pf.s_size:.2f} µm), "
+        f"clip {clip:.2f}, NCC {psf_ncc:.3f} on the largest bar sets")
+    if sigma > 0 or clip < 1:
+        pf2 = fit_parts(cap, tpl, pf.pose, hint if hint else pf.s_size, (sigma, clip))
+        n1 = sum(1 for v in pf.fits.values() if v.how == "matched")
+        n2 = sum(1 for v in pf2.fits.values() if v.how == "matched")
+        say(f"refit with the model: {n2} bar sets matched (was {n1})")
+        if n2 >= n1 - 2:
+            pf = pf2
+    pf.psf = (sigma, clip)
+    say(f"part fits in {time.time() - t:.1f}s; best: rotation {math.degrees(pf.pose.th) % 360:.1f}°, "
+        f"mirrored={pf.pose.mirror}, bar-set scale {pf.s_size:.4f} (≈{tpl.pixel_um / pf.s_size:.3f} µm/px)")
+    for m in pf.log:
+        say("  " + m)
+    pol = pf.pose.polarity
+
+    # --- step 4: measurement
+    # a bar set that was only predicted and has no light where it was put isn't there: it's elsewhere (the
+    # slide's layout differs from the template's), damaged, or hidden. It is not measured, and the limit steps
+    # over it, rather than reading the background as 0 % contrast.
+    bg, ref, sign = light_reference(cap, pf)
+    for v in pf.fits.values():
+        if v.how == "predicted" and inside(v.M, v.bs.box, raw.shape) and ref > 0:
+            m = set_light(cap.norm, v.M, v.bs)
+            if m is not None and sign * (m - bg) < 0.15 * ref:
+                v.how = "unlocated"
+    rows = []
+    for (g, e, f_lp, lw_um, w_t) in tpl.elements:
+        name = f"G{g}E{e}"
+        fh, fv = pf.fits[name + "H"], pf.fits[name + "V"]
+        w_c = w_t * pf.s_size
+        r = {"group": g, "element": e, "lp_per_mm": f_lp, "line_width_um": lw_um, "line_width_px": round(w_c, 3),
+             "placed_H": fh.how, "placed_V": fv.how, "ncc_H": round(fh.score, 3), "ncc_V": round(fv.score, 3)}
+        r["in_image"] = (fh.how not in ("outside",) and fv.how not in ("outside",)
+                         and inside(fh.M, fh.bs.box, raw.shape) and inside(fv.M, fv.bs.box, raw.shape))
+        r["above_nyquist"] = w_c < 1.0
+        r["located"] = fh.how != "unlocated" and fv.how != "unlocated"
+        for tag, sf in (("H", fh), ("V", fv)):
+            if r["in_image"] and r["located"]:
+                u, p = bar_profile(raw, sf.M, sf.bs)
+                r[f"contrast_{tag}"] = round(michelson(u, p, pol), 4)
+                r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
+            else:
+                r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = float("nan")
+        r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
+                           and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
+        rows.append(r)
+
+    # --- step 5: limit
+    # coarse to fine; one isolated failure (the next measurable element passes again) is stepped over, as in
+    # the matched-filter reader (--skip-isolated): a single element under dust or damage shouldn't end it
+    limit = finest = None
+    skipped = []
+    meas = [r for r in rows if r["in_image"] and r["located"]]
+    for i, r in enumerate(meas):
+        if r["above_nyquist"]:
+            break
+        if r["passes"]:
+            limit = r
+            continue
+        nxt = meas[i + 1] if i + 1 < len(meas) else None
+        if len(skipped) < skip_isolated and limit is not None and nxt is not None and nxt["passes"] \
+                and not nxt["above_nyquist"]:
+            skipped.append(f"G{r['group']}E{r['element']}")
+            continue
+        break
+    for r in rows:
+        if r["passes"]:
+            finest = r
+    notes = []
+    if skipped:
+        notes.append("isolated failure stepped over (the next element passes): " + ", ".join(skipped))
+    unl = [f"G{r['group']}E{r['element']}" for r in rows if r["in_image"] and not r["located"]]
+    if unl:
+        notes.append("not located (no light where the layout puts them), skipped: " + ", ".join(unl))
+    if not any(r["in_image"] for r in rows):
+        notes.append("no element of the template lands inside the image: registration failed")
+    elif limit is None:
+        notes.append("the coarsest element in view already fails")
+    if limit is not None:
+        after = [r for r in rows if r["lp_per_mm"] > limit["lp_per_mm"]]
+        if after and not after[0]["in_image"]:
+            notes.append(f"the element after the limit (G{after[0]['group']}E{after[0]['element']}) is outside the image")
+        for tag in ("H", "V"):
+            if limit[f"placed_{tag}"] != "matched":
+                notes.append(f"the limit element's {tag} bar set was not matched, only predicted from its neighbours")
+    if runner_up > 0.8:
+        notes.append(f"another pose explains the image almost as well ({runner_up:.2f} of the best score); the target "
+                     f"is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.")
+    if raw.max() in (255.0, 65535.0, 4095.0, 1023.0, 16383.0):
+        sat = float(np.mean(raw >= raw.max()))
+        if sat > 1e-4:
+            notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
+
+    name = lambda r: f"G{r['group']}E{r['element']}" if r else None
+    result = {
+        "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
+        "contrast_threshold": contrast,
+        "result": name(limit), "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
+        "limit_lp_per_mm": limit["lp_per_mm"] if limit else None,
+        "pixel_size_um_from_fit": round(tpl.pixel_um / pf.s_size, 4),
+        "pixel_size_um_given": pixel_size,
+        "rotation_deg": round(math.degrees(pf.pose.th) % 360, 3), "mirrored": pf.pose.mirror,
+        "polarity": "bright-bars" if pol > 0 else "dark-bars",
+        "bar_sets_matched": sum(1 for v in pf.fits.values() if v.how == "matched"),
+        "blur_sigma_px": sigma, "blur_sigma_um": round(sigma * tpl.pixel_um / pf.s_size, 3), "saturation_clip": clip,
+        "coverage": round(pf.coverage, 4), "fit_score": round(pf.score, 3),
+        "runner_up_score_ratio": round(runner_up, 3),
+        "pair_layouts": {f"G{g}": np.round(m[:2], 6).tolist() for g, m in pf.pair_M.items()},
+        "notes": notes, "log": log, "seconds": round(time.time() - t_start, 1),
+        "elements": rows,
+    }
+
+    if out_dir is not None:
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        stem = image_path.stem
+        (out_dir / f"{stem}_registration.json").write_text(json.dumps(result, indent=2, default=float))
+        with open(out_dir / f"{stem}_registration.csv", "w", newline="") as fh:
+            wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            wr.writeheader()
+            wr.writerows(rows)
+        if plots:
+            draw_overlay(raw, pf, rows, result, out_dir / f"{stem}_registration_overlay{plot_ext}", plot_width)
+            draw_check(cap, tpl, pf, out_dir / f"{stem}_registration_check{plot_ext}", plot_width)
+            draw_ctf(rows, result, out_dir / f"{stem}_registration_ctf.png")
+    if verbose:
+        print(f"limit at {contrast:.0%} contrast: {result['result']}  (finest passing: {result['result_finest_pass']}); "
+              f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px; {result['seconds']} s")
+        for n in notes:
+            print("note:", n)
+    return result
+
+
+# --------------------------------------------------------------------------------------------------
+# plots
+# --------------------------------------------------------------------------------------------------
+
+def _to8(img):
+    lo, hi = np.percentile(img, [0.5, 99.8])
+    return np.clip((img - lo) / max(hi - lo, 1e-6) * 255, 0, 255).astype(np.uint8)
+
+
+def save_image(path, vis, width=None):
+    if width and vis.shape[1] > width:
+        vis = cv2.resize(vis, (width, round(vis.shape[0] * width / vis.shape[1])), interpolation=cv2.INTER_AREA)
+    cv2.imwrite(str(path), vis, [cv2.IMWRITE_JPEG_QUALITY, 85] if str(path).lower().endswith(".jpg") else [])
+
+
+def draw_overlay(raw, pf: PartsFit, rows, result, path, width=None):
+    """Every bar set's fitted outline: green passes, red fails, orange the limit, dashed-looking thin
+    outline = predicted (not matched), grey = outside the image."""
+    vis = cv2.cvtColor(_to8(raw), cv2.COLOR_GRAY2BGR)
+    lw = max(1, round(raw.shape[1] / 1300))
+    byname = {f"G{r['group']}E{r['element']}": r for r in rows}
+    for v in pf.fits.values():
+        r = byname[v.bs.elem]
+        if not r["in_image"] or not r["located"]:
+            col = (150, 150, 150)
+        elif result["result"] == v.bs.elem:
+            col = (0, 165, 255)
+        else:
+            col = (0, 200, 0) if r["passes"] else (0, 0, 255)
+        if v.how in ("outside", "too-small") and not r["in_image"]:
+            continue
+        pts = np.round(apply(v.M, rect_corners(v.bs.box))).astype(np.int32)
+        cv2.polylines(vis, [pts], True, col, lw if v.how == "matched" else 1, cv2.LINE_AA)
+        if v.bs.tag == "H" and r["in_image"] and r["line_width_px"] > 2.0:
+            p = pts.min(0)
+            cv2.putText(vis, v.bs.elem, (int(p[0]), int(p[1]) - 3), cv2.FONT_HERSHEY_SIMPLEX,
+                        max(0.3, 0.06 * min(r["line_width_px"], 12)), col, 1, cv2.LINE_AA)
+    txt = [f"limit @{result['contrast_threshold']:.0%}: {result['result']}",
+           f"{result['pixel_size_um_from_fit']} um/px, {result['bar_sets_matched']} bar sets matched"]
+    for i, s in enumerate(txt):
+        cv2.putText(vis, s, (20, 40 + 40 * i * lw), cv2.FONT_HERSHEY_SIMPLEX, 0.9 * lw, (0, 255, 255), lw + 1,
+                    cv2.LINE_AA)
+    save_image(path, vis, width)
+
+
+def draw_check(cap: Pyramid, tpl: Template, pf: PartsFit, path, width=None):
+    """Registration check: the capture in green, the fitted model of every matched bar set in magenta (the
+    template bar set blurred and clipped as estimated), white where they agree."""
+    sigma, clip = getattr(pf, "psf", (0.0, 1.0))
+    H, W = cap.norm.shape
+    model = np.zeros((H, W), np.float32)
+    for v in pf.fits.values():
+        if v.how != "matched":
+            continue
+        c = apply(v.M, rect_corners(expand(v.bs.box, 0.5 * v.bs.w_t + 3 * sigma / scale_of(v.M))))
+        x0, y0 = np.maximum(np.floor(c.min(0)).astype(int), 0)
+        x1, y1 = np.minimum(np.ceil(c.max(0)).astype(int) + 1, [W, H])
+        if x1 <= x0 or y1 <= y0:
+            continue
+        T = np.array([[1, 0, -x0], [0, 1, -y0], [0, 0, 1.0]]) @ v.M
+        patch = tpl.render(T, (x1 - x0, y1 - y0))
+        if sigma > 0.3:
+            patch = cv2.GaussianBlur(patch, (0, 0), sigma)
+        if pf.pose.polarity < 0:
+            patch = 1 - patch
+        patch = np.minimum(patch, clip) / clip
+        model[y0:y1, x0:x1] = np.maximum(model[y0:y1, x0:x1], patch)
+    g = np.clip(cap.norm, 0, 1)
+    vis = np.dstack([model, g, model])
+    save_image(path, (vis * 255).astype(np.uint8), width)
+
+
+def draw_ctf(rows, result, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rr = [r for r in rows if r["in_image"]]
+    f = [r["lp_per_mm"] for r in rr]
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.semilogx(f, [r["contrast_H"] for r in rr], "o-", label="horizontal lines", ms=4)
+    ax.semilogx(f, [r["contrast_V"] for r in rr], "s-", label="vertical lines", ms=4)
+    ax.axhline(result["contrast_threshold"], color="k", ls="--", lw=0.8)
+    if result["limit_lp_per_mm"]:
+        ax.axvline(result["limit_lp_per_mm"], color="tab:orange", lw=1, label=f"limit {result['result']}")
+    ax.set_xlabel("spatial frequency (lp/mm)")
+    ax.set_ylabel("Michelson contrast")
+    ax.set_title(f"{result['image']} — template registration")
+    ax.grid(alpha=0.3, which="both")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("images", nargs="+")
+    ap.add_argument("--template", default=str(DEFAULT_TEMPLATE))
+    ap.add_argument("--contrast", type=float, default=0.2)
+    ap.add_argument("--pixel-size", type=float, default=None, help="µm per pixel at the sample (within x/÷2)")
+    ap.add_argument("--polarity", choices=["auto", "bright", "dark"], default="auto")
+    ap.add_argument("--black-level", type=float, default=0.0)
+    ap.add_argument("--skip-isolated", type=int, default=1,
+                    help="isolated failures to step over (the next element passes again); 0 = stop at the first")
+    ap.add_argument("--out", default=None, help="output folder (default: registration_results/ next to the image)")
+    ap.add_argument("--no-plots", action="store_true")
+    a = ap.parse_args()
+    t = time.time()
+    tpl = Template(Path(a.template))
+    print(f"template loaded in {time.time() - t:.1f}s")
+    for img in a.images:
+        print(f"\n=== {img}")
+        out = Path(a.out) if a.out else Path(img).resolve().parent / "registration_results"
+        read_usaf(img, tpl, a.contrast, a.pixel_size, a.polarity, a.black_level, out, not a.no_plots,
+                  skip_isolated=a.skip_isolated)
+
+
+if __name__ == "__main__":
+    main()

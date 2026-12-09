@@ -1,0 +1,211 @@
+# USAF reader by template registration
+
+Reads a microscope image of a 1951 USAF target by **fitting the ideal template to the capture** with OpenCV,
+then measuring every bar set where the fitted template says it is. It reports the finest element that still
+reaches a required contrast (default 20 %), like `../USAF_matched_filter_reader/usaf_reader.py`, but finds the
+elements in a different way.
+
+```bash
+pip install -r requirements.txt
+python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
+python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
+python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
+python run_benchmark.py                                            # all benchmark images, see below
+```
+
+| File | What it is |
+|---|---|
+| `USAF1951_G2-G7_0.5um_px.png` | The template: ideal slide, groups 2–7, 0.5 µm/px, bright bars (from `../USAF_matched_filter_reader/generate_usaf_target.py`) |
+| `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
+| `usaf_registration_reader.py` | The reader |
+| `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay and registration check) |
+
+Results go to `registration_results/` next to the image (or `--out`):
+
+- `<stem>_registration.json` / `.csv`: every element: contrast of the horizontal and vertical lines (Michelson,
+  plus a lock-in modulation), line width in px, whether each bar set was matched or only predicted, the match
+  score, and pass/fail. The JSON also has the limit, the pixel size the fit implies, rotation, mirroring, the
+  layout of each group pair, and the log.
+- `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
+  grey = outside the image or not located, thin = predicted, not matched).
+- `<stem>_registration_check.png`: the capture in green and the fitted model of every matched bar set in
+  magenta (the template bar set, blurred and clipped as estimated); where they agree it's white. The quickest
+  way to see whether the registration worked.
+- `<stem>_registration_ctf.png`: contrast against frequency for both line directions.
+
+## How it works
+
+The idea is "fit the template to the capture". One finding shaped the whole design: **a single global
+transform can't fit a real slide**. The size of each bar set is fixed by the standard, but where the elements
+sit is not. Real slides place the columns, the reference square and the nested group pairs differently from the
+template. On the example photo the best single affine fit (ECC) is about 20 % off in scale and up to a whole
+element off at the edges, which is far too much for measuring contrast. So the template is fitted coarse to
+fine, as a set of parts:
+
+1. **Pose search, whole template.** The dominant edge angle (mod 90°) comes from the image gradients. Then the
+   template is rendered at every scale (5 % steps, template 1/8 to 2× the image width), 4 rotations (that angle +
+   k·90°), mirrored or not, and correlated with a 256-px-wide copy of the capture (`cv2.matchTemplate`,
+   normalised cross-correlation). Both are band-passed (difference of Gaussians) first, so uneven illumination
+   and glare don't decide the result. Bright and dark bars are both tried. This is the speed-up from the Medium
+   article: register small copies first, then carry the transform up to full resolution. The whole search
+   takes about 3 s. When the fine, bar-like structure (energy in a fine band-pass, which smooth blobs of
+   light don't have) fills only a small part of the frame, the same search runs again on a box around it,
+   and the best poses of both searches go on to step 2. A small target in a corner of a large, busy frame is
+   found this way.
+   - **Feature matching doesn't work here.** SIFT + RANSAC (the PyImageSearch recipe) was tried first. On the
+     example it gives about 60 inliers out of 370 matches and a degenerate transform: every bar looks like every
+     other bar, and the real slide's digits are a different font from the template's.
+   - **The target is self-similar.** Every group pair is a ¼-scale copy of the pair around it, so scale s and 4s
+     correlate almost equally well (0.660 against 0.660 on the example). So every sibling s·4ⁿ of the best pose
+     (shifted with the template's own nesting map) goes through steps 2–3, and the one whose parts explain the
+     image best wins. Its score is the summed NCC of the matched bar sets, multiplied by:
+     - the share of the image's bright pixels that matched bar sets cover;
+     - 1 − the share of in-image bar sets the pose puts on dark background. A bar set blurred flat still puts
+       its light where it is, so no light at all means the pose is wrong;
+     - 1 − ½ × the light found where a pair finer than the template's finest (group 8/9) would sit. Light
+       there means the image has a finer pair, and the pose numbers the groups two too coarse. This is the
+       same reasoning as the matched-filter reader's "light at the next finer pair" check.
+     - 1 − ½ × the light found where a pair coarser than the template's coarsest (group 0/1, the 4× copy
+       around it) would sit. Light there means the image shows a coarser pair, and the pose numbers the
+       groups two too fine. On `USAF-Test-1.png` this is what tells the sharp G4/G5 in the centre from G2/G3:
+       the blurred bars around them are the real G2/G3.
+
+     `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
+     above 0.8 of the best.
+2. **Group-pair blocks.** Each pair's block (its 24 bar sets and its square, with the nested pair blanked out)
+   is searched with NCC around where the coarser fit puts it, over a range of scales. A block that matches
+   weakly or lies mostly outside the image doesn't steer the pairs inside it. Once the inner pairs are fitted,
+   the bar sets of such a pair that are in view are found from the inner pair's layout (wider search,
+   stricter acceptance).
+3. **Bar sets.** Each of the 72 bar sets (3 bars, 5 × 5 line widths) is searched with NCC within 3 line widths
+   of where the bar sets already found around it put it, coarse to fine. Its scale is the bar-set scale, which
+   (unlike the layout) is the same over the whole slide. It is measured on the largest bar sets, and it gives
+   the pixel size. The match is polished with ECC (`cv2.findTransformECC`, translation, at full resolution).
+   A bar set that doesn't match keeps its predicted position and is marked `predicted`. If there's no light
+   there either, it isn't where the layout says: it is marked `unlocated`, not measured, and the limit steps
+   over it. Before this rule, the reader measured the empty background next to such a bar set (G4E2 on the
+   example) and reported its "contrast".
+4. **Blur and saturation model, then a second fit.** A sharp template has no well-defined best position on a
+   blurred bar set. Near the limit a bar set is a soft blob with a faint ripple, and the match could settle
+   half a line width off, where the profile reads about 0 % instead of 22 %. So after the first fit, the blur
+   (Gaussian σ) and the saturation (the level where the camera clips) are fitted on the mid-sized matched bar
+   sets, and the bar sets are matched again against the template blurred and clipped the same way. On the
+   simulated images the fitted σ is within 10 % of the true blur (1.79 against 1.68 px, 3.72 against 3.76 px).
+   On the example it finds σ ≈ 7.7 px and clipping at 55 %, and the second fit matches 72 of 72 bar sets
+   instead of 51. σ is reported in µm (`blur_sigma_um`).
+5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
+   transform and sampled from the raw image (cubic interpolation). Michelson contrast =
+   (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centres and 2 gap centres, signed. It is the same definition as
+   the matched-filter reader, so the numbers can be compared directly.
+6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
+   both reach the threshold before the first one that doesn't. Elements outside the image or not located are
+   skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes.
+   That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). The finest element that
+   passes at all is reported too (`result_finest_pass`).
+
+### Why not non-rigid registration?
+
+The template and a real slide don't differ by a smooth deformation of the image; they differ **piecewise
+rigidly**. Every bar set is exact by the standard: its size, its 3 bars and its gaps are the same on every
+slide, and they share one rotation and one scale in the image. Only *where* each bar set sits varies, because
+manufacturers lay out the columns and the nested pairs their own way. So the model here is a set of rigid
+parts: each bar set may move, but never stretch, with its neighbours' positions as soft springs for
+predicting it.
+
+A dense non-rigid warp (B-spline / free-form deformation, optical flow, Demons) would be the wrong model:
+
+- **It would bend the ruler.** The warp would also stretch and squeeze bars to fit blur and blooming, but
+  contrast is read at the bar and gap centres the template defines. A warp that moves those to fit the blur
+  changes the measurement.
+- **It has no anchor where it matters.** Blurred-out elements have no texture, so there the warp is set only
+  by its regularisation, smeared from the neighbours. That is exactly where the limit is decided.
+- **The offsets aren't smooth.** Neighbouring elements can be offset differently (a column's spacing, the
+  nested pair's position), which a smooth field can't follow.
+
+What did limit the first version was the **appearance** model: sharp bars matched against blurred ones. The
+blur/saturation model (step 4) fixed that, and brought it level with the matched-filter reader on the simulated
+images.
+
+The `datasets_ir` link (OpenCV's loader for an image-registration dataset) has no method to reuse, so it isn't
+used.
+
+## Results
+
+Full tables: [`benchmark_results/summary.md`](benchmark_results/summary.md) (from `python run_benchmark.py`;
+the other readers' answers are copied from the matched-filter benchmark). About 10 s per image on a laptop.
+
+**The example photo** (`../USAF_matched_filter_reader/test_image_g3e6_(1).png`, labelled G3E6). Outputs are in
+[`example_results/`](example_results/).
+
+- The pose search finds the rotation (208.3°, slide seen from the back) and two nesting levels that tie (NCC
+  0.660 both). The part fit settles it: the 4× sibling matches fewer bar sets and leaves light where a finer
+  pair would be.
+- The blur and saturation model gives σ ≈ 18.7 µm and clipping at 55 % of the bar level. Matched against that
+  model, **all 72 bar sets are matched** (51 with the sharp template). G4E2, which used to be placed off its
+  bars by extrapolation, now sits on them.
+- Pixel size from the bar-set scale: **2.42 µm/px** (matched-filter reader 2.34, nominal 2.4). The layout scale
+  is about 15 % smaller than the bar-set scale, which is why one global transform can't work.
+- **Limit at 20 %: G3E6**, the same as the label, the matched-filter reader and SIFT. G3E6 reads 40 %/40 %
+  (H/V). Every G4 element reads 0–11 %: they're blurred into a saturated blob (9 % of the pixels are at full
+  scale).
+
+**Simulated images** (15, exact truth, groups 2–7, 2.4 µm/px, mirrored and tilted):
+
+| Reader | Exact | Within 1 element | Mean abs. error (elements) |
+|---|---|---|---|
+| Registration, no hint | 13/15 | 15/15 | 0.13 |
+| Registration, pixel size given | 12/15 | 15/15 | 0.20 |
+| Matched filter, no hint | 13/15 | 15/15 | 0.13 |
+| SIFT pipeline | 0/15 | 0/15 | 22.0 (12 no answer) |
+
+- Per bar set, the contrast is within **0.35 %** of the analytic truth on average (95 % within 1.4 %, worst
+  3.2 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
+  limit locked half a line width off and read about 0 %. The blur model removed those.
+- The fitted blur is within about 10 % of the simulated one, and the pixel size is 2.37–2.43 µm/px (true 2.4).
+- The misses are one element coarse, at elements whose true contrast is just above 20 %.
+
+**Team-labelled photos** (6; the label is a judgement of "resolved", not a measured 20 %): 1/6 exact, mean
+error −2.5 elements. That's close to the matched-filter reader, whose answers it matches on 5 of 6. Both read
+coarser than the team's labels, which look like a lower contrast threshold.
+
+**Unlabelled photos** (11):
+- It agrees with the matched-filter reader on USAF-Test-1 (G5E5), USAF-Test-2 (G6E3), USAF-Test-3 (G6E1),
+  STIMscope (G5E5) and Image0001 (G5E5, 1.99 against 1.96 µm/px), and is one element coarser on SingleWell.
+  The isolated-failure rule and the blur model closed the earlier gaps.
+- `SingleWell.PNG` (a small target seen through a well): **G6E4 at 3.87 µm/px**, against the matched
+  filter's G6E5 at 3.83. G6E5 reads 19.8 %/19.0 % here and 21.8 %/20.3 % there, so the two readers differ by
+  about 2 points on a 1.3 px line. The coarse pair G2/G3 is hidden by the well wall and is marked not located.
+  Two fixes made this work:
+  - The export has a white strip along the right edge and the bottom 3 rows. Its straight edges had
+    decided the rotation estimate (−13° instead of −31°). Uniform strips at the frame edge are now
+    replaced by the nearest real row or column before anything else.
+  - The dark-background test now counts only predicted bar sets that lie among the matched ones. A bar set
+    beyond all of them can be hidden by a field stop or a well wall, which says nothing about the pose.
+- `USAF-Test-1.png`: **G5E5 at 2.57 µm/px**, the same as the matched filter (2.55). It used to read G3E5,
+  numbering the sharp centre pair G2/G3 instead of G4/G5. The two numberings tied (0.98) until the light test
+  outside the coarsest pair was added.
+- `23110507…bmp` (a 4K frame, the target in the top-right corner above two huge saturated blobs): **G6E2 at
+  1.32 µm/px**, all 48 bar sets of G4–G7 matched. It used to give no answer. At 256 px wide the target was a few
+  pixels of mush and the blobs decided the correlation. Now the pose search also runs on a box around the
+  image's fine, bar-like structure (see step 1). No other reader has an answer for this photo, so it is
+  checked only by eye on the overlay.
+
+## Limitations
+
+- **The template is groups 2–7 only.** A slide that goes to group 9, or an image showing groups 0–1, has
+  structure the template doesn't have. The fit then either ignores it or, worse, numbers the pairs two groups off.
+  The self-similarity check can't see past the template. Pass `--pixel-size` when the magnification is known.
+- **Self-similarity.** When the image shows no context around its coarsest pair and the finer pairs give no
+  clear light test, two nesting levels can explain the image equally well. A note says so. `--pixel-size`
+  (within ×/÷2) settles it.
+- **Small target in a large busy frame.** The second pose search on the box around the fine structure
+  handles this when the target has the finest detail in the frame. A busier frame (text, a sharp grid) can
+  still pull the box elsewhere; cropping to the target then helps. When only
+  part of the slide shows through a well or field stop, the nesting level is less certain (a note gives the
+  runner-up's score); `--pixel-size` settles it.
+- **Mirroring is decided by the layout only.** A single bar set is symmetric under mirroring, so whether the
+  slide is seen from the back comes from where the elements sit relative to each other. When the layout fit is
+  poor this can flip, which swaps which column is which group.
+- **Saturation.** Clipped bars bias the contrast; a note says when pixels are at full scale.
+- No background (dark-frame) correction or CTF curve fit yet. Both exist in the matched-filter reader and would
+  work here unchanged on the per-element table.
