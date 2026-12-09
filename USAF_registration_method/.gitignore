@@ -3,3 +3,5 @@ validation/field_*.png
 !validation/*_field_map.png
 .DS_Store
 __pycache__/
+# scan-line values behind the benchmark's scan-line plots (large; regenerate with run_benchmark.py)
+benchmark_results/**/*_scanlines.csv

@@ -75,7 +75,7 @@ def run():
             try:
                 # images for the no-hint runs only, as ~1200-px JPEGs (gallery.md shows them)
                 r = read_usaf(p, tpl, 0.2, px, out_dir=sub, plots=px is None, verbose=False,
-                              plot_width=1200, plot_ext=".jpg")
+                              plot_width=1200, plot_ext=".jpg", scanline_csv=px is None)
                 rec = {"kind": kind, "image": p.name, "method": tag, "result": ge(r["result"]),
                        "pixel_size_um_from_fit": r["pixel_size_um_from_fit"], "seconds": r["seconds"],
                        "bar_sets_matched": r["bar_sets_matched"], "notes": r["notes"],
@@ -165,7 +165,12 @@ def gallery(recs, other):
          "grey = outside the image or not located; thin outline = predicted from the neighbours, not matched). "
          "Right: registration check, the image in green and the fitted model (template bar sets blurred and "
          "clipped as estimated) in magenta; white where they agree. Click an image for full size. "
-         "Contrast curves: `<image>/<image>_registration_ctf.png`.", ""]
+         "The overlays also show every scan line (yellow; cyan dots = the pixels read at the bar centres, magenta = "
+         "at the gap centres). Below each pair, click *Scan lines* for a pixel-level close-up of the scan lines "
+         "around the limit, and one raw scan line through the centre of every measured bar set "
+         "(red, nearest pixels, no averaging) against the reader's profile averaged along the bars (blue); shaded = "
+         "ideal bar positions. Contrast curves: `<image>/<image>_registration_ctf.png`; scan-line values: "
+         "`<image>/<image>_registration_scanlines.csv`.", ""]
     for kind, title in (("synthetic", "Simulated images"), ("labelled", "Team-labelled photos"),
                         ("unlabelled", "Unlabelled photos")):
         G += [f"## {title}", ""]
@@ -184,6 +189,11 @@ def gallery(recs, other):
                 o = f"{d}/{st}_registration_overlay.jpg"
                 c = f"{d}/{st}_registration_check.jpg"
                 G.append(f'\n<a href="{o}"><img src="{o}" width="49%"></a> <a href="{c}"><img src="{c}" width="49%"></a>\n')
+                sl = f"{d}/{st}_registration_scanlines.jpg"
+                z = f"{d}/{st}_registration_scan_zoom.jpg"
+                G.append(f'<details><summary>Scan lines: where they cross the bars (close-up around the limit) and '
+                         f'what they read</summary>\n\n<a href="{z}"><img src="{z}" width="49%"></a> '
+                         f'<a href="{sl}"><img src="{sl}" width="49%"></a>\n</details>\n')
             G.append("")
     (OUT / "gallery.md").write_text("\n".join(G))
 
