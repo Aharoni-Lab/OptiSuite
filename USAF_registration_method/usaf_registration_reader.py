@@ -858,7 +858,8 @@ def inside(M, box, shape, margin=1.0):
 # --------------------------------------------------------------------------------------------------
 
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
-              out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1):
+              out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
+              return_fit=False):
     """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries."""
     t_start = time.time()
     image_path = Path(image_path)
@@ -1076,6 +1077,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
               f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px; {result['seconds']} s")
         for n in notes:
             print("note:", n)
+    if return_fit:
+        # for usaf_field_map.py: the fitted parts and the (black-level-corrected) image they were fitted to
+        return result, pf, raw
     return result
 
 
