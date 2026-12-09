@@ -71,4 +71,4 @@ Per-bar-set contrast error vs the analytic truth (no hint): mean 0.35 %, 95th pe
 | af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955.png | G3E6 | — | — | — | 2.449 | 9.07 % of pixels are at full scale: clipped bars bias the contrast |
 | res_slide_with i44_432.bmp | G7E5 | — | — | — | 1.8529 | 10.80 % of pixels are at full scale: clipped bars bias the contrast |
 
-Run time per image: median 10.4 s, max 14.6 s.
+Run time per image: median 10.1 s, max 14.2 s.

@@ -20,7 +20,7 @@ python run_benchmark.py                                            # all benchma
 | `usaf_registration_reader.py` | The reader |
 | `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
 | `validate_field_map.py` | Checks the field map on simulated images with a known blur tilt, astigmatism and barrel distortion |
-| `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay and registration check) |
+| `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay, registration check and scan lines) |
 
 Results go to `registration_results/` next to the image (or `--out`):
 
@@ -30,10 +30,21 @@ Results go to `registration_results/` next to the image (or `--out`):
   layout of each group pair, and the log.
 - `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
   grey = outside the image or not located, thin = predicted, not matched).
+  It also shows every scan line (yellow) with the pixel read at each bar centre (cyan dot) and gap centre
+  (magenta dot): the samples behind the scan-line contrast.
+- `<stem>_registration_scan_zoom.png`: a close-up of the limit element, the one before it and the two after it,
+  every image pixel drawn as a block, with the outlines and scan lines on top. Use it to check that each scan line
+  crosses the bars square and through their middle, and which pixels it read.
 - `<stem>_registration_check.png`: the capture in green and the fitted model of every matched bar set in
   magenta (the template bar set, blurred and clipped as estimated); where they agree it's white. The quickest
   way to see whether the registration worked.
 - `<stem>_registration_ctf.png`: contrast against frequency for both line directions.
+- `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
+  every measured bar set, **one scan line through its centre**, across the bars, reading the nearest raw pixel
+  (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
+  the central 60 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
+  and JSON as `scanline_contrast_H/V`. A single scan line is noisier than the reader's profile, and near the
+  limit it can differ by a few percent either way, so the reader's value stays the one used for the limit.
 
 ## How it works
 
@@ -95,6 +106,17 @@ fine, as a set of parts:
    simulated images the fitted σ is within 10 % of the true blur (1.79 against 1.68 px, 3.72 against 3.76 px).
    On the example it finds σ ≈ 7.7 px and clipping at 55 %, and the second fit matches 72 of 72 bar sets
    instead of 51. σ is reported in µm (`blur_sigma_um`).
+
+   **Along the bars**, the last step places each matched set by its own bar ends (`along_polish`). Across the
+   bars, the three bars fix the position well. Along them, the only cue is the two bar ends, and the area-based
+   fits get pulled off by anything the model lacks. On the STIMscope photo, the brightness falls steadily
+   along the vertical bars, so the model slid toward the bright top and the boxes sat 2–3 px too high. Each end
+   is now found as the point halfway between the dark level outside and the bright level just inside, which
+   a brightness slope doesn't move, and the set is centred between the two ends. The search stops short of the
+   digit beside each horizontal set. If an end isn't clear, or the two ends don't give the bar length within
+   15 %, the set is left where it was. This runs once, after the pose is chosen, so it changes no answer. On the
+   benchmark, contrasts moved by at most 0.85 % and no limit changed. The simulated images, where the fit was
+   already right, stay within about 0.1 px.
 5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
    transform and sampled from the raw image (cubic interpolation). Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centres and 2 gap centres, signed. It is the same definition as
@@ -135,6 +157,13 @@ used.
 
 Full tables: [`benchmark_results/summary.md`](benchmark_results/summary.md) (from `python run_benchmark.py`;
 the other readers' answers are copied from the matched-filter benchmark). About 10 s per image on a laptop.
+
+**Scan line vs. the reader's profile.** Every image in the gallery has its scan-line plot (`<image>_registration_scanlines.jpg`;
+the values are written too, but kept out of git). Over all measured bar sets, the single centre scan line and the reader
+agree to within 0.8 % contrast (median; synthetic and photos alike). Near the limit (reader contrast 10–40 %), the scan
+line reads about 2–2.5 % lower (median), and individual sets differ by up to 9 % (synthetic) or 13 % (photos) (95th
+percentile). On the synthetic images the reader is within 0.35 % of the truth, so that gap is the scan line's: reading
+the nearest pixel misses bar and gap centres by up to half a pixel, and noise is not averaged out.
 
 **The example photo** (`../USAF_matched_filter_reader/test_image_g3e6_(1).png`, labelled G3E6). Outputs are in
 [`example_results/`](example_results/).

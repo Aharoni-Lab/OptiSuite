@@ -1,6 +1,6 @@
 # Registration reader: image results
 
-Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = the reported limit, grey = outside the image or not located; thin outline = predicted from the neighbours, not matched). Right: registration check, the image in green and the fitted model (template bar sets blurred and clipped as estimated) in magenta; white where they agree. Click an image for full size. Contrast curves: `<image>/<image>_registration_ctf.png`.
+Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = the reported limit, grey = outside the image or not located; thin outline = predicted from the neighbours, not matched). Right: registration check, the image in green and the fitted model (template bar sets blurred and clipped as estimated) in magenta; white where they agree. Click an image for full size. The overlays also show every scan line (yellow; cyan dots = the pixels read at the bar centres, magenta = at the gap centres). Below each pair, click *Scan lines* for a pixel-level close-up of the scan lines around the limit, and one raw scan line through the centre of every measured bar set (red, nearest pixels, no averaging) against the reader's profile averaged along the bars (blue); shaded = ideal bar positions. Contrast curves: `<image>/<image>_registration_ctf.png`; scan-line values: `<image>/<image>_registration_scanlines.csv`.
 
 ## Simulated images
 
@@ -10,12 +10,22 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4143 µm/px · b
 
 <a href="synA_s2.0/synA_s2.0_registration_overlay.jpg"><img src="synA_s2.0/synA_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s2.0/synA_s2.0_registration_check.jpg"><img src="synA_s2.0/synA_s2.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s2.0/synA_s2.0_registration_scan_zoom.jpg"><img src="synA_s2.0/synA_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s2.0/synA_s2.0_registration_scanlines.jpg"><img src="synA_s2.0/synA_s2.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synA_s3.0.png
 
 Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.4143 µm/px · blur σ 3.597 µm
 
 <a href="synA_s3.0/synA_s3.0_registration_overlay.jpg"><img src="synA_s3.0/synA_s3.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s3.0/synA_s3.0_registration_check.jpg"><img src="synA_s3.0/synA_s3.0_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s3.0/synA_s3.0_registration_scan_zoom.jpg"><img src="synA_s3.0/synA_s3.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s3.0/synA_s3.0_registration_scanlines.jpg"><img src="synA_s3.0/synA_s3.0_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synA_s4.0.png
@@ -24,12 +34,22 @@ Registration **G6E2** · truth G6E2 · matched filter G6E2 · 2.4197 µm/px · b
 
 <a href="synA_s4.0/synA_s4.0_registration_overlay.jpg"><img src="synA_s4.0/synA_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s4.0/synA_s4.0_registration_check.jpg"><img src="synA_s4.0/synA_s4.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s4.0/synA_s4.0_registration_scan_zoom.jpg"><img src="synA_s4.0/synA_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s4.0/synA_s4.0_registration_scanlines.jpg"><img src="synA_s4.0/synA_s4.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synA_s5.5.png
 
 Registration **G5E5** · truth G5E5 · matched filter G5E5 · 2.4197 µm/px · blur σ 6.243 µm
 
 <a href="synA_s5.5/synA_s5.5_registration_overlay.jpg"><img src="synA_s5.5/synA_s5.5_registration_overlay.jpg" width="49%"></a> <a href="synA_s5.5/synA_s5.5_registration_check.jpg"><img src="synA_s5.5/synA_s5.5_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s5.5/synA_s5.5_registration_scan_zoom.jpg"><img src="synA_s5.5/synA_s5.5_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s5.5/synA_s5.5_registration_scanlines.jpg"><img src="synA_s5.5/synA_s5.5_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synA_s7.0.png
@@ -38,12 +58,22 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.414 µm/px · bl
 
 <a href="synA_s7.0/synA_s7.0_registration_overlay.jpg"><img src="synA_s7.0/synA_s7.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s7.0/synA_s7.0_registration_check.jpg"><img src="synA_s7.0/synA_s7.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s7.0/synA_s7.0_registration_scan_zoom.jpg"><img src="synA_s7.0/synA_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s7.0/synA_s7.0_registration_scanlines.jpg"><img src="synA_s7.0/synA_s7.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synA_s9.0.png
 
 Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · blur σ 8.981 µm
 
 <a href="synA_s9.0/synA_s9.0_registration_overlay.jpg"><img src="synA_s9.0/synA_s9.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s9.0/synA_s9.0_registration_check.jpg"><img src="synA_s9.0/synA_s9.0_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synA_s9.0/synA_s9.0_registration_scan_zoom.jpg"><img src="synA_s9.0/synA_s9.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s9.0/synA_s9.0_registration_scanlines.jpg"><img src="synA_s9.0/synA_s9.0_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synB_s2.0.png
@@ -52,12 +82,22 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.3842 µm/px · b
 
 <a href="synB_s2.0/synB_s2.0_registration_overlay.jpg"><img src="synB_s2.0/synB_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s2.0/synB_s2.0_registration_check.jpg"><img src="synB_s2.0/synB_s2.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s2.0/synB_s2.0_registration_scan_zoom.jpg"><img src="synB_s2.0/synB_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s2.0/synB_s2.0_registration_scanlines.jpg"><img src="synB_s2.0/synB_s2.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synB_s3.0.png
 
 Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.3842 µm/px · blur σ 3.552 µm
 
 <a href="synB_s3.0/synB_s3.0_registration_overlay.jpg"><img src="synB_s3.0/synB_s3.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s3.0/synB_s3.0_registration_check.jpg"><img src="synB_s3.0/synB_s3.0_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s3.0/synB_s3.0_registration_scan_zoom.jpg"><img src="synB_s3.0/synB_s3.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s3.0/synB_s3.0_registration_scanlines.jpg"><img src="synB_s3.0/synB_s3.0_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synB_s4.0.png
@@ -66,12 +106,22 @@ Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3735 µm/px · b
 
 <a href="synB_s4.0/synB_s4.0_registration_overlay.jpg"><img src="synB_s4.0/synB_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s4.0/synB_s4.0_registration_check.jpg"><img src="synB_s4.0/synB_s4.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s4.0/synB_s4.0_registration_scan_zoom.jpg"><img src="synB_s4.0/synB_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s4.0/synB_s4.0_registration_scanlines.jpg"><img src="synB_s4.0/synB_s4.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synB_s5.5.png
 
 Registration **G5E5** · truth G5E5 · matched filter G5E5 · 2.3842 µm/px · blur σ 6.151 µm
 
 <a href="synB_s5.5/synB_s5.5_registration_overlay.jpg"><img src="synB_s5.5/synB_s5.5_registration_overlay.jpg" width="49%"></a> <a href="synB_s5.5/synB_s5.5_registration_check.jpg"><img src="synB_s5.5/synB_s5.5_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s5.5/synB_s5.5_registration_scan_zoom.jpg"><img src="synB_s5.5/synB_s5.5_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s5.5/synB_s5.5_registration_scanlines.jpg"><img src="synB_s5.5/synB_s5.5_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synB_s7.0.png
@@ -80,12 +130,22 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3842 µm/px · b
 
 <a href="synB_s7.0/synB_s7.0_registration_overlay.jpg"><img src="synB_s7.0/synB_s7.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s7.0/synB_s7.0_registration_check.jpg"><img src="synB_s7.0/synB_s7.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s7.0/synB_s7.0_registration_scan_zoom.jpg"><img src="synB_s7.0/synB_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s7.0/synB_s7.0_registration_scanlines.jpg"><img src="synB_s7.0/synB_s7.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synB_s9.0.png
 
 Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · blur σ 8.981 µm
 
 <a href="synB_s9.0/synB_s9.0_registration_overlay.jpg"><img src="synB_s9.0/synB_s9.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s9.0/synB_s9.0_registration_check.jpg"><img src="synB_s9.0/synB_s9.0_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synB_s9.0/synB_s9.0_registration_scan_zoom.jpg"><img src="synB_s9.0/synB_s9.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s9.0/synB_s9.0_registration_scanlines.jpg"><img src="synB_s9.0/synB_s9.0_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### synC_s2.0.png
@@ -94,6 +154,11 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4232 µm/px · b
 
 <a href="synC_s2.0/synC_s2.0_registration_overlay.jpg"><img src="synC_s2.0/synC_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s2.0/synC_s2.0_registration_check.jpg"><img src="synC_s2.0/synC_s2.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synC_s2.0/synC_s2.0_registration_scan_zoom.jpg"><img src="synC_s2.0/synC_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s2.0/synC_s2.0_registration_scanlines.jpg"><img src="synC_s2.0/synC_s2.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synC_s4.0.png
 
@@ -101,12 +166,22 @@ Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3842 µm/px · b
 
 <a href="synC_s4.0/synC_s4.0_registration_overlay.jpg"><img src="synC_s4.0/synC_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s4.0/synC_s4.0_registration_check.jpg"><img src="synC_s4.0/synC_s4.0_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synC_s4.0/synC_s4.0_registration_scan_zoom.jpg"><img src="synC_s4.0/synC_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s4.0/synC_s4.0_registration_scanlines.jpg"><img src="synC_s4.0/synC_s4.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### synC_s7.0.png
 
 Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3836 µm/px · blur σ 7.389 µm
 
 <a href="synC_s7.0/synC_s7.0_registration_overlay.jpg"><img src="synC_s7.0/synC_s7.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s7.0/synC_s7.0_registration_check.jpg"><img src="synC_s7.0/synC_s7.0_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="synC_s7.0/synC_s7.0_registration_scan_zoom.jpg"><img src="synC_s7.0/synC_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s7.0/synC_s7.0_registration_scanlines.jpg"><img src="synC_s7.0/synC_s7.0_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ## Team-labelled photos
@@ -119,6 +194,11 @@ Registration **G3E5** · truth G3E6 · matched filter no answer · 2.4037 µm/px
 
 <a href="test_image_g3e6/test_image_g3e6_registration_overlay.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g3e6/test_image_g3e6_registration_check.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g3e6/test_image_g3e6_registration_scan_zoom.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g3e6/test_image_g3e6_registration_scanlines.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### test_image_g3e6_(1).png
 
@@ -127,6 +207,11 @@ Registration **G3E6** · truth G3E6 · matched filter G3E6 · 2.4236 µm/px · b
 9.07 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_overlay.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_overlay.jpg" width="49%"></a> <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_check.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scan_zoom.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scanlines.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### test_image_g4e4.png
@@ -137,6 +222,11 @@ Registration **G4E1** · truth G4E4 · matched filter G4E1 · 2.4965 µm/px · b
 
 <a href="test_image_g4e4/test_image_g4e4_registration_overlay.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g4e4/test_image_g4e4_registration_check.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g4e4/test_image_g4e4_registration_scan_zoom.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g4e4/test_image_g4e4_registration_scanlines.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### test_image_g5e4.png
 
@@ -145,6 +235,11 @@ Registration **G4E6** · truth G5E4 · matched filter G5E1 · 2.4842 µm/px · b
 8.64 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g5e4/test_image_g5e4_registration_overlay.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_check.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g5e4/test_image_g5e4_registration_scan_zoom.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_scanlines.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### test_image_g6e1.png
@@ -155,6 +250,11 @@ Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · b
 
 <a href="test_image_g6e1/test_image_g6e1_registration_overlay.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_check.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g6e1/test_image_g6e1_registration_scan_zoom.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_scanlines.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### test_image_g6e6.png
 
@@ -163,6 +263,11 @@ Registration **G6E3** · truth G6E6 · matched filter G6E3 · 2.479 µm/px · bl
 isolated failure stepped over (the next element passes): G6E2; 8.60 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g6e6/test_image_g6e6_registration_overlay.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_check.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="test_image_g6e6/test_image_g6e6_registration_scan_zoom.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_scanlines.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ## Unlabelled photos
@@ -175,6 +280,11 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 
 <a href="23110507_20250811101748/23110507_20250811101748_registration_overlay.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_overlay.jpg" width="49%"></a> <a href="23110507_20250811101748/23110507_20250811101748_registration_check.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="23110507_20250811101748/23110507_20250811101748_registration_scan_zoom.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_scan_zoom.jpg" width="49%"></a> <a href="23110507_20250811101748/23110507_20250811101748_registration_scanlines.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### 24020043_20261112182551.bmp
 
@@ -183,6 +293,11 @@ Registration **G2E5** · matched filter — · 1.7391 µm/px · blur σ 11.165 �
 not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_check.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="24020043_20261112182551/24020043_20261112182551_registration_scan_zoom.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_scan_zoom.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_scanlines.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### IMX33_teledyne_202511.bmp
@@ -193,6 +308,11 @@ Registration **G7E4** · matched filter — · 1.876 µm/px · blur σ 2.795 µm
 
 <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scan_zoom.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scan_zoom.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scanlines.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### STIMscopeLFOVImage.bmp
 
@@ -201,6 +321,11 @@ Registration **G5E5** · matched filter G5E5 · 1.0885 µm/px · blur σ 6.988 �
 isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_overlay.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_overlay.jpg" width="49%"></a> <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_check.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scan_zoom.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scan_zoom.jpg" width="49%"></a> <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scanlines.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### SingleWell.PNG
@@ -211,6 +336,11 @@ not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2
 
 <a href="SingleWell/SingleWell_registration_overlay.jpg"><img src="SingleWell/SingleWell_registration_overlay.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_check.jpg"><img src="SingleWell/SingleWell_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="SingleWell/SingleWell_registration_scan_zoom.jpg"><img src="SingleWell/SingleWell_registration_scan_zoom.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_scanlines.jpg"><img src="SingleWell/SingleWell_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### USAF-Test-1.png
 
@@ -219,6 +349,11 @@ Registration **G5E5** · matched filter G5E5 · 2.5694 µm/px · blur σ 6.629 �
 isolated failure stepped over (the next element passes): G5E1
 
 <a href="USAF-Test-1/USAF-Test-1_registration_overlay.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-1/USAF-Test-1_registration_check.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="USAF-Test-1/USAF-Test-1_registration_scan_zoom.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-1/USAF-Test-1_registration_scanlines.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### USAF-Test-2.png
@@ -229,6 +364,11 @@ isolated failure stepped over (the next element passes): G6E2; 9.26 % of pixels 
 
 <a href="USAF-Test-2/USAF-Test-2_registration_overlay.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_check.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="USAF-Test-2/USAF-Test-2_registration_scan_zoom.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_scanlines.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### USAF-Test-3.bmp
 
@@ -237,6 +377,11 @@ Registration **G6E1** · matched filter G6E1 · 1.1734 µm/px · blur σ 6.277 �
 isolated failure stepped over (the next element passes): G5E6; 9.23 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="USAF-Test-3/USAF-Test-3_registration_overlay.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_check.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="USAF-Test-3/USAF-Test-3_registration_scan_zoom.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_scanlines.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### res_slide_with i44_432.bmp
@@ -247,12 +392,22 @@ Registration **G7E5** · matched filter — · 1.8529 µm/px · blur σ 3.317 µ
 
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg" width="49%"></a>
 
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="res_slide_with i44_432/res_slide_with i44_432_registration_scan_zoom.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_scan_zoom.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_scanlines.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_scanlines.jpg" width="49%"></a>
+</details>
+
 
 ### Image0001 (1).bmp
 
 Registration **G5E5** · matched filter — · 1.9885 µm/px · blur σ 6.164 µm · saturation clip 0.7
 
 <a href="Image0001 (1)/Image0001 (1)_registration_overlay.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_overlay.jpg" width="49%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_check.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="Image0001 (1)/Image0001 (1)_registration_scan_zoom.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_scan_zoom.jpg" width="49%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_scanlines.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_scanlines.jpg" width="49%"></a>
+</details>
 
 
 ### af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955.png
@@ -262,4 +417,9 @@ Registration **G3E6** · matched filter — · 2.449 µm/px · blur σ 18.857 µ
 9.07 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_overlay.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_overlay.jpg" width="49%"></a> <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_check.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_check.jpg" width="49%"></a>
+
+<details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
+
+<a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scan_zoom.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scan_zoom.jpg" width="49%"></a> <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scanlines.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scanlines.jpg" width="49%"></a>
+</details>
 

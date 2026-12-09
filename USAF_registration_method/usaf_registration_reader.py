@@ -51,6 +51,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from scipy.ndimage import map_coordinates
+from scipy.special import erf
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"
@@ -472,6 +473,73 @@ def ecc_polish(cap: Pyramid, tpl: Template, M: np.ndarray, box, w_t, f, polarity
     return Mn, float(cc)
 
 
+def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.0):
+    """Place a bar set along its bars from where its bars end. Across the bars the three bars fix the
+    position well; along them the only cue is the two bar ends, and the area-based fits (NCC, ECC) are pulled
+    off by anything that isn't in the model: uneven illumination along the bars (the model slides toward the
+    bright end) and neighbours (digits, other sets) that sit slightly differently on the slide than in the
+    template. Here each end is found as the steepest edge of the profile along the bars (through the middle
+    half of each bar), which a brightness slope doesn't move, and the set is centred between the two.
+    Returns the shifted M, or M if the two edges aren't clear or don't fit the bar length."""
+    img = cap.norm
+    w = bs.w_t
+    s = scale_of(M)
+    L = 5 * w * s                                      # bar length, capture px
+    if L < 8 or w * s < 2.0:
+        return M
+    step = 0.25                                        # capture px
+    e = 0.8 * w * s                                    # search this far past each predicted end (a digit sits ~1 w on)
+    t = np.arange(-e, L + e + 1e-9, step)              # capture px along the bars from the predicted start
+    us = np.concatenate([np.linspace(c + 0.25, c + 0.75, 5) * w for c in (0, 2, 4)])
+    U, V = np.meshgrid(us, t / s)
+    x0, y0 = bs.box[0], bs.box[1]
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    H, W = img.shape
+    if (c < 0).any() or (c[:, 0] > W - 1).any() or (c[:, 1] > H - 1).any():
+        return M
+    prof = map_coordinates(img, [c[:, 1], c[:, 0]], order=1).reshape(U.shape).mean(1) * (1 if polarity > 0 else -1)
+    k = max(1, int(round(0.5 / step)))
+    prof = np.convolve(prof, np.ones(2 * k + 1) / (2 * k + 1), mode="same")   # ~1 px box smoothing
+    rng = float(np.ptp(prof[k:-k]))
+    if rng <= 0:
+        return M
+
+    def edge(t_end, inward):
+        """Half-level crossing at one end: halfway between the dark level outside and the bright level just
+        inside (each end on its own, so a brightness slope along the bars doesn't move it)."""
+        out = (t >= t_end - e) & (t <= t_end - 0.5 * e) if inward > 0 else (t >= t_end + 0.5 * e) & (t <= t_end + e)
+        ins = (t >= t_end + 0.3 * e) & (t <= t_end + e) if inward > 0 else (t >= t_end - e) & (t <= t_end - 0.3 * e)
+        if out.sum() < 2 or ins.sum() < 2:
+            return None
+        lo, hi = float(np.median(prof[out])), float(np.max(prof[ins]))
+        if hi - lo < 0.25 * rng:
+            return None
+        half = 0.5 * (lo + hi)
+        sel = np.nonzero((t >= t_end - e) & (t <= t_end + e))[0]
+        above = prof[sel] >= half
+        cross = np.nonzero(above[1:] != above[:-1])[0]
+        if len(cross) == 0:
+            return None
+        cand = []
+        for q in cross:
+            a, b = sel[q], sel[q] + 1
+            tc = t[a] + (half - prof[a]) / (prof[b] - prof[a]) * step
+            if (prof[b] > prof[a]) == (inward > 0):        # rising into the bar
+                cand.append(tc)
+        return min(cand, key=lambda x: abs(x - t_end)) if cand else None
+
+    t1 = edge(0.0, +1)                                 # start of the bars
+    t2 = edge(L, -1)                                   # end of the bars
+    if t1 is None or t2 is None or abs((t2 - t1) - L) > 0.15 * L:
+        return M
+    d = 0.5 * (t1 + t2) - 0.5 * L                      # capture px along the bars
+    e_vec = np.array([0.0, 1.0]) if bs.tag == "V" else np.array([1.0, 0.0])
+    T = np.eye(3)
+    T[:2, 2] = (d / s) * e_vec                         # M(x + dt e) = M(x) + d along the bars
+    return M @ T
+
+
 @dataclass
 class SetFit:
     bs: BarSet
@@ -831,6 +899,23 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
     return u / w, vals.mean(0)
 
 
+def scan_line(img: np.ndarray, M: np.ndarray, bs: BarSet, pad=1.5):
+    """Independent check: ONE scan line through the centre of the bar set, across the bars, reading the
+    nearest raw pixel (no interpolation, no averaging), one sample per capture pixel. u in line widths
+    (bars at 0..1, 2..3, 4..5), from -pad to 5 + pad; also the pixel (x, y) read for each sample."""
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    step = 1.0 / scale_of(M)                       # one capture pixel, in template px
+    u = np.arange(-pad * w, (5 + pad) * w + 1e-9, step)
+    v = np.full_like(u, 2.5 * w)
+    pts = np.stack([x0 + v, y0 + u], -1) if bs.tag == "H" else np.stack([x0 + u, y0 + v], -1)
+    c = np.rint(apply(M, pts)).astype(int)
+    H, W = img.shape
+    c[:, 0] = np.clip(c[:, 0], 0, W - 1)
+    c[:, 1] = np.clip(c[:, 1], 0, H - 1)
+    return u / w, img[c[:, 1], c[:, 0]].astype(float), c
+
+
 def michelson(u_w, prof, polarity):
     bars = np.interp([0.5, 2.5, 4.5], u_w, prof).mean()
     gaps = np.interp([1.5, 3.5], u_w, prof).mean()
@@ -859,8 +944,9 @@ def inside(M, box, shape, margin=1.0):
 
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
-              return_fit=False):
-    """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries."""
+              return_fit=False, scanline_csv=True):
+    """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
+    scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot)."""
     t_start = time.time()
     image_path = Path(image_path)
     raw = load_capture(image_path) - float(black_level)
@@ -956,6 +1042,11 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if n2 >= n1 - 2:
             pf = pf2
     pf.psf = (sigma, clip)
+    # along the bars, place each matched set by its own bar ends (see along_polish); after the pose is chosen,
+    # so it changes only where the boxes sit along their bars, not which pose or bar sets are found
+    for v in pf.fits.values():
+        if v.how == "matched":
+            v.M = along_polish(cap, v.M, v.bs, pf.pose.polarity, sigma)
     say(f"part fits in {time.time() - t:.1f}s; best: rotation {math.degrees(pf.pose.th) % 360:.1f}°, "
         f"mirrored={pf.pose.mirror}, bar-set scale {pf.s_size:.4f} (≈{tpl.pixel_um / pf.s_size:.3f} µm/px)")
     for m in pf.log:
@@ -973,6 +1064,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             if m is not None and sign * (m - bg) < 0.15 * ref:
                 v.how = "unlocated"
     rows = []
+    scans = {}          # (element, tag) -> scan line and reader profile, for the scan-line plot and CSV
     for (g, e, f_lp, lw_um, w_t) in tpl.elements:
         name = f"G{g}E{e}"
         fh, fv = pf.fits[name + "H"], pf.fits[name + "V"]
@@ -988,8 +1080,13 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 u, p = bar_profile(raw, sf.M, sf.bs)
                 r[f"contrast_{tag}"] = round(michelson(u, p, pol), 4)
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
+                su, sv, sxy = scan_line(raw, sf.M, sf.bs)
+                r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
+                scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
+                                      "bar": float(np.interp([0.5, 2.5, 4.5], su, sv).mean()),
+                                      "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
-                r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = float("nan")
+                r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
         r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
                            and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
         rows.append(r)
@@ -1069,9 +1166,28 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             wr.writeheader()
             wr.writerows(rows)
         if plots:
-            draw_overlay(raw, pf, rows, result, out_dir / f"{stem}_registration_overlay{plot_ext}", plot_width)
+            draw_overlay(raw, pf, rows, result, out_dir / f"{stem}_registration_overlay{plot_ext}", plot_width, scans)
+            draw_scan_zoom(raw, pf, rows, result, scans, out_dir / f"{stem}_registration_scan_zoom{plot_ext}")
             draw_check(cap, tpl, pf, out_dir / f"{stem}_registration_check{plot_ext}", plot_width)
             draw_ctf(rows, result, out_dir / f"{stem}_registration_ctf.png")
+            draw_scanlines(rows, scans, result, out_dir / f"{stem}_registration_scanlines{plot_ext}")
+        if scanline_csv:
+            with open(out_dir / f"{stem}_registration_scanlines.csv", "w", newline="") as fh:
+                wr = csv.writer(fh)
+                wr.writerow(["group", "element", "lines", "kind", "position_line_widths", "position_um", "value",
+                             "pixel_x", "pixel_y"])
+                for r in rows:
+                    for tag in ("H", "V"):
+                        sc = scans.get((f"G{r['group']}E{r['element']}", tag))
+                        if sc is None:
+                            continue
+                        um = lambda u: round((u - 2.5) * r["line_width_um"], 4)
+                        for u, v, (x, y) in zip(sc["u_w"], sc["values"], sc["pixels_xy"]):
+                            wr.writerow([r["group"], r["element"], tag, "scanline", round(u, 4), um(u),
+                                         round(v + black_level, 4), x, y])
+                        for u, v in zip(sc["avg_u_w"], sc["avg_values"]):
+                            wr.writerow([r["group"], r["element"], tag, "reader_profile", round(u, 4), um(u),
+                                         round(v + black_level, 4), "", ""])
     if verbose:
         print(f"limit at {contrast:.0%} contrast: {result['result']}  (finest passing: {result['result_finest_pass']}); "
               f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px; {result['seconds']} s")
@@ -1098,11 +1214,13 @@ def save_image(path, vis, width=None):
     cv2.imwrite(str(path), vis, [cv2.IMWRITE_JPEG_QUALITY, 85] if str(path).lower().endswith(".jpg") else [])
 
 
-def draw_overlay(raw, pf: PartsFit, rows, result, path, width=None):
-    """Every bar set's fitted outline: green passes, red fails, orange the limit, dashed-looking thin
-    outline = predicted (not matched), grey = outside the image."""
-    vis = cv2.cvtColor(_to8(raw), cv2.COLOR_GRAY2BGR)
-    lw = max(1, round(raw.shape[1] / 1300))
+def _paint(vis, pf: PartsFit, rows, result, scans, off=(0.0, 0.0), k=1.0, lw=1, labels=True):
+    """Bar-set outlines and scan lines onto vis, whose pixel (X, Y) shows image pixel (off + (X, Y)/k).
+    Outlines: green passes, red fails, orange the limit, thin = predicted (not matched), grey = outside the
+    image or not located. Scan lines: yellow, from the first to the last pixel read, with a dot on the pixel read
+    at each bar centre (cyan) and gap centre (magenta), the samples behind the scan-line contrast."""
+    o = np.array(off, float)
+    tr = lambda xy: np.round((np.asarray(xy, float) - o) * k + (k - 1) / 2).astype(np.int32)
     byname = {f"G{r['group']}E{r['element']}": r for r in rows}
     for v in pf.fits.values():
         r = byname[v.bs.elem]
@@ -1114,18 +1232,62 @@ def draw_overlay(raw, pf: PartsFit, rows, result, path, width=None):
             col = (0, 200, 0) if r["passes"] else (0, 0, 255)
         if v.how in ("outside", "too-small") and not r["in_image"]:
             continue
-        pts = np.round(apply(v.M, rect_corners(v.bs.box))).astype(np.int32)
-        cv2.polylines(vis, [pts], True, col, lw if v.how == "matched" else 1, cv2.LINE_AA)
-        if v.bs.tag == "H" and r["in_image"] and r["line_width_px"] > 2.0:
+        pts = tr(apply(v.M, rect_corners(v.bs.box)) - 0.0)
+        cv2.polylines(vis, [pts], True, col, lw if v.how == "matched" else max(1, lw // 2), cv2.LINE_AA)
+        if labels and v.bs.tag == "H" and r["in_image"] and r["line_width_px"] * k > 2.0:
             p = pts.min(0)
             cv2.putText(vis, v.bs.elem, (int(p[0]), int(p[1]) - 3), cv2.FONT_HERSHEY_SIMPLEX,
-                        max(0.3, 0.06 * min(r["line_width_px"], 12)), col, 1, cv2.LINE_AA)
+                        max(0.3, 0.06 * min(r["line_width_px"] * k, 12)), col, 1, cv2.LINE_AA)
+    for sc in (scans or {}).values():
+        xy = np.asarray(sc["pixels_xy"], float)
+        cv2.line(vis, tuple(map(int, tr(xy[0]))), tuple(map(int, tr(xy[-1]))), (0, 255, 255), max(1, lw // 2),
+                 cv2.LINE_AA)
+        rad = max(2, round(0.5 * k)) if k > 1 else max(1, lw)
+        for us, col in (((0.5, 2.5, 4.5), (255, 255, 0)), ((1.5, 3.5), (255, 0, 255))):
+            for u in us:
+                q = tuple(map(int, tr(np.rint([np.interp(u, sc["u_w"], xy[:, 0]), np.interp(u, sc["u_w"], xy[:, 1])]))))
+                if k > 1:
+                    cv2.circle(vis, q, rad + 1, (0, 0, 0), -1, cv2.LINE_AA)
+                cv2.circle(vis, q, rad, col, -1, cv2.LINE_AA)
+
+
+def draw_overlay(raw, pf: PartsFit, rows, result, path, width=None, scans=None):
+    """The whole image with every bar set's fitted outline and its scan lines (see _paint)."""
+    vis = cv2.cvtColor(_to8(raw), cv2.COLOR_GRAY2BGR)
+    lw = max(1, round(raw.shape[1] / 1300))
+    _paint(vis, pf, rows, result, scans, lw=lw)
     txt = [f"limit @{result['contrast_threshold']:.0%}: {result['result']}",
            f"{result['pixel_size_um_from_fit']} um/px, {result['bar_sets_matched']} bar sets matched"]
     for i, s in enumerate(txt):
         cv2.putText(vis, s, (20, 40 + 40 * i * lw), cv2.FONT_HERSHEY_SIMPLEX, 0.9 * lw, (0, 255, 255), lw + 1,
                     cv2.LINE_AA)
     save_image(path, vis, width)
+
+
+def draw_scan_zoom(raw, pf: PartsFit, rows, result, scans, path, out_w=1600):
+    """Close-up of the limit element, the one before it and the two after it, each image pixel drawn as a block, so
+    one can see which pixels each scan line read and whether it crosses the bars square and through the middle."""
+    meas = [r for r in rows if r["in_image"] and r["located"]]
+    if not meas or not scans:
+        return
+    names = [f"G{r['group']}E{r['element']}" for r in meas]
+    c = names.index(result["result"]) if result["result"] in names else \
+        max(range(len(meas)), key=lambda i: meas[i]["passes"] * i)
+    order = names[max(0, c - 1): c + 3]
+    pick = set(order)
+    pts = np.concatenate([apply(v.M, rect_corners(v.bs.box)) for v in pf.fits.values() if v.bs.elem in pick])
+    pts = np.concatenate([pts] + [np.asarray(sc["pixels_xy"], float) for (e, _), sc in scans.items() if e in pick])
+    H, W = raw.shape
+    pad = 4 + int(0.03 * np.ptp(pts, 0).max())
+    x0, y0 = np.maximum(np.floor(pts.min(0)).astype(int) - pad, 0)
+    x1, y1 = np.minimum(np.ceil(pts.max(0)).astype(int) + pad + 1, [W, H])
+    crop = raw[y0:y1, x0:x1]
+    k = max(1, int(out_w // max(crop.shape[1], 1)))
+    vis = cv2.resize(cv2.cvtColor(_to8(crop), cv2.COLOR_GRAY2BGR), None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)
+    _paint(vis, pf, rows, result, {key: sc for key, sc in scans.items() if key[0] in pick}, off=(x0, y0), k=k,
+           lw=max(1, k // 6))
+    cv2.putText(vis, f"{order[0]} .. {order[-1]}, {k}x: one block = one image pixel", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2, cv2.LINE_AA)
+    save_image(path, vis)
 
 
 def draw_check(cap: Pyramid, tpl: Template, pf: PartsFit, path, width=None):
@@ -1174,6 +1336,59 @@ def draw_ctf(rows, result, path):
     ax.legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
+def draw_scanlines(rows, scans, result, path):
+    """One panel per measured bar set: the raw centre scan line (nearest pixels) against the reader's profile
+    (averaged along the central 60 % of the bars), with the ideal bar positions shaded."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    rr = [r for r in rows if any((f"G{r['group']}E{r['element']}", t) in scans for t in "HV")]
+    if not rr:
+        return
+    bright = result["polarity"] == "bright-bars"
+    nrows = math.ceil(len(rr) / 2)
+    fig, axes = plt.subplots(nrows, 4, figsize=(16, 2.3 * nrows), squeeze=False)
+    for i, ax in enumerate(axes.ravel()):
+        r_i, side = divmod(i, 2)
+        if r_i >= len(rr):
+            ax.axis("off")
+            continue
+        r = rr[r_i]
+        tag = "HV"[side]
+        sc = scans.get((f"G{r['group']}E{r['element']}", tag))
+        if sc is None:
+            ax.axis("off")
+            continue
+        lw = r["line_width_um"]
+        for c in (0, 2, 4):
+            ax.axvspan((c - 2.5) * lw, (c - 1.5) * lw, color="0.85" if bright else "0.6", alpha=0.6, lw=0)
+        ax.plot((sc["avg_u_w"] - 2.5) * lw, sc["avg_values"], color="tab:blue", lw=1.2,
+                label="reader profile (avg. along bars)")
+        ax.plot((sc["u_w"] - 2.5) * lw, sc["values"], color="tab:red", lw=0.8, marker=".", ms=4,
+                drawstyle="steps-mid", label="centre scan line (raw pixels)")
+        ax.axhline(sc["bar"], color="tab:green", ls="--", lw=0.8)
+        ax.axhline(sc["gap"], color="tab:purple", ls="--", lw=0.8)
+        placed = r[f"placed_{tag}"]
+        ax.set_title(f"G{r['group']}E{r['element']} {tag}-lines  {r['lp_per_mm']:.1f} lp/mm  "
+                     f"reader {100 * r[f'contrast_{tag}']:.1f}%  scan {100 * r[f'scanline_contrast_{tag}']:.1f}%"
+                     + ("" if placed == "matched" else f"  ({placed})")
+                     + ("  > Nyquist" if r["above_nyquist"] else ""),
+                     fontsize=8, color="0.5" if r["above_nyquist"] else ("tab:green" if r["passes"] else "tab:red"))
+        ax.tick_params(labelsize=7)
+        if i >= (nrows - 1) * 4:
+            ax.set_xlabel("position across bars [µm]", fontsize=7)
+    axes[0, 0].legend(fontsize=7, loc="lower right")
+    fig.suptitle(f"{result['image']} - scan lines (template registration)\nshaded = ideal bar positions; dashed = "
+                 f"bar (green) / gap (purple) levels from the scan line; title colour = element pass/fail at "
+                 f"{100 * result['contrast_threshold']:.0f}%", fontsize=10)
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    if str(path).endswith(".png"):
+        fig.savefig(path, dpi=110)
+    else:                                         # gallery JPEG: smaller
+        fig.savefig(path, dpi=70, pil_kwargs={"quality": 70, "optimize": True})
     plt.close(fig)
 
 
