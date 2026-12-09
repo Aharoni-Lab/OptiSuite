@@ -1,0 +1,137 @@
+{
+ "tilt": {
+  "blur_x": {
+   "n": 27,
+   "rms_um": 0.038,
+   "median_um": 5.384,
+   "const": 5.8131,
+   "const_err": 0.0129,
+   "x": 5.4968,
+   "x_err": 0.0382,
+   "y": 0.0653,
+   "y_err": 0.0582,
+   "r2": 0.5981,
+   "r2_err": 0.0929
+  },
+  "blur_y": {
+   "n": 27,
+   "rms_um": 0.039,
+   "median_um": 5.418,
+   "const": 5.7869,
+   "const_err": 0.0136,
+   "x": 5.4286,
+   "x_err": 0.0361,
+   "y": -0.0541,
+   "y_err": 0.0532,
+   "r2": 0.6597,
+   "r2_err": 0.0725
+  },
+  "distortion": {
+   "n": 43,
+   "outliers": 6,
+   "k1": 0.00054,
+   "k1_err": 0.00023,
+   "distortion_at_corner_pct": 0.054,
+   "distortion_at_edge_of_coverage_pct": 0.025,
+   "mag_rms_pct": 0.034,
+   "q_range": [
+    0.001,
+    0.913
+   ]
+  },
+  "per_set_error_um": {
+   "median": 0.052,
+   "rms": 0.078,
+   "n": 54
+  }
+ },
+ "astig": {
+  "blur_x": {
+   "n": 30,
+   "rms_um": 0.021,
+   "median_um": 3.878,
+   "const": 3.8765,
+   "const_err": 0.0068,
+   "x": 0.0102,
+   "x_err": 0.0174,
+   "y": 0.0128,
+   "y_err": 0.0305,
+   "r2": 0.0225,
+   "r2_err": 0.0456
+  },
+  "blur_y": {
+   "n": 29,
+   "rms_um": 0.02,
+   "median_um": 2.77,
+   "const": 2.7584,
+   "const_err": 0.0065,
+   "x": 0.0017,
+   "x_err": 0.0145,
+   "y": 0.0298,
+   "y_err": 0.0283,
+   "r2": 0.0706,
+   "r2_err": 0.0307
+  },
+  "distortion": {
+   "n": 53,
+   "outliers": 4,
+   "k1": 0.00014,
+   "k1_err": 0.00014,
+   "distortion_at_corner_pct": 0.014,
+   "distortion_at_edge_of_coverage_pct": 0.006,
+   "mag_rms_pct": 0.023,
+   "q_range": [
+    0.001,
+    0.911
+   ]
+  },
+  "truth": {
+   "sigma_x_um": 3.819,
+   "sigma_y_um": 2.709
+  }
+ },
+ "barrel": {
+  "blur_x": {
+   "n": 30,
+   "rms_um": 0.028,
+   "median_um": 2.189,
+   "const": 2.201,
+   "const_err": 0.0089,
+   "x": 0.0412,
+   "x_err": 0.0233,
+   "y": -0.0673,
+   "y_err": 0.0406,
+   "r2": -0.1779,
+   "r2_err": 0.0611
+  },
+  "blur_y": {
+   "n": 29,
+   "rms_um": 0.032,
+   "median_um": 2.19,
+   "const": 2.1819,
+   "const_err": 0.0104,
+   "x": 0.0079,
+   "x_err": 0.0236,
+   "y": -0.0418,
+   "y_err": 0.0456,
+   "r2": 0.0993,
+   "r2_err": 0.0505
+  },
+  "distortion": {
+   "n": 55,
+   "outliers": 4,
+   "k1": -0.03084,
+   "k1_err": 0.0003,
+   "distortion_at_corner_pct": -3.084,
+   "distortion_at_edge_of_coverage_pct": -1.365,
+   "mag_rms_pct": 0.048,
+   "q_range": [
+    0.001,
+    0.89
+   ]
+  },
+  "truth": {
+   "k1": -0.03
+  }
+ }
+}

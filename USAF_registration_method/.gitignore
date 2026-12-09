@@ -1,0 +1,5 @@
+# test images made by validate_field_map.py (regenerate with it)
+validation/field_*.png
+!validation/*_field_map.png
+.DS_Store
+__pycache__/

@@ -18,6 +18,8 @@ python run_benchmark.py                                            # all benchma
 | `USAF1951_G2-G7_0.5um_px.png` | The template: ideal slide, groups 2–7, 0.5 µm/px, bright bars (from `../USAF_matched_filter_reader/generate_usaf_target.py`) |
 | `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
 | `usaf_registration_reader.py` | The reader |
+| `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
+| `validate_field_map.py` | Checks the field map on simulated images with a known blur tilt, astigmatism and barrel distortion |
 | `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay and registration check) |
 
 Results go to `registration_results/` next to the image (or `--out`):
@@ -189,6 +191,74 @@ coarser than the team's labels, which look like a lower contrast threshold.
   pixels of mush and the blobs decided the correlation. Now the pose search also runs on a box around the
   image's fine, bar-like structure (see step 1). No other reader has an answer for this photo, so it is
   checked only by eye on the overlay.
+
+## Field map: blur, distortion and MTF
+
+```bash
+python usaf_field_map.py my_image.png              # -> field_map_results/<stem>_field.json, .csv, _field_map.png
+```
+
+Once the template is registered, every matched bar set is a small optical test at a known place in the
+field. `usaf_field_map.py` fits each one with a model of how the microscope images it: 3 bars blurred by a
+Gaussian (σ), magnified by m about the bar set's centre, shifted, with gain and offset, and clipped where the
+camera saturates (the clip level comes from the reader). It fits the image's own pixels, each placed by its
+exact distance across the bars, since interpolating the image would add blur of its own. A bar set measures
+only across its bars: vertical bars give the blur and magnification along the slide's x axis, horizontal
+bars along y.
+
+From the per-bar-set values it reports:
+
+- **Blur map.** σ in µm at the sample (`sigma_um`, including the camera pixel's footprint;
+  `sigma_optics_um` without it). Along x and y, the field fit is σ = a + b·x + c·y + d·r² (r = 1 in the frame
+  corner). The b and c terms show tilt, d shows field curvature (fitted only when the bar sets surround the
+  frame centre), and x and y blur that differ show astigmatism.
+- **Distortion.** Radial distortion about the frame centre, k1 (x_d = x(1 + k1 r²); negative is barrel), from
+  the local magnification of each bar set across its bars. It's a robust fit: bar sets fitted onto the wrong
+  edges are left out. Positions aren't used, because real slides lay the elements out differently from the
+  template, while the bars themselves are exact.
+- **Edge profiles and MTF.** The ESF, LSF and MTF along x and y come from the pooled edges of the largest bar
+  sets. When the target is rotated against the pixel grid, the edges are sampled at sub-pixel phases (the
+  slanted-edge method).
+- **A plot** (`_field_map.png`) with four panels: blur per bar set on the image, blur against field position,
+  magnification against the distortion term, and the MTF with the LSF.
+
+**Validation** (`python validate_field_map.py`; simulated image with a 2 µm Gaussian and 2.4 µm pixels):
+
+| Test | Fitted | True |
+|---|---|---|
+| Uniform blur, σ = 2 / 4 / 5.5 / 9 µm (incl. pixel: 2.12 / 4.06 / 5.54 / 9.03) | 2.20 / 4.04 / 5.61 / 9.09 µm | |
+| Blur tilting across the field (0.5–4 px added) | each bar set within 0.08 µm rms | |
+| Astigmatism: 1.5 px extra blur along the image x, slide at −28° | x 3.88, y 2.77 µm | x 3.82, y 2.71 µm |
+| Barrel distortion, −3 % at the corner | −3.08 ± 0.03 % | −3.0 % |
+| No distortion | +0.01 to +0.05 % at the corner | 0 |
+
+**On the photos** (outputs in [`field_map_examples/`](field_map_examples/)):
+
+- `Image0001 (1).bmp`: **barrel distortion −1.15 ± 0.21 % at the frame corner** (−0.65 % at the edge of the
+  target). x and y blur agree (MTF50 48 lp/mm both ways), so there's no sign of astigmatism. The blur rises
+  from about 3 µm in the centre to 5–8 µm outwards, but there the small groups sit in the centre, so see the
+  first point under "What it can't separate".
+- `23110507…bmp`: σ ≈ 2.6 µm along x and 3.0 µm along y, MTF50 about 105 lp/mm. The target covers r = 0.14–0.54
+  in one corner, so the distortion (−3 ± 2.6 %) isn't determined.
+- `USAF-Test-3.bmp`: x blur 5.1 µm against y 4.2 µm (MTF50 57 against 83 lp/mm along x and y): astigmatism, or
+  a direction-dependent blur such as camera or stage motion.
+- The example photo `test_image_g3e6_(1).png` is blurred to σ ≈ 17 µm and clipped at 55 %. Only 24 of 60 bar
+  sets can be trusted, and the numbers are rough.
+
+**What it can't separate (yet):**
+
+- **Bar size and field position.** On one image the small groups sit together, usually in the middle. A real
+  PSF has a sharp core and wider tails, and a Gaussian fitted to large bars sees more of the tails. So a blur
+  trend that follows bar size can be the PSF's shape, not the field. The output notes it when size and field
+  position correlate. The way out is a few images with the target moved around the field, so the same
+  elements sample different positions.
+- **Coverage.** Trends come only from where the target is. Beyond that they are extrapolated, and the output
+  notes it.
+- **Saturation.** The model clips, but clipped edges carry no information near the bar level, so the MTF is
+  approximate then.
+- **Only x and y.** The bars measure blur only along the slide's two axes. A PSF elongated at 45° to them
+  looks like equal x and y blur.
+- **Distortion centre.** It's assumed to be the frame centre.
 
 ## Limitations
 
