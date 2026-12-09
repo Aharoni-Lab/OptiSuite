@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""
+Run the registration reader on the benchmark images of ../USAF_matched_filter_reader/benchmark and compare it
+with the ground truth and with the other readers' saved answers.
+
+    python run_benchmark.py            # writes benchmark_results/ (per-image outputs, results.jsonl, summary.md)
+
+Images:
+  synthetic  (15) exact truth (analytic contrast per element) in <name>.json next to each image
+  labelled    (6) the team's label in the file name (a judgement of "resolved", not a measured 20 %)
+  unlabelled  (8) no truth: ../USAF_matched_filter_reader/output/*.{bmp,png} and the example photos there
+Each image is read twice: with no hint, and with the pixel size given (2.4 µm/px, the STIMscope camera;
+synthetic and labelled images only).
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from usaf_registration_reader import Template, read_usaf  # noqa: E402
+
+MF = HERE.parent / "USAF_matched_filter_reader"
+BENCH = MF / "benchmark"
+OUT = HERE / "benchmark_results"
+PX = 2.4
+
+
+def ge(s):
+    return None if s is None else [int(x) for x in s[1:].split("E")]
+
+
+NOT_RUN = object()
+
+
+def name(g):
+    if g is NOT_RUN:
+        return "—"
+    return "no answer" if g is None else f"G{g[0]}E{g[1]}"
+
+
+def k(g):
+    return None if g is None else 6 * g[0] + g[1] - 1
+
+
+def images():
+    out = []
+    for p in sorted((BENCH / "images/synthetic").glob("*.png")):
+        t = json.loads(p.with_suffix(".json").read_text())
+        out.append(("synthetic", p, t["truth_limit"], t))
+    for p in sorted((BENCH / "images/labelled").glob("*.png")):
+        m = re.search(r"g(\d)e(\d)", p.stem)
+        out.append(("labelled", p, [int(m.group(1)), int(m.group(2))], None))
+    for p in sorted((MF / "output").iterdir()):
+        if p.suffix.lower() in (".bmp", ".png", ".tif", ".tiff") and not p.stem.startswith("USAF1951"):
+            out.append(("unlabelled", p, None, None))
+    for p in (MF / "Image0001 (1).bmp", MF / "af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955.png"):
+        if p.exists():
+            out.append(("unlabelled", p, None, None))
+    return out
+
+
+def run():
+    tpl = Template()
+    OUT.mkdir(exist_ok=True)
+    recs = []
+    for kind, p, truth, tj in images():
+        for px in ((None, PX) if kind != "unlabelled" else (None,)):
+            tag = "reg+px" if px else "reg"
+            print(f"\n=== {kind} {p.name} {tag}", flush=True)
+            sub = OUT / (p.stem + ("_px" if px else ""))
+            try:
+                # images for the no-hint runs only, as ~1200-px JPEGs (gallery.md shows them)
+                r = read_usaf(p, tpl, 0.2, px, out_dir=sub, plots=px is None, verbose=False,
+                              plot_width=1200, plot_ext=".jpg")
+                rec = {"kind": kind, "image": p.name, "method": tag, "result": ge(r["result"]),
+                       "pixel_size_um_from_fit": r["pixel_size_um_from_fit"], "seconds": r["seconds"],
+                       "bar_sets_matched": r["bar_sets_matched"], "notes": r["notes"],
+                       "blur_sigma_um": r["blur_sigma_um"], "saturation_clip": r["saturation_clip"],
+                       "dir": sub.name, "stem": p.stem}
+                if tj is not None:     # per-element contrast error vs analytic truth
+                    tc = {(e["group"], e["element"]): e["contrast"] for e in tj["elements"]}
+                    errs = []
+                    for e in r["elements"]:
+                        if e["in_image"] and (e["group"], e["element"]) in tc:
+                            for t in ("H", "V"):
+                                errs.append(e[f"contrast_{t}"] - tc[(e["group"], e["element"])])
+                    rec["contrast_err"] = errs
+            except Exception as ex:      # keep going; report it
+                rec = {"kind": kind, "image": p.name, "method": tag, "result": None, "error": f"{type(ex).__name__}: {ex}"}
+            rec["truth"] = truth
+            print(json.dumps({x: rec.get(x) for x in ("result", "truth", "pixel_size_um_from_fit", "seconds", "error")}),
+                  flush=True)
+            recs.append(rec)
+    (OUT / "results.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    return recs
+
+
+def summarize(recs):
+    # other readers' answers, as saved by the matched-filter benchmark
+    other = {}
+    for l in (BENCH / "results/results.jsonl").read_text().splitlines():
+        r = json.loads(l)
+        other[(Path(r["image"]).name, r["method"])] = r.get("result")
+    methods = [("reg", "Registration, no hint"), ("reg+px", "Registration, pixel size given"),
+               ("mine", "Matched filter, no hint"), ("mine+px", "Matched filter, pixel size given"),
+               ("sift:auto", "SIFT pipeline (default)"), ("yolo", "YOLO")]
+    ours = {(r["image"], r["method"]): r for r in recs}
+    L = ["# Registration reader benchmark", "",
+         "Generated by `run_benchmark.py`. Error in elements (6 elements = 1 group); negative = reads coarser than "
+         "the truth. Matched filter, SIFT and YOLO answers are copied from "
+         "`../USAF_matched_filter_reader/benchmark/results/results.jsonl`.", ""]
+    for kind, title in (("synthetic", "Simulated images (exact truth)"), ("labelled", "Team-labelled photos")):
+        imgs = sorted({r["image"] for r in recs if r["kind"] == kind})
+        truth = {r["image"]: r["truth"] for r in recs if r["kind"] == kind}
+        L += [f"## {title}", "", "| Reader | Exact | Within 1 | Mean abs. error | Mean signed error | No answer |",
+              "|---|---|---|---|---|---|"]
+        for m, mn in methods:
+            res = [(ours[(i, m)]["result"] if m.startswith("reg") else other.get((i, m), NOT_RUN)) for i in imgs]
+            errs = [k(a) - k(truth[i]) for a, i in zip(res, imgs) if a and a is not NOT_RUN]
+            na = sum(1 for a in res if not a)
+            if not errs:
+                continue
+            L.append(f"| {mn} | {sum(e == 0 for e in errs)}/{len(imgs)} | {sum(abs(e) <= 1 for e in errs)} | "
+                     f"{np.mean(np.abs(errs)):.2f} | {np.mean(errs):+.2f} | {na} |")
+        L += ["", "| Image | Truth | " + " | ".join(mn for _, mn in methods) + " | Pixel size from fit (µm) |",
+              "|---|---|" + "---|" * (len(methods) + 1)]
+        for i in imgs:
+            cells = [name(ours[(i, m)]["result"] if m.startswith("reg") else other.get((i, m), NOT_RUN))
+                     for m, _ in methods]
+            L.append(f"| {i} | {name(truth[i])} | " + " | ".join(cells) +
+                     f" | {ours[(i, 'reg')].get('pixel_size_um_from_fit')} |")
+        L.append("")
+        if kind == "synthetic":
+            e = np.concatenate([np.abs(ours[(i, "reg")].get("contrast_err", [])) for i in imgs])
+            e = e[np.isfinite(e)]
+            if len(e):
+                L += [f"Per-bar-set contrast error vs the analytic truth (no hint): mean {100 * e.mean():.2f} %, "
+                      f"95th percentile {100 * np.percentile(e, 95):.2f} %, worst {100 * e.max():.2f} % "
+                      f"({len(e)} bar sets).", ""]
+    imgs = sorted({r["image"] for r in recs if r["kind"] == "unlabelled"})
+    L += ["## Unlabelled photos (no truth)", "", "| Image | Registration | Matched filter | SIFT (default) | YOLO | "
+          "Pixel size from fit (µm) | Notes |", "|---|---|---|---|---|---|---|"]
+    L.insert(-2, "— = that reader wasn't run on this image.\n")
+    for i in imgs:
+        r = ours[(i, "reg")]
+        L.append(f"| {i} | {name(r['result'])} | {name(other.get((i, 'mine'), NOT_RUN))} | "
+                 f"{name(other.get((i, 'sift:auto'), NOT_RUN))} | {name(other.get((i, 'yolo'), NOT_RUN))} | "
+                 f"{r.get('pixel_size_um_from_fit')} | "
+                 f"{'; '.join(r.get('notes', [])) or r.get('error', '')} |")
+    secs = [r["seconds"] for r in recs if "seconds" in r]
+    L += ["", f"Run time per image: median {np.median(secs):.1f} s, max {np.max(secs):.1f} s.", ""]
+    (OUT / "summary.md").write_text("\n".join(L))
+    print("\n".join(L))
+    gallery(recs, other)
+
+
+def gallery(recs, other):
+    """benchmark_results/gallery.md: every image's overlay and registration check, with the answers."""
+    G = ["# Registration reader: image results", "",
+         "Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = the reported limit, "
+         "grey = outside the image or not located; thin outline = predicted from the neighbours, not matched). "
+         "Right: registration check, the image in green and the fitted model (template bar sets blurred and "
+         "clipped as estimated) in magenta; white where they agree. Click an image for full size. "
+         "Contrast curves: `<image>/<image>_registration_ctf.png`.", ""]
+    for kind, title in (("synthetic", "Simulated images"), ("labelled", "Team-labelled photos"),
+                        ("unlabelled", "Unlabelled photos")):
+        G += [f"## {title}", ""]
+        for r in [r for r in recs if r["kind"] == kind and r["method"] == "reg"]:
+            d, st = r.get("dir"), r.get("stem")
+            mf = other.get((r["image"], "mine"), NOT_RUN)
+            head = (f"### {r['image']}\n\nRegistration **{name(r['result'])}**"
+                    + (f" · truth {name(r['truth'])}" if r.get("truth") else "")
+                    + f" · matched filter {name(mf)}"
+                    + f" · {r.get('pixel_size_um_from_fit')} µm/px · blur σ {r.get('blur_sigma_um')} µm"
+                    + (f" · saturation clip {r.get('saturation_clip')}" if r.get("saturation_clip", 1) < 1 else ""))
+            G.append(head)
+            if r.get("notes"):
+                G.append("\n" + "; ".join(r["notes"]))
+            if d:
+                o = f"{d}/{st}_registration_overlay.jpg"
+                c = f"{d}/{st}_registration_check.jpg"
+                G.append(f'\n<a href="{o}"><img src="{o}" width="49%"></a> <a href="{c}"><img src="{c}" width="49%"></a>\n')
+            G.append("")
+    (OUT / "gallery.md").write_text("\n".join(G))
+
+
+if __name__ == "__main__":
+    if "--summary-only" in sys.argv:
+        recs = [json.loads(l) for l in (OUT / "results.jsonl").read_text().splitlines() if l.strip()]
+    else:
+        recs = run()
+    summarize(recs)
