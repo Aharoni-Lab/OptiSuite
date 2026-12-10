@@ -221,6 +221,45 @@ coarser than the team's labels, which look like a lower contrast threshold.
   image's fine, bar-like structure (see step 1). No other reader has an answer for this photo, so it is
   checked only by eye on the overlay.
 
+## Registration or matched filter?
+
+Use **registration as the default reader** and the
+[matched-filter reader](../USAF_matched_filter_reader/) as a cross-check. The numbers below are from the two
+benchmark summaries ([this one](benchmark_results/summary.md) and
+[the matched filter's](../USAF_matched_filter_reader/benchmark/results/summary.md)).
+
+**Accuracy: a tie on the limit, registration a little ahead on contrast.**
+
+| | Registration | Matched filter |
+|---|---|---|
+| Simulated images, limit exact | 13/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
+| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.2 % | 0.5 % / 2.5 % / 4.1 % |
+| Team-labelled photos, exact | 1/6, always an answer | 1/6, one "no answer" without a pixel-size hint |
+| Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E4 vs G6E5 | |
+
+- Both miss the same two simulated images, by one element.
+- On the labelled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
+  the team's judgement by eye, not a fault of either reader.
+- The contrast errors are close but not strictly like for like: the matched filter's counts each element once
+  (507), registration's counts the H and V bar sets separately (1044).
+
+**Speed: registration is somewhat faster.** Median about 10 s per image, against 14 s for the matched filter
+(same laptop). Both suit batch analysis, not live use.
+
+**Flexibility: each wins somewhere.**
+
+| Registration | Matched filter |
+|---|---|
+| Places every bar set, including ones too blurred to detect, as well as rotation, mirroring, partial views and a target tiny in a large frame (`23110507…`). | Finds bar sets independently and needs no template of the slide's layout, so it copes better with a slide or target variant that differs from the template, or with only a few bar sets in view. |
+| The same fit gives the field map (blur, distortion, MTF), the scan-line checks and the pixel size. | Reads the printed group digits to settle which groups are in view. Registration relies on the layout, and warns when another pose fits almost as well (the numbering may be off by 2). |
+| Handles dirt and damage with the "not located" and isolated-failure rules. | Has a dark-frame/background correction and a CTF curve fit, which registration lacks so far. |
+
+**In practice:**
+- Use registration by default.
+- Also run the matched filter when registration warns about another pose, when the slide's layout is
+  unusual, or when you need a dark-frame correction.
+- If the two differ by more than one element, treat the result as uncertain and give `--pixel-size`.
+
 ## Field map: blur, distortion and MTF
 
 ```bash
