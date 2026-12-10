@@ -56,6 +56,10 @@ SIZES = (0.92, 1.0, 1.08)  # reference height / group-number height, searched
 MIN_SCORE = 0.75           # a printed number votes only if its best match scores this ...
 MIN_LEAD = 0.10            # ... and leads the next hypothesis by this much
 MIN_VOTES = 2              # votes the winning hypothesis needs
+# With one group pair in view nothing else can test the group number, so a single printed
+# number decides, but only when it reads very clearly:
+SINGLE_SCORE = 0.85        # best match at least this ...
+SINGLE_LEAD = 0.18         # ... and this far ahead of every other digit
 
 
 @lru_cache(maxsize=64)
@@ -249,12 +253,15 @@ def _pair_fits(pairs: dict, swap: bool):
 
 
 def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
-                       candidates: list[int]) -> dict:
+                       candidates: list[int], single: bool = False) -> dict:
     """
     Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
     numbers. `elements` carry relative indices r and detected H/V bar-set centres (.h/.v
     with .x, .y, .w in image px). Candidates must differ from K0 by multiples of 12.
     Returns {"best": K0 or None, "readable": n, "votes": {...}, ...}.
+    single=True (only one group pair in view, so nothing else can test the group number):
+    one very clear reading (SINGLE_SCORE, SINGLE_LEAD) with none against decides. Every other
+    hypothesis must then be ruled out or predict a digit the slide offers no reference for.
     """
     img = np.asarray(img, dtype=np.float64)
     empty = {"best": None, "readable": 0, "votes": {f"{(K - K0) // 6:+d} groups": 0 for K in candidates},
@@ -413,6 +420,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
         r = {"label": g + off, "digit_scores": sc, "pred": pred, "vote": None, "read": None}
         if len(order) >= 2 and sc[order[0]] >= MIN_SCORE and sc[order[0]] - sc[order[1]] >= MIN_LEAD:
             r["read"] = order[0]
+            r["very_clear"] = bool(sc[order[0]] >= SINGLE_SCORE and sc[order[0]] - sc[order[1]] >= SINGLE_LEAD)
         readings.append(r)
 
     # a clear reading votes for the hypothesis that predicts that digit, and rules out every
@@ -434,6 +442,16 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
         ruled_out = set().union(*mine) if mine else set()
         if len(mine) >= MIN_VOTES and not against and ruled_out >= set(candidates) - {c}:
             best = c
+    decided_by = "votes" if best is not None else None
+    if best is None and single:
+        clear = [r for r in readings if r["read"] is not None]
+        if len(clear) == 1 and clear[0].get("very_clear") and clear[0]["vote"] not in (None, "none"):
+            r = clear[0]
+            c = r["vote"]
+            untestable = {K for K, d in r["pred"].items() if d not in refs}
+            lost = {K for K, d in r["pred"].items() if d != r["read"] and d in refs}
+            if lost | untestable >= set(candidates) - {c} and lost:
+                best, decided_by = c, "one very clear reading"
 
     def hyp(K):
         return f"{(K - K0) // 6:+d} groups"
@@ -441,9 +459,11 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
                  "predicted": {hyp(K): d for K, d in r["pred"].items()},
                  "digit_scores": {str(d): round(v, 3) for d, v in r["digit_scores"].items()},
                  "read_as": r["read"],
+                 "very_clear": bool(r.get("very_clear")),
                  "vote": None if r["vote"] is None else ("none of them" if r["vote"] == "none" else hyp(r["vote"]))}
                 for r in readings]
-    return {"best": best, "readable": sum(1 for r in readings if r["read"] is not None),
+    return {"best": best, "decided_by": decided_by,
+            "readable": sum(1 for r in readings if r["read"] is not None),
             "votes": {hyp(K): sum(1 for w, _ in votes if w == K) for K in candidates},
             "references": {str(k): len(v) for k, v in sorted(refs.items())}, "readings": out_read,
             "transposed": bool(swap)}

@@ -62,9 +62,9 @@ next to each other, and the ¼-scale nesting), not exact distances.
 | YOLO | 1 / 6 | 1 | 5.5 | 0 |
 | **SIFT, default** | **2 / 6** | **4** | **1.0** | 0 |
 | SIFT, forced | 2 / 6 | 3 | 1.8 | 0 |
-| Matched filter, no hint | 0 / 6 | 0 | 5.0 | 1 |
+| Matched filter, no hint | 1 / 6 | 1 | 2.6 | 1 |
 | Matched filter, pixel size given | 1 / 6 | 2 | 2.3 (always lower) | 0 |
-| Matched filter + CTF fit, no hint | 0 / 6 | 0 | 5.4 | 1 |
+| Matched filter + CTF fit, no hint | 0 / 6 | 1 | 3.0 | 1 |
 | Matched filter + CTF fit, pixel size given | 1 / 6 | 2 | 2.5 | 0 |
 
 This test favours the SIFT pipeline:
@@ -78,7 +78,8 @@ G5E4). That is why it reads 1–3 elements below the labels. The CTF fit doesn't
 measured (20% in both directions against a visual call), not in measurement noise.
 
 Without a hint, `test_image_g3e6` has too few elements for the layout vote (it asks for `--pixel-size`), and
-`test_image_g3e6_(1)` shows only one group pair, so the group number is assumed and comes out 2 groups too fine.
+`test_image_g3e6_(1)` shows only one group pair. Its group number used to be assumed and came out 2 groups too fine;
+the reader now reads it from the clearly printed "3" and gets G3E6, the label.
 
 ### Unlabelled photos
 
@@ -113,7 +114,7 @@ The first run is kept in `results/results_before_fix.jsonl` and
 | Matched-filter reader | Before | After |
 |---|---|---|
 | Simulated, no hint: exact / within 1 / mean error | 6 / 8 / 5.7 | 13 / 15 / 0.13 |
-| Labelled, no hint: mean error | 10.4 | 5.0 |
+| Labelled, no hint: mean error | 10.4 | 5.0 (2.6 since the printed group numbers are read) |
 | Labelled, pixel size given: mean error | 2.5 | 2.3 |
 | `test_image_g4e4`, pixel size given | G3E6 | G4E1 |
 

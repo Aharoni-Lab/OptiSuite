@@ -17,6 +17,7 @@
   "identification": "layout (mod 12) + assumption that the finest visible groups are the slide's finest (confirmed by the printed group numbers)",
   "group_numbers": {
     "best": 46,
+    "decided_by": "votes",
     "readable": 3,
     "votes": {
       "-2 groups": 0,
@@ -49,6 +50,7 @@
           "6": 0.728
         },
         "read_as": 3,
+        "very_clear": true,
         "vote": "+0 groups"
       },
       {
@@ -67,6 +69,7 @@
           "6": 0.658
         },
         "read_as": 4,
+        "very_clear": true,
         "vote": "+0 groups"
       },
       {
@@ -85,6 +88,7 @@
           "6": 0.825
         },
         "read_as": 5,
+        "very_clear": false,
         "vote": "+0 groups"
       }
     ]

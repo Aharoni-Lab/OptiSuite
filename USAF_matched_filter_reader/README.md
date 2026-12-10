@@ -55,7 +55,7 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    starts from the finest detected pair and then checks the spot where the next finer pair would sit: even when its bars
    are blurred flat, a pair that exists still puts light there (about as much as three solid bars), while empty
    background does not. Each finer pair found moves the labels two groups coarser. If only one pair is visible this
-   check isn't possible and the result says the group number was assumed.
+   check isn't possible; the printed group numbers (below) then decide, or the result says the group number was assumed.
    **Printed group numbers.** Light at the next finer position can also mean the slide simply continues: the
    standard slide ends at group 7, high-resolution slides go on to group 9. So the printed group numbers are read
    too (`group_digits.py`):
@@ -69,12 +69,28 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    - The group number is the digit-shaped blob above its column. It is compared with every reference digit at
      equal height and equal stroke weight (group numbers are often printed bolder). It counts only when it
      reads clearly as one digit, ahead of all the others, so a blurred number never votes.
-   - Two clear readings, none against, decide. The result replaces the assumption, and a slide that continues
+   - Two clear readings, none against, decide. With only one group pair in view nothing else can test the group
+     number, so every pair of the slide (groups 0–9) is a candidate and a single reading decides, but only a very
+     clear one (score ≥ 0.85 and 0.18 ahead of every other digit, against 0.75 and 0.10 normally); the notes say so.
+     Over all 32 test images, started from five placements each, no clear reading ever named a wrong group.
+     The result replaces the assumption, and a slide that continues
      past group 7 is measured up to group 9. Otherwise nothing changes. A pixel size or `--coarsest-group` still
      takes precedence.
 6. **Guided search**: if a group pair between the detected ones is missing (blurred or saturated), the matched filter
    is run again at only that pair's line widths, inside the coarser pair, at a lower threshold. A hit is kept only if
-   at least 4 bar sets agree with the ¼-scale copy of the coarser pair, which rules out digits and noise.
+   at least 4 bar sets, at least 2 of each line direction, agree with the ¼-scale copy of the coarser pair, which
+   rules out digits and noise. (With matches of one direction only, a heavily blurred pair could be taken one slot
+   off: each element's H set for its V set and its printed number for its H set.) A pair with only one detected
+   element counts as missing too, since one element alone is often two blobs paired by chance; if the pair is then
+   found, the lone element stays only if it lies within 2 line widths of its ¼-scale position.
+   **Light registration**: when the bars are blurred too far for even that, the pair is located by its light. Every
+   bar set still leaves a blob of light at its ¼-scale position, so a mask of all those footprints is correlated
+   with the image. The offset is accepted only if at least 85 % of the footprints are lit and no other offset scores
+   above 0.8 of the best; the bar sets are then snapped locally and count as located, not detected.
+   **Element 1** of an even group sits apart from its column. When nothing else places it, its position comes from
+   the slide layout fitted to its nearest elements. Real slides put it a few line widths from the layout's spot, so
+   a ±7 line-width window is searched for the place where both its bar sets match the 3-bar template, and each set
+   is then refined on its own. If no such place is found it is left out rather than measured in the wrong spot.
    **Prediction**: elements too blurred to detect are located from the slide's geometry, so the contrast fall-off past the limit is measured.
    **Layout check**: every detected element is also compared with the position the other elements predict. If one of its
    bar sets is more than 4 line widths off while the other agrees, it was paired with the wrong feature (the reference
@@ -98,6 +114,8 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    stops at the very first failure; `--limit-rule finest-pass` reports the finest element that
    passes at all. Both answers are in the JSON (`result_first_fail`, `result_finest_pass`).
    Elements finer than the camera's Nyquist limit are flagged and excluded.
+   If the element right after the limit couldn't be located, a note says so with the limit element's contrast:
+   the limit at the threshold may then be finer, and the CTF fit is the better guide.
    The notes warn when bars reach the camera's full scale (clipped peaks bias contrast), and when the
    limit element has fewer than 2 px per line. There, contrast relies on averaging along tilted bars
    and a single row of pixels reads much lower, so the result is at the camera's sampling limit.
