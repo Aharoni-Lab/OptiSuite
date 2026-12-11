@@ -211,14 +211,15 @@ def bar_contrast(p: dict, cam: Camera, rect, tag: str) -> tuple[float, float]:
     return float(-con if dark else con), float(w)
 
 
-def truth_for(p: dict, cam: Camera) -> dict:
+def truth_for(p: dict, cam: Camera, contrast_fn=None) -> dict:
+    contrast_fn = contrast_fn or bar_contrast
     rows = []
     for e in SCORED:
         r = {"group": e.group, "element": e.element, "k": kidx(e.group, e.element),
              "line_width_um": round(gen.line_width_um(e.group, e.element), 4),
              "in_frame": in_frame(cam, e.h_lines) and in_frame(cam, e.v_lines)}
         for tag, rect in (("H", e.h_lines), ("V", e.v_lines)):
-            c, w = bar_contrast(p, cam, rect, tag)
+            c, w = contrast_fn(p, cam, rect, tag)
             r[f"contrast_{tag}"] = round(c, 4)
             r[f"line_width_px_{tag}"] = round(w, 3)
         r["passes"] = bool(r["contrast_H"] >= 0.2 and r["contrast_V"] >= 0.2
@@ -241,11 +242,12 @@ def truth_for(p: dict, cam: Camera) -> dict:
             "finest_pass": next(([r["group"], r["element"]] for r in reversed(vis) if r["passes"]), None)}
 
 
-def approx_limit(p: dict) -> tuple:
+def approx_limit(p: dict, contrast_fn=None) -> tuple:
     """Where the limit roughly is, ignoring the frame (for centring the view on it)."""
+    contrast_fn = contrast_fn or bar_contrast
     cam = Camera(p, [TARGET.width / 2, TARGET.height / 2])
     for e in SCORED:
-        cs = [bar_contrast(p, cam, r, t)[0] for t, r in (("H", e.h_lines), ("V", e.v_lines))]
+        cs = [contrast_fn(p, cam, r, t)[0] for t, r in (("H", e.h_lines), ("V", e.v_lines))]
         if min(cs) < 0.2:
             return e
     return SCORED[-1]
@@ -316,7 +318,8 @@ def add_dirt(opt: np.ndarray, p: dict, cam: Camera, rng, pad: int):
     """Dust specks and fibres on the slide, multiplied into the transmission before the blur. Kept clear of
     every G2-G7 bar set (by 3 sigma + 2 px), so the truth isn't disturbed."""
     boxes = bar_boxes_cam(cam)
-    keep = 3 * p["psf_sigma_major_px"] + p["defocus_radius_px"] + 2
+    keep = (p["psf_reach_px"] if "psf_reach_px" in p
+            else 3 * p["psf_sigma_major_px"] + p["defocus_radius_px"]) + 2
     H, W = cam.H, cam.W
     bright = p["polarity"] == "bright-bars"
 

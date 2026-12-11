@@ -1,6 +1,9 @@
 """
-Score runs/results.jsonl against the truth in images/*.json and write results/summary.md (+ results/scores.csv,
-one row per image, and results/errors_by_factor.png).
+Score runs/<set>/results.jsonl against the truth in <set>/*.json and write results/<set>/summary.md and
+results/<set>/scores.csv (one row per image). <set> is images (Gaussian blur) or images_micro (aberrated optics).
+
+    python score.py                  # images
+    python score.py images_micro
 
 Error = reader's element index - truth's (6 elements = 1 group; negative = the reader says coarser than the truth).
 """
@@ -9,14 +12,17 @@ from __future__ import annotations
 import csv
 import json
 import math
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-IMG = HERE / "images"
-OUT = HERE / "results"
+SET = sys.argv[1] if len(sys.argv) > 1 else "images"
+IMG = HERE / SET
+OUT = HERE / "results" / SET
+MICRO = SET == "images_micro"
 NAMES = {"reg": "Registration", "mf": "Matched filter"}
 
 
@@ -30,19 +36,49 @@ def ge_name(ge):
 
 def load():
     truth = {}
-    for j in sorted(IMG.glob("rs_*.json")):
+    for j in sorted(IMG.glob("r[sm]_*.json")):
         d = json.loads(j.read_text())
         truth[d["image"]] = d
     runs = defaultdict(dict)
-    for line in (HERE / "runs" / "results.jsonl").read_text().splitlines():
+    for line in (HERE / "runs" / SET / "results.jsonl").read_text().splitlines():
         if line.strip():
             r = json.loads(line)
             runs[r["image"]][r["reader"]] = r
     return truth, runs
 
 
+def factors_micro(d):
+    p, o = d["params"], d["params"]["optics"]
+    rot = p["rotation_deg"] % 90
+    lim = next(r for r in d["elements"] if [r["group"], r["element"]] == d["truth_limit"])
+    lw = min(lim["line_width_px_H"], lim["line_width_px_V"])
+    terms = {"spherical": abs(o["W040_spherical"]), "coma": o["W131_coma"], "astigmatism": o["W222_astigmatism"],
+             "field curvature": abs(o["W220_field_curvature"]), "defocus": abs(o["W020_defocus"])}
+    big = max(terms, key=terms.get)
+    ra = o["airy_radius_px"]
+    return {
+        "Airy radius (diffraction)": "< 1.5 px" if ra < 1.5 else ("1.5–4 px" if ra < 4 else "≥ 4 px"),
+        "Line width at the limit": "< 2 px" if lw < 2 else ("2–4 px" if lw < 4 else "≥ 4 px"),
+        "Largest aberration": f"{big}" if terms[big] >= 0.25 else "none ≥ ¼ wave",
+        "Field curvature (edge, waves)": "< ½" if abs(o["W220_field_curvature"]) < 0.5 else ("½–1" if abs(o["W220_field_curvature"]) < 1 else "≥ 1"),
+        "Astigmatism (edge, waves)": "< ½" if o["W222_astigmatism"] < 0.5 else "≥ ½",
+        "Coma (edge, waves)": "< ½" if o["W131_coma"] < 0.5 else "≥ ½",
+        "Spherical (waves)": "< ½" if abs(o["W040_spherical"]) < 0.5 else "≥ ½",
+        "Mechanical vignetting": "yes" if o["stop_radius"] else "no",
+        "Light": "white" if len(o["wavelengths_um"]) > 1 else "one colour",
+        "Rotation": "within 10° of square" if min(rot, 90 - rot) <= 10 else "oblique",
+        "Mirrored": "yes" if p["mirrored"] else "no",
+        "Polarity": p["polarity"],
+        "Bit depth / format": "JPEG" if p["jpeg_quality"] else f"{p['bits']}-bit PNG",
+        "Elements in frame (G2–G7)": "< 12" if d["n_in_frame"] < 12 else ("12–23" if d["n_in_frame"] < 24 else "≥ 24"),
+        "Limit bounded (next element in view)": "yes" if d["limit_bounded"] else "no",
+    }
+
+
 def factors(d):
     """Named properties of an image, for the breakdown tables."""
+    if MICRO:
+        return factors_micro(d)
     p = d["params"]
     rot = p["rotation_deg"] % 90
     clip = (p["signal"] * (1 + 0.2) + p["floor"]) > p["full_scale"] if p["polarity"] == "bright-bars" else \
@@ -85,7 +121,7 @@ def pct(x, n):
 
 def main():
     truth, runs = load()
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     con_err = {"reg": [], "mf": []}
     px_err = {"reg": [], "mf": []}
@@ -113,17 +149,29 @@ def main():
                     c = r.get("contrast", {}).get(f"{e['group']}:{e['element']}")
                     if not c:
                         continue
+                    if any(v is None or (isinstance(v, float) and math.isnan(v)) for v in c):
+                        continue
+                    t = [e["contrast_H"], e["contrast_V"]]
+                    # the matched filter names H/V by the image axes, so on a target turned by ~90°
+                    # its "H" is the slide's V set: match the two directions the way that fits
+                    if rd == "mf" and abs(c[0] - t[1]) + abs(c[1] - t[0]) < abs(c[0] - t[0]) + abs(c[1] - t[1]):
+                        c = c[::-1]
                     for i, tag in enumerate("HV"):
-                        if c[i] is not None and not (isinstance(c[i], float) and math.isnan(c[i])):
-                            con_err[rd].append((c[i] - e[f"contrast_{tag}"], e[f"line_width_px_{tag}"]))
+                        con_err[rd].append((c[i] - t[i], e[f"line_width_px_{tag}"]))
         rows.append(row)
 
     readers = [rd for rd in ("reg", "mf") if any(rd in runs[i] for i in truth)]
-    L = ["# Realistic synthetic USAF benchmark", "",
-         f"{len(truth)} images from `make_realistic.py` (seed 20261210 + index): random camera, magnification, "
-         "rotation, mirror, framing, polarity, PSF (elliptical Gaussian, sometimes with a defocus disk), "
-         "illumination, saturation, noise, dust, lens distortion and JPEG. Both readers run with no hints. "
-         "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""]
+    L = (["# Synthetic microscopy USAF benchmark (aberrated optics)", "",
+          f"{len(truth)} images from `make_microscopy.py` (seed 20261211 + index): a Fourier-optics PSF with "
+          "defocus, spherical aberration, coma, astigmatism and field curvature that change across the field, "
+          "natural (cos⁴) and mechanical (cat's-eye) vignetting, white or one-colour light, plus the camera, "
+          "framing, noise, dust, distortion and JPEG of the first set. Both readers run with no hints. "
+          "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""] if MICRO else
+         ["# Realistic synthetic USAF benchmark", "",
+          f"{len(truth)} images from `make_realistic.py` (seed 20261210 + index): random camera, magnification, "
+          "rotation, mirror, framing, polarity, PSF (elliptical Gaussian, sometimes with a defocus disk), "
+          "illumination, saturation, noise, dust, lens distortion and JPEG. Both readers run with no hints. "
+          "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""])
 
     def table(sel, title):
         L.extend([f"### {title}", "", "| Reader | Images | Exact | Within 1 | Off by ≥ 1 group | No answer / crash | "

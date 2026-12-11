@@ -51,10 +51,12 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
 2. **Matched filter**: normalised cross-correlation with an ideal 3-bar template over a bank of line widths. It ignores contrast, so faint elements are still found.
 3. **Scale lattice**: USAF line widths step by exactly 2^(1/6), so all detections are indexed relative to each other without knowing the pixel size.
 4. **Pairing**: each element needs a horizontal and a vertical bar set of equal width next to each other, which rejects digits and noise.
-5. **Identification**: where consecutive elements do *not* sit next to each other on the slide (element 1 of every group, element 2 of even groups) fixes the element numbers. The remaining two-group ambiguity, because every group pair is a ¼-scale copy of the one around it, is settled by a rough pixel size (within ×/÷2) or `--coarsest-group`. Without either, the reader
+5. **Identification**: where consecutive elements do *not* sit next to each other on the slide (element 1 of every group, element 2 of even groups) fixes the element numbers. When too few neighbouring elements are paired to decide (a tie, or none), each remaining layout hypothesis is tested two more ways: whether the undetected elements it predicts are really there (a 3-bar match at both predicted bar sets), and whether the printed group numbers read clearly under it. One hypothesis must win outright, or the reader still stops and asks for `--pixel-size`. The remaining two-group ambiguity, because every group pair is a ¼-scale copy of the one around it, is settled by a rough pixel size (within ×/÷2) or `--coarsest-group`. Without either, the reader
    starts from the finest detected pair and then checks the spot where the next finer pair would sit: even when its bars
    are blurred flat, a pair that exists still puts light there (about as much as three solid bars), while empty
-   background does not. Each finer pair found moves the labels two groups coarser. If only one pair is visible this
+   background does not (with dark bars on a bright field it is shadow, not light, that the check looks for; before
+   this was handled, the bright background read as a finer pair on almost every dark-bar image, and the labels moved
+   2–6 groups too coarse). Each finer pair found moves the labels two groups coarser. If only one pair is visible this
    check isn't possible; the printed group numbers (below) then decide, or the result says the group number was assumed.
    **Printed group numbers.** Light at the next finer position can also mean the slide simply continues: the
    standard slide ends at group 7, high-resolution slides go on to group 9. So the printed group numbers are read
@@ -106,6 +108,12 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    G5E1–G5E2 this moves the limit from G4E6 to G7E4, where the CTF fit also crosses 20 %.
 7. **Contrast**: profile across each bar set, averaged along the central 60 % of the bars, interpolated once with cubic splines on the original image.
    *Michelson contrast* = (I_bar − I_gap)/(I_bar + I_gap), using the 3 bar centres and 2 gaps. It is signed, so contrast reversal shows as negative. A lock-in (sine fit at the element's frequency) modulation is also reported.
+   **Interpolation loss.** Interpolating between pixels, even with cubic splines, damps the finest detail: the spline's
+   frequency response is sinc⁴(f)/(2/3 + 1/3·cos 2πf), which keeps 83 % of the modulation at 1.25 px lines, 97 % at
+   1.7 px and all of it above 3 px. That is exactly where the 20 % limit usually falls, so the contrast is divided by
+   the response at the bars' frequency (split over x and y by the bars' angle in the image). On 500 realistic
+   synthetic images this removed most of a −2.9 % bias at 1–1.5 px lines (now −0.5 %), which had made the
+   reader stop one element early on a borderline element.
    An element passes when **both** horizontal and vertical lines reach the threshold.
    The reported limit is the **last passing element before the first failure**, going from coarse
    to fine. One *isolated* failure, where the very next element passes again, is stepped over,

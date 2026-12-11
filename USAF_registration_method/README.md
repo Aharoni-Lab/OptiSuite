@@ -82,6 +82,13 @@ fine, as a set of parts:
        around it) would sit. Light there means the image shows a coarser pair, and the pose numbers the
        groups two too fine. On `USAF-Test-1.png` this is what tells the sharp G4/G5 in the centre from G2/G3:
        the blurred bars around them are the real G2/G3.
+       But a full slide has groups 0/1 around groups 2–7, so on a low-magnification view the right pose
+       sees light there too, and the pose two groups too fine wins by explaining G0/G1 with the template's
+       G2/G3. That pose gives itself away: it finds light beyond its finest pair (the real G6/G7), where the
+       right pose finds none. So when a pose's ×4 finer sibling has light beyond its finest pair and the pose
+       itself has none, the coarser-pair light is not held against it, and the lit G0/G1 bar sets count as
+       explained in its coverage. On a wide view of the slide, G0/G1 used to read as G2/G3 (rs_0001 in the
+       synthetic benchmark now reads right); the real photos read as before.
 
      `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
      above 0.8 of the best.
@@ -120,11 +127,18 @@ fine, as a set of parts:
 5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
    transform and sampled from the raw image (cubic interpolation). Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centres and 2 gap centres, signed. It is the same definition as
-   the matched-filter reader, so the numbers can be compared directly.
+   the matched-filter reader, so the numbers can be compared directly. Like that reader, it puts back what the
+   cubic interpolation loses at the finest bars: the contrast is divided by the spline's frequency response at the
+   bars' frequency, sinc⁴(f)/(2/3 + 1/3·cos 2πf) (0.83 at 1.25 px lines, 0.97 at 1.7 px, 1 above 3 px). On 500
+   realistic synthetic images this cut the bias at 1–1.5 px lines from −3.3 % to −1.0 %; the uncorrected
+   reading had made the reader stop one element early on borderline elements.
 6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
    both reach the threshold before the first one that doesn't. Elements outside the image or not located are
    skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes.
-   That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). The finest element that
+   That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). So is the **obscured** rule: a
+   failing element that reads at least 30 % below three finer ones (within one group pair) in the same
+   direction can't be explained by blur. It is under dust or damage, cut by the frame edge, or measured a line
+   width off. It is stepped over wherever it is, the coarsest element in view included, and named in the notes. The finest element that
    passes at all is reported too (`result_finest_pass`).
 
 ### Why not non-rigid registration?
@@ -185,12 +199,12 @@ the nearest pixel misses bar and gap centres by up to half a pixel, and noise is
 | Reader | Exact | Within 1 element | Mean abs. error (elements) |
 |---|---|---|---|
 | Registration, no hint | 13/15 | 15/15 | 0.13 |
-| Registration, pixel size given | 12/15 | 15/15 | 0.20 |
+| Registration, pixel size given | 13/15 | 15/15 | 0.13 |
 | Matched filter, no hint | 13/15 | 15/15 | 0.13 |
 | SIFT pipeline | 0/15 | 0/15 | 22.0 (12 no answer) |
 
 - Per bar set, the contrast is within **0.35 %** of the analytic truth on average (95 % within 1.4 %, worst
-  3.2 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
+  3.7 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
   limit locked half a line width off and read about 0 %. The blur model removed those.
 - The fitted blur is within about 10 % of the simulated one, and the pixel size is 2.37–2.43 µm/px (true 2.4).
 - The misses are one element coarse, at elements whose true contrast is just above 20 %.
@@ -203,9 +217,9 @@ coarser than the team's labels, which look like a lower contrast threshold.
 - It agrees with the matched-filter reader on USAF-Test-1 (G5E5), USAF-Test-2 (G6E3), USAF-Test-3 (G6E1),
   STIMscope (G5E5) and Image0001 (G5E5, 1.99 against 1.96 µm/px), and is one element coarser on SingleWell.
   The isolated-failure rule and the blur model closed the earlier gaps.
-- `SingleWell.PNG` (a small target seen through a well): **G6E4 at 3.87 µm/px**, against the matched
-  filter's G6E5 at 3.83. G6E5 reads 19.8 %/19.0 % here and 21.8 %/20.3 % there, so the two readers differ by
-  about 2 points on a 1.3 px line. The coarse pair G2/G3 is hidden by the well wall and is marked not located.
+- `SingleWell.PNG` (a small target seen through a well): **G6E5 at 3.87 µm/px**, against the matched
+  filter's G7E1 at 3.83. Both limits sit on 1.2–1.3 px lines, where the interpolation-loss correction
+  (step 5) adds a few points of contrast; before it, the two readers read G6E4 and G6E5. The coarse pair G2/G3 is hidden by the well wall and is marked not located.
   Two fixes made this work:
   - The export has a white strip along the right edge and the bottom 3 rows. Its straight edges had
     decided the rotation estimate (−13° instead of −31°). Uniform strips at the frame edge are now
@@ -228,16 +242,22 @@ Use **registration as the default reader** and the
 benchmark summaries ([this one](benchmark_results/summary.md) and
 [the matched filter's](../USAF_matched_filter_reader/benchmark/results/summary.md)).
 
-**Accuracy: a tie on the limit, registration a little ahead on contrast.**
+**Accuracy: a tie on these 15 simulated images and the photos. On 1,000 varied synthetic images,
+registration is ahead.**
 
 | | Registration | Matched filter |
 |---|---|---|
 | Simulated images, limit exact | 13/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
-| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.2 % | 0.5 % / 2.5 % / 4.1 % |
-| Team-labelled photos, exact | 1/6, always an answer | 1/6, one "no answer" without a pixel-size hint |
-| Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E4 vs G6E5 | |
+| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
+| Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
+| Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 84 % / 93 % / 6 | 75 % / 81 % / 62 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 69 % / 84 % / 18 | 55 % / 66 % / 102 |
 
 - Both miss the same two simulated images, by one element.
+- On the synthetic benchmark, most of the matched filter's shortfall is views with few elements in frame or
+  wide blur, where it can't settle the layout and asks for `--pixel-size`. Where both answer, they agree
+  closely, and their contrast is equally close to the truth (95th percentile about 2 %).
 - On the labelled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
   the team's judgement by eye, not a fault of either reader.
 - The contrast errors are close but not strictly like for like: the matched filter's counts each element once

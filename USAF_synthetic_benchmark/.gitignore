@@ -1,4 +1,5 @@
 images/
+images_micro/
 runs/
 .DS_Store
 __pycache__/
