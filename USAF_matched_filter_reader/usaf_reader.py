@@ -123,6 +123,11 @@ Image.MAX_IMAGE_PIXELS = None
 K_MIN, K_MAX = 6 * -2 + 0, 6 * 7 + 5
 K_MAX_HIRES = 6 * 9 + 5
 HV_DIST = (5.0, 9.5)        # centre distance between H and V sets of one element, in w
+OUT_OF_FRAME_FIT_MAX = 2.0  # the slide layout must fit the detected elements this well (RMS, line widths)
+                            # before missing elements it puts outside the image are stepped over
+LAYOUT_FIT_MAX = 10.0       # layout-fit fallback: best numbering fits within this many line widths (RMS) ...
+LAYOUT_FIT_LEAD = 5.0       # ... and the runner-up fits this many times worse ...
+LAYOUT_FIT_MIN_RUNNER_UP = 10.0   # ... and at least this badly
 ADJ_DIST = 12.5             # consecutive elements closer than this (in w) are column neighbours
 MIN_GUIDED_PER_AXIS = 2     # guided search: bar sets of each line direction that must agree
 LIGHT_MIN_FILL = 0.3        # light registration: a bar-set footprint counts as lit at this fill,
@@ -627,6 +632,107 @@ def identify_by_prediction(img: np.ndarray, elements: list[Element], phi: float,
         if best >= 3 and best >= second + 2 and best >= 0.5 * out[ranked[0]][1]:
             return ranked[0], out
     return None, out
+
+
+@lru_cache(maxsize=1)
+def _slide_centres() -> dict:
+    """(group, element) -> (H-set centre, V-set centre) of the whole slide, in µm, one frame for all groups."""
+    import generate_usaf_target as gen
+    out = {}
+    for e in gen.build_target(-2, 9).elements:
+        hr, vr = e.h_lines, e.v_lines
+        out[(e.group, e.element)] = (np.array([(hr.x0 + hr.x1) / 2, (hr.y0 + hr.y1) / 2]),
+                                     np.array([(vr.x0 + vr.x1) / 2, (vr.y0 + vr.y1) / 2]))
+    return out
+
+
+def _rigid_fit(src: np.ndarray, dst: np.ndarray, scale: float, wt: np.ndarray):
+    """dst ≈ scale·R·(src - sc) + dc over rotations R (det +1): returns (map, weighted RMS residual)."""
+    sc, dc = (wt[:, None] * src).sum(0) / wt.sum(), (wt[:, None] * dst).sum(0) / wt.sum()
+    a, b = scale * (src - sc), dst - dc
+    U, _, Vt = np.linalg.svd((wt[:, None] * a).T @ b)
+    R = (U @ Vt).T
+    if np.linalg.det(R) < 0:
+        U[:, -1] *= -1
+        R = (U @ Vt).T
+    r = a @ R.T - b
+    err = float(np.sqrt((wt * (r ** 2).sum(1)).sum() / wt.sum()))
+    return (lambda x: scale * (np.asarray(x) - sc) @ R.T + dc), err
+
+
+def _rigid_fit_err(src: np.ndarray, dst: np.ndarray, scale: float, wt: np.ndarray) -> float:
+    return _rigid_fit(src, dst, scale, wt)[1]
+
+
+def slide_layout_map(elements: list[Element], px_um: float):
+    """
+    The slide layout mapped onto the working image through the identified elements (each with
+    its k): a rotation and shift (either mirror image, either H/V assignment) at the fitted
+    pixel size. Returns (fn, err): fn(k) -> (H centre, V centre) in working coordinates, err the
+    RMS residual in line widths; or (None, inf) with fewer than 3 elements.
+    """
+    lay = _slide_centres()
+    els = [e for e in elements if e.k is not None and e.h is not None and e.v is not None
+           and k_to_ge(e.k) in lay]
+    if len(els) < 3:
+        return None, float("inf")
+    src = np.array([c for e in els for c in lay[k_to_ge(e.k)]])
+    dst = np.array([[d.x, d.y] for e in els for d in (e.h, e.v)])
+    wt = np.array([(px_um / line_width_um_k(e.k)) ** 2 for e in els for _ in (0, 1)])
+    best = None
+    for mirror in (1.0, -1.0):
+        for swap in (False, True):
+            d_ = dst.reshape(-1, 2, 2)[:, ::-1].reshape(-1, 2) if swap else dst
+            f, err = _rigid_fit(src * [mirror, 1.0], d_, 1.0 / px_um, wt)
+            if best is None or err < best[1]:
+                best = (f, err, mirror, swap)
+    f, err, mirror, swap = best
+
+    def fn(k: int):
+        if k_to_ge(k) not in lay:
+            return None
+        hc, vc = (f(np.array(c) * [mirror, 1.0]) for c in lay[k_to_ge(k)])
+        return (vc, hc) if swap else (hc, vc)
+    return fn, err
+
+
+def layout_fit_errors(elements: list[Element], phi: float, hs=None) -> dict:
+    """
+    For each layout hypothesis h (K0 ≡ h mod 12), how well the slide's own layout fits where the
+    paired elements are: the bar-set centres of the slide are mapped onto the detected ones by a
+    rotation and shift (either mirror image, either assignment of the image's H/V sets) at the
+    scale the hypothesis fixes (line width in px over line width in µm). Returns h -> RMS residual
+    in line widths. The slide is self-similar (each group pair a ¼-scale copy of the next coarser
+    one), so this tests the element numbering, not which pair it is.
+    """
+    lay = _slide_centres()
+    hs = list(range(12)) if hs is None else hs
+    r_lo, r_hi = min(e.r for e in elements), max(e.r for e in elements)
+    out = {}
+    for h in hs:
+        K0 = next(K for K in range(6 * 9 + 5 - r_hi, -12 - r_lo - 13, -1) if (K - h) % 12 == 0)
+        src, dst, wt, sc = [], [], [], []
+        for e in elements:
+            k = K0 + e.r
+            if k_to_ge(k) not in lay or e.h is None or e.v is None:
+                continue
+            w = 2 ** ((phi - e.r) / 6)
+            hc, vc = lay[k_to_ge(k)]
+            src += [hc, vc]
+            dst += [np.array([e.h.x, e.h.y]), np.array([e.v.x, e.v.y])]
+            wt += [1 / w ** 2] * 2
+            sc.append(w / line_width_um_k(k))
+        if len(src) < 6:
+            continue
+        src, dst, wt = np.array(src), np.array(dst), np.array(wt)
+        best = np.inf
+        for mirror in (False, True):
+            s_ = src * np.array([-1.0, 1.0]) if mirror else src
+            for swap in (False, True):
+                d_ = dst.reshape(-1, 2, 2)[:, ::-1].reshape(-1, 2) if swap else dst
+                best = min(best, _rigid_fit_err(s_, d_, float(np.mean(sc)), wt))
+        out[h] = best
+    return out
 
 
 def pixel_size_for(K0: int, phi: float) -> float:
@@ -1351,8 +1457,16 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     if h is None and not pixel_size:
         top = max(scores)
         tied = [i for i, sc in enumerate(scores) if sc == top] if n_obs else None
-        h, _ = identify_by_prediction(img, elements, phi, polarity, tied, log=log)
-        by_prediction = "predicted elements" if h is not None else False
+        # first: which numbering puts the slide's own layout where the paired elements are
+        lf = sorted(layout_fit_errors(elements, phi).items(), key=lambda kv: kv[1])
+        log("    layout fit by hypothesis (RMS, line widths): "
+            + ", ".join(f"h={k}: {v:.2f}" for k, v in lf[:4]))
+        if lf and lf[0][1] <= LAYOUT_FIT_MAX and (len(lf) == 1 or lf[1][1] >= max(LAYOUT_FIT_LEAD * lf[0][1],
+                                                                                 LAYOUT_FIT_MIN_RUNNER_UP)):
+            h, by_prediction = lf[0][0], "layout fit"
+        else:
+            h, _ = identify_by_prediction(img, elements, phi, polarity, tied, log=log)
+            by_prediction = "predicted elements" if h is not None else False
         if h is None:
             # the printed group numbers sit at different places under each hypothesis: the
             # one under which they read clearly as a group number decides
@@ -1385,7 +1499,10 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             valid = [K for K in cands if min(r_vals) + K >= K_MIN and max(r_vals) + K <= K_MAX]
             K0 = max(valid) if valid else max(cands)
             method = "layout (mod 12) + assumption that the finest visible groups are the slide's finest"
-            if by_prediction == "predicted elements":
+            if by_prediction == "layout fit":
+                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                             "identified by fitting the slide's layout to where the paired elements are.")
+            elif by_prediction == "predicted elements":
                 notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
                              "identified by which hypothesis puts bar sets where the image has them.")
             elif by_prediction:
@@ -1523,6 +1640,28 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             + ", ".join("G%dE%d" % k_to_ge(e.k) for e in unplaced))
     log(f"[7] located {len(extra)} undetected elements (column geometry + 1/4 self-similarity)")
     all_el = sorted(elements + extra, key=lambda e: e.k)
+    # Elements the slide layout puts outside the image (not just undetected): the limit walk steps
+    # over them like a cut-off element, instead of stopping at the gap they leave.
+    out_of_frame: set[int] = set()
+    lay_fn, lay_err = slide_layout_map([e for e in all_el if e.detected], px_fit)
+    if lay_fn is not None and lay_err <= OUT_OF_FRAME_FIT_MAX:
+        H0_, W0_ = img0.shape
+        have = {e.k for e in all_el}
+        for k in range(min(have), max(have) + 1):
+            pos = None if k in have else lay_fn(k)
+            if pos is None:
+                continue
+            hw = 2.5 * line_width_um_k(k) / px_fit
+            outside = False
+            for c in pos:
+                corners = np.array([[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]]) + c
+                ox, oy = frame.to_original(corners[:, 0], corners[:, 1])
+                outside |= bool(np.any(ox < 0) or np.any(oy < 0) or np.any(ox > W0_ - 1) or np.any(oy > H0_ - 1))
+            if outside:
+                out_of_frame.add(k)
+        if out_of_frame:
+            log("    outside the image by the slide layout (stepped over): "
+                + ", ".join("G%dE%d" % k_to_ge(k) for k in sorted(out_of_frame)))
 
     # ---- contrast ----------------------------------------------------------
     img_p, img_s = (img_corr, img0) if primary == "corrected" else (img0, img_corr)
@@ -1626,7 +1765,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         ff, prev_k, skp = None, None, []
         meas_rows = [r for r in rows if not gone(r)]
         for r in rows:
-            if prev_k is not None and r["k"] != prev_k + 1:
+            if prev_k is not None and any(k not in out_of_frame for k in range(prev_k + 1, r["k"])):
                 break
             prev_k = r["k"]
             if gone(r):
@@ -1670,6 +1809,10 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     cut = [_name(r) for r in rows if r["cut_off"]]
     if cut:
         notes.append("Not measurable, cut off by the image border (stepped over): " + ", ".join(cut))
+    oof = [f"G{k_to_ge(k)[0]}E{k_to_ge(k)[1]}" for k in sorted(out_of_frame)
+           if (first_fail_lim is None or k > rows[0]["k"])]
+    if oof:
+        notes.append("Outside the image where the slide layout puts them (stepped over): " + ", ".join(oof))
     obs = [r for r in rows if r["obscured"]]
     if obs:
         notes.append("Obscured, stepped over and left out of the CTF fit (far less contrast than finer "
@@ -1706,7 +1849,8 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                      f"{100 * sl:.1f}% there. The result is close to the camera's sampling limit.")
     if limit:
         nxt = [r for r in rows if r["k"] > limit["k"] and not gone(r)][:1]
-        if limit["k"] < k_max and not any(r["k"] == limit["k"] + 1 for r in rows):
+        if limit["k"] < k_max and not any(r["k"] == limit["k"] + 1 for r in rows) \
+                and limit["k"] + 1 not in out_of_frame:
             g_, e_ = k_to_ge(limit["k"] + 1)
             notes.append(f"The next finer element, G{g_}E{e_}, could not be located, so the reading stops at "
                          f"{_name(limit)}, which still has {100 * limit['contrast_min']:.0f}% contrast. The "

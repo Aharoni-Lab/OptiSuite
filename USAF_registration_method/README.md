@@ -251,13 +251,13 @@ registration is ahead.**
 | Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
 | Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
 | Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
-| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 84 % / 93 % / 6 | 75 % / 81 % / 62 |
-| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 69 % / 84 % / 18 | 55 % / 66 % / 102 |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 84 % / 93 % / 6 | 80 % / 85 % / 25 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 69 % / 84 % / 18 | 64 % / 77 % / 28 |
 
 - Both miss the same two simulated images, by one element.
-- On the synthetic benchmark, most of the matched filter's shortfall is views with few elements in frame or
-  wide blur, where it can't settle the layout and asks for `--pixel-size`. Where both answer, they agree
-  closely, and their contrast is equally close to the truth (95th percentile about 2 %).
+- On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and
+  crops that show too little to tell which group pair is in view. Where both answer, they agree closely, and
+  their contrast is equally close to the truth (95th percentile about 2 %).
 - On the labelled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
   the team's judgement by eye, not a fault of either reader.
 - The contrast errors are close but not strictly like for like: the matched filter's counts each element once
