@@ -1,0 +1,501 @@
+image,truth,bounded,Airy radius (diffraction),Line width at the limit,Largest aberration,"Field curvature (edge, waves)","Astigmatism (edge, waves)","Coma (edge, waves)",Spherical (waves),Mechanical vignetting,Light,Rotation,Mirrored,Polarity,Bit depth / format,Elements in frame (G2–G7),Limit bounded (next element in view),reg,reg_err,mf,mf_err
+rm_0000.png,G6E6,True,< 1.5 px,2–4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E1,1,G7E1,1
+rm_0001.png,G6E5,True,< 1.5 px,< 2 px,field curvature,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0002.jpg,G7E6,False,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,one colour,oblique,no,dark-bars,JPEG,12–23,no,G7E6,0,G7E6,0
+rm_0003.png,G5E6,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0004.jpg,G7E1,True,1.5–4 px,< 2 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G6E6,-1,G6E6,-1
+rm_0005.png,G3E1,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G3E1,0,G1E1,-12
+rm_0006.png,G7E6,False,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,no,G7E6,0,G7E6,0
+rm_0007.png,G7E4,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0008.png,G7E1,True,1.5–4 px,2–4 px,spherical,< ½,< ½,≥ ½,≥ ½,no,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G7E1,0,G7E1,0
+rm_0009.png,G6E2,True,< 1.5 px,< 2 px,coma,< ½,< ½,≥ ½,≥ ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G6E3,1,G5E6,-2
+rm_0010.png,G7E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G7E2,1,G7E2,1
+rm_0011.png,G7E5,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,no,one colour,oblique,yes,bright-bars,8-bit PNG,< 12,yes,G7E5,0,G7E5,0
+rm_0012.png,G7E5,True,≥ 4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,no,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E4,-1,G7E4,-1
+rm_0013.png,G7E2,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,< 12,yes,none,,crash,
+rm_0014.png,G5E6,False,1.5–4 px,2–4 px,astigmatism,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,< 12,no,G2E3,-21,G7E6,12
+rm_0015.png,G6E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,8-bit PNG,< 12,yes,G6E4,0,crash,
+rm_0016.png,G6E1,True,1.5–4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E1,0,G6E1,0
+rm_0017.png,G5E2,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E2,0,crash,
+rm_0018.jpg,G4E6,True,< 1.5 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0019.png,G6E5,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,oblique,yes,bright-bars,16-bit PNG,12–23,yes,G7E2,3,G7E2,3
+rm_0020.png,G6E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0021.jpg,G6E2,True,1.5–4 px,2–4 px,coma,< ½,≥ ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0022.jpg,G6E4,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,yes,bright-bars,JPEG,≥ 24,yes,G6E5,1,G6E5,1
+rm_0023.png,G5E6,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0024.png,G5E6,True,≥ 4 px,≥ 4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0025.png,G6E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0026.png,G4E6,True,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G4E5,-1,G0E6,-24
+rm_0027.png,G6E5,True,1.5–4 px,2–4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0028.png,G6E2,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0029.png,G5E4,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,white,oblique,no,bright-bars,12-bit PNG,12–23,yes,G5E2,-2,G5E4,0
+rm_0030.jpg,G6E4,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,JPEG,≥ 24,yes,G6E4,0,G6E4,0
+rm_0031.png,G6E6,True,< 1.5 px,2–4 px,coma,< ½,< ½,≥ ½,≥ ½,no,one colour,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G6E6,0,G6E6,0
+rm_0032.png,G4E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0033.jpg,G6E6,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G6E6,0,G6E6,0
+rm_0034.jpg,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,JPEG,12–23,no,G7E6,0,G7E6,0
+rm_0035.jpg,G6E5,True,< 1.5 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E3,-2,G6E6,1
+rm_0036.png,G6E1,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0037.png,G4E5,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G4E5,0,G4E5,0
+rm_0038.png,G6E6,False,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,12-bit PNG,< 12,no,G4E6,-12,G2E6,-24
+rm_0039.png,G7E1,False,< 1.5 px,< 2 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,< 12,no,G4E3,-16,G3E3,-22
+rm_0040.png,G7E1,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G6E6,-1,G7E1,0
+rm_0041.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E5,0,G6E5,12
+rm_0042.png,G7E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,16-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0043.png,G5E4,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0044.png,G6E5,True,≥ 4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,12-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0045.png,G7E3,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G7E3,0,G6E1,-8
+rm_0046.png,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,G6E1,-1,G6E2,0
+rm_0047.jpg,G7E6,False,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,no,G7E6,0,G7E6,0
+rm_0048.png,G7E4,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,< 12,yes,G7E4,0,none,
+rm_0049.jpg,G6E6,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,JPEG,< 12,no,G6E6,0,crash,
+rm_0050.png,G4E5,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E1,2,G5E1,2
+rm_0051.png,G6E2,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,no,white,oblique,no,bright-bars,12-bit PNG,12–23,yes,G6E3,1,G6E3,1
+rm_0052.png,G7E2,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0053.png,G6E3,True,< 1.5 px,2–4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G6E2,-1,G6E2,-1
+rm_0054.png,G7E3,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,oblique,yes,bright-bars,16-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0055.jpg,G6E3,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,G6E3,0,G6E2,-1
+rm_0056.jpg,G6E5,True,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,12–23,yes,G6E5,0,G6E5,0
+rm_0057.png,G6E5,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G6E5,0,G6E5,0
+rm_0058.png,G6E4,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E4,0,G6E4,0
+rm_0059.png,G6E2,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,< 12,yes,G6E2,0,G6E2,0
+rm_0060.png,G6E1,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G6E1,0,G6E1,0
+rm_0061.jpg,G3E5,True,≥ 4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G3E5,0,G-1E5,-24
+rm_0062.png,G6E5,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,G6E6,1,G6E6,1
+rm_0063.png,G7E6,False,< 1.5 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0064.png,G4E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G4E4,-1,G4E4,-1
+rm_0065.png,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,none,,G6E2,0
+rm_0066.jpg,G3E4,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,no,one colour,oblique,no,bright-bars,JPEG,≥ 24,yes,G3E4,0,G1E4,-12
+rm_0067.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0068.png,G7E2,True,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G7E1,-1,G7E2,0
+rm_0069.png,G6E1,True,≥ 4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E1,0,G6E1,0
+rm_0070.png,G7E6,False,< 1.5 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,no,white,oblique,no,bright-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0071.png,G4E1,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,no,G4E1,0,G4E1,0
+rm_0072.png,G7E6,False,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,no,dark-bars,16-bit PNG,< 12,no,G7E6,0,G7E6,0
+rm_0073.jpg,G2E1,False,≥ 4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,one colour,within 10° of square,no,bright-bars,JPEG,≥ 24,no,G2E1,0,G4E1,12
+rm_0074.png,G7E5,True,< 1.5 px,< 2 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,G7E4,-1,G7E4,-1
+rm_0075.png,G5E6,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0076.jpg,G7E6,False,< 1.5 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,12–23,no,G7E6,0,G7E6,0
+rm_0077.png,G5E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G5E5,1,G5E5,1
+rm_0078.png,G4E3,False,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,no,G4E3,0,G4E3,0
+rm_0079.jpg,G7E5,True,< 1.5 px,< 2 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G7E5,0,G7E5,0
+rm_0080.png,G4E2,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,G4E2,0,G4E2,0
+rm_0081.png,G2E4,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,no,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G4E4,12,G0E4,-12
+rm_0082.png,G5E2,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,one colour,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G5E3,1,G5E3,1
+rm_0083.png,G5E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G5E4,0,G5E4,0
+rm_0084.png,G4E6,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,12-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0085.jpg,G5E5,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,yes,dark-bars,JPEG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0086.png,G3E5,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,one colour,oblique,no,bright-bars,12-bit PNG,≥ 24,no,G4E2,3,G4E2,3
+rm_0087.png,G7E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G7E1,0,G7E1,0
+rm_0088.png,G3E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,G3E5,0,G7E5,24
+rm_0089.png,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E4,1,G6E4,1
+rm_0090.png,G7E3,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0091.jpg,G7E2,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,JPEG,12–23,yes,G7E2,0,G7E2,0
+rm_0092.png,G4E5,True,≥ 4 px,≥ 4 px,defocus,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0093.jpg,G4E5,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,oblique,no,dark-bars,JPEG,≥ 24,yes,G5E1,2,none,
+rm_0094.png,G5E3,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0095.jpg,G4E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,no,white,oblique,yes,bright-bars,JPEG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0096.png,G7E2,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,< 12,yes,G7E3,1,G7E3,1
+rm_0097.png,G6E2,True,< 1.5 px,< 2 px,astigmatism,≥ 1,≥ ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G6E1,-1,G6E2,0
+rm_0098.png,G4E4,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,no,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0099.png,G7E6,False,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,< 12,no,G7E6,0,G7E6,0
+rm_0100.png,G7E1,True,< 1.5 px,2–4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,no,one colour,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G7E1,0,G7E1,0
+rm_0101.png,G7E6,False,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,oblique,yes,dark-bars,8-bit PNG,< 12,no,none,,G7E6,0
+rm_0102.png,G6E4,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G6E4,0,G6E5,1
+rm_0103.png,G7E5,True,1.5–4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0104.png,G5E3,True,< 1.5 px,2–4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0105.png,G6E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,no,dark-bars,16-bit PNG,< 12,yes,G6E4,0,G6E4,0
+rm_0106.jpg,G5E4,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,JPEG,12–23,yes,G5E4,0,G4E2,-8
+rm_0107.png,G6E5,True,< 1.5 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G6E4,-1,G6E4,-1
+rm_0108.png,G5E1,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E1,0,G5E1,0
+rm_0109.png,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G3E5,-15,G6E2,0
+rm_0110.png,G4E6,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,< 12,no,G4E3,-3,G4E6,0
+rm_0111.png,G6E1,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0112.png,G7E3,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,< 12,no,G7E3,0,crash,
+rm_0113.png,G7E2,True,< 1.5 px,≥ 4 px,spherical,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0114.png,G5E1,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,no,one colour,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G4E6,-1,G0E6,-25
+rm_0115.jpg,G6E3,True,1.5–4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0116.png,G6E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0117.png,G5E1,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E1,0,G5E1,0
+rm_0118.png,G5E3,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G2E1,-20
+rm_0119.png,G5E2,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0120.png,G5E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0121.png,G6E6,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0122.png,G6E2,True,< 1.5 px,< 2 px,spherical,½–1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0123.jpg,G6E6,False,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,JPEG,< 12,no,G6E6,0,G6E6,0
+rm_0124.png,G4E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,< 12,no,G2E5,-13,G6E6,12
+rm_0125.png,G6E4,True,< 1.5 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G6E4,0,G2E4,-24
+rm_0126.png,G6E3,True,1.5–4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0127.png,G7E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,no,dark-bars,8-bit PNG,< 12,yes,G6E1,-9,G7E4,0
+rm_0128.png,G6E5,True,1.5–4 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G6E5,0,G6E6,1
+rm_0129.jpg,G5E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,JPEG,≥ 24,yes,G6E4,4,G6E4,4
+rm_0130.png,G7E4,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E4,0,G7E4,0
+rm_0131.png,G6E3,True,1.5–4 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,one colour,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,G4E3,-12,G6E3,0
+rm_0132.png,G4E5,True,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E1,2,G5E2,3
+rm_0133.png,G7E1,True,≥ 4 px,2–4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,none,,G5E5,-8
+rm_0134.png,G7E6,False,< 1.5 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,yes,dark-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0135.jpg,G6E1,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0136.jpg,G4E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,JPEG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0137.png,G5E4,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,no,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0138.png,G5E6,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,< 12,no,G4E6,-6,G7E6,12
+rm_0139.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0140.png,G5E2,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0141.png,G6E3,True,< 1.5 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,one colour,oblique,yes,dark-bars,8-bit PNG,12–23,yes,none,,G7E6,9
+rm_0142.jpg,G5E4,True,< 1.5 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G3E4,-12,G5E4,0
+rm_0143.png,G7E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,< 12,yes,G3E5,-23,G7E4,0
+rm_0144.png,G7E2,True,< 1.5 px,< 2 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0145.png,G3E4,False,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,< 12,no,G2E5,-5,G5E4,12
+rm_0146.png,G4E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G4E1,0,G6E1,12
+rm_0147.jpg,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,JPEG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0148.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G4E5,0,none,
+rm_0149.png,G7E5,True,1.5–4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0150.png,G4E6,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0151.jpg,G6E5,True,< 1.5 px,2–4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,yes,one colour,oblique,no,dark-bars,JPEG,≥ 24,yes,G6E4,-1,G6E4,-1
+rm_0152.jpg,G5E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,JPEG,< 12,yes,G5E4,0,crash,
+rm_0153.png,G6E4,True,1.5–4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0154.png,G4E5,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0155.jpg,G6E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0156.png,G5E5,True,1.5–4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0157.png,G5E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0158.png,G7E6,False,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,no,G7E6,0,G7E6,0
+rm_0159.jpg,G7E3,True,1.5–4 px,< 2 px,coma,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,JPEG,12–23,yes,G7E3,0,G7E3,0
+rm_0160.png,G3E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G3E2,0,G1E2,-12
+rm_0161.png,G7E6,False,< 1.5 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,12-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0162.jpg,G7E2,True,< 1.5 px,< 2 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,white,oblique,yes,dark-bars,JPEG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0163.png,G7E3,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G5E3,-12,G7E3,0
+rm_0164.png,G7E6,False,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,12–23,no,G7E5,-1,G7E5,-1
+rm_0165.png,G6E6,True,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E6,0,G6E6,0
+rm_0166.png,G7E1,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,yes,G7E1,0,G7E1,0
+rm_0167.png,G5E5,True,≥ 4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,12–23,yes,G5E5,0,G5E5,0
+rm_0168.jpg,G6E3,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,JPEG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0169.png,G7E5,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0170.jpg,G4E5,True,1.5–4 px,≥ 4 px,coma,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G4E5,0,G4E6,1
+rm_0171.png,G6E5,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G4E5,-12,G6E5,0
+rm_0172.png,G6E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0173.png,G6E2,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,no,one colour,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,G5E6,-2,G5E6,-2
+rm_0174.png,G5E1,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G5E1,0,crash,
+rm_0175.png,G7E3,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,oblique,yes,bright-bars,16-bit PNG,< 12,yes,G7E3,0,crash,
+rm_0176.png,G7E4,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E4,0,G7E3,-1
+rm_0177.png,G6E2,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,12–23,yes,G6E2,0,G6E2,0
+rm_0178.png,G7E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,16-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0179.png,G7E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0180.png,G6E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0181.jpg,G5E5,True,1.5–4 px,2–4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G5E4,-1,G5E6,1
+rm_0182.png,G6E6,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G6E6,0,G2E6,-24
+rm_0183.png,G6E3,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,≥ ½,< ½,no,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0184.png,G7E6,False,< 1.5 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,one colour,oblique,no,dark-bars,12-bit PNG,≥ 24,no,G7E6,0,G7E6,0
+rm_0185.png,G5E3,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E6,3,G5E3,0
+rm_0186.png,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0187.png,G6E6,True,≥ 4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0188.png,G7E2,True,< 1.5 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,no,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0189.png,G7E4,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,16-bit PNG,12–23,yes,G6E1,-9,G7E4,0
+rm_0190.png,G5E3,True,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0191.png,G7E6,False,1.5–4 px,< 2 px,astigmatism,½–1,≥ ½,≥ ½,< ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0192.png,G6E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G6E3,0,G0E3,-36
+rm_0193.png,G5E6,True,< 1.5 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0194.png,G7E2,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0195.png,G6E2,True,< 1.5 px,< 2 px,field curvature,½–1,≥ ½,< ½,< ½,no,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E2,-12,G6E2,0
+rm_0196.png,G7E6,False,< 1.5 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,< 12,no,G5E6,-12,G3E6,-24
+rm_0197.png,G5E3,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0198.png,G5E3,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E4,1,G5E4,1
+rm_0199.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G4E5,1,G4E5,1
+rm_0200.png,G6E5,True,1.5–4 px,2–4 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G7E3,4,G7E3,4
+rm_0201.png,G5E3,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,12–23,yes,none,,G5E6,3
+rm_0202.png,G6E3,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0203.png,G7E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G7E2,0,G6E6,-2
+rm_0204.png,G5E6,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,≥ ½,< ½,no,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G5E6,0,G6E1,1
+rm_0205.png,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,16-bit PNG,< 12,yes,none,,G6E2,0
+rm_0206.png,G7E3,True,≥ 4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E3,0,G7E3,0
+rm_0207.png,G5E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0208.png,G5E5,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,16-bit PNG,12–23,yes,none,,G3E5,-12
+rm_0209.jpg,G7E6,False,1.5–4 px,2–4 px,coma,< ½,≥ ½,≥ ½,< ½,no,white,oblique,no,dark-bars,JPEG,12–23,no,G7E5,-1,G7E5,-1
+rm_0210.png,G6E2,True,< 1.5 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G6E2,0,G6E2,0
+rm_0211.png,G6E2,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0212.png,G7E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,12-bit PNG,< 12,yes,G7E4,0,G7E4,0
+rm_0213.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0214.png,G7E6,False,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,< 12,no,G7E6,0,G7E6,0
+rm_0215.png,G5E4,True,≥ 4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0216.jpg,G7E2,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,G5E2,-12,G7E2,0
+rm_0217.jpg,G6E3,True,1.5–4 px,< 2 px,field curvature,½–1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,G6E2,-1,G6E2,-1
+rm_0218.png,G4E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,16-bit PNG,12–23,yes,G4E6,1,G4E6,1
+rm_0219.jpg,G5E5,True,1.5–4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0220.png,G5E4,True,1.5–4 px,≥ 4 px,field curvature,½–1,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G5E4,0,G7E4,12
+rm_0221.png,G6E6,False,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,dark-bars,16-bit PNG,< 12,no,G4E6,-12,G6E6,0
+rm_0222.png,G5E4,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,no,one colour,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0223.png,G7E1,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G6E6,-1,G4E6,-13
+rm_0224.png,G5E6,True,< 1.5 px,2–4 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0225.png,G7E6,False,1.5–4 px,2–4 px,coma,< ½,≥ ½,≥ ½,< ½,yes,one colour,oblique,yes,dark-bars,8-bit PNG,12–23,no,G7E6,0,G6E1,-11
+rm_0226.jpg,G6E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,JPEG,12–23,yes,G6E4,0,G0E4,-36
+rm_0227.png,G5E6,True,< 1.5 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,G5E6,0,G5E6,0
+rm_0228.png,G4E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0229.jpg,G7E2,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,JPEG,12–23,yes,G7E2,0,G7E2,0
+rm_0230.png,G4E6,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,G4E6,0,G4E6,0
+rm_0231.png,G3E6,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E2,2,G4E2,2
+rm_0232.png,G5E2,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,G3E2,-12,G5E2,0
+rm_0233.png,G5E3,True,1.5–4 px,≥ 4 px,coma,< ½,≥ ½,≥ ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G5E3,0,G7E3,12
+rm_0234.png,G4E2,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G4E2,0,G4E2,0
+rm_0235.png,G6E4,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G6E4,0,G2E4,-24
+rm_0236.png,G4E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,none,,G6E4,12
+rm_0237.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0238.png,G7E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G7E5,1,G7E5,1
+rm_0239.png,G5E1,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,one colour,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G4E6,-1,G4E6,-1
+rm_0240.png,G7E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0241.jpg,G4E5,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G5E4,5,G5E4,5
+rm_0242.png,G5E5,True,≥ 4 px,2–4 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0243.png,G7E5,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E5,0,G1E5,-36
+rm_0244.png,G6E5,True,1.5–4 px,2–4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G7E1,2,G7E1,2
+rm_0245.png,G4E6,False,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,< 12,no,G4E6,0,G6E6,12
+rm_0246.png,G6E4,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E4,0,G6E4,0
+rm_0247.png,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,oblique,no,dark-bars,16-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0248.jpg,G6E4,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E4,0,G6E4,0
+rm_0249.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E4,12,G0E4,-24
+rm_0250.png,G6E3,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,no,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0251.png,G6E1,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E1,0,G6E1,0
+rm_0252.jpg,G3E5,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,bright-bars,JPEG,≥ 24,no,G4E1,2,G6E1,14
+rm_0253.png,G7E1,True,1.5–4 px,< 2 px,field curvature,< ½,< ½,< ½,< ½,no,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G6E6,-1,G5E6,-7
+rm_0254.png,G6E3,True,1.5–4 px,≥ 4 px,coma,½–1,≥ ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0255.png,G4E1,False,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,no,G4E1,0,crash,
+rm_0256.jpg,G6E1,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,oblique,yes,dark-bars,JPEG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0257.png,G6E2,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,G6E1,-1,G6E1,-1
+rm_0258.png,G7E4,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,12-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0259.png,G2E4,False,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,no,G2E4,0,G0E4,-12
+rm_0260.jpg,G4E2,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,≥ ½,yes,one colour,oblique,yes,dark-bars,JPEG,≥ 24,yes,G4E2,0,crash,
+rm_0261.jpg,G7E5,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,white,oblique,yes,bright-bars,JPEG,< 12,yes,G7E6,1,G7E6,1
+rm_0262.png,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E2,0,G6E2,0
+rm_0263.png,G3E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G5E3,12,G7E3,24
+rm_0264.png,G6E2,True,< 1.5 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G6E4,2,G6E4,2
+rm_0265.jpg,G6E1,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0266.png,G7E6,False,< 1.5 px,2–4 px,field curvature,½–1,≥ ½,≥ ½,< ½,yes,one colour,oblique,yes,bright-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0267.png,G5E4,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0268.png,G7E1,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G7E1,0,G7E1,0
+rm_0269.png,G6E3,True,≥ 4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,16-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0270.png,G6E1,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0271.png,G7E4,True,< 1.5 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,one colour,within 10° of square,no,dark-bars,12-bit PNG,< 12,yes,G5E4,-12,G7E4,0
+rm_0272.png,G6E3,False,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,12–23,no,G6E3,0,G5E6,-3
+rm_0273.png,G4E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G4E2,0,G4E2,0
+rm_0274.png,G6E4,False,≥ 4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,12–23,no,G6E4,0,G6E4,0
+rm_0275.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G4E5,0,G4E5,0
+rm_0276.jpg,G7E3,True,≥ 4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,no,white,within 10° of square,yes,bright-bars,JPEG,12–23,yes,G7E3,0,crash,
+rm_0277.png,G4E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G4E5,0,crash,
+rm_0278.png,G5E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,G3E6,-12,G5E6,0
+rm_0279.png,G4E5,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E5,12,G4E5,0
+rm_0280.png,G5E4,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,≥ ½,< ½,no,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G3E4,-12,G5E4,0
+rm_0281.png,G7E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0282.png,G5E6,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0283.png,G4E6,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0284.png,G6E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G7E1,2
+rm_0285.png,G6E1,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G6E1,0,G6E2,1
+rm_0286.png,G7E6,False,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0287.jpg,G7E6,False,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,JPEG,12–23,no,G7E6,0,G7E6,0
+rm_0288.png,G5E2,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0289.png,G6E2,True,1.5–4 px,< 2 px,field curvature,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E1,-1,G6E1,-1
+rm_0290.png,G5E1,True,1.5–4 px,≥ 4 px,coma,½–1,< ½,≥ ½,< ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G5E1,0,G2E1,-18
+rm_0291.png,G4E2,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G4E2,0,G-2E6,-32
+rm_0292.png,G6E2,True,< 1.5 px,< 2 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G7E6,10,G6E2,0
+rm_0293.png,G5E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G5E3,0,G5E3,0
+rm_0294.png,G6E2,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0295.png,G5E4,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0296.png,G7E4,True,≥ 4 px,2–4 px,coma,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0297.png,G5E5,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0298.jpg,G6E2,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G6E2,0,G2E2,-24
+rm_0299.png,G6E2,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0300.png,G5E3,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0301.png,G7E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0302.png,G7E5,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G7E6,1,G7E6,1
+rm_0303.jpg,G6E4,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,G7E6,8,G6E4,0
+rm_0304.jpg,G5E2,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,JPEG,≥ 24,yes,G5E1,-1,G3E2,-12
+rm_0305.png,G7E6,False,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,yes,dark-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0306.jpg,G4E4,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,≥ ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G4E3,-1,G4E4,0
+rm_0307.png,G7E2,True,≥ 4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,no,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0308.png,G5E5,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0309.png,G5E6,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E5,-1,G5E6,0
+rm_0310.png,G5E2,True,≥ 4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0311.png,G3E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,G4E2,2,G4E2,2
+rm_0312.png,G5E3,True,1.5–4 px,≥ 4 px,spherical,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0313.png,G5E5,True,≥ 4 px,2–4 px,coma,½–1,< ½,≥ ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0314.png,G4E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,G4E5,-1,G4E5,-1
+rm_0315.jpg,G6E1,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,no,white,oblique,no,bright-bars,JPEG,< 12,no,G6E1,0,G6E1,0
+rm_0316.png,G4E6,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0317.png,G7E2,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0318.png,G7E6,False,1.5–4 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0319.png,G4E2,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E3,1,G4E3,1
+rm_0320.png,G5E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G5E4,0,G5E4,0
+rm_0321.jpg,G6E2,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,JPEG,12–23,yes,G6E3,1,G6E3,1
+rm_0322.png,G6E6,False,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,oblique,yes,bright-bars,8-bit PNG,< 12,no,G6E6,0,G6E6,0
+rm_0323.png,G7E5,True,1.5–4 px,< 2 px,coma,< ½,< ½,≥ ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G7E5,0,G7E5,0
+rm_0324.jpg,G6E3,True,1.5–4 px,2–4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,JPEG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0325.png,G7E3,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,no,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0326.png,G6E1,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0327.png,G6E4,True,≥ 4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G6E4,0,G6E4,0
+rm_0328.jpg,G6E4,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,JPEG,12–23,yes,G6E5,1,G5E6,-4
+rm_0329.png,G6E5,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G7E1,2
+rm_0330.png,G7E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,yes,G7E2,-1,G7E2,-1
+rm_0331.jpg,G5E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0332.png,G7E6,False,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,no,G7E5,-1,G7E5,-1
+rm_0333.png,G7E5,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G7E4,-1,G7E5,0
+rm_0334.png,G7E1,True,1.5–4 px,< 2 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G7E1,0,G7E1,0
+rm_0335.png,G7E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,< 12,yes,G7E3,0,G7E3,0
+rm_0336.png,G6E1,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0337.png,G6E3,True,< 1.5 px,2–4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0338.jpg,G7E5,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,< ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G7E5,0,crash,
+rm_0339.png,G5E6,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0340.png,G7E5,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0341.png,G7E5,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G5E5,-12,G7E5,0
+rm_0342.jpg,G6E5,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,oblique,no,dark-bars,JPEG,12–23,yes,G6E5,0,G6E5,0
+rm_0343.png,G5E5,True,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,oblique,no,bright-bars,16-bit PNG,< 12,yes,none,,G1E5,-24
+rm_0344.jpg,G7E1,True,≥ 4 px,2–4 px,coma,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G6E6,-1,G6E6,-1
+rm_0345.png,G6E2,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0346.png,G6E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E4,-1,G6E4,-1
+rm_0347.png,G7E5,True,< 1.5 px,< 2 px,spherical,< ½,< ½,< ½,< ½,no,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G7E5,0,G7E5,0
+rm_0348.png,G2E1,False,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,no,one colour,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,no,G2E1,0,G0E1,-12
+rm_0349.png,G7E3,True,≥ 4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G7E3,0,G7E3,0
+rm_0350.png,G5E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,G5E4,0,G3E6,-10
+rm_0351.png,G6E4,True,1.5–4 px,2–4 px,spherical,½–1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E3,-1,G6E3,-1
+rm_0352.png,G4E5,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G4E1,-4,G5E2,3
+rm_0353.png,G4E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G6E3,12,G4E3,0
+rm_0354.png,G3E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G3E4,0,none,
+rm_0355.png,G6E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0356.png,G7E6,False,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,< 12,no,G7E6,0,G7E6,0
+rm_0357.png,G6E4,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,no,white,oblique,no,dark-bars,16-bit PNG,12–23,yes,G6E4,0,G4E6,-10
+rm_0358.png,G5E5,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E5,0,G5E5,0
+rm_0359.jpg,G7E3,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,JPEG,≥ 24,yes,G7E2,-1,G7E2,-1
+rm_0360.png,G7E3,True,< 1.5 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0361.png,G6E6,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G6E5,-1,G6E5,-1
+rm_0362.png,G6E4,True,≥ 4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0363.png,G5E6,True,≥ 4 px,2–4 px,astigmatism,< ½,< ½,< ½,< ½,no,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G3E6,-12,G5E6,0
+rm_0364.png,G6E5,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,< 12,yes,G6E5,0,crash,
+rm_0365.png,G5E6,True,1.5–4 px,< 2 px,coma,½–1,< ½,≥ ½,< ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E5,-1,G5E5,-1
+rm_0366.png,G6E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,< 12,no,G6E6,0,G6E6,0
+rm_0367.png,G5E2,True,≥ 4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E3,1,G5E3,1
+rm_0368.jpg,G7E5,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,oblique,yes,bright-bars,JPEG,< 12,yes,G7E5,0,G7E5,0
+rm_0369.png,G4E4,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0370.png,G5E3,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0371.png,G6E2,True,1.5–4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0372.png,G7E1,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,oblique,yes,dark-bars,12-bit PNG,≥ 24,yes,G7E1,0,G7E1,0
+rm_0373.png,G7E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G7E2,0,G7E2,0
+rm_0374.png,G6E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G6E5,1,G6E5,1
+rm_0375.png,G6E5,True,< 1.5 px,< 2 px,coma,< ½,< ½,≥ ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0376.png,G7E3,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0377.png,G5E3,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0378.jpg,G5E4,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G5E5,1,G5E5,1
+rm_0379.png,G5E6,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0380.png,G4E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G4E5,1,G4E5,1
+rm_0381.png,G7E6,False,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,no,G5E6,-12,G7E6,0
+rm_0382.png,G6E3,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0383.jpg,G7E2,True,< 1.5 px,< 2 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G7E6,4,G7E2,0
+rm_0384.png,G6E2,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0385.png,G7E4,True,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,no,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G7E4,0,G6E1,-9
+rm_0386.png,G6E6,True,1.5–4 px,< 2 px,spherical,½–1,≥ ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E5,-1,G6E2,-4
+rm_0387.png,G6E2,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,G6E2,0,G6E2,0
+rm_0388.png,G6E4,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G6E5,1,G6E5,1
+rm_0389.png,G7E1,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E6,-1,G7E1,0
+rm_0390.jpg,G7E5,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,≥ ½,< ½,yes,one colour,oblique,yes,dark-bars,JPEG,≥ 24,yes,G7E5,0,G7E5,0
+rm_0391.png,G7E6,False,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0392.png,G4E4,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,no,G4E4,0,crash,
+rm_0393.png,G5E6,True,≥ 4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,G5E6,0,G5E6,0
+rm_0394.png,G5E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,16-bit PNG,12–23,yes,G5E2,0,crash,
+rm_0395.jpg,G6E1,False,1.5–4 px,≥ 4 px,field curvature,½–1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,< 12,no,none,,G4E1,-12
+rm_0396.png,G4E3,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,< 12,yes,G6E3,12,G6E3,12
+rm_0397.png,G6E1,False,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,dark-bars,16-bit PNG,< 12,no,G6E1,0,crash,
+rm_0398.png,G6E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G6E1,0,G6E1,0
+rm_0399.png,G4E6,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0400.jpg,G7E6,False,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,JPEG,12–23,no,G7E6,0,G7E6,0
+rm_0401.png,G6E2,True,≥ 4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G6E2,0,crash,
+rm_0402.png,G5E6,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,G5E6,0,G5E6,0
+rm_0403.png,G7E1,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,≥ ½,< ½,yes,one colour,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E6,-1,G5E6,-7
+rm_0404.png,G5E5,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G5E5,0,G5E5,0
+rm_0405.jpg,G5E6,True,≥ 4 px,≥ 4 px,field curvature,½–1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G6E1,1,crash,
+rm_0406.png,G6E5,True,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0407.png,G7E3,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,no,one colour,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0408.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0409.jpg,G6E1,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,JPEG,12–23,yes,G6E1,0,G6E1,0
+rm_0410.png,G7E6,False,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0411.png,G6E2,True,≥ 4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0412.png,G5E3,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0413.jpg,G6E1,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0414.png,G6E3,True,< 1.5 px,2–4 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E3,0,G6E3,0
+rm_0415.png,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,< 12,no,G7E6,0,G7E6,0
+rm_0416.jpg,G5E3,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,one colour,oblique,no,dark-bars,JPEG,12–23,yes,G5E3,0,G3E3,-12
+rm_0417.png,G6E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,12–23,yes,G6E2,0,G6E2,0
+rm_0418.png,G6E6,True,1.5–4 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G6E6,0,G5E6,-6
+rm_0419.png,G4E6,False,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,12–23,no,G4E6,0,G4E6,0
+rm_0420.png,G5E1,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,≥ ½,≥ ½,no,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,G5E1,0,G5E2,1
+rm_0421.png,G5E4,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0422.png,G7E1,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,G7E2,1,G7E1,0
+rm_0423.png,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E3,-1,G4E4,0
+rm_0424.png,G5E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G5E3,-1,G5E3,-1
+rm_0425.png,G5E3,True,< 1.5 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,one colour,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0426.png,G7E1,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,8-bit PNG,< 12,yes,none,,none,
+rm_0427.jpg,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,≥ ½,< ½,no,one colour,within 10° of square,no,dark-bars,JPEG,< 12,no,G7E6,0,G7E6,0
+rm_0428.png,G6E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E5,0,G6E5,0
+rm_0429.png,G4E1,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,≥ ½,< ½,yes,white,within 10° of square,yes,bright-bars,16-bit PNG,< 12,no,none,,G6E1,12
+rm_0430.png,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E3,0,G6E4,1
+rm_0431.png,G6E5,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E1,2,G7E1,2
+rm_0432.png,G7E6,False,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0433.png,G6E5,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,one colour,oblique,yes,dark-bars,8-bit PNG,< 12,yes,G7E3,4,G7E3,4
+rm_0434.png,G6E5,True,1.5–4 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0435.png,G6E5,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0436.png,G7E6,False,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,oblique,no,dark-bars,12-bit PNG,< 12,no,none,,G7E6,0
+rm_0437.png,G5E2,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G5E3,1,G5E3,1
+rm_0438.png,G6E5,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E5,0,G6E5,0
+rm_0439.jpg,G4E6,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,JPEG,12–23,yes,G2E6,-12,G4E6,0
+rm_0440.png,G6E6,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G6E6,0,none,
+rm_0441.png,G6E3,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,one colour,oblique,yes,bright-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0442.jpg,G6E5,True,≥ 4 px,2–4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,JPEG,12–23,yes,G6E5,0,G6E5,0
+rm_0443.png,G5E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G5E4,-1,G4E1,-10
+rm_0444.png,G6E4,True,< 1.5 px,2–4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0445.png,G6E6,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0446.png,G6E1,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0447.png,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,16-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0448.png,G7E5,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0449.png,G6E3,True,< 1.5 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G6E3,0,G6E3,0
+rm_0450.png,G7E3,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,yes,one colour,oblique,yes,dark-bars,16-bit PNG,12–23,yes,G7E3,0,G7E3,0
+rm_0451.png,G7E4,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,12-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0452.png,G7E1,True,< 1.5 px,< 2 px,astigmatism,< ½,≥ ½,≥ ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G5E1,-12,G7E2,1
+rm_0453.png,G6E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G6E3,-1,G6E3,-1
+rm_0454.jpg,G6E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,12–23,yes,G6E4,0,G6E4,0
+rm_0455.png,G7E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,oblique,yes,bright-bars,8-bit PNG,< 12,yes,G5E4,-11,none,
+rm_0456.png,G5E5,True,1.5–4 px,≥ 4 px,coma,< ½,< ½,≥ ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,none,,G6E1,2
+rm_0457.png,G5E5,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,G5E4,-1,crash,
+rm_0458.png,G6E6,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,G6E6,0,G6E6,0
+rm_0459.jpg,G5E3,True,< 1.5 px,2–4 px,spherical,≥ 1,≥ ½,< ½,≥ ½,yes,one colour,oblique,yes,bright-bars,JPEG,≥ 24,yes,G5E4,1,G5E4,1
+rm_0460.png,G4E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,G4E4,0,G4E4,0
+rm_0461.png,G6E4,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G6E4,0,G6E4,0
+rm_0462.png,G7E2,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,12-bit PNG,≥ 24,yes,G7E1,-1,G7E2,0
+rm_0463.png,G3E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,no,dark-bars,16-bit PNG,< 12,yes,G6E3,18,crash,
+rm_0464.png,G5E3,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,16-bit PNG,12–23,yes,G2E6,-15,G7E6,15
+rm_0465.jpg,G7E6,False,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,no,one colour,oblique,yes,bright-bars,JPEG,< 12,no,none,,G7E6,0
+rm_0466.png,G7E6,False,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,16-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0467.png,G5E3,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G5E3,0,G5E3,0
+rm_0468.png,G7E6,False,< 1.5 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0469.png,G5E4,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,oblique,no,bright-bars,8-bit PNG,12–23,yes,G5E4,0,G5E4,0
+rm_0470.png,G5E4,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,G6E3,5,G6E3,5
+rm_0471.png,G7E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,oblique,no,bright-bars,16-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0472.png,G4E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one colour,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,G4E2,0,G4E2,0
+rm_0473.png,G5E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G5E2,0,G5E2,0
+rm_0474.png,G6E2,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,≥ ½,< ½,no,white,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,G6E2,0,G6E2,0
+rm_0475.png,G4E6,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one colour,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,G4E6,0,G4E6,0
+rm_0476.png,G6E1,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0477.png,G6E5,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,G6E5,0,G6E5,0
+rm_0478.png,G7E4,True,1.5–4 px,< 2 px,coma,< ½,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,G7E4,0,G7E4,0
+rm_0479.jpg,G7E1,True,1.5–4 px,2–4 px,coma,< ½,< ½,< ½,< ½,no,one colour,oblique,yes,dark-bars,JPEG,≥ 24,yes,G7E1,0,G5E1,-12
+rm_0480.png,G5E1,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,G3E1,-12,G7E1,12
+rm_0481.png,G5E4,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one colour,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,G5E4,0,G5E4,0
+rm_0482.png,G5E3,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,G5E3,0,G4E1,-8
+rm_0483.jpg,G7E5,True,≥ 4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,dark-bars,JPEG,12–23,yes,G7E5,0,G7E5,0
+rm_0484.png,G6E1,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,one colour,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,G6E1,0,G6E1,0
+rm_0485.png,G7E5,True,1.5–4 px,2–4 px,coma,½–1,< ½,≥ ½,< ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E5,0,G7E6,1
+rm_0486.png,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,one colour,oblique,no,bright-bars,16-bit PNG,< 12,no,G5E6,-12,G7E6,0
+rm_0487.jpg,G7E5,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,≥ ½,< ½,no,one colour,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,G7E5,0,G7E5,0
+rm_0488.png,G4E6,False,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one colour,within 10° of square,no,bright-bars,16-bit PNG,< 12,no,none,,G6E6,12
+rm_0489.png,G4E2,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,≥ ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G4E2,0,G4E2,0
+rm_0490.png,G5E1,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,12-bit PNG,12–23,yes,none,,G5E4,3
+rm_0491.png,G7E1,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,one colour,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,G7E1,0,G7E2,1
+rm_0492.png,G7E5,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,G7E5,0,G7E5,0
+rm_0493.png,G7E6,False,< 1.5 px,< 2 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,12-bit PNG,12–23,no,G7E5,-1,G7E5,-1
+rm_0494.png,G3E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,G3E4,0,G1E4,-12
+rm_0495.png,G7E2,True,1.5–4 px,2–4 px,coma,½–1,< ½,≥ ½,≥ ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,G7E2,0,G7E2,0
+rm_0496.png,G7E5,True,1.5–4 px,< 2 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,G7E5,0,G7E6,1
+rm_0497.png,G7E3,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,12–23,yes,G7E2,-1,G7E2,-1
+rm_0498.png,G7E6,False,1.5–4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,one colour,within 10° of square,no,dark-bars,8-bit PNG,12–23,no,G7E6,0,G7E6,0
+rm_0499.png,G4E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one colour,within 10° of square,yes,bright-bars,12-bit PNG,< 12,no,G4E6,0,G4E6,0

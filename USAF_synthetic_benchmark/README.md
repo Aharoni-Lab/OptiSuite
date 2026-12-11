@@ -17,9 +17,9 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
 | Realistic | Registration | **421 (84 %)** | **466 (93 %)** | 24 (5 %) | 6 | **1.7 %** | **18 s** |
-| Realistic | Matched filter | 376 (75 %) | 404 (81 %) | 23 (5 %) | 62 | 2.0 % | 31 s |
+| Realistic | Matched filter | 398 (80 %) | 427 (85 %) | 34 (7 %) | 25 | 2.0 % | 25 s |
 | Microscopy | Registration | **345 (69 %)** | **419 (84 %)** | 39 (8 %) | 18 | 2.0 % | **16 s** |
-| Microscopy | Matched filter | 274 (55 %) | 332 (66 %) | 46 (9 %) | 102 | **1.9 %** | 26 s |
+| Microscopy | Matched filter | 318 (64 %) | 383 (77 %) | 63 (13 %) | 28 | **1.9 %** | 23 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
 
@@ -31,10 +31,23 @@ was 2.4 %.
 
 - **Matched filter, dark bars.** Its check for an unresolved finer pair looked for light, so on dark bars
   the bright background always looked like a finer pair, and it read 2–6 groups too coarse. It now looks for
-  shadow there. Dark-bar images went from 28 % exact to 67 %.
-- **Matched filter, layout fallbacks.** When too few neighbouring elements pair up to settle the layout, it
-  now tries two more tests before asking for `--pixel-size`: which hypothesis predicts elements that are
-  really there, and which one makes the printed group numbers read clearly.
+  shadow there. Dark-bar images went from 28 % exact to 73 %.
+- **Matched filter, few elements in view.** It numbered the elements from which consecutive ones sit next to
+  each other on the slide. With only a few elements paired, that left several numberings tied, and it gave up
+  (73 crashes on the microscopy set, 41 on the realistic set). It now fits the slide's own layout to the
+  paired bar sets under each numbering: the right one fits to under a line width or so, and wrong ones are
+  tens of line widths off. On the 80 images where the old vote was decisive and right, the fit agreed every
+  time, and on the crash images it numbered every answered image right. Two more tests follow if the fit
+  is ambiguous: which numbering predicts elements that are really there, and which one makes the printed
+  group numbers read clearly.
+- **Matched filter, elements outside the frame.** Its reading stopped at the first element it couldn't find.
+  On a crop showing, say, only the even groups, the next element (G3E1) is simply outside the image. Missing
+  elements that the fitted layout puts outside the image are now stepped over, like cut-off ones. A missing
+  element that should be in view still ends the reading.
+
+  Together these took the matched filter from 75 % to 80 % exact on the realistic set and from 55 % to 64 %
+  on microscopy, with no answers down from 62 to 25 and from 102 to 28. No image it read exactly before
+  changed.
 - **Both readers, interpolation loss.** Cubic interpolation damps the finest bars (the spline keeps 83 % of
   the modulation at 1.25 px lines). Both readers read 2–3 % low at 1–2 px lines and stopped one element early
   on borderline elements. They now divide by the spline's response at the bars' frequency.
@@ -44,8 +57,8 @@ was 2.4 %.
   pose. On wide views showing G0/G1, that favoured the pose two groups too fine. Now that light is excused
   when the finer pose has light beyond its finest pair.
 
-The two readers agree on 366 realistic images, and 94 % of those agreements are exact. On the microscopy
-set they agree on 301 images, 80 % exact.
+The two readers agree on 384 realistic images, and 94 % of those agreements are exact. On the microscopy
+set they agree on 340 images, 81 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -54,17 +67,19 @@ row per image.
 
 ### Where they still go wrong
 
-- **Few elements in view.** With under 12 of the G2–G7 elements in frame, registration is exact on 33–47 %
-  and the matched filter on 0–11 %. Most of the matched filter's crashes (73 on the microscopy set, 41 on the
-  realistic set) are "could not identify groups from the layout" on such views. A looser rule would have
-  answered 15 more of them, but only 5 right, so it still asks for `--pixel-size` rather than guess a group.
-- **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (46 % exact on
+- **Few elements in view, and which group pair it is.** With under 12 of the G2–G7 elements in frame,
+  registration is exact on 33–47 % and the matched filter on 25–49 %. Many such crops can't be settled by any
+  reader. The slide is self-similar, so a view of, say, G2 and G4 looks exactly like one of G4 and G6, and
+  the finer pair that would tell them apart is out of frame. With no legible group digits, the matched filter
+  assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 50 of its
+  97 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
+- **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
   microscopy, against registration's 69 %): fewer elements are paired there.
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 60 % and the matched filter on 46 % (77 % and 62 %
+  element. With ≥ ½ wave, registration is exact on 60 % and the matched filter on 53 % (77 % and 73 %
   below ½ wave). Within one element, registration still gets 80 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 13 realistic and 28 microscopy images. Its "another pose fits almost as well" warning flags about
+  this on 13 realistic and 28 microscopy images, the matched filter on 20 and 29. Its "another pose fits almost as well" warning flags about
   half of its whole-group errors, and fires on under 3 % of its right answers.
 - Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
