@@ -17,6 +17,7 @@
   "identification": "layout (mod 12) + printed group numbers",
   "group_numbers": {
     "best": 48,
+    "decided_by": "votes",
     "readable": 2,
     "votes": {
       "+0 groups": 0,
@@ -47,6 +48,7 @@
           "6": 0.446
         },
         "read_as": null,
+        "very_clear": false,
         "vote": null
       },
       {
@@ -64,6 +66,7 @@
           "6": 0.584
         },
         "read_as": 4,
+        "very_clear": true,
         "vote": "+2 groups"
       },
       {
@@ -81,6 +84,7 @@
           "6": 0.867
         },
         "read_as": 5,
+        "very_clear": false,
         "vote": "+2 groups"
       },
       {
@@ -98,6 +102,7 @@
           "6": 0.949
         },
         "read_as": null,
+        "very_clear": false,
         "vote": null
       }
     ]

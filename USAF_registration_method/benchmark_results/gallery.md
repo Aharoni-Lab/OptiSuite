@@ -188,7 +188,7 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3836 µm/px · b
 
 ### test_image_g3e6.png
 
-Registration **G3E5** · truth G3E6 · matched filter no answer · 2.4037 µm/px · blur σ 22.21 µm
+Registration **G3E5** · truth G3E6 · matched filter G3E5 · 2.4037 µm/px · blur σ 22.21 µm
 
 10.05 % of pixels are at full scale: clipped bars bias the contrast
 
@@ -330,7 +330,7 @@ isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels 
 
 ### SingleWell.PNG
 
-Registration **G6E4** · matched filter G6E5 · 3.8732 µm/px · blur σ 5.771 µm · saturation clip 0.85
+Registration **G6E5** · matched filter G7E1 · 3.8732 µm/px · blur σ 5.771 µm · saturation clip 0.85
 
 not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; another pose explains the image almost as well (0.85 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 1.01 % of pixels are at full scale: clipped bars bias the contrast
 
@@ -386,7 +386,7 @@ isolated failure stepped over (the next element passes): G5E6; 9.23 % of pixels 
 
 ### res_slide_with i44_432.bmp
 
-Registration **G7E5** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
+Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
 
 10.80 % of pixels are at full scale: clipped bars bias the contrast
 

@@ -187,9 +187,9 @@
    "yolo": "G3E6",
    "sift:auto": "G3E6",
    "sift:sift": "G3E6",
-   "mine": "no answer",
+   "mine": "G3E5",
    "mine+px": "G3E5",
-   "mine:fit": "no answer",
+   "mine:fit": "G3E6",
    "mine+px:fit": "G3E6"
   },
   {
@@ -199,9 +199,9 @@
    "yolo": "G5E6",
    "sift:auto": "G3E6",
    "sift:sift": "G3E6",
-   "mine": "G5E6",
+   "mine": "G3E6",
    "mine+px": "G3E6",
-   "mine:fit": "G6E1",
+   "mine:fit": "G4E1",
    "mine+px:fit": "G4E1"
   },
   {
@@ -349,12 +349,12 @@
    },
    "Matched-filter reader, no hint": {
     "images": 6,
-    "no_answer": 1,
-    "exact": 0,
-    "within_1_element": 0,
-    "mean_abs_error_elements": 5.0,
-    "mean_signed_error_elements": -0.2,
-    "worst_abs_error_elements": 12
+    "no_answer": 0,
+    "exact": 1,
+    "within_1_element": 2,
+    "mean_abs_error_elements": 2.33,
+    "mean_signed_error_elements": -2.33,
+    "worst_abs_error_elements": 4
    },
    "Matched-filter reader, pixel size given": {
     "images": 6,
@@ -367,12 +367,12 @@
    },
    "Matched-filter reader + CTF fit, no hint": {
     "images": 6,
-    "no_answer": 1,
-    "exact": 0,
-    "within_1_element": 0,
-    "mean_abs_error_elements": 5.4,
-    "mean_signed_error_elements": -0.2,
-    "worst_abs_error_elements": 13
+    "no_answer": 0,
+    "exact": 1,
+    "within_1_element": 2,
+    "mean_abs_error_elements": 2.5,
+    "mean_signed_error_elements": -2.17,
+    "worst_abs_error_elements": 4
    },
    "Matched-filter reader + CTF fit, pixel size given": {
     "images": 6,
@@ -388,17 +388,17 @@
  "contrast_accuracy": {
   "Matched-filter reader, no hint": {
    "elements": 507,
-   "mean_abs_error": 0.0049,
+   "mean_abs_error": 0.0047,
    "median": 0.0021,
-   "p95": 0.0246,
-   "max": 0.041
+   "p95": 0.0234,
+   "max": 0.0411
   },
   "Matched-filter reader, pixel size given": {
    "elements": 507,
-   "mean_abs_error": 0.0049,
+   "mean_abs_error": 0.0047,
    "median": 0.0021,
-   "p95": 0.0246,
-   "max": 0.041
+   "p95": 0.0234,
+   "max": 0.0411
   }
  },
  "unlabelled": [
@@ -415,7 +415,7 @@
    "yolo": "G6E2",
    "sift:auto": "G6E4",
    "sift:sift": "G5E6",
-   "mine": "G6E5",
+   "mine": "G7E1",
    "mine:fit": "G6E5"
   },
   {
@@ -447,9 +447,9 @@
   "YOLO (OmniTargetReader)": 2.0,
   "SIFT pipeline, default (auto)": 4.4,
   "SIFT pipeline, forced SIFT": 3.9,
-  "Matched-filter reader, no hint": 14.149999999999999,
-  "Matched-filter reader, pixel size given": 14.3,
-  "Matched-filter reader + CTF fit, no hint": 14.149999999999999,
-  "Matched-filter reader + CTF fit, pixel size given": 14.3
+  "Matched-filter reader, no hint": 14.8,
+  "Matched-filter reader, pixel size given": 14.9,
+  "Matched-filter reader + CTF fit, no hint": 14.8,
+  "Matched-filter reader + CTF fit, pixel size given": 14.9
  }
 }

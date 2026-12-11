@@ -35,15 +35,15 @@
 | YOLO (OmniTargetReader) | 6 | 1 | 1 | 5.5 | 4.83 | 0 |
 | SIFT pipeline, default (auto) | 6 | 2 | 4 | 1.0 | -1.0 | 0 |
 | SIFT pipeline, forced SIFT | 6 | 2 | 3 | 1.83 | -1.83 | 0 |
-| Matched-filter reader, no hint | 6 | 0 | 0 | 5.0 | -0.2 | 1 |
+| Matched-filter reader, no hint | 6 | 1 | 2 | 2.33 | -2.33 | 0 |
 | Matched-filter reader, pixel size given | 6 | 1 | 2 | 2.33 | -2.33 | 0 |
-| Matched-filter reader + CTF fit, no hint | 6 | 0 | 0 | 5.4 | -0.2 | 1 |
+| Matched-filter reader + CTF fit, no hint | 6 | 1 | 2 | 2.5 | -2.17 | 0 |
 | Matched-filter reader + CTF fit, pixel size given | 6 | 1 | 2 | 2.5 | -2.17 | 0 |
 
 | Image | Truth | YOLO (OmniTargetReader) | SIFT pipeline, default (auto) | SIFT pipeline, forced SIFT | Matched-filter reader, no hint | Matched-filter reader, pixel size given | Matched-filter reader + CTF fit, no hint | Matched-filter reader + CTF fit, pixel size given |
 |---|---|---|---|---|---|---|---|---|
-| test_image_g3e6.png | G3E6 | G3E6 | G3E6 | G3E6 | no answer | G3E5 | no answer | G3E6 |
-| test_image_g3e6_(1).png | G3E6 | G5E6 | G3E6 | G3E6 | G5E6 | G3E6 | G6E1 | G4E1 |
+| test_image_g3e6.png | G3E6 | G3E6 | G3E6 | G3E6 | G3E5 | G3E5 | G3E6 | G3E6 |
+| test_image_g3e6_(1).png | G3E6 | G5E6 | G3E6 | G3E6 | G3E6 | G3E6 | G4E1 | G4E1 |
 | test_image_g4e4.png | G4E4 | G6E1 | G4E3 | G4E3 | G4E1 | G4E1 | G4E2 | G4E2 |
 | test_image_g5e4.png | G5E4 | G6E4 | G5E2 | G5E2 | G5E1 | G5E1 | G4E6 | G4E6 |
 | test_image_g6e1.png | G6E1 | G6E5 | G5E5 | G5E5 | G5E3 | G5E3 | G5E3 | G5E3 |
@@ -54,7 +54,7 @@
 | Image | YOLO (OmniTargetReader) | SIFT pipeline, default (auto) | SIFT pipeline, forced SIFT | Matched-filter reader, no hint | Matched-filter reader + CTF fit, no hint |
 |---|---|---|---|---|---|
 | STIMscopeLFOVImage.bmp | G6E4 | G7E6 | G7E1 | G5E5 | G6E3 |
-| SingleWell.PNG | G6E2 | G6E4 | G5E6 | G6E5 | G6E5 |
+| SingleWell.PNG | G6E2 | G6E4 | G5E6 | G7E1 | G6E5 |
 | USAF-Test-1.png | G5E2 | G5E6 | G5E6 | G5E5 | G5E6 |
 | USAF-Test-2.png | G6E6 | G6E5 | G5E5 | G6E3 | G6E2 |
 | USAF-Test-3.bmp | G6E2 | G6E2 | G6E2 | G6E1 | G6E1 |
@@ -63,8 +63,8 @@
 
 | Run | Elements | Mean abs. error | Median | 95th percentile | Max |
 |---|---|---|---|---|---|
-| Matched-filter reader, no hint | 507 | 0.005 | 0.002 | 0.025 | 0.041 |
-| Matched-filter reader, pixel size given | 507 | 0.005 | 0.002 | 0.025 | 0.041 |
+| Matched-filter reader, no hint | 507 | 0.005 | 0.002 | 0.023 | 0.041 |
+| Matched-filter reader, pixel size given | 507 | 0.005 | 0.002 | 0.023 | 0.041 |
 
 ### Median time per image (s)
 
@@ -73,7 +73,7 @@
 | YOLO (OmniTargetReader) | 2.0 |
 | SIFT pipeline, default (auto) | 4.4 |
 | SIFT pipeline, forced SIFT | 3.9 |
-| Matched-filter reader, no hint | 14.1 |
-| Matched-filter reader, pixel size given | 14.3 |
-| Matched-filter reader + CTF fit, no hint | 14.1 |
-| Matched-filter reader + CTF fit, pixel size given | 14.3 |
+| Matched-filter reader, no hint | 14.8 |
+| Matched-filter reader, pixel size given | 14.9 |
+| Matched-filter reader + CTF fit, no hint | 14.8 |
+| Matched-filter reader + CTF fit, pixel size given | 14.9 |

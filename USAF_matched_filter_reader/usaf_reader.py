@@ -124,6 +124,15 @@ K_MIN, K_MAX = 6 * -2 + 0, 6 * 7 + 5
 K_MAX_HIRES = 6 * 9 + 5
 HV_DIST = (5.0, 9.5)        # centre distance between H and V sets of one element, in w
 ADJ_DIST = 12.5             # consecutive elements closer than this (in w) are column neighbours
+MIN_GUIDED_PER_AXIS = 2     # guided search: bar sets of each line direction that must agree
+LIGHT_MIN_FILL = 0.3        # light registration: a bar-set footprint counts as lit at this fill,
+LIGHT_MIN_LIT = 0.85        # ... this fraction of footprints must be lit,
+LIGHT_MAX_RUNNER = 0.8      # ... and no other offset may score more than this of the best
+ROUGH_RADIUS = 7.0          # element 1 placed from the layout: searched this many line widths around,
+ROUGH_MIN_NCC = 0.35        # ... and kept only if both bar sets match the template this well,
+ROUGH_REFINE = 3.0          # ... each set then refined on its own within this many line widths
+CORNER_FIT_ELEMENTS = 4     # element 1 placed from the layout: nearest known elements fitted ...
+CORNER_FIT_MAX_ERR = 0.15   # ... with an rms error below this fraction of its H-V spacing
 # Obscured elements: blur lowers contrast monotonically with frequency, so a failing element
 # that reads far below several finer elements is damaged, dirty or not where the layout put it.
 OBSCURED_GAP = 0.30         # the finer elements read at least this much more contrast ...
@@ -511,6 +520,7 @@ class Element:
     k: int | None = None
     meas: dict = field(default_factory=dict)
     relocated: list = field(default_factory=list)   # bar sets moved to their layout position
+    rough: bool = False       # position only roughly known (element 1 from the layout): search wider
 
     @property
     def center(self) -> np.ndarray:
@@ -572,6 +582,53 @@ def identify_mod12(elements: list[Element], phi: float) -> tuple[int | None, lis
     return best, scores, len(obs)
 
 
+def identify_by_prediction(img: np.ndarray, elements: list[Element], phi: float, polarity: float,
+                           hs: list[int] | None = None, log=print) -> tuple[int | None, dict]:
+    """
+    Fallback when the column-break vote can't decide (too few neighbouring elements paired, or a
+    tie). Each layout hypothesis h (K0 = h mod 12) places the undetected elements somewhere
+    else: the slide's columns, breaks and 1/4-scale nesting are known once h is. The right
+    hypothesis puts bar sets where there really are bar sets. For every h, the elements the
+    detected ones predict are looked up in the image (best 3-bar template match within half a
+    line width of the predicted spot, both bar sets); h wins if it finds clearly more of them
+    than any other. Returns (h or None, {h: (found, tested)}).
+    """
+    hs = list(range(12)) if hs is None else hs
+    r_lo, r_hi = min(e.r for e in elements), max(e.r for e in elements)
+    H, W = img.shape
+    offs = np.arange(-0.5, 0.5 + 1e-9, 0.25)
+    out = {}
+    for h in hs:
+        K0 = next(K for K in range(K_MAX - r_hi, K_MIN - r_lo - 13, -1) if (K - h) % 12 == 0)
+        els = [Element(r=e.r, h=e.h, v=e.v, k=K0 + e.r) for e in elements]
+        pred, det = predict_positions(els, K0 + r_lo - 6, K0 + r_hi + 6)
+        found = tested = 0
+        for k, (c, hv) in pred.items():
+            if k in det:
+                continue
+            w = _w_rel(phi, k - K0)
+            if w < 1.5:
+                continue
+            ph, pv = c - hv / 2, c + hv / 2
+            if min(ph.min(), pv.min()) < 4 * w or max(ph[0], pv[0]) > W - 4 * w or max(ph[1], pv[1]) > H - 4 * w:
+                continue
+            tested += 1
+            sc = [max(polarity * sample_ncc(img, q[0] + dx * w, q[1] + dy * w, w, ax)
+                      for dx in offs for dy in offs) for q, ax in ((ph, "y"), (pv, "x"))]
+            found += min(sc) >= 0.45
+        out[h] = (found, tested)
+    ranked = sorted(out, key=lambda h: (out[h][0], -out[h][1]), reverse=True)
+    log("    layout hypotheses by predicted elements found: "
+        + ", ".join(f"h={h}: {out[h][0]}/{out[h][1]}" for h in ranked[:4]))
+    if len(ranked) >= 2:
+        # A looser rule (found − missed ≥ 2, ahead by 2) answered 15 of 114 such images on the synthetic
+        # sets but only 5 right: a wrong group is worse than asking for --pixel-size.
+        best, second = out[ranked[0]][0], out[ranked[1]][0]
+        if best >= 3 and best >= second + 2 and best >= 0.5 * out[ranked[0]][1]:
+            return ranked[0], out
+    return None, out
+
+
 def pixel_size_for(K0: int, phi: float) -> float:
     """µm/px implied by assigning relative index r -> k = K0 + r."""
     return 500.0 * 2.0 ** (-(K0 + phi) / 6.0)
@@ -596,14 +653,17 @@ def _column_of(k: int) -> tuple[int, str]:
 
 def predict_missing(elements: list[Element], k_lo: int, k_hi: int,
                     img_shape: tuple[int, int]) -> list[Element]:
-    known, detected = predict_positions(elements, k_lo, k_hi)
+    known, detected = predict_positions(elements, k_lo, k_hi, corner_layout=True)
+    # elements only the layout's element-1 position locates (and copies of them) are rough:
+    # real slides place element 1 a few line widths from where the layout model puts it
+    firm, _ = predict_positions(elements, k_lo, k_hi)
     new = []
     for k, (c, hv) in sorted(known.items()):
         if k in detected or not (k_lo <= k <= k_hi):
             continue
         h = Det(c[0] - hv[0] / 2, c[1] - hv[1] / 2, 0.0, "y", 0.0)
         v = Det(c[0] + hv[0] / 2, c[1] + hv[1] / 2, 0.0, "x", 0.0)
-        new.append(Element(r=k, h=h, v=v, detected=False, k=k))
+        new.append(Element(r=k, h=h, v=v, detected=False, k=k, rough=k not in firm))
     return new
 
 
@@ -678,7 +738,14 @@ def redetect_missing(img: np.ndarray, elements: list[Element], phi: float, K0: i
     so digits and noise picked up at the low threshold are rejected.
     """
     for _ in range(4):
-        present = {_pair_of(K0, e.r) for e in elements}
+        # a pair with a single detected element counts as missing: one element on its own is
+        # often a chance pairing of blobs (two saturated bar sets of the pair inside, say)
+        counts: dict[int, int] = {}
+        for e in elements:
+            counts[_pair_of(K0, e.r)] = counts.get(_pair_of(K0, e.r), 0) + 1
+        present = {P for P, c in counts.items() if c >= 2}
+        if not present:
+            break
         missing = [P for P in range(min(present) + 1, max(present) + 2) if P not in present]
         if not missing:
             break
@@ -737,16 +804,28 @@ def redetect_missing(img: np.ndarray, elements: list[Element], phi: float, K0: i
         for r_, ax, s_ in outer_sets:
             for d in groups.get((r_, ax), []):
                 hyps.append(np.array([d.x, d.y]) - np.array([s_.x, s_.y]) / 4)
+        # Both line directions must agree: with the bars blurred into blobs, matches of one
+        # direction alone can slide the whole pair by one slot (an element's H set taken for
+        # its V set, its printed number for its H set) and still line up.
+        def axes_ok(hit):
+            return min(sum(1 for _, ax, _ in hit if ax == "y"),
+                       sum(1 for _, ax, _ in hit if ax == "x")) >= MIN_GUIDED_PER_AXIS
+
         best: list = []
         for t_ in hyps:
             hit = inliers(t_)
-            if len(hit) > len(best):
+            if axes_ok(hit) and len(hit) > len(best):
                 best = hit
-        # >= 4 bar sets at different line widths agreeing on one translation is very unlikely
-        # by chance (each must land within 1.5 w of its predicted position)
+        # >= 4 bar sets at different line widths, in both directions, agreeing on one
+        # translation is very unlikely by chance (each must land within 1.5 w of its
+        # predicted position)
         if len(best) < max(4, len(outer_sets) // 6):
-            log(f"    guided search, next finer group pair: nothing consistent found")
-            break
+            keep, t_l = register_by_light(img, outer, phi, (x0, y0, x1, y1), polarity, log=log)
+            if not keep:
+                log(f"    guided search, next finer group pair: nothing consistent found")
+                break
+            elements = _merge_pair(elements, keep, P, K0, t_l, outer, phi, log)
+            continue
         sets = {(r_, ax): d for r_, ax, d in best}
         t_fit = np.median(np.array([[d.x, d.y] for r_, ax, d in best]) -
                           np.array([[s_.x, s_.y] for r2, ax2, s_ in outer_sets
@@ -758,20 +837,116 @@ def redetect_missing(img: np.ndarray, elements: list[Element], phi: float, K0: i
             hh = sets.get((r_, "y")) or Det(o.h.x / 4 + t_fit[0], o.h.y / 4 + t_fit[1], _w_rel(phi, r_), "y", 0.0)
             vv = sets.get((r_, "x")) or Det(o.v.x / 4 + t_fit[0], o.v.y / 4 + t_fit[1], _w_rel(phi, r_), "x", 0.0)
             keep.append(Element(r=r_, h=hh, v=vv))
-        elements = sorted(elements + keep, key=lambda e: e.r)
+        elements = _merge_pair(elements, keep, P, K0, t_fit, outer, phi, log)
         log(f"    guided search, next finer group pair: {len(keep)} element(s) recovered "
             f"({len(best)} of {len(outer_sets)} bar sets matched the 1/4-scale layout)")
     return elements
 
 
+def _merge_pair(elements: list[Element], keep: list[Element], P: int, K0: int, t: np.ndarray,
+                outer: list[Element], phi: float, log=print) -> list[Element]:
+    """Add the elements found for pair P. An element already there (a lone detection) stays
+    only if both its bar sets lie within 2 line widths of the 1/4-scale position."""
+    by_outer = {e.r + 12: e for e in outer}
+    out = []
+    for e in elements:
+        if _pair_of(K0, e.r) != P:
+            out.append(e)
+            continue
+        o = by_outer.get(e.r)
+        w = _w_rel(phi, e.r)
+        ok = o is not None and all(
+            math.hypot(s_.x - (so.x / 4 + t[0]), s_.y - (so.y / 4 + t[1])) <= 2 * w
+            for s_, so in ((e.h, o.h), (e.v, o.v)))
+        if ok:
+            out.append(e)
+            keep = [k for k in keep if k.r != e.r]
+        else:
+            log(f"    dropped a lone detection at relative index {e.r}: it doesn't fit the pair's layout")
+    return sorted(out + keep, key=lambda e: e.r)
+
+
+def register_by_light(img: np.ndarray, outer: list[Element], phi: float, box: tuple,
+                      polarity: float, log=print) -> tuple[list[Element], np.ndarray | None]:
+    """
+    Locate the next finer group pair by its light when its bars are blurred too far for the
+    matched filter. Each bar set still puts a blob of light (or shadow) at the position the
+    1/4 self-similarity predicts: c(r+12) = c(r)/4 + t. The unknown offset t is found by
+    correlating a mask of all those bar-set footprints with the image. It is accepted only if
+    nearly every footprint is lit (as much light as about half a solid bar set) and no other
+    offset comes close: a one-slot shift (H set on the printed number, V set on the H set)
+    lights only some of them. The bar sets are then snapped locally and returned as located,
+    not detected, elements.
+    """
+    x0, y0, x1, y1 = box
+    region = polarity * img[y0:y1, x0:x1].astype(np.float64)
+    dark, bright = float(np.percentile(region, 10)), float(np.percentile(region, 99))
+    if bright - dark <= 0:
+        return [], None
+    sets = [(e.r + 12, ax, np.array([s_.x, s_.y]) / 4) for e in outer for ax, s_ in (("y", e.h), ("x", e.v))]
+    ws = np.array([_w_rel(phi, r_) for r_, _, _ in sets])
+    if ws.min() < 1.5:
+        return [], None
+    q = np.array([c for _, _, c in sets])
+    o = q.min(0) - 4 * ws.max()
+    size = np.ceil(q.max(0) + 4 * ws.max() - o).astype(int) + 1
+    if np.any(size >= [x1 - x0, y1 - y0]) or np.any(size < 8):
+        return [], None
+    tmpl = np.zeros((size[1], size[0]))
+    for (_, _, c), w in zip(sets, ws):
+        u0, v0 = np.round(c - o - 2.5 * w).astype(int)
+        u1, v1 = np.round(c - o + 2.5 * w).astype(int) + 1
+        tmpl[max(v0, 0):v1, max(u0, 0):u1] = 1.0
+    tmpl -= tmpl.mean()
+    from scipy.signal import fftconvolve
+    score = fftconvolve(region - dark, tmpl[::-1, ::-1], mode="valid")
+    if score.size == 0:
+        return [], None
+    iy, ix = np.unravel_index(int(np.argmax(score)), score.shape)
+    peak = float(score[iy, ix])
+    if peak <= 0:
+        return [], None
+    # strongest other offset, at least one bar-set footprint away
+    rad = int(np.ceil(5 * np.median(ws)))
+    other = score.copy()
+    other[max(iy - rad, 0):iy + rad + 1, max(ix - rad, 0):ix + rad + 1] = -np.inf
+    runner = float(other.max()) if np.isfinite(other).any() else 0.0
+    t = np.array([x0 + ix, y0 + iy], float) - o
+    lit = []
+    for (_, _, c), w in zip(sets, ws):
+        p = c + t
+        ua, ub = int(round(p[0] - 2.5 * w)), int(round(p[0] + 2.5 * w)) + 1
+        va, vb = int(round(p[1] - 2.5 * w)), int(round(p[1] + 2.5 * w)) + 1
+        if ua < 0 or va < 0 or ub > img.shape[1] or vb > img.shape[0]:
+            continue
+        patch = polarity * img[va:vb, ua:ub].astype(np.float64) - dark
+        lit.append(float(patch.mean()) / (bright - dark))   # a solid bar set is ~0.6
+    frac = float(np.mean(np.array(lit) >= LIGHT_MIN_FILL)) if lit else 0.0
+    log(f"    light registration of the next finer group pair: {100 * frac:.0f}% of {len(lit)} bar sets "
+        f"lit, runner-up offset {runner / peak:.2f} of the best")
+    if len(lit) < 6 or frac < LIGHT_MIN_LIT or runner > LIGHT_MAX_RUNNER * peak:
+        return [], None
+    keep = []
+    for e in outer:
+        r_ = e.r + 12
+        w = _w_rel(phi, r_)
+        hh = snap_predicted(img, Det(e.h.x / 4 + t[0], e.h.y / 4 + t[1], w, "y", 0.0), w, polarity)
+        vv = snap_predicted(img, Det(e.v.x / 4 + t[0], e.v.y / 4 + t[1], w, "x", 0.0), w, polarity)
+        keep.append(Element(r=r_, h=hh, v=vv, detected=False))
+    log(f"    guided search, next finer group pair: {len(keep)} element(s) located by their light")
+    return keep, t
+
+
 def finer_pair_present(img: np.ndarray, elements: list[Element], phi: float, K0: int,
-                       depth: int = 1) -> tuple[bool | None, float]:
+                       depth: int = 1, polarity: float = 1.0) -> tuple[bool | None, float]:
     """
     Is there a group pair `depth` levels finer than the finest detected one? Even when its
     bars are blurred flat, each bar set still deposits its light: the integrated excess
     intensity around the positions predicted by the 1/4 self-similarity is compared with
     that of three solid bars (ratio ~1 if the pair exists, ~0 over empty background).
     Returns (None, nan) when it can't be tested (self-similarity unknown / outside image).
+    Dark bars on a bright field deposit shadow instead of light, so the image is flipped by
+    the polarity first (otherwise the bright background reads as a finer pair everywhere).
     """
     t, _ = _similarity_t(elements)
     if t is None:
@@ -782,7 +957,7 @@ def finer_pair_present(img: np.ndarray, elements: list[Element], phi: float, K0:
     wb = _w_rel(phi, base[0].r)
     x0, y0 = np.maximum(0, pts.min(0) - 8 * wb).astype(int)
     x1, y1 = np.minimum([img.shape[1], img.shape[0]], pts.max(0) + 8 * wb).astype(int)
-    region = img[y0:y1, x0:x1]
+    region = polarity * img[y0:y1, x0:x1]
     dark = float(np.percentile(region, 10))
     bright = float(np.percentile(region, 99))
     if bright - dark <= 0:
@@ -799,7 +974,7 @@ def finer_pair_present(img: np.ndarray, elements: list[Element], phi: float, K0:
             ya, yb = int(round(c[1] - half)), int(round(c[1] + half)) + 1
             if xa < 0 or ya < 0 or xb > img.shape[1] or yb > img.shape[0] or xb - xa < 3:
                 continue
-            excess = float(np.sum(img[ya:yb, xa:xb] - dark))
+            excess = float(np.sum(polarity * img[ya:yb, xa:xb] - dark))
             ratios.append(excess / ((bright - dark) * 15.0 * w * w))
     if len(ratios) < 4:
         return None, float("nan")
@@ -842,8 +1017,10 @@ def check_layout(elements: list[Element], img: np.ndarray, px: float, k_lo: int,
     return elements
 
 
-def predict_positions(elements: list[Element], k_lo: int, k_hi: int):
-    """Centre and H->V offset for every k in [k_lo, k_hi] that the slide geometry allows."""
+def predict_positions(elements: list[Element], k_lo: int, k_hi: int, corner_layout: bool = False):
+    """Centre and H->V offset for every k in [k_lo, k_hi] that the slide geometry allows.
+    corner_layout: also place a group's element 1 (which sits apart from its column) from the
+    slide layout, fitted to its nearest known elements, when nothing else locates it."""
     known: dict[int, tuple[np.ndarray, np.ndarray]] = {
         e.k: (e.center, np.array([e.v.x - e.h.x, e.v.y - e.h.y])) for e in elements}
     detected = set(known)
@@ -895,11 +1072,99 @@ def predict_positions(elements: list[Element], k_lo: int, k_hi: int):
 
     fill(lambda k: column_fit(k, "interp"))   # interpolate inside columns
     fill(lambda k: column_fit(k, "near"))     # short extrapolation of well-sampled columns
+    def corner_fit(k: int):
+        # element 1 of an even group: affine map of the slide layout onto the nearest known
+        # elements of its pair (either H/V assignment, for 90-degree turned images)
+        if _column_of(k)[1] != "corner":
+            return None
+        g = k_to_ge(k)[0]
+        try:
+            centres, _ = group_digits._pair_layout(g)
+        except Exception:
+            return None
+        mem = [kk for kk in known if k_to_ge(kk) in centres and k_to_ge(kk) != (g, 1)]
+        if len(mem) < 3:
+            return None
+        target = np.mean(centres[(g, 1)], axis=0)
+        mem.sort(key=lambda kk: (kk not in detected,
+                                 float(np.linalg.norm(np.mean(centres[k_to_ge(kk)], axis=0) - target))))
+        mem = mem[:CORNER_FIT_ELEMENTS]
+        best = None
+        for swap in (False, True):
+            src, dst = [], []
+            for kk in mem:
+                hc, vc = centres[k_to_ge(kk)]
+                c, hv = known[kk]
+                ph, pv = c - hv / 2, c + hv / 2
+                src += [hc, vc]
+                dst += [pv, ph] if swap else [ph, pv]
+            src, dst = np.array(src), np.array(dst)
+            A = group_digits._fit_affine(src, dst, np.ones(len(src)))
+            err = group_digits._fit_err(src, dst, A)
+            if best is None or err < best[0]:
+                best = (err, A, swap)
+        err, A, swap = best
+        hc, vc = centres[(g, 1)]
+        ph, pv = np.array([*hc, 1.0]) @ A, np.array([*vc, 1.0]) @ A
+        if swap:
+            ph, pv = pv, ph
+        # the fit error, relative to the H-V spacing of the predicted element (~7 line widths)
+        if err > CORNER_FIT_MAX_ERR * float(np.linalg.norm(pv - ph)):
+            return None
+        return (ph + pv) / 2, pv - ph
+
     fill(similarity)                          # copy from the pair 2 groups away
     fill(lambda k: column_fit(k, "any"))      # longer extrapolation along columns
     fill(similarity)
+    if corner_layout:
+        fill(corner_fit)
+        fill(similarity)
 
     return known, detected
+
+
+def snap_rough(img: np.ndarray, h: Det, v: Det, w: float, polarity: float) -> tuple[Det, Det] | None:
+    """
+    An element whose position is only roughly known (element 1 placed from the layout):
+    search +-ROUGH_RADIUS line widths for the offset where BOTH its bar sets, at their known
+    spacing, match the 3-bar template. None if no offset reaches the detection threshold for
+    both, i.e. the element is not where the layout suggests and is better left unmeasured.
+    """
+    best, bd = -np.inf, None
+    offs = np.arange(-ROUGH_RADIUS, ROUGH_RADIUS + 1e-9, 0.5) * w
+    for dy in offs:
+        for dx in offs:
+            sh = polarity * sample_ncc(img, h.x + dx, h.y + dy, w, "y")
+            if sh <= best:
+                continue
+            sv = polarity * sample_ncc(img, v.x + dx, v.y + dy, w, "x")
+            sc = min(sh, sv)
+            if sc > best:
+                best, bd = sc, (dx, dy)
+    if bd is None or best < ROUGH_MIN_NCC:
+        return None
+    dx, dy = bd
+    # the layout's H-V spacing for element 1 is off on real slides too: refine each set on
+    # its own, within a few line widths, keeping the two sets apart
+    fine = np.arange(-ROUGH_REFINE, ROUGH_REFINE + 1e-9, 0.25) * w
+    out = []
+    for s_ in (Det(h.x + dx, h.y + dy, w, "y", 0.0), Det(v.x + dx, v.y + dy, w, "x", 0.0)):
+        other = (v.x + dx, v.y + dy) if s_.axis == "y" else (h.x + dx, h.y + dy)
+        b2, bx, by = -np.inf, s_.x, s_.y
+        for ey in fine:
+            for ex in fine:
+                x_, y_ = s_.x + ex, s_.y + ey
+                if math.hypot(x_ - other[0], y_ - other[1]) < HV_DIST[0] * w:
+                    continue
+                sc = polarity * sample_ncc(img, x_, y_, w, s_.axis)
+                if sc > b2:
+                    b2, bx, by = sc, x_, y_
+        out.append(Det(bx, by, w, s_.axis, polarity * b2))
+    if min(polarity * out[0].score, polarity * out[1].score) < ROUGH_MIN_NCC:
+        return None
+    if not HV_DIST[0] * w <= math.hypot(out[0].x - out[1].x, out[0].y - out[1].y) <= HV_DIST[1] * w:
+        return None
+    return out[0], out[1]
 
 
 def snap_predicted(img: np.ndarray, s: Det, w: float, polarity: float) -> Det:
@@ -919,6 +1184,12 @@ def snap_predicted(img: np.ndarray, s: Det, w: float, polarity: float) -> Det:
 # ---------------------------------------------------------------------------
 # 8. Contrast measurement
 # ---------------------------------------------------------------------------
+
+def spline_response(f) -> np.ndarray:
+    """Frequency response of cubic-spline interpolation (cycles/px): sinc⁴ f / (2/3 + 1/3 cos 2πf)."""
+    f = np.minimum(np.abs(f), 0.5)
+    return np.sinc(f) ** 4 / (2 / 3 + np.cos(2 * np.pi * f) / 3)
+
 
 def measure_set(coeffs: np.ndarray, s: Det, w: float, polarity: float, refine_pos: bool,
                 frame: Frame, raw: np.ndarray | None = None, black: float = 0.0) -> dict:
@@ -953,6 +1224,14 @@ def measure_set(coeffs: np.ndarray, s: Det, w: float, polarity: float, refine_po
     i_gap = level([-w, w])
     hi, lo = (i_bar, i_gap) if polarity > 0 else (i_gap, i_bar)
     michelson = (hi - lo) / (hi + lo) if (hi + lo) > 0 else float("nan")
+    # Cubic-spline interpolation between pixels damps fine detail (about 17 % of the modulation at
+    # 1.25 px lines, 3 % at 1.7 px, nothing above 3 px); put it back. The across-bar direction in
+    # the original image splits the frequency over x and y.
+    ax_, ay_ = frame.to_original(np.array([0.0, 1.0]) if s.axis == "x" else np.zeros(2),
+                                 np.zeros(2) if s.axis == "x" else np.array([0.0, 1.0]))
+    dvec = np.abs([ax_[1] - ax_[0], ay_[1] - ay_[0]])
+    f0 = 1.0 / (2 * w)
+    michelson /= max(float(spline_response(f0 * dvec[0]) * spline_response(f0 * dvec[1])), 0.6)
 
     # lock-in: least-squares a + b cos + c sin at the element's frequency, over the 5w bar region
     sel = np.abs(u - shift) <= 2.5 * w
@@ -1068,6 +1347,29 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     h, scores, n_obs = identify_mod12(elements, phi)
     r_vals = [e.r for e in elements]
     method = ""
+    by_prediction = False
+    if h is None and not pixel_size:
+        top = max(scores)
+        tied = [i for i, sc in enumerate(scores) if sc == top] if n_obs else None
+        h, _ = identify_by_prediction(img, elements, phi, polarity, tied, log=log)
+        by_prediction = "predicted elements" if h is not None else False
+        if h is None:
+            # the printed group numbers sit at different places under each hypothesis: the
+            # one under which they read clearly as a group number decides
+            r_lo_, r_hi_ = min(r_vals), max(r_vals)
+            decided = []
+            for h_ in (tied if tied else range(12)):
+                K_ = next(K for K in range(K_MAX - r_hi_, K_MIN - r_lo_ - 13, -1) if (K - h_) % 12 == 0)
+                cands_ = [K_ + d for d in (-24, -12, 0) if r_lo_ + K_ + d >= K_MIN]
+                try:
+                    dg = group_digits.read_group_numbers(img, elements, K_, polarity, cands_)
+                except Exception:
+                    continue
+                if dg["best"] is not None:
+                    decided.append(h_)
+            log(f"    layout hypotheses the printed group numbers confirm: {decided}")
+            if len(decided) == 1:
+                h, by_prediction = decided[0], "printed group numbers"
     if h is not None:
         cands = [K0 for K0 in range(K_MIN - max(r_vals), K_MAX - min(r_vals) + 1) if (K0 - h) % 12 == 0]
         if not cands:
@@ -1083,6 +1385,12 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             valid = [K for K in cands if min(r_vals) + K >= K_MIN and max(r_vals) + K <= K_MAX]
             K0 = max(valid) if valid else max(cands)
             method = "layout (mod 12) + assumption that the finest visible groups are the slide's finest"
+            if by_prediction == "predicted elements":
+                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                             "identified by which hypothesis puts bar sets where the image has them.")
+            elif by_prediction:
+                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                             "identified as the only hypothesis under which the printed group numbers read clearly.")
             notes.append("Group number assumed (finest visible pair taken as the slide's finest). "
                          "Pass --pixel-size (approx. is fine) or --coarsest-group to confirm; "
                          "the alternative is 2 groups coarser.")
@@ -1094,15 +1402,21 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         raise RuntimeError("Could not identify groups from the layout; please pass --pixel-size.")
     log(f"[6] identification: {method}  (column-break votes {max(scores)} of {n_obs})")
 
+    one_pair = False                        # only one group pair in view (finer-pair test impossible)
     if h is not None:
         n_before = len(elements)
         elements = redetect_missing(img, elements, phi, K0, polarity, w_min, log=log, pool=pool)
     pool.close()                            # last use of the workers; frees them
     if h is not None:
-        if len(elements) > n_before:
-            notes.append(f"{len(elements) - n_before} element(s) of a blurred / saturated group pair "
+        n_light = sum(1 for e in elements if not e.detected)
+        if len(elements) - n_before - n_light > 0:
+            notes.append(f"{len(elements) - n_before - n_light} element(s) of a blurred / saturated group pair "
                          "recovered by a guided low-threshold search (consistent with the slide's "
                          "1/4 self-similarity).")
+        if n_light:
+            notes.append(f"{n_light} element(s) of a group pair blurred too far for the matched filter were "
+                         "located by their light at the 1/4-scale position of the coarser pair; they are "
+                         "measured but count as located, not detected.")
         if method.endswith("slide's finest"):
             # recovered pairs may sit past the slide's finest under the current assumption
             while max(e.r for e in elements) + K0 > K_MAX and min(e.r for e in elements) + K0 - 12 >= K_MIN:
@@ -1111,9 +1425,10 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             # blurred flat still shows up as light at its predicted position.
             shifted = 0
             while True:
-                present, ratio = finer_pair_present(img, elements, phi, K0, depth=1 + shifted)
+                present, ratio = finer_pair_present(img, elements, phi, K0, depth=1 + shifted, polarity=polarity)
                 if present is None:
                     if shifted == 0:
+                        one_pair = True
                         notes.append("Could not test whether a finer, unresolved group pair is present "
                                      "(only one group pair visible).")
                     break
@@ -1141,14 +1456,23 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     digits = None
     if h is not None and not pixel_size and group_hint is None:
         r_lo, r_hi = min(e.r for e in elements), max(e.r for e in elements)
-        cands = [K for K in (K0 - 12, K0, K0 + 12) if r_lo + K >= K_MIN and r_hi + K <= K_MAX_HIRES]
-        digits = group_digits.read_group_numbers(img, elements, K0, polarity, cands)
+        # one pair in view: it can be any pair of the slide, so every placement is a candidate
+        span = range(-48, 49, 12) if one_pair else (-12, 0, 12)
+        # (groups -2 and -1 print a minus sign the digit references can't tell from "1"; they
+        # are far too coarse to be the only pair in a microscope field anyway)
+        k_min = 0 if one_pair else K_MIN
+        cands = [K0 + d for d in span if r_lo + K0 + d >= k_min and r_hi + K0 + d <= K_MAX_HIRES]
+        digits = group_digits.read_group_numbers(img, elements, K0, polarity, cands, single=one_pair)
         best = digits["best"]
         log(f"    printed group numbers: {digits['readable']} readable, votes {digits['votes']}"
             f" -> {'no decision' if best is None else f'{(best - K0) // 6:+d} groups'}")
         if best is not None:
             notes[:] = [n for n in notes if not (n.startswith("Group number assumed")
-                                                  or n.startswith("An unresolved finer group pair"))]
+                                                  or n.startswith("An unresolved finer group pair")
+                                                  or n.startswith("Could not test whether a finer"))]
+            if digits.get("decided_by") == "one very clear reading":
+                notes.append("Only one group pair is in view, so the group number rests on a single, "
+                             "very clearly printed group number. Pass --pixel-size (approx. is fine) to confirm.")
             if best != K0:
                 notes.append(f"The printed group numbers show the groups are {abs(best - K0) // 6} "
                              f"{'finer' if best > K0 else 'coarser'} than the layout alone suggested.")
@@ -1157,7 +1481,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             else:
                 method += " (confirmed by the printed group numbers)"
             # a high-resolution slide: the pair after the finest detected one is there too
-            present, _ = finer_pair_present(img, elements, phi, K0, depth=1)
+            present, _ = finer_pair_present(img, elements, phi, K0, depth=1, polarity=polarity)
             g_fine = (r_hi + K0) // 6
             if present and r_hi + K0 > K_MAX - 12:
                 k_max = min(K_MAX_HIRES, 6 * (g_fine - g_fine % 2 + 2) + 11)
@@ -1181,10 +1505,22 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     elements = verify_small(elements, px_fit, k_lo, log=log, k_hi=k_max)
     elements = check_layout(elements, img, px_fit, k_lo, polarity, log=log, k_hi=k_max)
     extra = predict_missing(elements, k_lo, k_max, img.shape)
+    unplaced = []
     for e in extra:
         w_px = line_width_um_k(e.k) / px_fit
+        if e.rough:
+            hv = snap_rough(img, e.h, e.v, w_px, polarity)
+            if hv is None:
+                unplaced.append(e)
+                continue
+            e.h, e.v = hv
+            continue
         e.h = snap_predicted(img, e.h, w_px, polarity)
         e.v = snap_predicted(img, e.v, w_px, polarity)
+    extra = [e for e in extra if e not in unplaced]
+    if unplaced:
+        log(f"    element 1 not found near its layout position: "
+            + ", ".join("G%dE%d" % k_to_ge(e.k) for e in unplaced))
     log(f"[7] located {len(extra)} undetected elements (column geometry + 1/4 self-similarity)")
     all_el = sorted(elements + extra, key=lambda e: e.k)
 
@@ -1370,7 +1706,12 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                      f"{100 * sl:.1f}% there. The result is close to the camera's sampling limit.")
     if limit:
         nxt = [r for r in rows if r["k"] > limit["k"] and not gone(r)][:1]
-        if not nxt:
+        if limit["k"] < k_max and not any(r["k"] == limit["k"] + 1 for r in rows):
+            g_, e_ = k_to_ge(limit["k"] + 1)
+            notes.append(f"The next finer element, G{g_}E{e_}, could not be located, so the reading stops at "
+                         f"{_name(limit)}, which still has {100 * limit['contrast_min']:.0f}% contrast. The "
+                         "limit at the threshold may be finer; the CTF fit is the better guide here.")
+        elif not nxt:
             notes.append("The next finer element could not be measured (outside field / not located).")
         elif nxt[0]["undersampled"]:
             notes.append("The next finer element is below the camera's Nyquist limit: result is pixel-limited.")

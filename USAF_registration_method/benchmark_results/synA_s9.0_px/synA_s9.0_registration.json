@@ -58,13 +58,13 @@
   },
   "notes": [],
   "log": [
-    "pose search: 928 poses in 3.1s; edge angle -28.09\u00b0",
+    "pose search: 928 poses in 5.2s; edge angle -28.09\u00b0",
     "  2 candidate poses: s=0.2078 rot=331.9\u00b0 mir=True pol=+, s=0.2078 rot=151.9\u00b0 mir=True pol=+",
     "  candidate s=0.2078: 61 bar sets matched, coverage 0.64, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 31.20",
     "  candidate s=0.2078: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
     "blur and saturation model: sigma 3.72 px (\u22488.91 \u00b5m), clip 1.00, NCC 0.999 on the largest bar sets",
     "refit with the model: 71 bar sets matched (was 61)",
-    "part fits in 1.0s; best: rotation 331.9\u00b0, mirrored=True, bar-set scale 0.2087 (\u22482.396 \u00b5m/px)",
+    "part fits in 2.0s; best: rotation 331.9\u00b0, mirrored=True, bar-set scale 0.2087 (\u22482.396 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.887 at scale x1.000",
     "  pair G2/G3: 23/24 bar sets matched; bar-set scale 0.2087 (\u22482.396 \u00b5m/px), layout scale 0.2084",
     "  pair G4/G5: block NCC 0.982 at scale x1.000",
@@ -72,7 +72,7 @@
     "  pair G6/G7: block NCC 0.996 at scale x1.000",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2087 (\u22482.396 \u00b5m/px), layout scale 0.2083"
   ],
-  "seconds": 8.8,
+  "seconds": 14.3,
   "elements": [
     {
       "group": 2,
@@ -93,7 +93,8 @@
       "contrast_V": 0.8918,
       "lockin_V": 0.9224,
       "scanline_contrast_V": 0.8908,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 2,
@@ -114,7 +115,8 @@
       "contrast_V": NaN,
       "lockin_V": NaN,
       "scanline_contrast_V": NaN,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 2,
@@ -135,7 +137,8 @@
       "contrast_V": 0.8906,
       "lockin_V": 0.9125,
       "scanline_contrast_V": 0.8849,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 2,
@@ -156,7 +159,8 @@
       "contrast_V": 0.896,
       "lockin_V": 0.9054,
       "scanline_contrast_V": 0.9009,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 2,
@@ -177,7 +181,8 @@
       "contrast_V": 0.8961,
       "lockin_V": 0.8966,
       "scanline_contrast_V": 0.8909,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 2,
@@ -198,7 +203,8 @@
       "contrast_V": 0.8929,
       "lockin_V": 0.8839,
       "scanline_contrast_V": 0.8904,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -219,7 +225,8 @@
       "contrast_V": 0.8918,
       "lockin_V": 0.869,
       "scanline_contrast_V": 0.8975,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -240,7 +247,8 @@
       "contrast_V": 0.8874,
       "lockin_V": 0.8502,
       "scanline_contrast_V": 0.8866,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -261,7 +269,8 @@
       "contrast_V": 0.8809,
       "lockin_V": 0.8262,
       "scanline_contrast_V": 0.8848,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -282,7 +291,8 @@
       "contrast_V": 0.866,
       "lockin_V": 0.7974,
       "scanline_contrast_V": 0.853,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -303,7 +313,8 @@
       "contrast_V": 0.8394,
       "lockin_V": 0.7594,
       "scanline_contrast_V": 0.8353,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 3,
@@ -324,7 +335,8 @@
       "contrast_V": 0.797,
       "lockin_V": 0.715,
       "scanline_contrast_V": 0.7983,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -345,7 +357,8 @@
       "contrast_V": 0.7406,
       "lockin_V": 0.6614,
       "scanline_contrast_V": 0.7256,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -366,7 +379,8 @@
       "contrast_V": 0.6699,
       "lockin_V": 0.5984,
       "scanline_contrast_V": 0.6582,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -387,7 +401,8 @@
       "contrast_V": 0.5891,
       "lockin_V": 0.5292,
       "scanline_contrast_V": 0.5875,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -408,7 +423,8 @@
       "contrast_V": 0.4965,
       "lockin_V": 0.4508,
       "scanline_contrast_V": 0.4889,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -429,7 +445,8 @@
       "contrast_V": 0.4016,
       "lockin_V": 0.3669,
       "scanline_contrast_V": 0.3843,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 4,
@@ -444,13 +461,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": 0.3045,
+      "contrast_H": 0.3046,
       "lockin_H": 0.2829,
       "scanline_contrast_H": 0.291,
       "contrast_V": 0.3035,
       "lockin_V": 0.2826,
       "scanline_contrast_V": 0.2992,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 5,
@@ -471,7 +489,8 @@
       "contrast_V": 0.2122,
       "lockin_V": 0.1996,
       "scanline_contrast_V": 0.2045,
-      "passes": true
+      "passes": true,
+      "obscured": false
     },
     {
       "group": 5,
@@ -489,10 +508,11 @@
       "contrast_H": 0.1354,
       "lockin_H": 0.1247,
       "scanline_contrast_H": 0.127,
-      "contrast_V": 0.1351,
+      "contrast_V": 0.1352,
       "lockin_V": 0.1251,
       "scanline_contrast_V": 0.1338,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 5,
@@ -513,7 +533,8 @@
       "contrast_V": 0.0737,
       "lockin_V": 0.0647,
       "scanline_contrast_V": 0.0721,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 5,
@@ -531,10 +552,11 @@
       "contrast_H": 0.0217,
       "lockin_H": 0.0162,
       "scanline_contrast_H": 0.0145,
-      "contrast_V": 0.02,
+      "contrast_V": 0.0201,
       "lockin_V": 0.0154,
       "scanline_contrast_V": 0.0243,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 5,
@@ -555,7 +577,8 @@
       "contrast_V": -0.0102,
       "lockin_V": -0.0162,
       "scanline_contrast_V": -0.0111,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 5,
@@ -576,7 +599,8 @@
       "contrast_V": -0.0258,
       "lockin_V": -0.0352,
       "scanline_contrast_V": -0.0347,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -597,7 +621,8 @@
       "contrast_V": -0.0364,
       "lockin_V": -0.044,
       "scanline_contrast_V": -0.0369,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -618,7 +643,8 @@
       "contrast_V": -0.0384,
       "lockin_V": -0.0457,
       "scanline_contrast_V": -0.0319,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -633,13 +659,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0426,
+      "contrast_H": -0.0427,
       "lockin_H": -0.0493,
       "scanline_contrast_H": -0.0535,
-      "contrast_V": -0.039,
+      "contrast_V": -0.0391,
       "lockin_V": -0.0451,
       "scanline_contrast_V": -0.0474,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -654,13 +681,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0417,
+      "contrast_H": -0.0419,
       "lockin_H": -0.0476,
       "scanline_contrast_H": -0.0486,
-      "contrast_V": -0.0336,
+      "contrast_V": -0.0337,
       "lockin_V": -0.038,
       "scanline_contrast_V": -0.0335,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -675,13 +703,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.033,
+      "contrast_H": -0.0333,
       "lockin_H": -0.0382,
       "scanline_contrast_H": -0.023,
-      "contrast_V": -0.0287,
+      "contrast_V": -0.0289,
       "lockin_V": -0.0347,
       "scanline_contrast_V": -0.031,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 6,
@@ -696,13 +725,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.039,
+      "contrast_H": -0.0395,
       "lockin_H": -0.0445,
       "scanline_contrast_H": -0.0461,
-      "contrast_V": -0.0282,
+      "contrast_V": -0.0286,
       "lockin_V": -0.0324,
       "scanline_contrast_V": -0.0477,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -717,13 +747,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0247,
+      "contrast_H": -0.0253,
       "lockin_H": -0.0282,
       "scanline_contrast_H": -0.0255,
-      "contrast_V": -0.0113,
+      "contrast_V": -0.0116,
       "lockin_V": -0.0149,
       "scanline_contrast_V": -0.0181,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -738,13 +769,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0108,
+      "contrast_H": -0.0113,
       "lockin_H": -0.0133,
       "scanline_contrast_H": -0.0223,
-      "contrast_V": -0.0073,
+      "contrast_V": -0.0076,
       "lockin_V": -0.01,
       "scanline_contrast_V": -0.0179,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -759,13 +791,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0095,
+      "contrast_H": -0.0103,
       "lockin_H": -0.0108,
       "scanline_contrast_H": -0.0037,
-      "contrast_V": -0.0067,
+      "contrast_V": -0.0073,
       "lockin_V": -0.0093,
       "scanline_contrast_V": -0.0077,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -780,13 +813,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": -0.0023,
+      "contrast_H": -0.0026,
       "lockin_H": -0.0031,
       "scanline_contrast_H": 0.0021,
-      "contrast_V": -0.0078,
+      "contrast_V": -0.0091,
       "lockin_V": -0.0085,
       "scanline_contrast_V": -0.0031,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -801,13 +835,14 @@
       "in_image": true,
       "above_nyquist": false,
       "located": true,
-      "contrast_H": 0.0059,
+      "contrast_H": 0.0079,
       "lockin_H": 0.0056,
       "scanline_contrast_H": -0.005,
-      "contrast_V": -0.0172,
+      "contrast_V": -0.0233,
       "lockin_V": -0.0178,
       "scanline_contrast_V": 0.011,
-      "passes": false
+      "passes": false,
+      "obscured": false
     },
     {
       "group": 7,
@@ -822,13 +857,14 @@
       "in_image": true,
       "above_nyquist": true,
       "located": true,
-      "contrast_H": 0.0016,
+      "contrast_H": 0.0026,
       "lockin_H": 0.0001,
       "scanline_contrast_H": -0.001,
-      "contrast_V": -0.0046,
+      "contrast_V": -0.0076,
       "lockin_V": -0.0051,
       "scanline_contrast_V": 0.0122,
-      "passes": false
+      "passes": false,
+      "obscured": false
     }
   ]
 }

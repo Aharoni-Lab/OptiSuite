@@ -1,4 +1,5 @@
 group,element,lp_per_mm,line_width_um,line_width_px,detected,contrast_H,contrast_V,contrast_min,lockin_H,lockin_V,scanline_contrast_H,scanline_contrast_V,contrast_H_raw,contrast_V_raw,contrast_H_corrected,contrast_V_corrected,passes,undersampled,cut_off,obscured,fit_H,fit_V
+2,1,4.0,125.0,53.847,False,0.9205,0.9153,0.9153,0.8876,0.8797,0.9237,0.911,0.9205,0.9153,0.9277,0.9223,False,False,True,False,,
 2,2,4.4898,111.3623,47.972,True,0.8571,0.882,0.8571,0.6888,0.7467,0.8423,0.8783,0.8571,0.882,0.8634,0.8885,True,False,False,False,0.9044,0.9064
 2,3,5.0397,99.2126,42.738,True,0.8261,0.8485,0.8261,0.6126,0.664,0.8351,0.838,0.8261,0.8485,0.8321,0.8547,True,False,False,False,0.8914,0.8965
 2,4,5.6569,88.3883,38.076,True,0.8414,0.8404,0.8404,0.6152,0.6224,0.8365,0.836,0.8414,0.8404,0.8476,0.8465,True,False,False,False,0.8676,0.8771

@@ -154,6 +154,12 @@ class BarSet:
         return f"G{self.group}E{self.element}{self.tag}"
 
 
+OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
+OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
+OBSCURED_N_REF = 3         # at least this many of them,
+OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
+
+
 class Template:
     def __init__(self, path: Path = DEFAULT_TEMPLATE):
         img = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
@@ -724,10 +730,11 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
     pf = PartsFit(pose, s_size or pose.s, fits, pair_M, log=log)
     pf.finest_pair, pf.coarsest_pair, pf.nest_b = tpl.pairs[-1], tpl.pairs[0], tpl.nest_b
     # score: how well the matched bar sets fit, times how much of the capture's bright structure they explain
-    pf.coverage = coverage(cap, pf)
     pf.dark = dark_fraction(cap, pf)
-    pf.score = float(sum(max(0.0, v.score) for v in fits.values() if v.how == "matched")) * pf.coverage \
-        * (1.0 - pf.dark) * (1.0 - 0.5 * pf.beyond) * (1.0 - 0.5 * pf.outer)
+    pf.coverage = coverage(cap, pf)
+    pf.coverage_outer = coverage(cap, pf, with_outer=True)
+    pf.matched_sum = float(sum(max(0.0, v.score) for v in fits.values() if v.how == "matched"))
+    pf.score = pf.matched_sum * pf.coverage * (1.0 - pf.dark) * (1.0 - 0.5 * pf.beyond) * (1.0 - 0.5 * pf.outer)
     return pf
 
 
@@ -823,6 +830,7 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
     # the same test the other way: light where a pair coarser than the template's coarsest would sit (its 4x
     # copy around it) means the image shows a coarser pair, and the pose numbers the groups 2 too fine
     pf.outer = 0.0
+    pf.outer_lit = []
     g_c = min(pf.pair_M) if pf.pair_M else None
     if g_c is not None and g_c == getattr(pf, "coarsest_pair", None):
         b = pf.nest_b
@@ -841,7 +849,11 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
                 continue
             n += 1
             lit += sign * (m - bg) >= 0.15 * ref
+            if sign * (m - bg) >= 0.15 * ref:
+                pf.outer_lit.append(ghost)
         pf.outer = lit / n if n >= 6 else 0.0
+        if n < 6 or pf.outer < 0.5:
+            pf.outer_lit = []
     # only bar sets among the matched ones count: one beyond them all may be hidden by a field stop, the wall
     # of a well or vignetting, which says nothing about the pose. A wrong sibling's empty pair is nested
     # inside the matched ones, so it still counts.
@@ -863,8 +875,9 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
     return n_dark / n_in if n_in else 0.0
 
 
-def coverage(cap: Pyramid, pf: PartsFit) -> float:
-    """Fraction of the capture's bright bar-like pixels that lie on a matched bar set."""
+def coverage(cap: Pyramid, pf: PartsFit, with_outer: bool = False) -> float:
+    """Fraction of the capture's bright bar-like pixels that lie on a matched bar set (with_outer: or on a lit
+    bar set of the coarser pair around the template, groups 0/1)."""
     f = max(1.0, cap.norm.shape[1] / 1024)
     img, S = cap.get(f)
     img = cv2.GaussianBlur(img, (0, 0), 1.0)
@@ -877,6 +890,9 @@ def coverage(cap: Pyramid, pf: PartsFit) -> float:
         if v.how == "matched":
             pts = apply(S @ v.M, rect_corners(expand(v.bs.box, 0.5 * v.bs.w_t)))
             cv2.fillConvexPoly(covered, np.round(pts).astype(np.int32), 1)
+    for v in (getattr(pf, "outer_lit", []) if with_outer else []):   # the slide's coarser groups, lit there
+        pts = apply(S @ v.M, rect_corners(expand(v.bs.box, 0.5 * v.bs.w_t)))
+        cv2.fillConvexPoly(covered, np.round(pts).astype(np.int32), 1)
     n = bright.sum()
     return float((bright & covered).sum() / n) if n else 0.0
 
@@ -914,6 +930,24 @@ def scan_line(img: np.ndarray, M: np.ndarray, bs: BarSet, pad=1.5):
     c[:, 0] = np.clip(c[:, 0], 0, W - 1)
     c[:, 1] = np.clip(c[:, 1], 0, H - 1)
     return u / w, img[c[:, 1], c[:, 0]].astype(float), c
+
+
+def spline_response(f) -> np.ndarray:
+    """Frequency response of cubic-spline interpolation (cycles/px): sinc⁴ f / (2/3 + 1/3 cos 2πf)."""
+    f = np.minimum(np.abs(f), 0.5)
+    return np.sinc(f) ** 4 / (2 / 3 + np.cos(2 * np.pi * f) / 3)
+
+
+def interp_loss(M: np.ndarray, bs: BarSet) -> float:
+    """How much the cubic-spline profile loses of the bars' fundamental, as a factor (1 = nothing).
+    Interpolating between pixels damps fine detail: about 17 % at 1.25 px lines, 3 % at 1.7 px, nothing
+    above 3 px. The across-bar direction in the capture splits the frequency over x and y."""
+    e = np.array([0.0, 1.0]) if bs.tag == "H" else np.array([1.0, 0.0])
+    d = M[:2, :2] @ e
+    w_c = bs.w_t * float(np.linalg.norm(d))
+    f = 1.0 / (2 * w_c) if w_c > 0 else 0.5
+    dh = np.abs(d) / max(float(np.linalg.norm(d)), 1e-12)
+    return float(max(spline_response(f * dh[0]) * spline_response(f * dh[1]), 0.6))
 
 
 def michelson(u_w, prof, polarity):
@@ -1022,6 +1056,21 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         say(f"  candidate s={c.s:.4f}: {n_m} bar sets matched, coverage {pf.coverage:.2f}, "
             f"on dark background {pf.dark:.2f}, light beyond the finest pair {pf.beyond:.2f}, outside the coarsest {pf.outer:.2f}, score {pf.score:.2f}")
         fitsl.append(pf)
+    # Light outside the coarsest pair counts against a pose: on many photos it is the pose two groups too
+    # coarse that sees it (the real groups 2/3 where it expects 0/1). But a full slide has groups 0/1 around
+    # groups 2-7, so the right pose sees it too, and the pose two groups too fine then explains them with the
+    # template's groups 2/3. That sibling gives itself away: it has light beyond its finest pair (the real
+    # groups 6/7), where this pose has none. Then the coarser groups are real: no penalty, and they count as
+    # explained.
+    for q in fitsl:
+        if q.outer <= 0 or q.beyond >= 0.5:
+            continue
+        fine = [o for o in fitsl if o is not q and o.pose.same_family(q.pose)
+                and abs(math.log(o.s_size / q.s_size, 4) - 1) < 0.1]
+        if fine and max(o.beyond for o in fine) >= 0.5:
+            q.score = q.matched_sum * q.coverage_outer * (1.0 - q.dark) * (1.0 - 0.5 * q.beyond)
+            say(f"  candidate s={q.pose.s:.4f}: groups 0/1 lit around it and its finer sibling has light beyond "
+                f"its finest pair, so they count as explained: score {q.score:.2f}")
     fitsl.sort(key=lambda p: -p.score)
     pf = fitsl[0]
     # the runner-up is a different reading: another orientation or another nesting level (the box search can
@@ -1078,7 +1127,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         for tag, sf in (("H", fh), ("V", fv)):
             if r["in_image"] and r["located"]:
                 u, p = bar_profile(raw, sf.M, sf.bs)
-                r[f"contrast_{tag}"] = round(michelson(u, p, pol), 4)
+                # the spline loses some of the finest bars' modulation: put it back (see interp_loss)
+                r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(sf.M, sf.bs), 4)
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
                 su, sv, sxy = scan_line(raw, sf.M, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
@@ -1097,6 +1147,27 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     limit = finest = None
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
+    # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
+    # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
+    # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
+    k_of = lambda r: 6 * r["group"] + r["element"] - 1
+    for r in rows:
+        r["obscured"] = False
+    for r in meas:
+        if r["passes"] or r["above_nyquist"]:
+            continue
+        for q in ("H", "V"):
+            c = r[f"contrast_{q}"]
+            if not c < contrast:
+                continue
+            finer = sorted((o[f"contrast_{q}"] for o in meas
+                            if k_of(r) < k_of(o) <= k_of(r) + OBSCURED_SPAN and not o["above_nyquist"]
+                            and o[f"contrast_{q}"] == o[f"contrast_{q}"]), reverse=True)
+            if len(finer) >= OBSCURED_N_REF and finer[OBSCURED_N_REF - 1] >= c + OBSCURED_GAP \
+                    and finer[OBSCURED_N_REF - 1] >= contrast + OBSCURED_MIN_REF:
+                r["obscured"] = True
+    obscured = [f"G{r['group']}E{r['element']}" for r in meas if r["obscured"]]
+    meas = [r for r in meas if not r["obscured"]]
     for i, r in enumerate(meas):
         if r["above_nyquist"]:
             break
@@ -1115,6 +1186,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     notes = []
     if skipped:
         notes.append("isolated failure stepped over (the next element passes): " + ", ".join(skipped))
+    if obscured:
+        notes.append("obscured, stepped over (far less contrast than several finer elements, which blur can't "
+                     "cause: dust, damage, the frame edge or a mislocated set): " + ", ".join(obscured))
     unl = [f"G{r['group']}E{r['element']}" for r in rows if r["in_image"] and not r["located"]]
     if unl:
         notes.append("not located (no light where the layout puts them), skipped: " + ", ".join(unl))
