@@ -58,9 +58,9 @@
   },
   "notes": [],
   "log": [
-    "pose search: 928 poses in 5.8s; edge angle -33.94\u00b0",
+    "pose search: 928 poses in 3.1s; edge angle -33.94\u00b0",
     "  8 candidate poses: s=0.0519 rot=326.1\u00b0 mir=True pol=+, s=0.2078 rot=326.1\u00b0 mir=True pol=+, s=0.8312 rot=326.1\u00b0 mir=True pol=+, s=3.3247 rot=326.1\u00b0 mir=True pol=+, s=0.0495 rot=146.1\u00b0 mir=True pol=+, s=0.1979 rot=146.1\u00b0 mir=True pol=+, s=0.7916 rot=146.1\u00b0 mir=True pol=+, s=3.1664 rot=146.1\u00b0 mir=True pol=+",
-    "  candidate s=0.0519: 48 bar sets matched, coverage 0.04, on dark background 0.11, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.82",
+    "  candidate s=0.0519: 48 bar sets matched, coverage 0.04, on dark background 0.30, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.64",
     "  candidate s=0.2078: 71 bar sets matched, coverage 0.66, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 42.14",
     "  candidate s=0.8312: 47 bar sets matched, coverage 0.66, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 14.77",
     "  candidate s=3.3247: 23 bar sets matched, coverage 0.62, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 6.71",
@@ -70,7 +70,7 @@
     "  candidate s=3.1664: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
     "blur and saturation model: sigma 1.49 px (\u22483.61 \u00b5m), clip 1.00, NCC 0.993 on the largest bar sets",
     "refit with the model: 71 bar sets matched (was 71)",
-    "part fits in 7.8s; best: rotation 326.1\u00b0, mirrored=True, bar-set scale 0.2097 (\u22482.384 \u00b5m/px)",
+    "part fits in 3.3s; best: rotation 326.1\u00b0, mirrored=True, bar-set scale 0.2097 (\u22482.384 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.784 at scale x1.000",
     "  pair G2/G3: 23/24 bar sets matched; bar-set scale 0.2097 (\u22482.384 \u00b5m/px), layout scale 0.2083",
     "  pair G4/G5: block NCC 0.950 at scale x1.000",
@@ -78,7 +78,7 @@
     "  pair G6/G7: block NCC 0.977 at scale x1.000",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2097 (\u22482.384 \u00b5m/px), layout scale 0.2082"
   ],
-  "seconds": 20.3,
+  "seconds": 10.8,
   "elements": [
     {
       "group": 2,

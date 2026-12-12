@@ -63,17 +63,17 @@
     "9.26 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 6.1s; edge angle 28.13\u00b0",
+    "pose search: 928 poses in 3.3s; edge angle 28.13\u00b0",
     "  6 candidate poses: s=0.0464 rot=28.1\u00b0 mir=False pol=+, s=0.1854 rot=28.1\u00b0 mir=False pol=+, s=0.7417 rot=28.1\u00b0 mir=False pol=+, s=0.0441 rot=208.1\u00b0 mir=True pol=+, s=0.1766 rot=208.1\u00b0 mir=True pol=+, s=0.7064 rot=208.1\u00b0 mir=True pol=+",
-    "  candidate s=0.0464: 48 bar sets matched, coverage 0.07, on dark background 0.33, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.93",
+    "  candidate s=0.0464: 48 bar sets matched, coverage 0.07, on dark background 0.03, light beyond the finest pair 0.00, outside the coarsest 1.00, score 1.35",
     "  candidate s=0.1854: 67 bar sets matched, coverage 0.73, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 39.32",
     "  candidate s=0.7417: 43 bar sets matched, coverage 0.73, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 13.33",
     "  candidate s=0.0441: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
-    "  candidate s=0.1766: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
+    "  candidate s=0.1766: 2 bar sets matched, coverage 0.15, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.25",
     "  candidate s=0.7064: 2 bar sets matched, coverage 0.15, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.25",
     "blur and saturation model: sigma 2.15 px (\u22485.24 \u00b5m), clip 0.70, NCC 0.861 on the largest bar sets",
     "refit with the model: 67 bar sets matched (was 67)",
-    "part fits in 5.5s; best: rotation 28.1\u00b0, mirrored=False, bar-set scale 0.2048 (\u22482.442 \u00b5m/px)",
+    "part fits in 2.6s; best: rotation 28.1\u00b0, mirrored=False, bar-set scale 0.2048 (\u22482.442 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.276 at scale x0.970",
     "  pair G2/G3: 19/24 bar sets matched; bar-set scale 0.2048 (\u22482.442 \u00b5m/px), layout scale 0.1744",
     "  pair G4/G5: block NCC 0.329 at scale x0.970",
@@ -81,7 +81,7 @@
     "  pair G6/G7: block NCC 0.505 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2048 (\u22482.442 \u00b5m/px), layout scale 0.1750"
   ],
-  "seconds": 16.2,
+  "seconds": 9.1,
   "elements": [
     {
       "group": 2,

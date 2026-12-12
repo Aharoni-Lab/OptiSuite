@@ -74,10 +74,13 @@ fine, as a set of parts:
      image best wins. Its score is the summed NCC of the matched bar sets, multiplied by:
      - the share of the image's bright pixels that matched bar sets cover;
      - 1 − the share of in-image bar sets the pose puts on dark background. A bar set blurred flat still puts
-       its light where it is, so no light at all means the pose is wrong;
+       its light where it is, so no light at all means the pose is wrong. Bar sets too small to match (down
+       to ¼ px lines) count too, with the threshold scaled for how much the widened measuring box dilutes
+       their light: the wrong sibling's empty pair is often a quarter of a pair the camera barely resolves;
      - 1 − ½ × the light found where a pair finer than the template's finest (group 8/9) would sit. Light
        there means the image has a finer pair, and the pose numbers the groups two too coarse. This is the
-       same reasoning as the matched-filter reader's "light at the next finer pair" check.
+       same reasoning as the matched-filter reader's "light at the next finer pair" check. It needs 0.4 of
+       the reference light: blur from the pair around lights that spot to about 0.3.
      - 1 − ½ × the light found where a pair coarser than the template's coarsest (group 0/1, the 4× copy
        around it) would sit. Light there means the image shows a coarser pair, and the pose numbers the
        groups two too fine. On `USAF-Test-1.png` this is what tells the sharp G4/G5 in the centre from G2/G3:
@@ -90,13 +93,21 @@ fine, as a set of parts:
        explained in its coverage. On a wide view of the slide, G0/G1 used to read as G2/G3 (rs_0001 in the
        synthetic benchmark now reads right); the real photos read as before.
 
+     All these light tests measure against a smooth map of the empty slide's level, not one level for the
+     whole image. The map is a grey-scale opening (bright bars) or closing (dark bars), a fifth of the image
+     wide. An image-wide percentile had two faults. On dark bars it was a grey between bars and slide, so the
+     reference light came out negative and the tests were off. And with vignetting, empty slide in a dim
+     corner read as lit. Fixing both took the 500 synthetic microscopy images from 69 % to 74 % exact, with
+     whole-group errors down from 39 to 22.
+
      `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
      above 0.8 of the best.
 2. **Group-pair blocks.** Each pair's block (its 24 bar sets and its square, with the nested pair blanked out)
    is searched with NCC around where the coarser fit puts it, over a range of scales. A block that matches
    weakly or lies mostly outside the image doesn't steer the pairs inside it. Once the inner pairs are fitted,
    the bar sets of such a pair that are in view are found from the inner pair's layout (wider search,
-   stricter acceptance).
+   stricter acceptance). If no block matches at all (a view of a corner of G2/G3 next to a corner of G4/G5),
+   the bar sets are matched one by one, coarse to fine across all pairs, from the pose search's placement.
 3. **Bar sets.** Each of the 72 bar sets (3 bars, 5 × 5 line widths) is searched with NCC within 3 line widths
    of where the bar sets already found around it put it, coarse to fine. Its scale is the bar-set scale, which
    (unlike the layout) is the same over the whole slide. It is measured on the largest bar sets, and it gives
@@ -251,8 +262,8 @@ registration is ahead.**
 | Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
 | Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
 | Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
-| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 84 % / 93 % / 6 | 80 % / 85 % / 25 |
-| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 69 % / 84 % / 18 | 64 % / 77 % / 28 |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 86 % / 95 % / 5 | 80 % / 85 % / 25 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 74 % / 89 % / 8 | 64 % / 77 % / 28 |
 
 - Both miss the same two simulated images, by one element.
 - On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and

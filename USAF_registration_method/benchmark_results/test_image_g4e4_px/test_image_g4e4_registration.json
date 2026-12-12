@@ -17,7 +17,7 @@
   "saturation_clip": 0.4,
   "coverage": 0.7482,
   "fit_score": 45.817,
-  "runner_up_score_ratio": 0.0,
+  "runner_up_score_ratio": 0.01,
   "pair_layouts": {
     "G2": [
       [
@@ -60,13 +60,13 @@
     "8.79 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 5.2s; edge angle -28.33\u00b0",
+    "pose search: 928 poses in 3.0s; edge angle -28.33\u00b0",
     "  2 candidate poses: s=0.1710 rot=331.7\u00b0 mir=True pol=+, s=0.1795 rot=151.7\u00b0 mir=False pol=+",
-    "  candidate s=0.1710: 21 bar sets matched, coverage 0.41, on dark background 0.05, light beyond the finest pair 0.42, outside the coarsest 0.00, score 4.40",
-    "  candidate s=0.1795: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
+    "  candidate s=0.1710: 21 bar sets matched, coverage 0.41, on dark background 0.00, light beyond the finest pair 0.04, outside the coarsest 0.00, score 5.70",
+    "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.06",
     "blur and saturation model: sigma 5.35 px (\u224812.77 \u00b5m), clip 0.40, NCC 0.852 on the largest bar sets",
     "refit with the model: 71 bar sets matched (was 21)",
-    "part fits in 1.9s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1996 (\u22482.505 \u00b5m/px)",
+    "part fits in 1.1s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1996 (\u22482.505 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.292 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.1996 (\u22482.505 \u00b5m/px), layout scale 0.1736",
     "  pair G4/G5: block NCC 0.458 at scale x0.970",
@@ -74,7 +74,7 @@
     "  pair G6/G7: block NCC 0.552 at scale x0.970",
     "  pair G6/G7: 23/24 bar sets matched; bar-set scale 0.1996 (\u22482.505 \u00b5m/px), layout scale 0.1688"
   ],
-  "seconds": 13.2,
+  "seconds": 8.7,
   "elements": [
     {
       "group": 2,

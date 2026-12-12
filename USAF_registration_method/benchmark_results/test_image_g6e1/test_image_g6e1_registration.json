@@ -60,19 +60,19 @@
     "8.68 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 5.3s; edge angle -28.21\u00b0",
+    "pose search: 928 poses in 3.0s; edge angle -28.21\u00b0",
     "  8 candidate poses: s=0.0427 rot=331.8\u00b0 mir=True pol=+, s=0.1710 rot=331.8\u00b0 mir=True pol=+, s=0.6838 rot=331.8\u00b0 mir=True pol=+, s=2.7353 rot=331.8\u00b0 mir=True pol=+, s=0.0449 rot=151.8\u00b0 mir=False pol=+, s=0.1795 rot=151.8\u00b0 mir=False pol=+, s=0.7180 rot=151.8\u00b0 mir=False pol=+, s=2.8720 rot=151.8\u00b0 mir=False pol=+",
-    "  candidate s=0.0427: 46 bar sets matched, coverage 0.07, on dark background 0.33, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.78",
+    "  candidate s=0.0427: 46 bar sets matched, coverage 0.07, on dark background 0.03, light beyond the finest pair 0.00, outside the coarsest 1.00, score 1.14",
     "  candidate s=0.1710: 70 bar sets matched, coverage 0.75, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 39.74",
     "  candidate s=0.6838: 48 bar sets matched, coverage 0.74, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 14.51",
     "  candidate s=2.7353: 24 bar sets matched, coverage 0.67, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 6.96",
     "  candidate s=0.0449: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
-    "  candidate s=0.1795: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
-    "  candidate s=0.7180: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
-    "  candidate s=2.8720: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
+    "  candidate s=0.1795: 2 bar sets matched, coverage 0.12, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.20",
+    "  candidate s=0.7180: 2 bar sets matched, coverage 0.12, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.21",
+    "  candidate s=2.8720: 2 bar sets matched, coverage 0.12, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.21",
     "blur and saturation model: sigma 3.72 px (\u22489.05 \u00b5m), clip 0.70, NCC 0.834 on the largest bar sets",
     "refit with the model: 71 bar sets matched (was 70)",
-    "part fits in 6.2s; best: rotation 331.8\u00b0, mirrored=True, bar-set scale 0.2028 (\u22482.466 \u00b5m/px)",
+    "part fits in 3.4s; best: rotation 331.8\u00b0, mirrored=True, bar-set scale 0.2028 (\u22482.466 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.290 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2028 (\u22482.466 \u00b5m/px), layout scale 0.1763",
     "  pair G4/G5: block NCC 0.373 at scale x0.970",
@@ -80,7 +80,7 @@
     "  pair G6/G7: block NCC 0.585 at scale x0.970",
     "  pair G6/G7: 23/24 bar sets matched; bar-set scale 0.2028 (\u22482.466 \u00b5m/px), layout scale 0.1735"
   ],
-  "seconds": 17.6,
+  "seconds": 10.9,
   "elements": [
     {
       "group": 2,

@@ -296,6 +296,26 @@ class Pyramid:
         self.bg = float(np.percentile(self.norm, 5))
         self.cache = {}
 
+    def flat(self, sign: float) -> np.ndarray:
+        """The capture minus a smooth map of the empty slide's level (cached per polarity), for the light
+        tests. One image-wide background level reads the dim corners of a vignetted image as lit (dark bars)
+        or the bright centre as lit (bright bars). The map is a grey-scale opening (bright bars) or closing
+        (dark bars) of a 128-px-wide copy with a window a fifth of the image wide, which removes the bars,
+        digits and squares and keeps the illumination, then smoothed."""
+        key = ("flat", sign)
+        if key not in self.cache:
+            h, w = self.norm.shape
+            f = max(1.0, w / 128)
+            small = cv2.resize(self.norm, (max(8, round(w / f)), max(8, round(h / f))), interpolation=cv2.INTER_AREA)
+            k = max(3, int(round(small.shape[1] / 5)) | 1)
+            ker = cv2.getStructuringElement(cv2.MORPH_RECT, (k, k))
+            op = cv2.MORPH_OPEN if sign > 0 else cv2.MORPH_CLOSE
+            bgm = cv2.morphologyEx(small, op, ker, borderType=cv2.BORDER_REPLICATE)
+            bgm = cv2.GaussianBlur(bgm, (0, 0), k / 3)
+            bgm = cv2.resize(bgm, (w, h), interpolation=cv2.INTER_LINEAR)
+            self.cache[key] = (self.norm - bgm).astype(np.float32)
+        return self.cache[key]
+
     def get(self, f: float):
         """(image downsampled by about f, P) where P (3x3) maps capture px to that image's px exactly
         (cv2.resize puts output pixel centres at (i + 0.5) * f - 0.5, and the size is rounded)."""
@@ -713,6 +733,31 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
                    f" (≈{tpl.pixel_um / s_size:.3f} µm/px), layout scale {scale_of(layout):.4f}")
         first = False
 
+    # --- no block found: the view shows only corners of several pairs (part of G3's column, a few of G5's sets
+    # by the corner of G4), so no pair's block is matched as a whole. Match the bar sets one by one instead,
+    # coarse to fine across all pairs, starting from the pose search's placement; each is then predicted from
+    # those already found near it. Stricter acceptance than inside a found block.
+    if not pair_M:
+        s_size = s_size or pose.s
+        allsets = sorted((bs for g in tpl.pairs for bs in tpl.pair_sets(g)
+                          if fits.get(bs.key) is None or fits[bs.key].how == "predicted"), key=lambda s_: -s_.w_t)
+        ft, fc = run_sets(allsets, pose.M, radius_f=4.0, min_sc=0.6, only_inside=True)
+        if len(ft) >= 4:
+            L = fit_layout(np.array(ft), np.array(fc), mir, similarity(s_size, th, mir))
+            layout = L
+            for g in tpl.pairs:
+                n_g = sum(1 for bs in tpl.pair_sets(g) if fits.get(bs.key) and fits[bs.key].how == "matched")
+                if n_g >= 2:
+                    pair_M[g] = L
+                for bs in tpl.pair_sets(g):
+                    v = fits.get(bs.key)
+                    if v is not None and v.how == "predicted":
+                        xc = apply(L, [center(bs.box)])[0]
+                        v.M = sim_M(similarity(s_size, th, mir), center(bs.box), xc)
+                        if not (0 <= xc[0] < W and 0 <= xc[1] < H):
+                            v.how = "outside"
+            log.append(f"no pair block found: {len(ft)} bar sets matched one by one from the pose search's placement")
+
     # --- outward pass: a coarser pair that is mostly outside the image (so its block couldn't be matched) may
     # still have bar sets in view. Predict them from the layout of the finest pair found inside it and match
     # those that lie inside the image (wider search, stricter acceptance).
@@ -754,10 +799,15 @@ def set_light(img: np.ndarray, M: np.ndarray, bs: BarSet):
 
 
 def light_reference(cap: Pyramid, pf) -> tuple:
-    """(background level, median light of the matched bar sets above it, sign) for the light tests."""
-    bg = float(np.percentile(cap.norm, 30))
+    """(background level, median light of the matched bar sets above it, sign) for the light tests.
+
+    Light is measured on cap.flat(sign), the capture minus a smooth map of the empty slide's level, so the
+    empty slide is at 0 everywhere, vignetted corners included. (An image-wide percentile had two faults: for
+    dark bars the 30th percentile is a grey between bars and slide, so the reference came out negative and
+    the light tests were off; and with vignetting, empty slide in a dim corner read as lit.)"""
     sign = 1.0 if pf.pose.polarity > 0 else -1.0
-    ms = [set_light(cap.norm, v.M, v.bs) for v in pf.fits.values() if v.how == "matched"]
+    bg = 0.0                                    # measured on cap.flat(sign): the empty slide is at 0
+    ms = [set_light(cap.flat(sign), v.M, v.bs) for v in pf.fits.values() if v.how == "matched"]
     ms = [sign * (m - bg) for m in ms if m is not None]
     return bg, (float(np.median(ms)) if ms else 0.0), sign
 
@@ -805,7 +855,7 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
     bg, ref, sign = light_reference(cap, pf)
     if ref <= 0:
         return 0.0
-    mean_in = lambda v: set_light(cap.norm, v.M, v.bs)
+    mean_in = lambda v: set_light(cap.flat(sign), v.M, v.bs)
     pf.beyond = 0.0
     g_f = max(pf.pair_M) if pf.pair_M else None
     if g_f is not None and g_f == pf.finest_pair:
@@ -825,7 +875,10 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
             if m is None:
                 continue
             n += 1
-            lit += sign * (m - bg) >= 0.15 * ref
+            # 0.4, not 0.15 as below: these sets are tiny, and blur from the pair around them (or from a digit
+            # at the edge of an aberrated field) lights their spot to ~0.3 of the reference, while a real
+            # finer pair there reads 0.45 or more
+            lit += sign * (m - bg) >= 0.4 * ref
         pf.beyond = lit / n if n >= 6 else 0.0
     # the same test the other way: light where a pair coarser than the template's coarsest would sit (its 4x
     # copy around it) means the image shows a coarser pair, and the pose numbers the groups 2 too fine
@@ -859,18 +912,27 @@ def dark_fraction(cap: Pyramid, pf: PartsFit) -> float:
     # inside the matched ones, so it still counts.
     pts = [apply(v.M, rect_corners(v.bs.box)) for v in pf.fits.values() if v.how == "matched"]
     hull = cv2.convexHull(np.concatenate(pts).astype(np.float32)) if pts else None
+    # Bar sets too small to match count too (down to a quarter pixel line width): the wrong sibling's empty
+    # pair is often a quarter of a pair the capture just resolves, so it is too small to match but not to
+    # see. Their light is measured over a box widened by 4 px, which dilutes a tiny set's light: the
+    # threshold is scaled by the share of the box its bars cover, relative to a large set's.
     n_in = n_dark = 0
     for v in pf.fits.values():
-        if v.how not in ("matched", "predicted") or not inside(v.M, v.bs.box, (H, W)):
+        if v.how not in ("matched", "predicted", "too-small") or not inside(v.M, v.bs.box, (H, W)):
             continue
-        if v.how == "predicted" and hull is not None:
+        w_c = v.bs.w_t * scale_of(v.M)
+        if v.how == "too-small" and w_c < 0.25:
+            continue
+        if v.how != "matched" and hull is not None:
             c = apply(v.M, [center(v.bs.box)])[0]
             if cv2.pointPolygonTest(hull, (float(c[0]), float(c[1])), False) < 0:
                 continue
         n_in += 1
-        if v.how == "predicted":
+        if v.how != "matched":
             m = mean_in(v)
-            if m is not None and sign * (m - bg) < 0.15 * ref:
+            g = max(w_c, 4.0)
+            dil = min(1.0, (7.0 * w_c) ** 2 / (5.0 * w_c + 2.0 * g) ** 2)
+            if m is not None and sign * (m - bg) < 0.15 * ref * dil:
                 n_dark += 1
     return n_dark / n_in if n_in else 0.0
 
@@ -1109,7 +1171,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     bg, ref, sign = light_reference(cap, pf)
     for v in pf.fits.values():
         if v.how == "predicted" and inside(v.M, v.bs.box, raw.shape) and ref > 0:
-            m = set_light(cap.norm, v.M, v.bs)
+            m = set_light(cap.flat(sign), v.M, v.bs)
             if m is not None and sign * (m - bg) < 0.15 * ref:
                 v.how = "unlocated"
     rows = []

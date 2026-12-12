@@ -51,7 +51,7 @@
     "9.23 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 5.5s; edge angle 34.07\u00b0",
+    "pose search: 928 poses in 3.1s; edge angle 34.07\u00b0",
     "  8 candidate poses: s=0.0270 rot=304.1\u00b0 mir=True pol=+, s=0.1080 rot=304.1\u00b0 mir=True pol=+, s=0.4320 rot=304.1\u00b0 mir=True pol=+, s=1.7280 rot=304.1\u00b0 mir=True pol=+, s=0.0270 rot=124.1\u00b0 mir=True pol=+, s=0.1080 rot=124.1\u00b0 mir=True pol=+, s=0.4320 rot=124.1\u00b0 mir=True pol=+, s=1.7280 rot=124.1\u00b0 mir=True pol=+",
     "  candidate s=0.0270: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
     "  candidate s=0.1080: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
@@ -63,7 +63,7 @@
     "  candidate s=1.7280: 26 bar sets matched, coverage 0.16, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 1.74",
     "blur and saturation model: sigma 5.35 px (\u22486.23 \u00b5m), clip 0.70, NCC 0.861 on the largest bar sets",
     "refit with the model: 50 bar sets matched (was 46)",
-    "part fits in 5.7s; best: rotation 124.1\u00b0, mirrored=True, bar-set scale 0.4261 (\u22481.173 \u00b5m/px)",
+    "part fits in 2.7s; best: rotation 124.1\u00b0, mirrored=True, bar-set scale 0.4261 (\u22481.173 \u00b5m/px)",
     "  pair G2/G3: block not found (only 35 % inside the image); its bar sets are predicted only",
     "  pair G4/G5: block NCC 0.344 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.4261 (\u22481.173 \u00b5m/px), layout scale 0.3681",
@@ -71,7 +71,7 @@
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.4261 (\u22481.173 \u00b5m/px), layout scale 0.3651",
     "  pair G2/G3: 2 bar sets in view matched from the inner pair's layout"
   ],
-  "seconds": 15.5,
+  "seconds": 9.0,
   "elements": [
     {
       "group": 2,

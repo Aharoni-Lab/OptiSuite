@@ -16,9 +16,9 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **421 (84 %)** | **466 (93 %)** | 24 (5 %) | 6 | **1.7 %** | **18 s** |
+| Realistic | Registration | **429 (86 %)** | **476 (95 %)** | 16 (3 %) | 5 | **1.7 %** | **18 s** |
 | Realistic | Matched filter | 398 (80 %) | 427 (85 %) | 34 (7 %) | 25 | 2.0 % | 25 s |
-| Microscopy | Registration | **345 (69 %)** | **419 (84 %)** | 39 (8 %) | 18 | 2.0 % | **16 s** |
+| Microscopy | Registration | **368 (74 %)** | **444 (89 %)** | 22 (4 %) | 8 | 2.0 % | **14 s** |
 | Microscopy | Matched filter | 318 (64 %) | 383 (77 %) | 63 (13 %) | 28 | **1.9 %** | 23 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
@@ -56,9 +56,29 @@ was 2.4 %.
 - **Registration, coarser pairs in view.** It used to count light outside the coarsest pair against a
   pose. On wide views showing G0/G1, that favoured the pose two groups too fine. Now that light is excused
   when the finer pose has light beyond its finest pair.
+- **Registration, the light tests.** A pose two groups off puts a template pair where the slide has nothing,
+  and the reader checks for light there. Three faults kept that check from working on microscopy images:
+  - On dark bars the background level was the 30th percentile of the image, a grey between bars and slide.
+    The reference light came out negative and the checks were switched off. That is why dark-bar images
+    had twice the whole-group errors of bright-bar ones.
+  - One level for the whole image read empty slide in a vignetted corner as lit. Light is now measured
+    against a smooth map of the empty slide's level (a grey-scale opening or closing a fifth of the image
+    wide).
+  - Bar sets too small to match (under 0.6 px lines) were left out of the empty-slide check. But the wrong
+    sibling's empty pair is often just that: a quarter of a pair the camera barely resolves. They now count,
+    with the threshold scaled for how much the measuring box dilutes a tiny set's light. The check for a
+    finer pair beyond the finest now needs 0.4 of the reference light, not 0.15: blur from the pair around
+    lights that spot to about 0.3.
+- **Registration, views of corners.** When no pair's block matches as a whole (a corner of G2/G3 next to a
+  corner of G4/G5), the bar sets are now matched one by one from the pose search's placement, instead of
+  giving no answer.
 
-The two readers agree on 384 realistic images, and 94 % of those agreements are exact. On the microscopy
-set they agree on 340 images, 81 % exact.
+  Together these took registration from 69 % to 74 % exact on microscopy (84 % to 89 % within one element),
+  with whole-group errors down from 39 to 22 and no answers from 18 to 8. On the realistic set it went from
+  84 % to 86 % exact. No image it read exactly before changed, and the real photos read as before.
+
+The two readers agree on 389 realistic images, and 94 % of those agreements are exact. On the microscopy
+set they agree on 352 images, 82 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -68,19 +88,20 @@ row per image.
 ### Where they still go wrong
 
 - **Few elements in view, and which group pair it is.** With under 12 of the G2–G7 elements in frame,
-  registration is exact on 33–47 % and the matched filter on 25–49 %. Many such crops can't be settled by any
+  registration is exact on 42–56 % and the matched filter on 25–49 %. Many such crops can't be settled by any
   reader. The slide is self-similar, so a view of, say, G2 and G4 looks exactly like one of G4 and G6, and
   the finer pair that would tell them apart is out of frame. With no legible group digits, the matched filter
   assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 50 of its
   97 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
 - **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
-  microscopy, against registration's 69 %): fewer elements are paired there.
+  microscopy, against registration's 73 %): fewer elements are paired there.
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 60 % and the matched filter on 53 % (77 % and 73 %
-  below ½ wave). Within one element, registration still gets 80 %.
+  element. With ≥ ½ wave, registration is exact on 64 % and the matched filter on 53 % (81 % and 73 %
+  below ½ wave). Within one element, registration still gets 85 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 13 realistic and 28 microscopy images, the matched filter on 20 and 29. Its "another pose fits almost as well" warning flags about
-  half of its whole-group errors, and fires on under 3 % of its right answers.
+  this on 8 realistic and 14 microscopy images, the matched filter on 20 and 29. Registration's "another pose
+  fits almost as well" warning flags 16 of its 38 whole-group errors, and fires on under 7 % of its right
+  answers.
 - Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 
@@ -181,7 +202,7 @@ it at the 95th percentile.
 Eight of them per set are committed in `results/<set>/examples/`: four that both readers read right, and
 four where one of them doesn't.
 
-[![rm_0130: both readers right](results/images_micro/examples/rm_0130.jpg)](results/images_micro/examples/rm_0130.jpg)
+[![rm_0001: both readers right](results/images_micro/examples/rm_0001.jpg)](results/images_micro/examples/rm_0001.jpg)
 
 Each reader's own full outputs (JSON, CSV, overlay, scan lines, CTF plot) are in
 `runs/<set>/{reg,mf}/<image>/`.

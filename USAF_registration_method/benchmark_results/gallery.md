@@ -290,7 +290,7 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 
 Registration **G2E5** · matched filter — · 1.7391 µm/px · blur σ 11.165 µm
 
-not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast
+not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_check.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_check.jpg" width="49%"></a>
 
@@ -346,7 +346,7 @@ not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2
 
 Registration **G5E5** · matched filter G5E5 · 2.5694 µm/px · blur σ 6.629 µm
 
-isolated failure stepped over (the next element passes): G5E1
+isolated failure stepped over (the next element passes): G5E1; another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.
 
 <a href="USAF-Test-1/USAF-Test-1_registration_overlay.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-1/USAF-Test-1_registration_check.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_check.jpg" width="49%"></a>
 

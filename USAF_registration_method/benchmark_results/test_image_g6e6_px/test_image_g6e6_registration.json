@@ -19,7 +19,7 @@
   "saturation_clip": 0.85,
   "coverage": 0.752,
   "fit_score": 46.426,
-  "runner_up_score_ratio": 0.0,
+  "runner_up_score_ratio": 0.001,
   "pair_layouts": {
     "G2": [
       [
@@ -63,13 +63,13 @@
     "8.60 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 5.3s; edge angle -28.15\u00b0",
+    "pose search: 928 poses in 3.0s; edge angle -28.15\u00b0",
     "  2 candidate poses: s=0.1795 rot=331.8\u00b0 mir=True pol=+, s=0.1795 rot=151.8\u00b0 mir=False pol=+",
     "  candidate s=0.1795: 72 bar sets matched, coverage 0.75, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 43.41",
-    "  candidate s=0.1795: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
+    "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.06",
     "blur and saturation model: sigma 2.15 px (\u22485.26 \u00b5m), clip 0.85, NCC 0.835 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 72)",
-    "part fits in 2.2s; best: rotation 331.8\u00b0, mirrored=True, bar-set scale 0.2045 (\u22482.445 \u00b5m/px)",
+    "part fits in 1.0s; best: rotation 331.8\u00b0, mirrored=True, bar-set scale 0.2045 (\u22482.445 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.293 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2045 (\u22482.445 \u00b5m/px), layout scale 0.1754",
     "  pair G4/G5: block NCC 0.329 at scale x0.970",
@@ -77,7 +77,7 @@
     "  pair G6/G7: block NCC 0.510 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2045 (\u22482.445 \u00b5m/px), layout scale 0.1749"
   ],
-  "seconds": 13.9,
+  "seconds": 8.2,
   "elements": [
     {
       "group": 2,

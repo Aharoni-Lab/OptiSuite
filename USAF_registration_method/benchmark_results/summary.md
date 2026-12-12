@@ -60,15 +60,15 @@ Per-bar-set contrast error vs the analytic truth (no hint): mean 0.35 %, 95th pe
 | Image | Registration | Matched filter | SIFT (default) | YOLO | Pixel size from fit (µm) | Notes |
 |---|---|---|---|---|---|---|
 | 23110507_20250811101748.bmp | G6E2 | — | — | — | 1.3216 | not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pixels are at full scale: clipped bars bias the contrast |
-| 24020043_20261112182551.bmp | G2E5 | — | — | — | 1.7391 | not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast |
+| 24020043_20261112182551.bmp | G2E5 | — | — | — | 1.7391 | not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast |
 | IMX33_teledyne_202511.bmp | G7E4 | — | — | — | 1.876 | 6.62 % of pixels are at full scale: clipped bars bias the contrast |
 | Image0001 (1).bmp | G5E5 | — | — | — | 1.9885 |  |
 | STIMscopeLFOVImage.bmp | G5E5 | G5E5 | G7E6 | G6E4 | 1.0885 | isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels are at full scale: clipped bars bias the contrast |
 | SingleWell.PNG | G6E5 | G7E1 | G6E4 | G6E2 | 3.8732 | not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; another pose explains the image almost as well (0.85 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 1.01 % of pixels are at full scale: clipped bars bias the contrast |
-| USAF-Test-1.png | G5E5 | G5E5 | G5E6 | G5E2 | 2.5694 | isolated failure stepped over (the next element passes): G5E1 |
+| USAF-Test-1.png | G5E5 | G5E5 | G5E6 | G5E2 | 2.5694 | isolated failure stepped over (the next element passes): G5E1; another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it. |
 | USAF-Test-2.png | G6E3 | G6E3 | G6E5 | G6E6 | 2.4419 | isolated failure stepped over (the next element passes): G6E2; 9.26 % of pixels are at full scale: clipped bars bias the contrast |
 | USAF-Test-3.bmp | G6E1 | G6E1 | G6E2 | G6E2 | 1.1734 | isolated failure stepped over (the next element passes): G5E6; 9.23 % of pixels are at full scale: clipped bars bias the contrast |
 | af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955.png | G3E6 | — | — | — | 2.449 | 9.07 % of pixels are at full scale: clipped bars bias the contrast |
 | res_slide_with i44_432.bmp | G7E6 | — | — | — | 1.8529 | 10.80 % of pixels are at full scale: clipped bars bias the contrast |
 
-Run time per image: median 15.8 s, max 24.1 s.
+Run time per image: median 10.4 s, max 14.3 s.
