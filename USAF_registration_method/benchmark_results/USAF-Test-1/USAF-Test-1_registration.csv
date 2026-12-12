@@ -7,10 +7,10 @@ group,element,lp_per_mm,line_width_um,line_width_px,placed_H,placed_V,ncc_H,ncc_
 2,6,7.1272,70.1539,27.304,outside,outside,-1.0,-1.0,False,False,True,nan,nan,nan,nan,nan,nan,False,False
 3,1,8.0,62.5,24.325,predicted,unlocated,-1.0,-1.0,False,False,False,nan,nan,nan,nan,nan,nan,False,False
 3,2,8.9797,55.6812,21.671,predicted,unlocated,-1.0,-1.0,False,False,False,nan,nan,nan,nan,nan,nan,False,False
-3,3,10.0794,49.6063,19.307,predicted,predicted,-1.0,-1.0,False,False,True,nan,nan,nan,nan,nan,nan,False,False
+3,3,10.0794,49.6063,19.307,predicted,unlocated,-1.0,-1.0,False,False,False,nan,nan,nan,nan,nan,nan,False,False
 3,4,11.3137,44.1942,17.2,predicted,predicted,-1.0,-1.0,False,False,True,nan,nan,nan,nan,nan,nan,False,False
 3,5,12.6992,39.3725,15.324,outside,predicted,-1.0,-1.0,False,False,True,nan,nan,nan,nan,nan,nan,False,False
-3,6,14.2544,35.0769,13.652,outside,predicted,-1.0,-1.0,False,False,True,nan,nan,nan,nan,nan,nan,False,False
+3,6,14.2544,35.0769,13.652,outside,unlocated,-1.0,-1.0,False,False,False,nan,nan,nan,nan,nan,nan,False,False
 4,1,16.0,31.25,12.162,matched,matched,0.967,0.984,True,False,True,0.6618,0.624,0.6589,0.6865,0.6599,0.6799,True,False
 4,2,17.9594,27.8406,10.836,matched,matched,0.976,0.974,True,False,True,0.6189,0.5797,0.6229,0.6471,0.6208,0.6406,True,False
 4,3,20.1587,24.8031,9.653,matched,matched,0.981,0.98,True,False,True,0.6111,0.5848,0.6094,0.4925,0.4853,0.4795,True,False

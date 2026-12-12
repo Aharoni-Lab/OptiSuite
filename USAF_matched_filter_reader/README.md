@@ -14,7 +14,7 @@ pip install -r requirements.txt
 | `fft_analysis.py` | 2-D FFT of any image: log spectrum, radial average, fx/fy profiles with USAF group frequencies marked |
 | `usaf_reader.py` | Reads a microscope image of the target: group/element identification, contrast per element, resolution limit at a contrast threshold |
 | `ctf_fit.py` | Fits a blur model to the reader's measured contrasts: the frequency where contrast crosses the threshold (with an uncertainty), the blur size and the stray light, per line direction. Used by `usaf_reader.py` |
-| `group_digits.py` | Reads the printed group numbers to settle which groups are in view (e.g. a slide that goes to group 9). Used by `usaf_reader.py` |
+| `group_digits.py` | Reads the printed group numbers to settle which groups are in view (e.g. a slide that goes to group 9). Used by `usaf_reader.py`, and by the registration reader (`../USAF_registration_method`) |
 | `validate_usaf_reader.py` | Checks the reader against simulated microscope images with known ground-truth contrast |
 
 ## Reading a microscope image
