@@ -64,7 +64,7 @@
     "5.51 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 2.6s; edge angle 21.23\u00b0",
+    "pose search: 928 poses in 2.7s; edge angle 21.23\u00b0",
     "  7 candidate poses: s=0.0472 rot=201.2\u00b0 mir=False pol=+, s=0.1890 rot=201.2\u00b0 mir=False pol=+, s=0.7560 rot=201.2\u00b0 mir=False pol=+, s=3.0238 rot=201.2\u00b0 mir=False pol=+, s=0.1254 rot=21.2\u00b0 mir=False pol=+, s=0.5014 rot=21.2\u00b0 mir=False pol=+, s=2.0058 rot=21.2\u00b0 mir=False pol=+",
     "  candidate s=0.0472: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
     "  candidate s=0.1890: 8 bar sets matched, coverage 0.36, on dark background 0.15, light beyond the finest pair 1.00, outside the coarsest 0.00, score 0.78",
@@ -76,15 +76,16 @@
     "printed group numbers: 0 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 0, '+2 groups': 0, '+4 groups': 0}, references {} -> no decision (0.0s)",
     "blur and saturation model: sigma 6.42 px (\u224811.16 \u00b5m), clip 1.00, NCC 0.653 on the largest bar sets",
     "refit with the model: 5 bar sets matched (was 8)",
-    "part fits in 2.9s; best: rotation 201.2\u00b0, mirrored=False, bar-set scale 0.2875 (\u22481.739 \u00b5m/px)",
+    "part fits in 3.0s; best: rotation 201.2\u00b0, mirrored=False, bar-set scale 0.2875 (\u22481.739 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.282 at scale x1.241",
     "  pair G2/G3: 6/24 bar sets matched; bar-set scale 0.2875 (\u22481.739 \u00b5m/px), layout scale 0.2439",
     "  pair G4/G5: block not found (NCC 0.20); its bar sets are predicted only",
     "  pair G6/G7: block NCC 0.285 at scale x0.970",
     "  pair G6/G7: 0/24 bar sets matched; bar-set scale 0.2875 (\u22481.739 \u00b5m/px), layout scale 0.2789",
-    "  pair G4/G5: 2 bar sets in view matched from the inner pair's layout"
+    "  pair G4/G5: 2 bar sets in view matched from the inner pair's layout",
+    "MTF: not measured (too few registered bar sets near the limit) (0.0s)"
   ],
-  "seconds": 10.1,
+  "seconds": 10.7,
   "elements": [
     {
       "group": 2,
@@ -878,5 +879,6 @@
       "passes": false,
       "obscured": false
     }
-  ]
+  ],
+  "mtf": null
 }

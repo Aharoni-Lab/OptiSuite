@@ -115,6 +115,24 @@ row per image.
 - Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 
+## MTF
+
+The registration reader also estimates the system's MTF (see
+[its README](../USAF_registration_method/README.md#mtf)). The generators know each image's true MTF exactly,
+so `eval_mtf.py` scores it: the pre-sampling MTF across each kind of bar at the reader's patch, from the blur
+kernel (realistic) or the Fourier-optics PSF there (microscopy), times the object raster and the pixel area.
+
+| Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
+|---|---|---|---|---|
+| Realistic | 494 of 500 | 0.013 / 0.037 | −0.4 %, 1.6 % | 85 % / 95 % |
+| Microscopy | 493 of 500 | 0.022 / 0.040 | +4.6 %, 6.3 % | 41 % / 68 % |
+
+Most images with no MTF have no reading either. On the microscopy set, MTF50 reads a few percent high because
+diffraction rings and aberration halos put some light further out than the fitted kernel reaches.
+[`results/mtf_realistic.png`](results/mtf_realistic.png) and
+[`results/mtf_microscopy.png`](results/mtf_microscopy.png) show a sample of curves against the truth;
+`results/mtf_<set>.csv` has every image's errors.
+
 ## The realistic set
 
 Every image is drawn from its own seed (`20261210 + index`), so the set regenerates exactly.
@@ -247,6 +265,14 @@ python3 score.py images_micro
 python3 make_report_images.py images_micro --examples 8
 ```
 
+```bash
+python3 eval_mtf.py --images images
+```
+
+```bash
+python3 eval_mtf.py --images images_micro
+```
+
 - `make_realistic.py` and `make_microscopy.py` write `images/rs_NNNN.{png,jpg}` and
   `images_micro/rm_NNNN.{png,jpg}`, each with a `.json` sidecar holding every parameter and the per-element
   truth. The realistic set takes about 2 minutes, the microscopy set about 10. `make_microscopy.py --retruth`
@@ -254,6 +280,9 @@ python3 make_report_images.py images_micro --examples 8
 - `run_readers.py` runs both readers with their plots and writes `runs/<set>/results.jsonl`. It resumes
   where it stopped. About an hour per set.
 - `score.py <set>` writes `results/<set>/summary.md` and `scores.csv`.
+- `eval_mtf.py --images <set>` runs the registration reader with its MTF and scores the MTF against the
+  truth: `results/mtf_<set>.csv`, `.png` and `_summary.txt` (`<set>` named `realistic` or `microscopy` there).
+  About 25 minutes per set.
 - `make_report_images.py <set>` writes the per-image pictures, `index.html` and
   `results/<set>/sample_sheet.jpg`.
 

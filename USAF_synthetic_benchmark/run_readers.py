@@ -58,7 +58,7 @@ def elem_rows(elements, key_ok):
 def run_reg(img: Path, out: Path) -> dict:
     import usaf_registration_reader as R
     r = R.read_usaf(img, _tpl, 0.2, None, out_dir=out, plots=True, verbose=False, scanline_csv=False,
-                    plot_width=1600, plot_ext=".jpg")
+                    plot_width=1600, plot_ext=".jpg", mtf=False)       # the MTF has its own run: eval_mtf.py
     res = r["result"]
     return {"result": [int(res[1:].split("E")[0]), int(res.split("E")[1])] if res else None,
             "pixel_size": r["pixel_size_um_from_fit"], "rotation_deg": r["rotation_deg"], "mirrored": r["mirrored"],
