@@ -20,6 +20,25 @@
   "coverage": 0.168,
   "fit_score": 7.243,
   "runner_up_score_ratio": 0.613,
+  "printed_group_numbers": {
+    "shift_groups": 0,
+    "readable": 2,
+    "votes": {
+      "-4 groups": 0,
+      "-2 groups": 0,
+      "+0 groups": 2,
+      "+2 groups": 0
+    },
+    "references": {
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 2,
+      "6": 2
+    },
+    "decided_by": "votes"
+  },
   "pair_layouts": {
     "G4": [
       [
@@ -48,6 +67,7 @@
   },
   "notes": [
     "isolated failure stepped over (the next element passes): G5E6",
+    "group numbers read from the printed numbers on the slide (2 read clearly)",
     "9.23 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
@@ -61,9 +81,10 @@
     "  candidate s=0.1080: 44 bar sets matched, coverage 0.16, on dark background 0.33, light beyond the finest pair 0.00, outside the coarsest 0.00, score 3.53",
     "  candidate s=0.4320: 46 bar sets matched, coverage 0.17, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 5.76",
     "  candidate s=1.7280: 26 bar sets matched, coverage 0.16, on dark background 0.00, light beyond the finest pair 1.00, outside the coarsest 0.00, score 1.74",
+    "printed group numbers: 2 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 2, '+2 groups': 0}, references {'1': 1, '2': 1, '3': 1, '4': 1, '5': 2, '6': 2} -> +0 groups (0.1s)",
     "blur and saturation model: sigma 5.35 px (\u22486.23 \u00b5m), clip 0.70, NCC 0.861 on the largest bar sets",
     "refit with the model: 50 bar sets matched (was 46)",
-    "part fits in 2.7s; best: rotation 124.1\u00b0, mirrored=True, bar-set scale 0.4261 (\u22481.173 \u00b5m/px)",
+    "part fits in 2.8s; best: rotation 124.1\u00b0, mirrored=True, bar-set scale 0.4261 (\u22481.173 \u00b5m/px)",
     "  pair G2/G3: block not found (only 35 % inside the image); its bar sets are predicted only",
     "  pair G4/G5: block NCC 0.344 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.4261 (\u22481.173 \u00b5m/px), layout scale 0.3681",
@@ -71,7 +92,7 @@
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.4261 (\u22481.173 \u00b5m/px), layout scale 0.3651",
     "  pair G2/G3: 2 bar sets in view matched from the inner pair's layout"
   ],
-  "seconds": 9.0,
+  "seconds": 9.1,
   "elements": [
     {
       "group": 2,

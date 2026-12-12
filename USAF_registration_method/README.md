@@ -102,6 +102,29 @@ fine, as a set of parts:
 
      `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
      above 0.8 of the best.
+
+     **The printed group numbers.** Geometry alone can't tell a view of groups 2–7 from a view of groups
+     4–9 on a high-resolution slide: the bars are identical, and only the printed digits differ. So after
+     the pose is chosen (and only when `--pixel-size` isn't given), the slide's group numbers are read with
+     the matched-filter reader's digit reader (`../USAF_matched_filter_reader/group_digits.py`):
+     - The element numbers 1–6 printed beside the bars, found through the fitted pose, are the reference
+       digits, in the slide's own font, blur and exposure.
+     - Each group number is compared with them, and every shift of the numbering by 0, ±2 or ±4 groups
+       predicts which digit should be there.
+     - A shift wins on clear readings. Two are needed, unless one clear reading for it is backed by clear
+       mismatches: legible numbers score 0.85 or more against their own digit, so a number scoring below
+       0.6 against the digit a shift predicts rules that shift out. Without mismatches, a slide past group 6
+       could never be decided, since 7, 8 and 9 have no reference digit.
+     - When it decides, the reader switches to the sibling pose that carries those labels if one was fitted
+       and matches about as many bar sets. Otherwise it keeps the pose and relabels every group: for a
+       slide past the template's groups 2–7, its G2–G7 bar sets become G4–G9.
+     - When the numbers confirm the pose but there is light beyond its finest pair (the slide's G8/G9), the
+       pose one pair coarser is fitted and relabelled by +2, so G8/G9 are measured too.
+
+     The digits take about half a second. When the numbers are too small or too blurred, nothing changes.
+     On 20 test views (10 of groups 2–7 on a G0–G7 slide, the same 10 at 4× on a G0–G9 slide), it now
+     numbers all 18 views where a pose was found correctly. Before, none of the G0–G9 views was. It also
+     fixed 6 microscopy and 11 realistic synthetic images that were two groups off, and changed no exact read.
 2. **Group-pair blocks.** Each pair's block (its 24 bar sets and its square, with the nested pair blanked out)
    is searched with NCC around where the coarser fit puts it, over a range of scales. A block that matches
    weakly or lies mostly outside the image doesn't steer the pairs inside it. Once the inner pairs are fitted,
@@ -262,8 +285,8 @@ registration is ahead.**
 | Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
 | Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
 | Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
-| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 86 % / 95 % / 5 | 80 % / 85 % / 25 |
-| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 74 % / 89 % / 8 | 64 % / 77 % / 28 |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 87 % / 97 % / 5 | 80 % / 85 % / 25 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 75 % / 90 % / 8 | 64 % / 77 % / 28 |
 
 - Both miss the same two simulated images, by one element.
 - On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and

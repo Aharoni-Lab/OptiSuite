@@ -20,6 +20,7 @@
   "coverage": 0.752,
   "fit_score": 46.426,
   "runner_up_score_ratio": 0.001,
+  "printed_group_numbers": null,
   "pair_layouts": {
     "G2": [
       [
@@ -63,7 +64,7 @@
     "8.60 % of pixels are at full scale: clipped bars bias the contrast"
   ],
   "log": [
-    "pose search: 928 poses in 3.0s; edge angle -28.15\u00b0",
+    "pose search: 928 poses in 2.9s; edge angle -28.15\u00b0",
     "  2 candidate poses: s=0.1795 rot=331.8\u00b0 mir=True pol=+, s=0.1795 rot=151.8\u00b0 mir=False pol=+",
     "  candidate s=0.1795: 72 bar sets matched, coverage 0.75, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 43.41",
     "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.06",
@@ -77,7 +78,7 @@
     "  pair G6/G7: block NCC 0.510 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2045 (\u22482.445 \u00b5m/px), layout scale 0.1749"
   ],
-  "seconds": 8.2,
+  "seconds": 8.4,
   "elements": [
     {
       "group": 2,

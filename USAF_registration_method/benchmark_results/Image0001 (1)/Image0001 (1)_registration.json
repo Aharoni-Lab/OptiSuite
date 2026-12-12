@@ -18,6 +18,24 @@
   "coverage": 0.8074,
   "fit_score": 49.499,
   "runner_up_score_ratio": 0.359,
+  "printed_group_numbers": {
+    "shift_groups": 0,
+    "readable": 2,
+    "votes": {
+      "-2 groups": 0,
+      "+0 groups": 2,
+      "+2 groups": 0
+    },
+    "references": {
+      "1": 1,
+      "2": 4,
+      "3": 5,
+      "4": 5,
+      "5": 5,
+      "6": 5
+    },
+    "decided_by": "votes"
+  },
   "pair_layouts": {
     "G2": [
       [
@@ -56,7 +74,9 @@
       ]
     ]
   },
-  "notes": [],
+  "notes": [
+    "group numbers read from the printed numbers on the slide (2 read clearly)"
+  ],
   "log": [
     "pose search: 928 poses in 2.2s; edge angle 0.41\u00b0",
     "pose search on the fine structure at x 732-1832, y 297-1417: 2.5s",
@@ -74,9 +94,10 @@
     "  candidate s=0.0691: 6 bar sets matched, coverage 0.01, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.83, score 0.03",
     "  candidate s=0.2764: 6 bar sets matched, coverage 0.01, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.05",
     "  candidate s=1.1055: 6 bar sets matched, coverage 0.01, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.05",
+    "printed group numbers: 2 readable, votes {'-2 groups': 0, '+0 groups': 2, '+2 groups': 0}, references {'1': 1, '2': 4, '3': 5, '4': 5, '5': 5, '6': 5} -> +0 groups (0.2s)",
     "blur and saturation model: sigma 3.10 px (\u22486.16 \u00b5m), clip 0.70, NCC 0.988 on the largest bar sets",
     "refit with the model: 69 bar sets matched (was 72)",
-    "part fits in 3.9s; best: rotation 0.4\u00b0, mirrored=False, bar-set scale 0.2515 (\u22481.988 \u00b5m/px)",
+    "part fits in 4.0s; best: rotation 0.4\u00b0, mirrored=False, bar-set scale 0.2515 (\u22481.988 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.311 at scale x1.006",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2515 (\u22481.988 \u00b5m/px), layout scale 0.2187",
     "  pair G4/G5: block NCC 0.271 at scale x1.000",
@@ -84,7 +105,7 @@
     "  pair G6/G7: block NCC 0.401 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2515 (\u22481.988 \u00b5m/px), layout scale 0.2193"
   ],
-  "seconds": 13.0,
+  "seconds": 13.2,
   "elements": [
     {
       "group": 2,

@@ -18,6 +18,24 @@
   "coverage": 0.6654,
   "fit_score": 46.631,
   "runner_up_score_ratio": 0.361,
+  "printed_group_numbers": {
+    "shift_groups": 0,
+    "readable": 3,
+    "votes": {
+      "-2 groups": 0,
+      "+0 groups": 3,
+      "+2 groups": 0
+    },
+    "references": {
+      "1": 2,
+      "2": 4,
+      "3": 4,
+      "4": 5,
+      "5": 5,
+      "6": 4
+    },
+    "decided_by": "votes"
+  },
   "pair_layouts": {
     "G2": [
       [
@@ -56,7 +74,9 @@
       ]
     ]
   },
-  "notes": [],
+  "notes": [
+    "group numbers read from the printed numbers on the slide (3 read clearly)"
+  ],
   "log": [
     "pose search: 928 poses in 2.6s; edge angle -11.44\u00b0",
     "  8 candidate poses: s=0.0519 rot=348.6\u00b0 mir=False pol=+, s=0.2078 rot=348.6\u00b0 mir=False pol=+, s=0.8312 rot=348.6\u00b0 mir=False pol=+, s=3.3247 rot=348.6\u00b0 mir=False pol=+, s=0.0519 rot=168.6\u00b0 mir=True pol=+, s=0.2078 rot=168.6\u00b0 mir=True pol=+, s=0.8312 rot=168.6\u00b0 mir=True pol=+, s=3.3247 rot=168.6\u00b0 mir=True pol=+",
@@ -68,9 +88,10 @@
     "  candidate s=0.2078: 4 bar sets matched, coverage 0.14, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.55",
     "  candidate s=0.8312: 4 bar sets matched, coverage 0.14, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.55",
     "  candidate s=3.3247: 4 bar sets matched, coverage 0.14, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.54",
+    "printed group numbers: 3 readable, votes {'-2 groups': 0, '+0 groups': 3, '+2 groups': 0}, references {'1': 2, '2': 4, '3': 4, '4': 5, '5': 5, '6': 4} -> +0 groups (0.1s)",
     "blur and saturation model: sigma 1.79 px (\u22484.34 \u00b5m), clip 1.00, NCC 0.995 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 72)",
-    "part fits in 3.1s; best: rotation 348.6\u00b0, mirrored=False, bar-set scale 0.2097 (\u22482.384 \u00b5m/px)",
+    "part fits in 3.4s; best: rotation 348.6\u00b0, mirrored=False, bar-set scale 0.2097 (\u22482.384 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.802 at scale x1.000",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2097 (\u22482.384 \u00b5m/px), layout scale 0.2083",
     "  pair G4/G5: block NCC 0.900 at scale x1.000",
@@ -78,7 +99,7 @@
     "  pair G6/G7: block NCC 0.983 at scale x1.000",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2097 (\u22482.384 \u00b5m/px), layout scale 0.2081"
   ],
-  "seconds": 10.4,
+  "seconds": 10.7,
   "elements": [
     {
       "group": 2,

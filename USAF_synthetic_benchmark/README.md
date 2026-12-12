@@ -16,9 +16,9 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **429 (86 %)** | **476 (95 %)** | 16 (3 %) | 5 | **1.7 %** | **18 s** |
+| Realistic | Registration | **437 (87 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.7 %** | **18 s** |
 | Realistic | Matched filter | 398 (80 %) | 427 (85 %) | 34 (7 %) | 25 | 2.0 % | 25 s |
-| Microscopy | Registration | **368 (74 %)** | **444 (89 %)** | 22 (4 %) | 8 | 2.0 % | **14 s** |
+| Microscopy | Registration | **373 (75 %)** | **449 (90 %)** | 16 (3 %) | 8 | 2.0 % | **15 s** |
 | Microscopy | Matched filter | 318 (64 %) | 383 (77 %) | 63 (13 %) | 28 | **1.9 %** | 23 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
@@ -76,9 +76,19 @@ was 2.4 %.
   Together these took registration from 69 % to 74 % exact on microscopy (84 % to 89 % within one element),
   with whole-group errors down from 39 to 22 and no answers from 18 to 8. On the realistic set it went from
   84 % to 86 % exact. No image it read exactly before changed, and the real photos read as before.
+- **Registration, printed group numbers.** The bars can't tell a view of groups 2–7 from the same view of
+  groups 4–9 on a high-resolution slide; only the printed digits differ. Registration now reads them with
+  the matched filter's digit reader, against the slide's own element numbers. A group number that clearly
+  isn't the digit a numbering predicts also rules that numbering out: past group 6 that is often the only
+  evidence, since the slide prints no element number 7, 8 or 9. If the numbers settle it, the reader
+  switches to the sibling pose with those labels, or relabels every group (G2–G7 → G4–G9) when the slide
+  goes past the template. It took registration to 75 % exact (90 % within one element) on microscopy and to
+  87 % (97 %) on the realistic set. Whole-group errors fell from 22 to 16 and from 16 to 5. No exact read was
+  lost, and on the real photos the numbers confirmed the existing numbering on 23 of 32 and contradicted it
+  on none.
 
-The two readers agree on 389 realistic images, and 94 % of those agreements are exact. On the microscopy
-set they agree on 352 images, 82 % exact.
+The two readers agree on 397 realistic images, and 94 % of those agreements are exact. On the microscopy
+set they agree on 357 images, 82 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -96,12 +106,12 @@ row per image.
 - **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
   microscopy, against registration's 73 %): fewer elements are paired there.
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 64 % and the matched filter on 53 % (81 % and 73 %
-  below ½ wave). Within one element, registration still gets 85 %.
+  element. With ≥ ½ wave, registration is exact on 66 % and the matched filter on 53 % (82 % and 73 %
+  below ½ wave). Within one element, registration still gets 86 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 8 realistic and 14 microscopy images, the matched filter on 20 and 29. Registration's "another pose
-  fits almost as well" warning flags 16 of its 38 whole-group errors, and fires on under 7 % of its right
-  answers.
+  this on 2 realistic and 10 microscopy images, the matched filter on 20 and 29. Registration's "another pose
+  fits almost as well" warning flags 12 of its 21 whole-group errors, and fires on under 4 % of its right
+  answers. Where the printed numbers are legible, they settle it.
 - Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 

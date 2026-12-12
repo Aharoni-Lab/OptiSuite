@@ -18,6 +18,7 @@
   "coverage": 0.6603,
   "fit_score": 44.946,
   "runner_up_score_ratio": 0.0,
+  "printed_group_numbers": null,
   "pair_layouts": {
     "G2": [
       [
@@ -72,7 +73,7 @@
     "  pair G6/G7: block NCC 0.955 at scale x1.000",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2056 (\u22482.432 \u00b5m/px), layout scale 0.2084"
   ],
-  "seconds": 8.4,
+  "seconds": 8.5,
   "elements": [
     {
       "group": 2,

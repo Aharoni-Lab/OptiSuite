@@ -18,6 +18,7 @@
   "coverage": 0.753,
   "fit_score": 44.191,
   "runner_up_score_ratio": 0.002,
+  "printed_group_numbers": null,
   "pair_layouts": {
     "G2": [
       [
@@ -66,7 +67,7 @@
     "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.05",
     "blur and saturation model: sigma 9.24 px (\u224821.82 \u00b5m), clip 1.00, NCC 0.824 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 50)",
-    "part fits in 1.4s; best: rotation 151.7\u00b0, mirrored=True, bar-set scale 0.2116 (\u22482.362 \u00b5m/px)",
+    "part fits in 1.2s; best: rotation 151.7\u00b0, mirrored=True, bar-set scale 0.2116 (\u22482.362 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.318 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2116 (\u22482.362 \u00b5m/px), layout scale 0.1782",
     "  pair G4/G5: block NCC 0.471 at scale x0.970",
@@ -74,7 +75,7 @@
     "  pair G6/G7: block NCC 0.459 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2116 (\u22482.362 \u00b5m/px), layout scale 0.1707"
   ],
-  "seconds": 9.1,
+  "seconds": 8.8,
   "elements": [
     {
       "group": 2,

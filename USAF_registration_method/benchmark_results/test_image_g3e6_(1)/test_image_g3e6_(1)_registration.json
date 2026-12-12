@@ -18,6 +18,24 @@
   "coverage": 0.7521,
   "fit_score": 46.25,
   "runner_up_score_ratio": 0.474,
+  "printed_group_numbers": {
+    "shift_groups": null,
+    "readable": 1,
+    "votes": {
+      "-2 groups": 0,
+      "+0 groups": 1,
+      "+2 groups": 0
+    },
+    "references": {
+      "1": 1,
+      "2": 2,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "6": 1
+    },
+    "decided_by": null
+  },
   "pair_layouts": {
     "G2": [
       [
@@ -70,9 +88,10 @@
     "  candidate s=0.1795: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.19",
     "  candidate s=0.7180: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.20",
     "  candidate s=2.8720: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.19",
+    "printed group numbers: 1 readable, votes {'-2 groups': 0, '+0 groups': 1, '+2 groups': 0}, references {'1': 1, '2': 2, '3': 2, '4': 2, '5': 2, '6': 1} -> no decision (0.1s)",
     "blur and saturation model: sigma 7.70 px (\u224818.73 \u00b5m), clip 0.55, NCC 0.826 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 51)",
-    "part fits in 3.6s; best: rotation 151.7\u00b0, mirrored=True, bar-set scale 0.2063 (\u22482.424 \u00b5m/px)",
+    "part fits in 3.7s; best: rotation 151.7\u00b0, mirrored=True, bar-set scale 0.2063 (\u22482.424 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.303 at scale x1.000",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2063 (\u22482.424 \u00b5m/px), layout scale 0.1781",
     "  pair G4/G5: block NCC 0.495 at scale x0.970",
@@ -80,7 +99,7 @@
     "  pair G6/G7: block NCC 0.456 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2063 (\u22482.424 \u00b5m/px), layout scale 0.1766"
   ],
-  "seconds": 11.1,
+  "seconds": 11.3,
   "elements": [
     {
       "group": 2,

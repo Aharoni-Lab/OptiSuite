@@ -8,6 +8,8 @@ Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = t
 
 Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4143 µm/px · blur σ 2.511 µm
 
+group numbers read from the printed numbers on the slide (4 read clearly)
+
 <a href="synA_s2.0/synA_s2.0_registration_overlay.jpg"><img src="synA_s2.0/synA_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s2.0/synA_s2.0_registration_check.jpg"><img src="synA_s2.0/synA_s2.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -19,6 +21,8 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4143 µm/px · b
 ### synA_s3.0.png
 
 Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.4143 µm/px · blur σ 3.597 µm
+
+group numbers read from the printed numbers on the slide (4 read clearly)
 
 <a href="synA_s3.0/synA_s3.0_registration_overlay.jpg"><img src="synA_s3.0/synA_s3.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s3.0/synA_s3.0_registration_check.jpg"><img src="synA_s3.0/synA_s3.0_registration_check.jpg" width="49%"></a>
 
@@ -32,6 +36,8 @@ Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.4143 µm/px · b
 
 Registration **G6E2** · truth G6E2 · matched filter G6E2 · 2.4197 µm/px · blur σ 4.331 µm
 
+group numbers read from the printed numbers on the slide (4 read clearly)
+
 <a href="synA_s4.0/synA_s4.0_registration_overlay.jpg"><img src="synA_s4.0/synA_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s4.0/synA_s4.0_registration_check.jpg"><img src="synA_s4.0/synA_s4.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -43,6 +49,8 @@ Registration **G6E2** · truth G6E2 · matched filter G6E2 · 2.4197 µm/px · b
 ### synA_s5.5.png
 
 Registration **G5E5** · truth G5E5 · matched filter G5E5 · 2.4197 µm/px · blur σ 6.243 µm
+
+group numbers read from the printed numbers on the slide (3 read clearly)
 
 <a href="synA_s5.5/synA_s5.5_registration_overlay.jpg"><img src="synA_s5.5/synA_s5.5_registration_overlay.jpg" width="49%"></a> <a href="synA_s5.5/synA_s5.5_registration_check.jpg"><img src="synA_s5.5/synA_s5.5_registration_check.jpg" width="49%"></a>
 
@@ -56,6 +64,8 @@ Registration **G5E5** · truth G5E5 · matched filter G5E5 · 2.4197 µm/px · b
 
 Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.414 µm/px · blur σ 7.484 µm
 
+group numbers read from the printed numbers on the slide (3 read clearly)
+
 <a href="synA_s7.0/synA_s7.0_registration_overlay.jpg"><img src="synA_s7.0/synA_s7.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s7.0/synA_s7.0_registration_check.jpg"><img src="synA_s7.0/synA_s7.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -67,6 +77,8 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.414 µm/px · bl
 ### synA_s9.0.png
 
 Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · blur σ 8.981 µm
+
+group numbers read from the printed numbers on the slide (3 read clearly)
 
 <a href="synA_s9.0/synA_s9.0_registration_overlay.jpg"><img src="synA_s9.0/synA_s9.0_registration_overlay.jpg" width="49%"></a> <a href="synA_s9.0/synA_s9.0_registration_check.jpg"><img src="synA_s9.0/synA_s9.0_registration_check.jpg" width="49%"></a>
 
@@ -80,6 +92,8 @@ Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · b
 
 Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.3842 µm/px · blur σ 2.956 µm
 
+group numbers read from the printed numbers on the slide (2 read clearly)
+
 <a href="synB_s2.0/synB_s2.0_registration_overlay.jpg"><img src="synB_s2.0/synB_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s2.0/synB_s2.0_registration_check.jpg"><img src="synB_s2.0/synB_s2.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -91,6 +105,8 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.3842 µm/px · b
 ### synB_s3.0.png
 
 Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.3842 µm/px · blur σ 3.552 µm
+
+group numbers read from the printed numbers on the slide (2 read clearly)
 
 <a href="synB_s3.0/synB_s3.0_registration_overlay.jpg"><img src="synB_s3.0/synB_s3.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s3.0/synB_s3.0_registration_check.jpg"><img src="synB_s3.0/synB_s3.0_registration_check.jpg" width="49%"></a>
 
@@ -104,6 +120,8 @@ Registration **G6E4** · truth G6E4 · matched filter G6E4 · 2.3842 µm/px · b
 
 Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3735 µm/px · blur σ 4.248 µm
 
+group numbers read from the printed numbers on the slide (3 read clearly)
+
 <a href="synB_s4.0/synB_s4.0_registration_overlay.jpg"><img src="synB_s4.0/synB_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s4.0/synB_s4.0_registration_check.jpg"><img src="synB_s4.0/synB_s4.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -115,6 +133,8 @@ Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3735 µm/px · b
 ### synB_s5.5.png
 
 Registration **G5E5** · truth G5E5 · matched filter G5E5 · 2.3842 µm/px · blur σ 6.151 µm
+
+group numbers read from the printed numbers on the slide (2 read clearly)
 
 <a href="synB_s5.5/synB_s5.5_registration_overlay.jpg"><img src="synB_s5.5/synB_s5.5_registration_overlay.jpg" width="49%"></a> <a href="synB_s5.5/synB_s5.5_registration_check.jpg"><img src="synB_s5.5/synB_s5.5_registration_check.jpg" width="49%"></a>
 
@@ -140,6 +160,8 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3842 µm/px · b
 
 Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · blur σ 8.981 µm
 
+group numbers read from the printed numbers on the slide (2 read clearly)
+
 <a href="synB_s9.0/synB_s9.0_registration_overlay.jpg"><img src="synB_s9.0/synB_s9.0_registration_overlay.jpg" width="49%"></a> <a href="synB_s9.0/synB_s9.0_registration_check.jpg"><img src="synB_s9.0/synB_s9.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -151,6 +173,8 @@ Registration **G5E1** · truth G5E1 · matched filter G5E1 · 2.4143 µm/px · b
 ### synC_s2.0.png
 
 Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4232 µm/px · blur σ 2.52 µm
+
+group numbers read from the printed numbers on the slide (3 read clearly)
 
 <a href="synC_s2.0/synC_s2.0_registration_overlay.jpg"><img src="synC_s2.0/synC_s2.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s2.0/synC_s2.0_registration_check.jpg"><img src="synC_s2.0/synC_s2.0_registration_check.jpg" width="49%"></a>
 
@@ -164,6 +188,8 @@ Registration **G7E1** · truth G7E1 · matched filter G7E1 · 2.4232 µm/px · b
 
 Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3842 µm/px · blur σ 4.268 µm
 
+group numbers read from the printed numbers on the slide (3 read clearly)
+
 <a href="synC_s4.0/synC_s4.0_registration_overlay.jpg"><img src="synC_s4.0/synC_s4.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s4.0/synC_s4.0_registration_check.jpg"><img src="synC_s4.0/synC_s4.0_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
@@ -175,6 +201,8 @@ Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3842 µm/px · b
 ### synC_s7.0.png
 
 Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3836 µm/px · blur σ 7.389 µm
+
+group numbers read from the printed numbers on the slide (2 read clearly)
 
 <a href="synC_s7.0/synC_s7.0_registration_overlay.jpg"><img src="synC_s7.0/synC_s7.0_registration_overlay.jpg" width="49%"></a> <a href="synC_s7.0/synC_s7.0_registration_check.jpg"><img src="synC_s7.0/synC_s7.0_registration_check.jpg" width="49%"></a>
 
@@ -218,7 +246,7 @@ Registration **G3E6** · truth G3E6 · matched filter G3E6 · 2.4236 µm/px · b
 
 Registration **G4E1** · truth G4E4 · matched filter G4E1 · 2.4965 µm/px · blur σ 13.356 µm · saturation clip 0.7
 
-8.79 % of pixels are at full scale: clipped bars bias the contrast
+group numbers read from the printed numbers on the slide (2 read clearly); 8.79 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g4e4/test_image_g4e4_registration_overlay.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g4e4/test_image_g4e4_registration_check.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_check.jpg" width="49%"></a>
 
@@ -232,7 +260,7 @@ Registration **G4E1** · truth G4E4 · matched filter G4E1 · 2.4965 µm/px · b
 
 Registration **G4E6** · truth G5E4 · matched filter G5E1 · 2.4842 µm/px · blur σ 9.241 µm · saturation clip 0.7
 
-8.64 % of pixels are at full scale: clipped bars bias the contrast
+group numbers read from the printed numbers on the slide (2 read clearly); 8.64 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g5e4/test_image_g5e4_registration_overlay.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_check.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_check.jpg" width="49%"></a>
 
@@ -260,7 +288,7 @@ Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · b
 
 Registration **G6E3** · truth G6E6 · matched filter G6E3 · 2.479 µm/px · blur σ 5.33 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; 8.60 % of pixels are at full scale: clipped bars bias the contrast
+isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="test_image_g6e6/test_image_g6e6_registration_overlay.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_check.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_check.jpg" width="49%"></a>
 
@@ -304,7 +332,7 @@ not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3
 
 Registration **G7E4** · matched filter — · 1.876 µm/px · blur σ 2.795 µm · saturation clip 0.85
 
-6.62 % of pixels are at full scale: clipped bars bias the contrast
+group numbers read from the printed numbers on the slide (2 read clearly); 6.62 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg" width="49%"></a>
 
@@ -332,7 +360,7 @@ isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels 
 
 Registration **G6E5** · matched filter G7E1 · 3.8732 µm/px · blur σ 5.771 µm · saturation clip 0.85
 
-not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; another pose explains the image almost as well (0.85 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 1.01 % of pixels are at full scale: clipped bars bias the contrast
+not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; group numbers read from the printed numbers on the slide (2 read clearly); 1.01 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="SingleWell/SingleWell_registration_overlay.jpg"><img src="SingleWell/SingleWell_registration_overlay.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_check.jpg"><img src="SingleWell/SingleWell_registration_check.jpg" width="49%"></a>
 
@@ -360,7 +388,7 @@ isolated failure stepped over (the next element passes): G5E1; another pose expl
 
 Registration **G6E3** · matched filter G6E3 · 2.4419 µm/px · blur σ 5.25 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; 9.26 % of pixels are at full scale: clipped bars bias the contrast
+isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 9.26 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="USAF-Test-2/USAF-Test-2_registration_overlay.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_check.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_check.jpg" width="49%"></a>
 
@@ -374,7 +402,7 @@ isolated failure stepped over (the next element passes): G6E2; 9.26 % of pixels 
 
 Registration **G6E1** · matched filter G6E1 · 1.1734 µm/px · blur σ 6.277 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G5E6; 9.23 % of pixels are at full scale: clipped bars bias the contrast
+isolated failure stepped over (the next element passes): G5E6; group numbers read from the printed numbers on the slide (2 read clearly); 9.23 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="USAF-Test-3/USAF-Test-3_registration_overlay.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_check.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_check.jpg" width="49%"></a>
 
@@ -388,7 +416,7 @@ isolated failure stepped over (the next element passes): G5E6; 9.23 % of pixels 
 
 Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
 
-10.80 % of pixels are at full scale: clipped bars bias the contrast
+group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg" width="49%"></a>
 
@@ -401,6 +429,8 @@ Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µ
 ### Image0001 (1).bmp
 
 Registration **G5E5** · matched filter — · 1.9885 µm/px · blur σ 6.164 µm · saturation clip 0.7
+
+group numbers read from the printed numbers on the slide (2 read clearly)
 
 <a href="Image0001 (1)/Image0001 (1)_registration_overlay.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_overlay.jpg" width="49%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_check.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_check.jpg" width="49%"></a>
 
