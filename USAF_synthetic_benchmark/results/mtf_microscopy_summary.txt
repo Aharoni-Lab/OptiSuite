@@ -1,0 +1,3 @@
+microscopy: 493 of 500 images with an MTF
+  RMS error 0..Nyquist: median 0.022, 90th percentile 0.040; under 0.03 for 78 %, under 0.05 for 94 %
+  MTF50: median error +4.6 %, median |error| 6.3 %; within 5 % for 41 %, within 10 % for 68 %

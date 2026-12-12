@@ -1151,9 +1151,10 @@ def _shift_with_mismatches(dg: dict) -> tuple:
 
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
-              return_fit=False, scanline_csv=True):
+              return_fit=False, scanline_csv=True, mtf=True):
     """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
-    scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot)."""
+    scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
+    mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit."""
     t_start = time.time()
     image_path = Path(image_path)
     raw = load_capture(image_path) - float(black_level)
@@ -1439,6 +1440,37 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if sat > 1e-4:
             notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
 
+    # --- step 5: MTF, from the PSF the registered bars give (usaf_mtf.py)
+    mtf_res = None
+    if mtf:
+        t = time.time()
+        import usaf_mtf
+        top = float(raw.max())
+        sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
+        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        mlog = []
+        try:
+            # (numpy 2.0 with macOS Accelerate flags spurious floating-point errors in matrix products)
+            with np.errstate(all="ignore"):
+                mtf_res = usaf_mtf.measure_mtf(raw, pf, rows, limit, sigma, clip, px_um, pol, log=mlog.append,
+                                               sat_level=sat_level, tpl=tpl)
+        except Exception as e:          # the MTF is an extra: never lose the reading over it
+            mlog.append(f"    MTF failed: {e!r}")
+        if mtf_res is None:
+            say(f"MTF: not measured (too few registered bar sets near the limit) ({time.time() - t:.1f}s)")
+        else:
+            mtf_res.pop("_psf", None)
+            mtf_res.pop("_halo", None)
+            say(f"MTF around {mtf_res['around_element']}: MTF50 {mtf_res['mtf50_H_cyc_per_px']} (H) / "
+                f"{mtf_res['mtf50_V_cyc_per_px']} (V) cycles/px, MTF at Nyquist {mtf_res['mtf_at_nyquist_H']} / "
+                f"{mtf_res['mtf_at_nyquist_V']} ({time.time() - t:.1f}s)")
+        for m_ in mlog:
+            say(m_)
+        if mtf_res is not None and mtf_res["clipped_bar_pixels"] > 0.2:
+            notes.append(f"{100 * mtf_res['clipped_bar_pixels']:.0f} % of the bar pixels in the MTF patch are clipped: "
+                         f"the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar "
+                         f"contrasts are not a CTF there")
+
     name = lambda r: f"G{r['group']}E{r['element']}" if r else None
     result = {
         "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
@@ -1459,6 +1491,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "pair_layouts": {f"G{g}": np.round(m[:2], 6).tolist() for g, m in pf.pair_M.items()},
         "notes": notes, "log": log, "seconds": round(time.time() - t_start, 1),
         "elements": rows,
+        "mtf": mtf_res,
     }
 
     if out_dir is not None:
@@ -1476,6 +1509,16 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             draw_check(cap, tpl, pf, out_dir / f"{stem}_registration_check{plot_ext}", plot_width)
             draw_ctf(rows, result, out_dir / f"{stem}_registration_ctf.png")
             draw_scanlines(rows, scans, result, out_dir / f"{stem}_registration_scanlines{plot_ext}")
+            if mtf_res is not None:
+                draw_mtf(rows, result, out_dir / f"{stem}_registration_mtf.png")
+        if mtf_res is not None:
+            with open(out_dir / f"{stem}_registration_mtf.csv", "w", newline="") as fh:
+                wr = csv.writer(fh)
+                wr.writerow(["cycles_per_px", "lp_per_mm", "mtf_H", "mtf_V", "mtf_radial"])
+                lp = mtf_res["freq_lp_per_mm"] or [""] * len(mtf_res["freq_cyc_per_px"])
+                for row in zip(mtf_res["freq_cyc_per_px"], lp, mtf_res["mtf_H"], mtf_res["mtf_V"],
+                               mtf_res["mtf_radial"]):
+                    wr.writerow(row)
         if scanline_csv:
             with open(out_dir / f"{stem}_registration_scanlines.csv", "w", newline="") as fh:
                 wr = csv.writer(fh)
@@ -1650,6 +1693,51 @@ def draw_ctf(rows, result, path):
     plt.close(fig)
 
 
+def draw_mtf(rows, result, path):
+    """The MTF across each kind of bar (from the estimated PSF), against frequency at the slide; the bar sets'
+    measured contrasts (a 3-bar square wave's: the CTF, which sits above the MTF) for reference."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    m = result["mtf"]
+    fc = np.array(m["freq_cyc_per_px"])
+    sel = fc <= 0.75
+    lp = np.array(m["freq_lp_per_mm"]) if m["freq_lp_per_mm"] else None
+    x = lp if lp is not None else fc
+    fig, ax = plt.subplots(figsize=(7.5, 4.6))
+    ax.plot(x[sel], np.array(m["mtf_H"])[sel], "-", color="tab:blue", lw=2, label="MTF across horizontal lines")
+    ax.plot(x[sel], np.array(m["mtf_V"])[sel], "-", color="tab:orange", lw=2, label="MTF across vertical lines")
+    rr = [r for r in rows if r["in_image"] and r.get("contrast_H") is not None]
+    if lp is not None and rr:
+        ax.plot([r["lp_per_mm"] for r in rr], [r["contrast_H"] for r in rr], "o", ms=3.5, color="tab:blue",
+                alpha=0.55, label="bar contrast, horizontal (CTF)")
+        ax.plot([r["lp_per_mm"] for r in rr if r.get("contrast_V") is not None],
+                [r["contrast_V"] for r in rr if r.get("contrast_V") is not None], "s", ms=3.5,
+                color="tab:orange", alpha=0.55, label="bar contrast, vertical (CTF)")
+    nyq = 0.5 * (x[1] / fc[1] if lp is not None else 1.0)
+    ax.axvline(nyq, color="k", lw=0.8, ls=":", label="Nyquist")
+    ax.axhline(0.5, color="grey", lw=0.6, ls="--")
+    for tag, c in (("H", "tab:blue"), ("V", "tab:orange")):
+        v = m.get(f"mtf50_{tag}_lp_per_mm" if lp is not None else f"mtf50_{tag}_cyc_per_px")
+        if v:
+            ax.plot([v], [0.5], "v", color=c, ms=7)
+    ax.set_xlim(0, x[sel].max())
+    ax.set_ylim(-0.02, 1.05)
+    ax.set_xlabel("spatial frequency at the slide (lp/mm)" if lp is not None else "cycles per pixel")
+    ax.set_ylabel("modulation transfer")
+    if lp is not None:
+        sec = ax.secondary_xaxis("top", functions=(lambda v: v * fc[1] / x[1], lambda v: v * x[1] / fc[1]))
+        sec.set_xlabel("cycles per pixel")
+    t50 = ", ".join(f"MTF50 {tag} {m.get(f'mtf50_{tag}_lp_per_mm') or m.get(f'mtf50_{tag}_cyc_per_px')}"
+                    for tag in "HV")
+    ax.set_title(f"{result['image']}: MTF near {m['around_element']} ({t50})", fontsize=9)
+    ax.grid(alpha=0.3)
+    ax.legend(fontsize=7.5)
+    fig.tight_layout()
+    fig.savefig(path, dpi=130)
+    plt.close(fig)
+
+
 def draw_scanlines(rows, scans, result, path):
     """One panel per measured bar set: the raw centre scan line (nearest pixels) against the reader's profile
     (averaged along the central 60 % of the bars), with the ideal bar positions shaded."""
@@ -1715,6 +1803,7 @@ def main():
                     help="isolated failures to step over (the next element passes again); 0 = stop at the first")
     ap.add_argument("--out", default=None, help="output folder (default: registration_results/ next to the image)")
     ap.add_argument("--no-plots", action="store_true")
+    ap.add_argument("--no-mtf", action="store_true", help="skip the PSF / MTF estimate")
     a = ap.parse_args()
     t = time.time()
     tpl = Template(Path(a.template))
@@ -1723,7 +1812,7 @@ def main():
         print(f"\n=== {img}")
         out = Path(a.out) if a.out else Path(img).resolve().parent / "registration_results"
         read_usaf(img, tpl, a.contrast, a.pixel_size, a.polarity, a.black_level, out, not a.no_plots,
-                  skip_isolated=a.skip_isolated)
+                  skip_isolated=a.skip_isolated, mtf=not a.no_mtf)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ pip install -r requirements.txt
 python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
+python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
 python run_benchmark.py                                            # all benchmark images, see below
 ```
 
@@ -18,6 +19,7 @@ python run_benchmark.py                                            # all benchma
 | `USAF1951_G2-G7_0.5um_px.png` | The template: ideal slide, groups 2–7, 0.5 µm/px, bright bars (from `../USAF_matched_filter_reader/generate_usaf_target.py`) |
 | `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
 | `usaf_registration_reader.py` | The reader |
+| `usaf_mtf.py` | The system's PSF and MTF from the registered bars, near the limit (see [MTF](#mtf)) |
 | `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
 | `validate_field_map.py` | Checks the field map on simulated images with a known blur tilt, astigmatism and barrel distortion |
 | `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay, registration check and scan lines) |
@@ -39,6 +41,10 @@ Results go to `registration_results/` next to the image (or `--out`):
   magenta (the template bar set, blurred and clipped as estimated); where they agree it's white. The quickest
   way to see whether the registration worked.
 - `<stem>_registration_ctf.png`: contrast against frequency for both line directions.
+- `<stem>_registration_mtf.png` / `.csv`: the MTF across the horizontal and across the vertical lines (and the
+  average over all directions), against frequency at the slide (lp/mm) and in cycles per pixel, with MTF50
+  marked and the measured bar contrasts for reference. The JSON's `mtf` entry has the curves, MTF50, MTF20,
+  MTF10 and the MTF at Nyquist for each, and where it was measured. See [MTF](#mtf).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its centre**, across the bars, reading the nearest raw pixel
   (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
@@ -313,6 +319,82 @@ registration is ahead.**
 - Also run the matched filter when registration warns about another pose, when the slide's layout is
   unusual, or when you need a dark-frame correction.
 - If the two differ by more than one element, treat the result as uncertain and give `--pixel-size`.
+
+## MTF
+
+The bar contrasts are a CTF: the contrast of a three-bar square wave, one value per element. The MTF (the
+contrast a sine wave keeps) is what optics are specified by, and it can't be read off the CTF reliably:
+Coltman's series needs the CTF at 3, 5, 7… times each frequency and assumes an endless square wave, not three
+bars. So the reader estimates the **point spread function** instead, and the MTF is its Fourier transform.
+
+The registration knows where every bar edge is, to a fraction of a pixel. In a patch around the limit, the
+image is modelled as
+
+    image = background plane + (ideal slide ⊛ PSF)
+
+where the ideal slide is the matched bar sets drawn from their fitted transforms at 1/3 or 1/5 of a pixel. The
+PSF is solved for directly, as a free 2D kernel on that finer grid, by least squares with three constraints:
+a smoothness penalty, PSF ≥ 0 (most of what keeps noise out of it), and robust weights (dust, fibres, hot
+pixels). Since the slide's scale isn't a whole number of pixels and the target is usually turned a little,
+the bar edges fall at every sub-pixel phase, so the kernel can be finer than a pixel, as in the slanted-edge
+method (ISO 12233). It uses every pixel near the bars of a dozen or more bar sets, not one edge.
+The kernel is 2D, so the MTF comes out along any direction: across each kind of bar, and averaged over all.
+
+It is the **pre-sampling MTF**: optics, defocus, aberrations and the pixel's own area, which is what the
+slanted-edge method also gives. Frequencies are in cycles per pixel and, with the pixel size from the fit (or
+`--pixel-size`), in lp/mm at the slide.
+
+Details that mattered for accuracy:
+
+- **What isn't modelled is left out.** The element and group numbers and the reference squares aren't in the
+  model (real slides draw them differently from the template), so the pixels they light are dropped, using the
+  template under each nearby bar set's own fit. Unresolved bar sets are kept: they are still on the slide.
+- **The kernel's size comes from the kernel.** The reader's Gaussian blur estimate sets the first kernel
+  radius, but it can be off by 2–3× on a poor fit. A kernel much wider than the PSF grows a faint pedestal and
+  pulls the low frequencies down, so when the fitted kernel's core is much narrower, the patch, radius and masks
+  are set up again from it.
+- **Where.** The patch is centred on the matched bar set closest in frequency to the limit that has at least
+  four bar sets around it, and grows when there aren't four. An aberrated objective's PSF changes across the
+  field: the MTF is that of this patch (`mtf.patch_px` in the JSON).
+- **Clipping.** Clipped pixels are left out. When a lot of the bars are clipped, the MTF comes from the edges and
+  gaps only and is less certain; a note says so, and the bar contrasts are then no CTF either.
+
+**Accuracy** on the synthetic benchmarks, against each image's true MTF
+([`../USAF_synthetic_benchmark/eval_mtf.py`](../USAF_synthetic_benchmark/eval_mtf.py), no hints given):
+
+| Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | Curves within 0.03 / 0.05 RMS | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
+|---|---|---|---|---|---|
+| Realistic (500) | 494 | 0.013 / 0.037 | 85 % / 94 % | −0.4 %, 1.6 % | 85 % / 95 % |
+| Microscopy (500) | 493 | 0.022 / 0.040 | 78 % / 94 % | +4.6 %, 6.3 % | 41 % / 68 % |
+
+Each image is scored in both directions (across H and V lines). The images with no MTF are mostly those
+with no reading at all. The fit takes about 2–5 s on top of the reading.
+[`mtf_realistic.png`](../USAF_synthetic_benchmark/results/mtf_realistic.png) and
+[`mtf_microscopy.png`](../USAF_synthetic_benchmark/results/mtf_microscopy.png) show a sample of curves
+against the truth.
+
+**On the benchmark's own simulated images** (`synA/B/C`, a Gaussian blur of known width and 2.4 µm pixels),
+where the true MTF50 is that Gaussian's times the pixel's:
+
+| σ (µm) | 2.0 | 3.0 | 4.0 | 5.5 | 7.0 | 9.0 |
+|---|---|---|---|---|---|---|
+| True MTF50 (cycles/px) | 0.207 | 0.144 | 0.110 | 0.081 | 0.064 | 0.050 |
+| Estimated, synA H / V | 0.204 / 0.206 | 0.145 / 0.145 | 0.109 / 0.109 | 0.083 / 0.082 | 0.066 / 0.065 | 0.050 / 0.050 |
+| Estimated, synB H / V | 0.211 / 0.211 | 0.142 / 0.143 | 0.109 / 0.108 | 0.079 / 0.080 | 0.062 / 0.062 | 0.050 / 0.050 |
+
+**On the photos** (`benchmark_results/<image>/<image>_registration_mtf.png`), the readings are unchanged, and
+every photo but one (`24020043…`, too few bar sets matched) gets an MTF. The bar contrasts sit above the
+MTF, as a square wave's should (its harmonics add contrast). Many of these photos are overexposed: on eleven of
+them 40–95 % of the bar pixels in the patch are clipped, and the note says the MTF is less certain there.
+
+What it can't see: PSF energy beyond the kernel (up to 24 px). Diffraction rings and the halos of spherical
+aberration spread a few percent of the light tens of pixels out, which lowers the true MTF at low frequencies.
+On the microscopy set that is why MTF50 reads a few percent high (+4.6 % median). Fitting that far light as
+well (wide rings added to the model) helped those images but misfired on others, where it took up small misfits
+of the background instead, so it was left out.
+
+The field map below also gives an MTF, from a Gaussian-blurred edge model of the largest bar sets: it is
+quick, but it assumes the PSF's shape, while this one doesn't.
 
 ## Field map: blur, distortion and MTF
 

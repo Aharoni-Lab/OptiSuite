@@ -306,7 +306,7 @@ def edge_profiles(img, fits, rows, clip, polarity, pixel_um, axis):
 def field_map(image_path, tpl, pixel_size=None, out_dir=None, plots=True, verbose=True):
     image_path = Path(image_path)
     res, pf, raw = R.read_usaf(image_path, tpl, 0.2, pixel_size, out_dir=None, plots=False, verbose=False,
-                               return_fit=True)
+                               return_fit=True, mtf=False)
     pol = pf.pose.polarity
     sigma0, clip = getattr(pf, "psf", (1.0, 1.0))
     px_um = tpl.pixel_um / pf.s_size                   # µm at the sample per capture px
