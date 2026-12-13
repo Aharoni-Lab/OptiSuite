@@ -1151,10 +1151,14 @@ def _shift_with_mismatches(dg: dict) -> tuple:
 
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
-              return_fit=False, scanline_csv=True, mtf=True):
+              return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
+              airy_radius_px=None, na=None):
     """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
     scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
-    mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit."""
+    mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit.
+    aberrations: fit a Seidel wavefront to PSFs across the field (usaf_aberrations.py; about a minute).
+    wavelengths_um: the light's wavelengths (equal weights); airy_radius_px: 0.61 lambda / NA in px at 0.55 µm,
+    if known (else fitted); na: the objective's numerical aperture, which gives it (with the pixel size)."""
     t_start = time.time()
     image_path = Path(image_path)
     raw = load_capture(image_path) - float(black_level)
@@ -1515,6 +1519,37 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                          f"the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar "
                          f"contrasts are not a CTF there")
 
+    # --- step 6: aberrations, from PSFs across the field (usaf_aberrations.py)
+    ab_res = ab_full = None
+    if aberrations:
+        t = time.time()
+        import usaf_aberrations
+        top = float(raw.max())
+        sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
+        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        sig0 = mtf_res["core_sigma_px"] if mtf_res else sigma
+        bands = tuple(float(l) / 0.55 for l in wavelengths_um)
+        if airy_radius_px is None and na:
+            airy_radius_px = 0.61 * 0.55 / float(na) / px_um        # 0.61 lambda / NA, in px at the sample
+        try:
+            with np.errstate(all="ignore"):
+                ab_full = usaf_aberrations.measure_aberrations(raw, pf, rows, sig0, clip, px_um, pol,
+                                                               sat_level=sat_level, tpl=tpl, airy_px=airy_radius_px,
+                                                               bands=bands)
+        except Exception as e:
+            say(f"aberrations failed: {e!r}")
+        if ab_full is not None:
+            ab_res = {k: v for k, v in ab_full.items() if not k.startswith("_")}
+            ab_res["wavelengths_um"] = list(wavelengths_um)
+            cw = ab_res["coefficients_waves"]
+            say("aberrations (waves): " + ", ".join(f"{k.split('_', 1)[1]} {v:+.2f}" for k, v in cw.items())
+                + f"; Airy radius {ab_res['airy_radius_px']} px; Strehl centre {ab_res['strehl_at_centre']}, "
+                f"corner {ab_res['strehl_at_corner']} ({time.time() - t:.1f}s)")
+            for nt in ab_res["notes"]:
+                notes.append("aberrations: " + nt)
+        else:
+            say(f"aberrations: not measured (fewer than two field points with a usable PSF) ({time.time() - t:.1f}s)")
+
     name = lambda r: f"G{r['group']}E{r['element']}" if r else None
     result = {
         "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
@@ -1538,6 +1573,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "mtf": mtf_res,
         "mtf_slanted_edge": se_res,
     }
+    if aberrations:
+        result["aberrations"] = ab_res
 
     if out_dir is not None:
         out_dir = Path(out_dir)
@@ -1559,6 +1596,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             if se_full is not None and se_full.get("freq_cyc_per_px"):
                 usaf_mtf.draw_slanted_edge(raw, se_full, image_path.name,
                                            out_dir / f"{stem}_registration_slanted_edge.png")
+            if ab_full is not None:
+                usaf_aberrations.draw_aberrations(raw, ab_full, image_path.name,
+                                                  out_dir / f"{stem}_registration_aberrations.png",
+                                                  bands=tuple(float(l) / 0.55 for l in wavelengths_um))
         if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
             src = mtf_res if mtf_res is not None else se_res
             n_f = len(src["freq_cyc_per_px"])
@@ -1881,6 +1922,16 @@ def main():
     ap.add_argument("--out", default=None, help="output folder (default: registration_results/ next to the image)")
     ap.add_argument("--no-plots", action="store_true")
     ap.add_argument("--no-mtf", action="store_true", help="skip the PSF / MTF estimate")
+    ap.add_argument("--aberrations", action="store_true",
+                    help="fit a Seidel wavefront (defocus, spherical, coma, astigmatism, field curvature) to PSFs "
+                         "across the field (1-3 minutes)")
+    ap.add_argument("--wavelengths", type=float, nargs="+", default=[0.47, 0.55, 0.63],
+                    help="wavelengths of the light in µm (default: white, 0.47 0.55 0.63)")
+    ap.add_argument("--airy-radius", type=float, default=None,
+                    help="0.61 lambda / NA in camera px at 0.55 µm, if known (else fitted)")
+    ap.add_argument("--na", type=float, default=None,
+                    help="the objective's numerical aperture: gives the Airy radius (with the measured pixel size), "
+                         "which makes the aberration fit much better determined")
     a = ap.parse_args()
     t = time.time()
     tpl = Template(Path(a.template))
@@ -1889,7 +1940,8 @@ def main():
         print(f"\n=== {img}")
         out = Path(a.out) if a.out else Path(img).resolve().parent / "registration_results"
         read_usaf(img, tpl, a.contrast, a.pixel_size, a.polarity, a.black_level, out, not a.no_plots,
-                  skip_isolated=a.skip_isolated, mtf=not a.no_mtf)
+                  skip_isolated=a.skip_isolated, mtf=not a.no_mtf, aberrations=a.aberrations,
+                  wavelengths_um=a.wavelengths, airy_radius_px=a.airy_radius, na=a.na)
 
 
 if __name__ == "__main__":

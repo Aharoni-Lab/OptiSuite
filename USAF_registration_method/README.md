@@ -11,6 +11,7 @@ python usaf_registration_reader.py my_image.png                    # 20 % contra
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
 python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # + Seidel aberrations (1-3 min)
 python run_benchmark.py                                            # all benchmark images, see below
 ```
 
@@ -20,6 +21,7 @@ python run_benchmark.py                                            # all benchma
 | `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
 | `usaf_registration_reader.py` | The reader |
 | `usaf_mtf.py` | The system's PSF and MTF from the registered bars, near the limit (see [MTF](#mtf)) |
+| `usaf_aberrations.py` | The lens's aberrations (defocus, spherical, coma, astigmatism, field curvature) from a wavefront fitted to the bars across the field (see [Aberrations](#aberrations)) |
 | `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
 | `validate_field_map.py` | Checks the field map on simulated images with a known blur tilt, astigmatism and barrel distortion |
 | `run_benchmark.py` | Runs the reader on the benchmark images of `../USAF_matched_filter_reader/benchmark` and compares it with the truth and the other readers: [`benchmark_results/summary.md`](benchmark_results/summary.md) (tables) and [`benchmark_results/gallery.md`](benchmark_results/gallery.md) (every image's overlay, registration check and scan lines) |
@@ -56,6 +58,9 @@ Results go to `registration_results/` next to the image (or `--out`):
 - `<stem>_registration_slanted_edge.png`: how the slanted-edge MTF was measured. Every candidate edge is drawn on
   the image: used, or left out and why. With it are the pooled ESF with its pixels, the LSF, the MTF and the
   steps. See [Slanted edge](#slanted-edge-an-independent-check).
+- `<stem>_registration_aberrations.png` (with `--aberrations`): the field points, the data against the fitted
+  model at each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field. The
+  JSON's `aberrations` entry has the coefficients. See [Aberrations](#aberrations).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its centre**, across the bars, reading the nearest raw pixel
   (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
@@ -585,6 +590,94 @@ All 17 photos are in `field_map_examples/`.
 - **Only x and y.** The bars measure blur only along the slide's two axes. A PSF elongated at 45° to them
   looks like equal x and y blur.
 - **Distortion centre.** It's assumed to be the frame centre.
+
+## Aberrations
+
+```bash
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25           # white light
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25 --wavelengths 0.52   # a filter
+```
+
+The MTF above comes from one free-form PSF near the limit. The registration knows every bar anywhere on the
+target, though, so the PSF can be measured all over the field, and a lens's PSF changes across the field in a
+known way. `--aberrations` fits the classic (Seidel) wavefront of a rotationally symmetric system to patches
+spread over the field, all together:
+
+    W(ρ; h) = W020 ρ²  +  W040 ρ⁴  +  W131 (h·ρ) ρ²  +  W222 (h·ρ)²  +  W220 |h|² ρ²
+              defocus     spherical    coma              astigmatism      field curvature
+
+ρ is the pupil coordinate, h the field position (0 at the frame centre, 1 at its corner), W in waves at
+0.55 µm. Each term has its own signature: spherical and defocus are the same everywhere, coma grows with |h|
+and points away from the centre, astigmatism and field curvature grow with |h|². That is what makes them
+separable from one image.
+
+How:
+
+1. **Field points.** Up to 7 matched bar sets spread over the target (each the farthest from those already
+   chosen). A set larger than a patch (64 px half-side) is taken at a corner of its outer bar, so the patch
+   has edges both ways: one straight edge gives the PSF across it only.
+2. **The model of each patch** is the ideal slide (from the registration) through the model PSF, plus a gain
+   with a gradient and a background plane. The PSF is |FT(pupil · e^(2πiW))|² for each wavelength, summed,
+   with the pixel's area; it's computed at the patch's corners and blended across it, as field curvature and
+   astigmatism change it within a patch. Each patch has its own sub-pixel shift, and its geometry may flex
+   slightly (x and y scale, rotation): a single bar set's registration can be ~1 % off in scale, which the
+   fit would otherwise explain as coma.
+3. **The fit** is robust least squares over all patches' pixels at once (soft L1 beyond 3 noise sigmas):
+   the 5 coefficients, the Airy radius if not given, the shifts. The even terms have local minima near focus
+   and the Airy radius trades against them, so it starts from several Airy radii (held while the
+   coefficients adapt) and either sign of defocus, then tries the twin with astigmatism's sign swapped.
+
+The JSON gets an `aberrations` block: the coefficients, the Airy radius, each field
+point (where, its residual against the noise, the RMS wavefront there, the free kernel's shape), the RMS
+wavefront and Strehl ratio (Maréchal) at the centre and corner, and notes. The figure
+`<stem>_registration_aberrations.png` shows the field points on the image, the data against the model for
+each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field (grey where it's
+extrapolated beyond the last bar set).
+
+**What one image can't tell.** An in-focus intensity PSF is the same for W(ρ) and −W(−ρ). So defocus,
+spherical, astigmatism and field curvature come with one common sign undetermined (reported with spherical ≥ 0,
+or defocus ≥ 0 without it); coma's sign is found. A through-focus pair would settle it. And a larger
+diffraction blur looks much like a smaller, defocused one: **give the NA** (`--na`, which with the measured
+pixel size gives the Airy radius; or `--airy-radius` in px) whenever it's known. Without it the Airy radius is
+fitted and a note says so.
+
+**Accuracy** on the [microscopy set](../USAF_synthetic_benchmark/README.md#aberrations) (60 images, the true
+coefficients known):
+
+Median error in waves (and the correlation with the truth) over the 60 images, split by whether the optics
+vignette (see below):
+
+| Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
+|---|---|---|---|---|---|---|---|
+| given (NA known) | 18, no vignetting | 0.06 (0.78) | 0.05 (1.00) | 0.03 (0.99) | 0.04 (0.93) | 0.15 (0.97) | 3 % (0.99) |
+| given | 42, vignetting | 0.07 (0.64) | 0.06 (0.93) | 0.11 (0.68) | 0.16 (0.68) | 0.10 (0.84) | 8 % (0.99) |
+| fitted | 18, no vignetting | 0.07 (0.73) | 0.08 (0.98) | 0.03 (0.99) | 0.08 (0.88) | 0.17 (0.93) | 10 % (0.88) |
+| fitted | 42, vignetting | 0.07 (0.69) | 0.07 (0.95) | 0.09 (0.66) | 0.19 (0.77) | 0.11 (0.87) | 13 % (0.73) |
+
+The true values spread over ±0.2 (defocus) to ±1 wave (spherical, field curvature). The overall wavefront
+error (its RMS, and the Strehl ratio from it) is the most reliable number; coma and spherical are the best
+single terms, defocus the worst (its sign is the one the image can't tell, and it trades against spherical).
+With the Airy radius fitted, it comes out more than 30 % off on about a quarter of the images, nearly always
+too small on a near diffraction-limited system. The JSON's `noise_only_uncertainty_waves` are from the noise
+alone, and much smaller than these errors, which come from the model and the registration.
+
+| Synthetic (known truth, Airy radius given) | A photo (NA unknown) |
+|---|---|
+| ![rm_0005](aberration_examples/rm_0005_aberrations.png) | ![Image0001](aberration_examples/Image0001_aberrations.png) |
+
+On the synthetic image the fit gives defocus +0.41, spherical +0.93, coma +0.64, astigmatism −0.24 and
+field curvature +0.68 waves; the truth, in the same sign convention, is +0.40, +0.94, +0.63, −0.44 and +0.81
+([`aberration_examples/rm_0005_aberrations.json`](aberration_examples/rm_0005_aberrations.json)). On the photo,
+with no NA, the fitted Airy radius came out below a pixel (0.48 px) and the blur all aberration: the
+model matches the bars, but the split into terms is not the lens's own, and the notes say so. Its NA would
+settle it.
+
+**Vignetting** (a pupil clipped more towards the edge of the field, by a lens mount or a stop away from
+the pupil) isn't in the model. It makes the PSF lopsided like coma, and on images with it the coma and
+astigmatism are much less reliable (table). Fitting a vignetting stop as well was tried and made it worse: the
+two trade off.
+
+It takes 1–3 minutes per image, which is why it's not on by default.
 
 ## Limitations
 

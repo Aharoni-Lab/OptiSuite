@@ -143,6 +143,27 @@ diffraction rings and aberration halos put some light further out than the fitte
 [`results/mtf_microscopy.png`](results/mtf_microscopy.png) show a sample of curves against the truth (the slanted edge dotted);
 `results/mtf_<set>.csv` has every image's errors.
 
+## Aberrations
+
+The microscopy set draws each image's optics from a Seidel wavefront (defocus, spherical, coma, astigmatism,
+field curvature) with known coefficients, so `eval_aberrations.py` scores the registration reader's
+`--aberrations` fit (see [its README](../USAF_registration_method/README.md#aberrations)) on 60 images, with
+the Airy radius given (as when the NA is known) and fitted. Median error in waves (and the correlation with
+the truth):
+
+| Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
+|---|---|---|---|---|---|---|---|
+| given | 18, no vignetting | 0.06 (0.78) | 0.05 (1.00) | 0.03 (0.99) | 0.04 (0.93) | 0.15 (0.97) | 3 % (0.99) |
+| given | 42, vignetting | 0.07 (0.64) | 0.06 (0.93) | 0.11 (0.68) | 0.16 (0.68) | 0.10 (0.84) | 8 % (0.99) |
+| fitted | 18, no vignetting | 0.07 (0.73) | 0.08 (0.98) | 0.03 (0.99) | 0.08 (0.88) | 0.17 (0.93) | 10 % (0.88) |
+| fitted | 42, vignetting | 0.07 (0.69) | 0.07 (0.95) | 0.09 (0.66) | 0.19 (0.77) | 0.11 (0.87) | 13 % (0.73) |
+
+The even terms are compared with the sign that fits best (one image can't tell it). Vignetting (an
+off-axis stop the generator draws for 70 % of the images) isn't in the model.
+[`results/aberrations_given.png`](results/aberrations_given.png) and
+[`results/aberrations_fitted.png`](results/aberrations_fitted.png) plot every estimate against the truth;
+`results/aberrations_<mode>.csv` has them all.
+
 ## The realistic set
 
 Every image is drawn from its own seed (`20261210 + index`), so the set regenerates exactly.
@@ -283,6 +304,14 @@ python3 eval_mtf.py --images images
 python3 eval_mtf.py --images images_micro
 ```
 
+```bash
+python3 eval_aberrations.py --given-airy --limit 60
+```
+
+```bash
+python3 eval_aberrations.py --limit 60
+```
+
 - `make_realistic.py` and `make_microscopy.py` write `images/rs_NNNN.{png,jpg}` and
   `images_micro/rm_NNNN.{png,jpg}`, each with a `.json` sidecar holding every parameter and the per-element
   truth. The realistic set takes about 2 minutes, the microscopy set about 10. `make_microscopy.py --retruth`
@@ -293,6 +322,9 @@ python3 eval_mtf.py --images images_micro
 - `eval_mtf.py --images <set>` runs the registration reader with its MTF and scores the MTF against the
   truth: `results/mtf_<set>.csv`, `.png` and `_summary.txt` (`<set>` named `realistic` or `microscopy` there).
   About 25 minutes per set.
+- `eval_aberrations.py [--given-airy]` runs the reader's aberration fit on the microscopy set and scores it
+  against the true Seidel coefficients: `results/aberrations_<given|fitted>.csv`, `.png` and `_summary.txt`.
+  About 30 minutes for 60 images.
 - `make_report_images.py <set>` writes the per-image pictures, `index.html` and
   `results/<set>/sample_sheet.jpg`.
 
