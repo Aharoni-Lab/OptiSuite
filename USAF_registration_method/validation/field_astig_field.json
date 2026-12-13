@@ -1576,6 +1576,7 @@
   "mtf10_H_cyc_per_px": 0.2978,
   "mtf10_H_lp_per_mm": 123.34,
   "mtf_at_nyquist_H": 0.0015,
+  "lsf_at_window_edge_H": 0.001,
   "mtf_V": [
    1.0,
    0.9949,
@@ -2855,7 +2856,8 @@
   "mtf20_V_lp_per_mm": 73.76,
   "mtf10_V_cyc_per_px": 0.2131,
   "mtf10_V_lp_per_mm": 88.26,
-  "mtf_at_nyquist_V": 0.0006
+  "mtf_at_nyquist_V": 0.0006,
+  "lsf_at_window_edge_V": 0.0
  },
  "slanted_edge_per_bar_set": 25,
  "size_field_correlation": 0.801,

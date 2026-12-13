@@ -30,8 +30,15 @@ Results go to `registration_results/` next to the image (or `--out`):
   plus a lock-in modulation), line width in px, whether each bar set was matched or only predicted, the match
   score, and pass/fail. The JSON also has the limit, the pixel size the fit implies, rotation, mirroring, the
   layout of each group pair, and the log.
+  **A bar set whose partner is out of view** (common for the large outer groups when the slide fills the frame:
+  the vertical set in view, the horizontal one cut off by the edge) is still measured when it was matched,
+  across its own lines only (`partly_in_view`; `in_image_H` / `in_image_V` say which). With one direction only
+  the element can't pass, so it doesn't count for the limit. Its contrast is in the CSV and the plots, and its
+  edges can be used for the MTF. On `USAF-Test-3` this adds G3E2 and G3E3 (vertical lines), which give the
+  slanted-edge MTF across the vertical lines there.
 - `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
-  grey = outside the image or not located, thin = predicted, not matched).
+  grey = outside the image or not located, thin = predicted, not matched, light blue = measured across its own
+  lines only because the element's other bar set is out of view).
   It also shows every scan line (yellow) with the pixel read at each bar centre (cyan dot) and gap centre
   (magenta dot): the samples behind the scan-line contrast.
 - `<stem>_registration_scan_zoom.png`: a close-up of the limit element, the one before it and the two after it,
@@ -369,7 +376,7 @@ Details that mattered for accuracy:
 | Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | Curves within 0.03 / 0.05 RMS | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|---|
 | Realistic (500) | 494 | 0.013 / 0.037 | 85 % / 94 % | −0.4 %, 1.6 % | 85 % / 95 % |
-| Microscopy (500) | 493 | 0.022 / 0.040 | 78 % / 94 % | +4.6 %, 6.3 % | 41 % / 68 % |
+| Microscopy (500) | 492 | 0.021 / 0.039 | 78 % / 95 % | +4.6 %, 6.3 % | 41 % / 68 % |
 
 Each image is scored in both directions (across H and V lines). The images with no MTF are mostly those
 with no reading at all. The fit takes about 2–5 s on top of the reading.
@@ -417,6 +424,8 @@ MTF that shares nothing with the PSF fit but the registration (where the edges a
   - Edges with any clipped pixels: a clipped edge's top is flat, not blurred.
   - Edges more than 3 px from where the registration puts them.
   - Dim edges (under half the median contrast: dust, a damaged bar).
+- **Blur that nearly fills the window:** `lsf_at_window_edge_H/V` is the LSF where the taper starts, as a
+  fraction of its peak. Above 0.1 a note says the tails are cut and the MTF reads somewhat high.
 - **Notes:** the JSON and the notes flag a result from fewer than 12 edges, and edges under 1° off the pixel
   grid. ISO 12233 asks for about 5°. Under 1°, the sub-pixel phases come only from the bar spacing and the
   slight tilt, and uneven light along a bar shows as ripple in the LSF.
@@ -424,6 +433,11 @@ MTF that shares nothing with the PSF fit but the registration (where the edges a
   width's and the derivative's own transfer are divided out. Because the slide is turned against the pixels
   and its scale isn't a whole number of pixels, the pooled edges fill the sub-pixel bins (`bins_filled`: at least
   98 % on the 254 benchmark curves checked); empty bins are interpolated.
+
+**A failed fit gives no MTF.** If the fitted model leaves more than half the bar signal unexplained near the
+limit (`residual_rms_rel` > 0.5), the registration there is wrong, and no MTF is reported from the PSF; a note
+says so. On the photos the residual is 0.5–5 %, 23 % on `STIMscope`, and 570 % on `24020043…`, whose
+registration fails.
 
 **Which edges, and how** (`<stem>_registration_slanted_edge.png`): every candidate edge is drawn on the image.
 Used edges are blue (horizontal bars) or orange (vertical bars). Left-out edges are dashed red (clipped), dotted
@@ -446,33 +460,38 @@ that changes across the field, the two can differ for that reason alone.
 
 | Set | Images with a slanted-edge MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % | Against the PSF method's MTF50 (median \|difference\|) |
 |---|---|---|---|---|---|
-| Realistic (500) | 330 | 0.002 / 0.007 | 0.0 %, 0.1 % | 100 % / 100 % | 1.3 % |
-| Microscopy (500) | 262 | 0.033 / 0.076 | +4.8 %, 8.4 % | 34 % / 57 % | 7.5 % |
+| Realistic (500) | 353 | 0.002 / 0.006 | 0.0 %, 0.1 % | 100 % / 100 % | 1.3 % |
+| Microscopy (500) | 306 | 0.032 / 0.078 | +4.9 %, 8.9 % | 33 % / 55 % | 8.4 % |
 
 Where it applies it is the more accurate of the two on clean optics (0.1 % against 1.6 % for MTF50 on the
 realistic set; on `synA/B/C` within 1 % of the truth on all 15). But it applies less often. On the realistic
-set, 359 of the 1,000 directions get none: 200 because their edges are clipped, 148 because no bars are wide
+set, 330 of the 1,000 directions get none: 200 because their edges are clipped, 119 because no bars are wide
 enough for the blur. On the microscopy set its bars sit further
 out in an aberrated field, and its window can't hold the halos, so it does worse there than the PSF fit.
 **On the photos** (17; every one has a `<stem>_registration_slanted_edge.png` in `benchmark_results/<stem>/`
 showing which edges it used or why there is none):
 
-| Photo | Slanted edge MTF50 H / V (lp/mm) | Edges used H / V | PSF MTF50 H / V (lp/mm) |
+| Photo | Slanted edge MTF50 H / V (lp/mm) | Edges used H / V (of the candidates) | PSF MTF50 H / V (lp/mm) |
 |---|---|---|---|
-| `Image0001 (1)` | 46.4 / 44.9 | 46 / 45 of 48 | 35.9 / 40.2 |
-| `test_image_g6e6` | 46.5 / 40.7 | 4 / 5 (the rest clipped) | 39.7 / 38.6 |
-| `test_image_g6e1` | 29.9 / 28.3 | 4 / 4 (the rest clipped) | 22.9 / 27.3 |
-| `test_image_g5e4` | 28.8 / – | 4 / – (the rest clipped) | 26.1 / 26.4 |
-| `IMX33_teledyne_202511` | – / 96.7 | – / 6 (the rest clipped) | 76.2 / 86.8 |
-| `SingleWell` | – / 57.7 | – / 8 | 65.4 / 56.2 |
-| `res_slide_with i44_432` | 105.8 / – | 7 / – (the rest clipped) | 114.8 / 114.6 |
+| `Image0001 (1)` | 46.4 / 44.9 | 46 of 48 / 45 of 48 | 35.9 / 40.2 |
+| `IMX33_teledyne_202511` | 94.1 / 101.2 | 16 of 24 / 26 of 48 (the rest clipped) | 76.2 / 86.8 |
+| `res_slide_with i44_432` | 103.2 / 137.9 | 7 of 12 / 6 of 12 (the rest clipped) | 114.8 / 114.6 |
+| `test_image_g6e6` | 47.1 / 41.8 | 4 of 6 / 4 of 6 | 39.7 / 38.6 |
+| `test_image_g6e1` | 29.8 / 27.9 | 4 of 6 / 4 of 6 | 22.9 / 27.3 |
+| `test_image_g5e4` | 28.9 / – | 4 of 6 / – | 26.1 / 26.4 |
+| `SingleWell` | – / 57.5 | – / 8 of 12 | 65.4 / 56.2 |
+| `USAF-Test-3` | – / 24.0 | – / 10 of 12 (G3E2, G3E3, at the corner of the field) | 41.1 / 35.9 |
 
-The other ten have none. On three (`USAF-Test-2`, `test_image_g4e4`, `23110507…`) the large bars are clipped:
-those photos are overexposed. On the other seven no bars are wide enough for the blur.
-Only `Image0001 (1)` has enough unclipped edges for a solid measurement. There the edge reads 10–25 % above the
-PSF fit near the limit. The field map below shows why: the per-bar-set slanted-edge MTF50 runs from 29 to
-68 lp/mm across the field, and the large bars sit in its sharper parts. Its edges are only 0.4° off the pixel
-grid, so its LSF ripples (the note says so). A result from a handful of edges carries a note too.
+The other nine have none. On three (`USAF-Test-2`, `test_image_g4e4`, `23110507…`) the large bars are clipped:
+those photos are overexposed. On the other six no bars are wide enough for the blur. Sets whose edges are all
+clipped are skipped when choosing the 8 per direction, so they don't crowd out unclipped ones.
+
+Only `Image0001 (1)` and `IMX33` have enough unclipped edges for a solid measurement. On `Image0001 (1)` the
+edge reads 10–25 % above the PSF fit near the limit. The field map below shows why: the per-bar-set
+slanted-edge MTF50 runs from 29 to 68 lp/mm across the field, and the large bars sit in its sharper parts. Its
+edges are only 0.4° off the pixel grid, so its LSF ripples (the note says so). On `USAF-Test-3` the edge reads
+24 lp/mm against 36 near the centre. Its two bar sets sit at the corner of the field, where the photo is
+visibly out of focus, and their LSF is the flat-topped shape of defocus.
 
 When the two agree, both are probably right; when they disagree, a PSF that changes across the field or
 clipping is the usual reason.

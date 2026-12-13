@@ -2,11 +2,11 @@
 
 **An open-source platform for characterizing optical microscopes.**
 
-OptiSuite measures how well a microscope performs (resolution, point-spread function, spectrum and
-light power) using one 3D-printed characterization plate and software that moves the plate under
-the microscope, takes the images and analyzes them. Instead of swapping test slides and instruments
-by hand, every test target sits in a fixed position on the plate, so a whole characterization can
-run as one routine.
+OptiSuite measures how well a microscope performs (resolution, point-spread function, spectrum,
+light power, and the illumination at the sample plane) using one 3D-printed characterization plate
+and software that moves the plate under the microscope, takes the images and analyzes them. Instead
+of swapping test slides and instruments by hand, every test target sits in a fixed position on the
+plate, so a whole characterization can run as one routine.
 
 <p align="center">
   <img src="Images/OptiSuite_CharactrizationPlate.jpg" width="600" alt="Two 3D-printed OptiSuite characterization plates">
@@ -27,6 +27,7 @@ from one test to the next.
 | **PSF slide** | Point-spread function: the image of a sub-resolution point, showing blur and aberrations |
 | **Spectrometer** | Spectrum of the illumination or the projected light |
 | **Power meter** | Light power at the sample plane |
+| **Image sensor** (at the sample plane) | The illumination itself, imaged directly: its intensity and uniformity across the field, the excitation PSF (the focused spot), and the shape of patterned illumination (e.g. structured or projected patterns) |
 
 The plate designs are in [`Images/`](Images). Several holder versions are included (`SlidesHolder v24`–`v26`).
 
@@ -115,7 +116,7 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 - **Resolution limit:** exact on 87 % of the realistic images and within one element on 97 %.
 - **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
-- **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.4 % (microscopy), where there are
+- **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
 
 The details are in each folder's README.
@@ -138,7 +139,8 @@ The details are in each folder's README.
 - Motorized XYZ stage with an SC3U controller
 - DaHeng industrial cameras (`gxipy` SDK)
 - Or any camera and stage that Micro-Manager supports, through the Pycro-Manager backend
-- 3D-printed characterization plate with a USAF 1951 target, a PSF slide, a spectrometer and a power meter
+- 3D-printed characterization plate with a USAF 1951 target, a PSF slide, a spectrometer, a power meter and an
+  image sensor at the sample plane
 
 ## Status
 

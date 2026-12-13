@@ -240,7 +240,93 @@
   "mtf_H": null,
   "why_not_H": "no matched bar set with lines >= 51 px (the widest: 47.4 px)",
   "mtf_V": null,
-  "why_not_V": "no matched bar set with lines >= 51 px (the widest: 18.0 px)"
+  "edges_V": [
+   {
+    "bar_set": "G2E3V",
+    "edge": 1,
+    "rising_into_bar": true,
+    "from_px": [
+     2331.2,
+     2098.0
+    ],
+    "to_px": [
+     2413.1,
+     1887.1
+    ],
+    "status": "no contrast"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 2,
+    "rising_into_bar": false,
+    "from_px": [
+     2278.2,
+     2077.4
+    ],
+    "to_px": [
+     2360.2,
+     1866.5
+    ],
+    "status": "no contrast"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 3,
+    "rising_into_bar": true,
+    "from_px": [
+     2225.2,
+     2056.9
+    ],
+    "to_px": [
+     2307.2,
+     1845.9
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 4,
+    "rising_into_bar": false,
+    "from_px": [
+     2172.3,
+     2036.3
+    ],
+    "to_px": [
+     2254.2,
+     1825.3
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 5,
+    "rising_into_bar": true,
+    "from_px": [
+     2119.3,
+     2015.7
+    ],
+    "to_px": [
+     2201.2,
+     1804.8
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 6,
+    "rising_into_bar": false,
+    "from_px": [
+     2066.3,
+     1995.1
+    ],
+    "to_px": [
+     2148.3,
+     1784.2
+    ],
+    "status": "clipped"
+   }
+  ],
+  "why_not_V": "4 of the edges of G2E3V are clipped"
  },
  "slanted_edge_per_bar_set": 0,
  "notes": [

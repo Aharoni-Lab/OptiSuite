@@ -125,15 +125,15 @@ kernel (realistic) or the Fourier-optics PSF there (microscopy), times the objec
 | Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|
 | Realistic | 494 of 500 | 0.013 / 0.037 | −0.4 %, 1.6 % | 85 % / 95 % |
-| Microscopy | 493 of 500 | 0.022 / 0.040 | +4.6 %, 6.3 % | 41 % / 68 % |
+| Microscopy | 492 of 500 | 0.021 / 0.039 | +4.6 %, 6.3 % | 41 % / 68 % |
 
 The slanted-edge MTF, from the largest suitable bar edges and measured independently, is scored the same way
 against the truth where it measured:
 
 | Set | Images with one | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|
-| Realistic | 330 of 500 | 0.002 / 0.007 | 0.0 %, 0.1 % | 100 % / 100 % |
-| Microscopy | 262 of 500 | 0.033 / 0.076 | +4.8 %, 8.4 % | 34 % / 57 % |
+| Realistic | 353 of 500 | 0.002 / 0.006 | 0.0 %, 0.1 % | 100 % / 100 % |
+| Microscopy | 306 of 500 | 0.032 / 0.078 | +4.9 %, 8.9 % | 33 % / 55 % |
 
 Where there is none, the edges are clipped or no bars are wide enough for the blur.
 
