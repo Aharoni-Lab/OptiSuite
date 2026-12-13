@@ -90,18 +90,21 @@
     "printed group numbers: 0 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 0, '+2 groups': 0}, references {'2': 3, '3': 3, '4': 3, '5': 3, '6': 2} -> no decision (0.1s)",
     "blur and saturation model: sigma 2.58 px (\u22483.36 \u00b5m), clip 1.00, NCC 0.941 on the largest bar sets",
     "refit with the model: 48 bar sets matched (was 48)",
-    "part fits in 5.3s; best: rotation 91.5\u00b0, mirrored=True, bar-set scale 0.3783 (\u22481.322 \u00b5m/px)",
+    "part fits in 4.9s; best: rotation 91.5\u00b0, mirrored=True, bar-set scale 0.3783 (\u22481.322 \u00b5m/px)",
     "  pair G2/G3: block not found (NCC 0.16); its bar sets are predicted only",
     "  pair G4/G5: block NCC 0.250 at scale x1.030",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.3783 (\u22481.322 \u00b5m/px), layout scale 0.3294",
     "  pair G6/G7: block NCC 0.444 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.3783 (\u22481.322 \u00b5m/px), layout scale 0.3308",
-    "MTF around G6E2: MTF50 0.0478 (H) / 0.0698 (V) cycles/px, MTF at Nyquist 0.0219 / 0.0489 (3.3s)",
+    "MTF around G6E2: MTF50 0.0478 (H) / 0.0698 (V) cycles/px, MTF at Nyquist 0.0219 / 0.0489 (3.0s)",
     "    PSF fit pass 1: robust residual 0.01041 of the bar amplitude, 0.6 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.008296 of the bar amplitude, 0.6 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 0.008127 of the bar amplitude, 0.6 % of pixels weighted down"
+    "    PSF fit pass 3: robust residual 0.008127 of the bar amplitude, 0.6 % of pixels weighted down",
+    "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: none (no matched bar set with lines >= 23 px (the widest: 23.0 px))",
+    "    slanted edge V: none (4 of the edges of G4E1V are clipped)"
   ],
-  "seconds": 18.4,
+  "seconds": 17.4,
   "elements": [
     {
       "group": 2,
@@ -914,6 +917,7 @@
     "residual_rms_rel": 0.00813,
     "pixels_used": 325,
     "clipped_bar_pixels": 0.4217,
+    "core_sigma_px": 2.887,
     "direction_H_deg": 1.52,
     "direction_V_deg": 91.52,
     "freq_cyc_per_px": [
@@ -1453,5 +1457,10 @@
     "mtf10_radial_cyc_per_px": 0.1619,
     "mtf10_radial_lp_per_mm": 122.48,
     "mtf_at_nyquist_radial": 0.015
+  },
+  "mtf_slanted_edge": {
+    "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "why_not_H": "no matched bar set with lines >= 23 px (the widest: 23.0 px)",
+    "why_not_V": "4 of the edges of G4E1V are clipped"
   }
 }

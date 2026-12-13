@@ -89,22 +89,25 @@
     "  candidate s=0.1795: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.19",
     "  candidate s=0.7180: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.20",
     "  candidate s=2.8720: 2 bar sets matched, coverage 0.13, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.19",
-    "printed group numbers: 1 readable, votes {'-2 groups': 0, '+0 groups': 1, '+2 groups': 0}, references {'1': 1, '2': 2, '3': 2, '4': 2, '5': 2, '6': 1} -> no decision (0.1s)",
+    "printed group numbers: 1 readable, votes {'-2 groups': 0, '+0 groups': 1, '+2 groups': 0}, references {'1': 1, '2': 2, '3': 2, '4': 2, '5': 2, '6': 1} -> no decision (0.0s)",
     "blur and saturation model: sigma 7.70 px (\u224818.61 \u00b5m), clip 0.55, NCC 0.827 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 51)",
-    "part fits in 3.6s; best: rotation 28.3\u00b0, mirrored=False, bar-set scale 0.2042 (\u22482.449 \u00b5m/px)",
+    "part fits in 3.5s; best: rotation 28.3\u00b0, mirrored=False, bar-set scale 0.2042 (\u22482.449 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.306 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2042 (\u22482.449 \u00b5m/px), layout scale 0.1780",
     "  pair G4/G5: block NCC 0.506 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.2042 (\u22482.449 \u00b5m/px), layout scale 0.1776",
     "  pair G6/G7: block NCC 0.471 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2042 (\u22482.449 \u00b5m/px), layout scale 0.1755",
-    "MTF around G4E1: MTF50 0.0266 (H) / 0.0269 (V) cycles/px, MTF at Nyquist 0.0187 / 0.0095 (3.0s)",
+    "MTF around G4E1: MTF50 0.0266 (H) / 0.0269 (V) cycles/px, MTF at Nyquist 0.0187 / 0.0095 (2.9s)",
     "    PSF fit pass 1: robust residual 0.03441 of the bar amplitude, 3.2 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.0268 of the bar amplitude, 6.9 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 0.02504 of the bar amplitude, 7.9 % of pixels weighted down"
+    "    PSF fit pass 3: robust residual 0.02504 of the bar amplitude, 7.9 % of pixels weighted down",
+    "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: none (no matched bar set with lines >= 55 px (the widest: 46.4 px))",
+    "    slanted edge V: none (no matched bar set with lines >= 55 px (the widest: 45.5 px))"
   ],
-  "seconds": 14.4,
+  "seconds": 14.1,
   "elements": [
     {
       "group": 2,
@@ -917,6 +920,7 @@
     "residual_rms_rel": 0.02504,
     "pixels_used": 20563,
     "clipped_bar_pixels": 0.6645,
+    "core_sigma_px": 6.848,
     "direction_H_deg": 118.34,
     "direction_V_deg": 28.34,
     "freq_cyc_per_px": [
@@ -1456,5 +1460,10 @@
     "mtf10_radial_cyc_per_px": 0.0512,
     "mtf10_radial_lp_per_mm": 20.9,
     "mtf_at_nyquist_radial": 0.0103
+  },
+  "mtf_slanted_edge": {
+    "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "why_not_H": "no matched bar set with lines >= 55 px (the widest: 46.4 px)",
+    "why_not_V": "no matched bar set with lines >= 55 px (the widest: 45.5 px)"
   }
 }

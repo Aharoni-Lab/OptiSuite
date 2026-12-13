@@ -371,6 +371,9 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     if not np.isfinite(g).all() or g.sum() <= 0:
         return None
     g = g / g.sum()
+    rr = np.hypot(gx - c, gy - c) / s
+    o = np.argsort(rr.ravel())
+    core_sigma = float(rr.ravel()[o][np.searchsorted(np.cumsum(g.ravel()[o]), 0.5)]) / 1.1774
     # directions: across the H bars (the template's y) and across the V bars (its x), in camera px
     vH = [v for v, _ in matched if v.bs.tag == "H"]
     M0 = (vH[0] if vH else matched[0][0]).M
@@ -397,6 +400,7 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
         "around_element": name, "kernel_radius_px": R, "subpixel": s,
         "residual_rms_rel": round(sig, 5), "pixels_used": int((wts > 0).sum()),
         "clipped_bar_pixels": round(clipped, 4),
+        "core_sigma_px": round(core_sigma, 3),
         "direction_H_deg": round(math.degrees(math.atan2(nH[1], nH[0])) % 180, 2),
         "direction_V_deg": round(math.degrees(math.atan2(nV[1], nV[0])) % 180, 2),
         "freq_cyc_per_px": f.tolist(),
@@ -413,3 +417,221 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     out["_psf"] = g
     return out
 
+
+# --------------------------------------------------------------------------------------------------
+# slanted edge: an independent measurement from the largest bar edges
+# --------------------------------------------------------------------------------------------------
+
+SE_BIN = 0.25            # ESF bin, px (ISO 12233's 4x oversampling)
+SE_MAX_SETS = 8          # largest suitable bar sets used per direction
+SE_MAX_WINDOW = 32.0     # largest ESF half-window, px
+
+
+def _crossing(f, m, level):
+    i = np.nonzero(m < level)[0]
+    if not len(i) or i[0] == 0:
+        return None
+    j = i[0]
+    return float(f[j - 1] + (m[j - 1] - level) / (m[j - 1] - m[j]) * (f[j] - f[j - 1]))
+
+
+def _edge_samples(raw, v, h, polarity, sat_level):
+    """Every pixel within h px of each long bar edge of bar set v (away from the bar ends): its signed
+    distance across the edge in camera px (positive into the bar) and its value. One array pair per edge."""
+    H, W = raw.shape
+    M = np.array(v.M, float)
+    Minv = np.linalg.inv(M)
+    bs = v.bs
+    x0, y0, x1, y1 = bs.box
+    w = bs.w_t
+    a_ax, c_ax = (0, 1) if bs.tag == "H" else (1, 0)        # template axis along the bars, and across them
+    g_across = np.linalg.norm(Minv[c_ax, :2])                 # template px per camera px, across
+    g_along = np.linalg.norm(Minv[a_ax, :2])
+    lo_a, hi_a = (x0, x1) if bs.tag == "H" else (y0, y1)
+    base = y0 if bs.tag == "H" else x0
+    trim = (h + 1.0) * g_along                                # keep clear of the bar ends' own edges
+    box = _apply(M, _corners(_expand(bs.box, (h + 2) * g_across)))
+    X0, Y0 = int(max(0, np.floor(box[:, 0].min()))), int(max(0, np.floor(box[:, 1].min())))
+    X1, Y1 = int(min(W, np.ceil(box[:, 0].max()) + 1)), int(min(H, np.ceil(box[:, 1].max()) + 1))
+    if X1 - X0 < 4 or Y1 - Y0 < 4:
+        return []
+    yy, xx = np.mgrid[Y0:Y1, X0:X1]
+    t = np.stack([xx.ravel(), yy.ravel()], 1).astype(np.float64) @ Minv[:2, :2].T + Minv[:2, 2]
+    vals = raw[Y0:Y1, X0:X1].ravel().astype(np.float64)
+    along, across = t[:, a_ax], t[:, c_ax]
+    keep_a = (along >= lo_a + trim) & (along <= hi_a - trim)
+    out = []
+    for k in range(6):
+        e = base + k * w
+        d = (across - e) / g_across * (1.0 if k % 2 == 0 else -1.0)       # camera px, + into the bar
+        sel = keep_a & (np.abs(d) <= h)
+        if sel.sum() < 20:
+            continue
+        val = vals[sel]
+        if sat_level is not None and np.mean(val >= sat_level) > 0.005:
+            out.append(None)                                  # clipped: the edge's top is flat, not blurred
+            continue
+        out.append((d[sel], val * (1.0 if polarity > 0 else -1.0), along[sel] / g_along))
+    return out
+
+
+def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None, log=None):
+    """ISO 12233-style slanted-edge MTF from the long edges of the largest suitable matched bar sets, across
+    each kind of bar. Independent of the PSF fit: only the registration (where the edges are) is shared.
+
+    An edge is suitable when the bars are wide enough that the edge's whole spread fits between it and the
+    next edge: line width >= 2 h, h = 4 core sigmas (and >= 4 px). Each edge's pixels are placed by their
+    exact distance across it; the edge is normalised by its own dark and bright levels, centred on its own
+    line spread function (registration leaves a fraction of a pixel), and the edges are pooled. The pooled
+    ESF is binned at 1/4 px, differentiated, tapered at its ends, and Fourier-transformed; the bin and the
+    derivative's own transfer are divided out. Because the slide is turned against the pixels and its scale
+    is not a whole number of pixels, the pooled edges fill the sub-pixel bins (reported as
+    `bins_filled`)."""
+    goff = getattr(pf, "goff", 0)
+    byname = {f"G{r['group']}E{r['element']}": r for r in rows}
+    f = np.round(np.arange(0, 1.0001, 0.01), 4)
+    h_req = max(4.0, 4.0 * max(sigma_px, 0.25))
+    to_lpmm = 1000.0 / pixel_um if pixel_um else None
+    out = {"method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+           "freq_cyc_per_px": f.tolist(), "freq_lp_per_mm": (f * to_lpmm).round(3).tolist() if to_lpmm else None,
+           "min_window_px": round(h_req, 2)}
+    have = False
+    for tag in "HV":
+        cand = []
+        for v in pf.fits.values():
+            r = byname.get(f"G{v.bs.group + goff}E{v.bs.element}")
+            if v.bs.tag != tag or v.how != "matched" or r is None or not r["in_image"]:
+                continue
+            Minv = np.linalg.inv(np.array(v.M, float))
+            w_px = v.bs.w_t / np.linalg.norm(Minv[1 if tag == "H" else 0, :2])
+            cand.append((w_px, v, r))
+        cand.sort(key=lambda t: -t[0])
+        suit = [c for c in cand if c[0] >= 2 * h_req][:SE_MAX_SETS]
+        if not suit:
+            # none wide enough: a window cut short of the edge's spread loses its tails and reads far too
+            # high (tested: MTF50 +15 % to +90 %), so there is no slanted-edge MTF this way
+            out[f"mtf_{tag}"] = None
+            out[f"why_not_{tag}"] = (f"no matched bar set with lines >= {2 * h_req:.0f} px (the widest: "
+                                     f"{cand[0][0]:.1f} px)" if cand else "no matched bar sets")
+            continue
+        # the widest window the chosen bars allow (half a line), for an aberrated PSF's tails, up to 32 px
+        h = float(min(max(h_req, 0.5 * suit[-1][0] - 0.5), SE_MAX_WINDOW))
+        edges, n_clip = [], 0
+        for w_px, v, r in suit:
+            for e in _edge_samples(raw, v, h, polarity, sat_level):
+                if e is None:
+                    n_clip += 1
+                else:
+                    edges.append(e)
+        # per edge: its own levels, centre and contrast
+        nb = int(round(2 * h / SE_BIN))
+        bins = -h + (np.arange(nb) + 0.5) * SE_BIN
+        norm, amps = [], []
+        cb = np.arange(-h, h + 1e-9, 0.5)
+
+        def centroid(d, vn):
+            """Centre of an edge: the centroid of the LSF of a coarse (1/2 px) binned ESF, near its peak only
+            (far out the LSF is noise, which would drag it)."""
+            idx = np.digitize(d, cb) - 1
+            ok = (idx >= 0) & (idx < len(cb) - 1)
+            cnt = np.bincount(idx[ok], minlength=len(cb) - 1)
+            if (cnt > 0).sum() < 4:
+                return None
+            esf = np.bincount(idx[ok], vn[ok], minlength=len(cb) - 1) / np.maximum(cnt, 1)
+            if np.any(cnt == 0):
+                good = cnt > 0
+                esf = np.interp(np.arange(len(esf)), np.nonzero(good)[0], esf[good])
+            lsf = np.diff(esf)
+            mid = cb[1:-1]                            # the difference of bins i, i+1 sits on their border
+            ip = int(np.argmax(lsf))
+            wl = np.clip(lsf, 0, None) * (np.abs(mid - mid[ip]) <= max(2.0, 3.0 * sigma_px))
+            return float(np.sum(wl * mid) / wl.sum()) if wl.sum() > 0 else None
+
+        for d, val, al in edges:
+            lo = np.median(val[d < -0.6 * h]) if np.any(d < -0.6 * h) else None
+            hi = np.median(val[d > 0.6 * h]) if np.any(d > 0.6 * h) else None
+            if lo is None or hi is None or hi <= lo:
+                continue
+            vn = (val - lo) / (hi - lo)
+            # where the edge is, along its length: the registration's angle can be off by a little, which on a
+            # long edge is a fraction of a pixel end to end. So, as in ISO 12233, the centre is found in
+            # segments along the edge and fitted with a line.
+            nseg = int(np.clip((al.max() - al.min()) / 20.0, 1, 6))
+            qs = np.quantile(al, np.linspace(0, 1, nseg + 1))
+            pts = []
+            for i in range(nseg):
+                m_ = (al >= qs[i]) & (al <= qs[i + 1])
+                c_ = centroid(d[m_], vn[m_]) if m_.sum() > 20 else None
+                if c_ is not None:
+                    pts.append((0.5 * (qs[i] + qs[i + 1]), c_))
+            if not pts:
+                continue
+            pts = np.array(pts)
+            if len(pts) >= 3:
+                b, a = np.polyfit(pts[:, 0] - al.mean(), pts[:, 1], 1)
+            else:
+                b, a = 0.0, float(np.mean(pts[:, 1]))
+            shift = a + b * (al - al.mean())
+            if np.abs(shift).max() > 1.0:     # more than a pixel off: misregistered here, leave it out
+                continue
+            norm.append((d - shift, vn))
+            amps.append(hi - lo)
+        if len(norm) < 3:
+            out[f"mtf_{tag}"] = None
+            out[f"why_not_{tag}"] = (f"{n_clip} of the edges of {', '.join(out_name_(v, goff) for _, v, _ in suit)} "
+                                     f"are clipped" if n_clip else "too few usable edges")
+            continue
+        amps = np.array(amps)
+        keep = amps >= 0.5 * np.median(amps)                   # dust, a damaged bar
+        D = np.concatenate([d for (d, _), k in zip(norm, keep) if k])
+        V = np.concatenate([v_ for (_, v_), k in zip(norm, keep) if k])
+        sel = np.abs(D) < h
+        D, V = D[sel], V[sel]
+        idx = np.clip(((D + h) / SE_BIN).astype(int), 0, nb - 1)
+        cnt = np.bincount(idx, minlength=nb)
+        esf = np.bincount(idx, V, minlength=nb) / np.maximum(cnt, 1)
+        filled = float(np.mean(cnt > 0))
+        if filled < 1.0:
+            good = cnt > 0
+            esf = np.interp(np.arange(nb), np.nonzero(good)[0], esf[good])
+        lsf = np.gradient(esf, SE_BIN)
+        # taper: flat over the middle, a cosine over the outer quarter on each side
+        u = np.abs(bins) / h
+        lsf *= np.where(u < 0.75, 1.0, 0.5 * (1 + np.cos(np.pi * (u - 0.75) / 0.25)))
+        G = np.abs(np.exp(-2j * np.pi * np.outer(f, bins)) @ lsf)
+        G /= G[0]
+        corr = np.sinc(f * SE_BIN) * np.sinc(2 * f * SE_BIN)         # bin width; central difference
+        m = G / np.maximum(corr, 0.2)
+        n_used = int(keep.sum())
+        cx = np.mean([_apply(np.array(v.M, float), [[(v.bs.box[0] + v.bs.box[2]) / 2,
+                                                       (v.bs.box[1] + v.bs.box[3]) / 2]])[0] for _, v, _ in suit], 0)
+        Minv = np.linalg.inv(np.array(suit[0][1].M, float))
+        nrm = Minv[1 if tag == "H" else 0, :2]
+        nrm = nrm / np.linalg.norm(nrm)
+        ang = math.degrees(math.atan2(nrm[1], nrm[0])) % 90
+        out[f"mtf_{tag}"] = m.round(4).tolist()
+        out[f"esf_{tag}"] = {"d_px": bins.round(3).tolist(), "value": esf.round(4).tolist()}
+        out[f"direction_{tag}_deg"] = round(math.degrees(math.atan2(nrm[1], nrm[0])) % 180, 2)
+        out[f"edge_tilt_to_pixel_grid_{tag}_deg"] = round(min(ang, 90 - ang), 2)
+        out[f"bar_sets_{tag}"] = [out_name_(v, goff) for _, v, _ in suit]
+        out[f"line_width_px_{tag}"] = [round(float(w_), 2) for w_, _, _ in suit]
+        out[f"edges_used_{tag}"] = n_used
+        out[f"edges_clipped_{tag}"] = n_clip
+        out[f"bins_filled_{tag}"] = round(filled, 3)
+        out[f"window_{tag}_px"] = round(float(h), 2)
+        out[f"centre_{tag}_px"] = [round(float(cx[0]), 1), round(float(cx[1]), 1)]
+        for lvl in (0.5, 0.2, 0.1):
+            c_ = _crossing(f, m, lvl)
+            out[f"mtf{int(lvl * 100)}_{tag}_cyc_per_px"] = None if c_ is None else round(c_, 4)
+            out[f"mtf{int(lvl * 100)}_{tag}_lp_per_mm"] = None if c_ is None or not to_lpmm else round(c_ * to_lpmm, 2)
+        out[f"mtf_at_nyquist_{tag}"] = round(float(np.interp(0.5, f, m)), 4)
+        have = True
+        if log:
+            log(f"    slanted edge {tag}: {n_used} edges of {', '.join(out[f'bar_sets_{tag}'])} "
+                f"(lines {suit[-1][0]:.1f}-{suit[0][0]:.1f} px, window ±{h:.1f} px), {n_clip} clipped edges left out, "
+                f"{100 * filled:.0f} % of the 1/4-px bins filled")
+    return out
+
+
+def out_name_(v, goff):
+    return f"G{v.bs.group + goff}E{v.bs.element}{v.bs.tag}"

@@ -79,7 +79,7 @@
     "95 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there"
   ],
   "log": [
-    "pose search: 928 poses in 3.1s; edge angle -28.25\u00b0",
+    "pose search: 928 poses in 3.0s; edge angle -28.25\u00b0",
     "  8 candidate poses: s=0.0427 rot=331.7\u00b0 mir=True pol=+, s=0.1710 rot=331.7\u00b0 mir=True pol=+, s=0.6838 rot=331.7\u00b0 mir=True pol=+, s=2.7353 rot=331.7\u00b0 mir=True pol=+, s=0.0449 rot=151.7\u00b0 mir=False pol=+, s=0.1795 rot=151.7\u00b0 mir=False pol=+, s=0.7180 rot=151.7\u00b0 mir=False pol=+, s=2.8720 rot=151.7\u00b0 mir=False pol=+",
     "  candidate s=0.0427: 43 bar sets matched, coverage 0.07, on dark background 0.03, light beyond the finest pair 0.00, outside the coarsest 1.00, score 1.00",
     "  candidate s=0.1710: 67 bar sets matched, coverage 0.75, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 36.93",
@@ -92,19 +92,22 @@
     "printed group numbers: 2 readable, votes {'-2 groups': 0, '+0 groups': 2, '+2 groups': 0}, references {'2': 2, '3': 4, '4': 3, '5': 4, '6': 3} -> +0 groups (0.1s)",
     "blur and saturation model: sigma 3.72 px (\u22489.12 \u00b5m), clip 0.70, NCC 0.838 on the largest bar sets",
     "refit with the model: 71 bar sets matched (was 67)",
-    "part fits in 3.8s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.2013 (\u22482.484 \u00b5m/px)",
+    "part fits in 3.7s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.2013 (\u22482.484 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.291 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.2013 (\u22482.484 \u00b5m/px), layout scale 0.1745",
     "  pair G4/G5: block NCC 0.384 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.2013 (\u22482.484 \u00b5m/px), layout scale 0.1743",
     "  pair G6/G7: block NCC 0.594 at scale x0.970",
     "  pair G6/G7: 23/24 bar sets matched; bar-set scale 0.2013 (\u22482.484 \u00b5m/px), layout scale 0.1718",
-    "MTF around G4E6: MTF50 0.0648 (H) / 0.0656 (V) cycles/px, MTF at Nyquist 0.0045 / 0.0014 (1.7s)",
+    "MTF around G4E6: MTF50 0.0648 (H) / 0.0656 (V) cycles/px, MTF at Nyquist 0.0045 / 0.0014 (1.6s)",
     "    PSF fit pass 1: robust residual 0.005441 of the bar amplitude, 1.6 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.005091 of the bar amplitude, 2.0 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 0.00495 of the bar amplitude, 1.9 % of pixels weighted down"
+    "    PSF fit pass 3: robust residual 0.00495 of the bar amplitude, 1.9 % of pixels weighted down",
+    "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: none (30 of the edges of G2E2H, G2E3H, G2E4H, G2E5H, G2E6H, G3E1H are clipped)",
+    "    slanted edge V: none (34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped)"
   ],
-  "seconds": 13.5,
+  "seconds": 12.9,
   "elements": [
     {
       "group": 2,
@@ -917,6 +920,7 @@
     "residual_rms_rel": 0.00495,
     "pixels_used": 2928,
     "clipped_bar_pixels": 0.9509,
+    "core_sigma_px": 3.062,
     "direction_H_deg": 61.75,
     "direction_V_deg": 151.75,
     "freq_cyc_per_px": [
@@ -1456,5 +1460,10 @@
     "mtf10_radial_cyc_per_px": 0.1234,
     "mtf10_radial_lp_per_mm": 49.65,
     "mtf_at_nyquist_radial": 0.0036
+  },
+  "mtf_slanted_edge": {
+    "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "why_not_H": "30 of the edges of G2E2H, G2E3H, G2E4H, G2E5H, G2E6H, G3E1H are clipped",
+    "why_not_V": "34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped"
   }
 }

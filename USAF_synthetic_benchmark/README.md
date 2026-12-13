@@ -127,10 +127,20 @@ kernel (realistic) or the Fourier-optics PSF there (microscopy), times the objec
 | Realistic | 494 of 500 | 0.013 / 0.037 | −0.4 %, 1.6 % | 85 % / 95 % |
 | Microscopy | 493 of 500 | 0.022 / 0.040 | +4.6 %, 6.3 % | 41 % / 68 % |
 
-Most images with no MTF have no reading either. On the microscopy set, MTF50 reads a few percent high because
+The slanted-edge MTF, from the largest suitable bar edges and measured independently, is scored the same way
+against the truth where it measured:
+
+| Set | Images with one | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
+|---|---|---|---|---|
+| Realistic | 313 of 500 | 0.003 / 0.008 | 0.0 %, 0.2 % | 100 % / 100 % |
+| Microscopy | 240 of 500 | 0.035 / 0.082 | +4.7 %, 8.8 % | 33 % / 55 % |
+
+Where there is none, the edges are clipped or no bars are wide enough for the blur.
+
+Most images with no PSF-based MTF have no reading either. On the microscopy set, MTF50 reads a few percent high because
 diffraction rings and aberration halos put some light further out than the fitted kernel reaches.
 [`results/mtf_realistic.png`](results/mtf_realistic.png) and
-[`results/mtf_microscopy.png`](results/mtf_microscopy.png) show a sample of curves against the truth;
+[`results/mtf_microscopy.png`](results/mtf_microscopy.png) show a sample of curves against the truth (the slanted edge dotted);
 `results/mtf_<set>.csv` has every image's errors.
 
 ## The realistic set

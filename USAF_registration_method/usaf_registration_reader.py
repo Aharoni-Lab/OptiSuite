@@ -1441,7 +1441,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
 
     # --- step 5: MTF, from the PSF the registered bars give (usaf_mtf.py)
-    mtf_res = None
+    mtf_res = se_res = None
     if mtf:
         t = time.time()
         import usaf_mtf
@@ -1465,6 +1465,27 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 f"{mtf_res['mtf50_V_cyc_per_px']} (V) cycles/px, MTF at Nyquist {mtf_res['mtf_at_nyquist_H']} / "
                 f"{mtf_res['mtf_at_nyquist_V']} ({time.time() - t:.1f}s)")
         for m_ in mlog:
+            say(m_)
+        # the slanted-edge MTF from the largest suitable bar edges: an independent measurement (only the
+        # registration is shared), with its window from the PSF fit's core width when there is one
+        t = time.time()
+        slog = []
+        try:
+            with np.errstate(all="ignore"):
+                se_res = usaf_mtf.slanted_edge_mtf(raw, pf, rows, mtf_res["core_sigma_px"] if mtf_res else sigma,
+                                                   px_um, pol, sat_level=sat_level, log=slog.append)
+        except Exception as e:
+            se_res = None
+            slog.append(f"    slanted edge failed: {e!r}")
+        if se_res is not None:
+            for tag in "HV":
+                if se_res.get(f"mtf_{tag}") is None:
+                    slog.append(f"    slanted edge {tag}: none ({se_res.get(f'why_not_{tag}')})")
+            if se_res.get("mtf_H") is None and se_res.get("mtf_V") is None:
+                se_res = {k: v for k, v in se_res.items() if k.startswith("why_not") or k == "method"}
+        say(f"slanted-edge MTF: MTF50 {(se_res or {}).get('mtf50_H_cyc_per_px')} (H) / "
+            f"{(se_res or {}).get('mtf50_V_cyc_per_px')} (V) cycles/px ({time.time() - t:.1f}s)")
+        for m_ in slog:
             say(m_)
         if mtf_res is not None and mtf_res["clipped_bar_pixels"] > 0.2:
             notes.append(f"{100 * mtf_res['clipped_bar_pixels']:.0f} % of the bar pixels in the MTF patch are clipped: "
@@ -1492,6 +1513,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "notes": notes, "log": log, "seconds": round(time.time() - t_start, 1),
         "elements": rows,
         "mtf": mtf_res,
+        "mtf_slanted_edge": se_res,
     }
 
     if out_dir is not None:
@@ -1509,15 +1531,19 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             draw_check(cap, tpl, pf, out_dir / f"{stem}_registration_check{plot_ext}", plot_width)
             draw_ctf(rows, result, out_dir / f"{stem}_registration_ctf.png")
             draw_scanlines(rows, scans, result, out_dir / f"{stem}_registration_scanlines{plot_ext}")
-            if mtf_res is not None:
+            if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
                 draw_mtf(rows, result, out_dir / f"{stem}_registration_mtf.png")
-        if mtf_res is not None:
+        if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
+            src = mtf_res if mtf_res is not None else se_res
+            n_f = len(src["freq_cyc_per_px"])
+            col = lambda d, k: (d or {}).get(k) or [""] * n_f
             with open(out_dir / f"{stem}_registration_mtf.csv", "w", newline="") as fh:
                 wr = csv.writer(fh)
-                wr.writerow(["cycles_per_px", "lp_per_mm", "mtf_H", "mtf_V", "mtf_radial"])
-                lp = mtf_res["freq_lp_per_mm"] or [""] * len(mtf_res["freq_cyc_per_px"])
-                for row in zip(mtf_res["freq_cyc_per_px"], lp, mtf_res["mtf_H"], mtf_res["mtf_V"],
-                               mtf_res["mtf_radial"]):
+                wr.writerow(["cycles_per_px", "lp_per_mm", "mtf_H", "mtf_V", "mtf_radial",
+                             "slanted_edge_mtf_H", "slanted_edge_mtf_V"])
+                for row in zip(src["freq_cyc_per_px"], src["freq_lp_per_mm"] or [""] * n_f, col(mtf_res, "mtf_H"),
+                               col(mtf_res, "mtf_V"), col(mtf_res, "mtf_radial"), col(se_res, "mtf_H"),
+                               col(se_res, "mtf_V")):
                     wr.writerow(row)
         if scanline_csv:
             with open(out_dir / f"{stem}_registration_scanlines.csv", "w", newline="") as fh:
@@ -1694,19 +1720,31 @@ def draw_ctf(rows, result, path):
 
 
 def draw_mtf(rows, result, path):
-    """The MTF across each kind of bar (from the estimated PSF), against frequency at the slide; the bar sets'
-    measured contrasts (a 3-bar square wave's: the CTF, which sits above the MTF) for reference."""
+    """The MTF across each kind of bar against frequency at the slide: from the estimated PSF (solid) and from
+    the slanted edges of the largest bar sets (dash-dot), with the bar sets' measured contrasts (a 3-bar square
+    wave's: the CTF, which sits above the MTF) for reference."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    m = result["mtf"]
-    fc = np.array(m["freq_cyc_per_px"])
+    m = result.get("mtf")
+    se = result.get("mtf_slanted_edge") or {}
+    src = m if m is not None else se
+    fc = np.array(src["freq_cyc_per_px"])
     sel = fc <= 0.75
-    lp = np.array(m["freq_lp_per_mm"]) if m["freq_lp_per_mm"] else None
+    lp = np.array(src["freq_lp_per_mm"]) if src.get("freq_lp_per_mm") else None
     x = lp if lp is not None else fc
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
-    ax.plot(x[sel], np.array(m["mtf_H"])[sel], "-", color="tab:blue", lw=2, label="MTF across horizontal lines")
-    ax.plot(x[sel], np.array(m["mtf_V"])[sel], "-", color="tab:orange", lw=2, label="MTF across vertical lines")
+    cols = {"H": "tab:blue", "V": "tab:orange"}
+    names = {"H": "horizontal", "V": "vertical"}
+    for tag in "HV":
+        if m is not None:
+            ax.plot(x[sel], np.array(m[f"mtf_{tag}"])[sel], "-", color=cols[tag], lw=2,
+                    label=f"MTF across {names[tag]} lines (PSF, near {m['around_element']})")
+        if se.get(f"mtf_{tag}") is not None:
+            sets = se[f"bar_sets_{tag}"]
+            ax.plot(x[sel], np.array(se[f"mtf_{tag}"])[sel], "-.", color={"H": "navy", "V": "saddlebrown"}[tag], lw=1.4,
+                    label=f"slanted edge, {names[tag]} ({se[f'edges_used_{tag}']} edges, {sets[0][:-1]}"
+                          f"{'…' + sets[-1][:-1] if len(sets) > 1 else ''})")
     rr = [r for r in rows if r["in_image"] and r.get("contrast_H") is not None]
     if lp is not None and rr:
         ax.plot([r["lp_per_mm"] for r in rr], [r["contrast_H"] for r in rr], "o", ms=3.5, color="tab:blue",
@@ -1717,10 +1755,11 @@ def draw_mtf(rows, result, path):
     nyq = 0.5 * (x[1] / fc[1] if lp is not None else 1.0)
     ax.axvline(nyq, color="k", lw=0.8, ls=":", label="Nyquist")
     ax.axhline(0.5, color="grey", lw=0.6, ls="--")
-    for tag, c in (("H", "tab:blue"), ("V", "tab:orange")):
-        v = m.get(f"mtf50_{tag}_lp_per_mm" if lp is not None else f"mtf50_{tag}_cyc_per_px")
-        if v:
-            ax.plot([v], [0.5], "v", color=c, ms=7)
+    if m is not None:
+        for tag in "HV":
+            v = m.get(f"mtf50_{tag}_lp_per_mm" if lp is not None else f"mtf50_{tag}_cyc_per_px")
+            if v:
+                ax.plot([v], [0.5], "v", color=cols[tag], ms=7)
     ax.set_xlim(0, x[sel].max())
     ax.set_ylim(-0.02, 1.05)
     ax.set_xlabel("spatial frequency at the slide (lp/mm)" if lp is not None else "cycles per pixel")
@@ -1728,11 +1767,15 @@ def draw_mtf(rows, result, path):
     if lp is not None:
         sec = ax.secondary_xaxis("top", functions=(lambda v: v * fc[1] / x[1], lambda v: v * x[1] / fc[1]))
         sec.set_xlabel("cycles per pixel")
-    t50 = ", ".join(f"MTF50 {tag} {m.get(f'mtf50_{tag}_lp_per_mm') or m.get(f'mtf50_{tag}_cyc_per_px')}"
-                    for tag in "HV")
-    ax.set_title(f"{result['image']}: MTF near {m['around_element']} ({t50})", fontsize=9)
+    unit = "lp_per_mm" if lp is not None else "cyc_per_px"
+    parts = []
+    for lbl, d in (("PSF", m), ("edge", se if se.get("freq_cyc_per_px") else None)):
+        if d:
+            parts.append(f"{lbl} MTF50 H {d.get(f'mtf50_H_{unit}')}, V {d.get(f'mtf50_V_{unit}')}")
+    ax.set_title(f"{result['image']}: " + "; ".join(parts) + (" lp/mm" if lp is not None else " cycles/px"),
+                 fontsize=8.5)
     ax.grid(alpha=0.3)
-    ax.legend(fontsize=7.5)
+    ax.legend(fontsize=6.5)
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
