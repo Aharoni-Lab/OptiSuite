@@ -75,7 +75,7 @@
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.1996 (\u22482.505 \u00b5m/px), layout scale 0.1733",
     "  pair G6/G7: block NCC 0.552 at scale x0.970",
     "  pair G6/G7: 23/24 bar sets matched; bar-set scale 0.1996 (\u22482.505 \u00b5m/px), layout scale 0.1688",
-    "MTF around G4E1: MTF50 0.0417 (H) / 0.0344 (V) cycles/px, MTF at Nyquist 0.0208 / 0.0245 (2.9s)",
+    "MTF around G4E1: MTF50 0.0417 (H) / 0.0344 (V) cycles/px, MTF at Nyquist 0.0208 / 0.0245 (3.0s)",
     "    PSF fit pass 1: robust residual 0.03639 of the bar amplitude, 8.8 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.02562 of the bar amplitude, 10.5 % of pixels weighted down",
     "    PSF fit pass 3: robust residual 0.01978 of the bar amplitude, 12.7 % of pixels weighted down",
@@ -83,7 +83,7 @@
     "    slanted edge H: none (6 of the edges of G2E2H are clipped)",
     "    slanted edge V: none (6 of the edges of G2E2V are clipped)"
   ],
-  "seconds": 11.5,
+  "seconds": 11.7,
   "elements": [
     {
       "group": 2,
@@ -1439,7 +1439,179 @@
   },
   "mtf_slanted_edge": {
     "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "edges_H": [
+      {
+        "bar_set": "G2E2H",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          1762.4,
+          48.5
+        ],
+        "to_px": [
+          1606.8,
+          132.4
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2H",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          1783.5,
+          87.6
+        ],
+        "to_px": [
+          1627.9,
+          171.5
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2H",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          1804.6,
+          126.8
+        ],
+        "to_px": [
+          1649.0,
+          210.7
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2H",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          1825.7,
+          165.9
+        ],
+        "to_px": [
+          1670.1,
+          249.8
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2H",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          1846.8,
+          205.0
+        ],
+        "to_px": [
+          1691.2,
+          288.9
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2H",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          1867.9,
+          244.2
+        ],
+        "to_px": [
+          1712.3,
+          328.1
+        ],
+        "status": "clipped"
+      }
+    ],
     "why_not_H": "6 of the edges of G2E2H are clipped",
+    "edges_V": [
+      {
+        "bar_set": "G2E2V",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          1517.1,
+          207.6
+        ],
+        "to_px": [
+          1601.0,
+          363.3
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2V",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          1478.0,
+          228.7
+        ],
+        "to_px": [
+          1561.9,
+          384.3
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2V",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          1438.8,
+          249.8
+        ],
+        "to_px": [
+          1522.7,
+          405.4
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2V",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          1399.7,
+          270.9
+        ],
+        "to_px": [
+          1483.6,
+          426.5
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2V",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          1360.6,
+          292.0
+        ],
+        "to_px": [
+          1444.5,
+          447.6
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G2E2V",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          1321.4,
+          313.1
+        ],
+        "to_px": [
+          1405.3,
+          468.7
+        ],
+        "status": "clipped"
+      }
+    ],
     "why_not_V": "6 of the edges of G2E2V are clipped"
   }
 }

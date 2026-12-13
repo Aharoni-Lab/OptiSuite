@@ -194,6 +194,13 @@ def gallery(recs, other):
                 G.append(f'<details><summary>Scan lines: where they cross the bars (close-up around the limit) and '
                          f'what they read</summary>\n\n<a href="{z}"><img src="{z}" width="49%"></a> '
                          f'<a href="{sl}"><img src="{sl}" width="49%"></a>\n</details>\n')
+                m = f"{d}/{st}_registration_mtf.png"
+                se = f"{d}/{st}_registration_slanted_edge.png"
+                if (OUT / m).exists() or (OUT / se).exists():
+                    imgs = " ".join(f'<a href="{x}"><img src="{x}" width="{w}"></a>'
+                                    for x, w in ((m, "38%"), (se, "60%")) if (OUT / x).exists())
+                    G.append(f'<details><summary>MTF: from the PSF and from the slanted edges, and which edges were '
+                             f'used and how</summary>\n\n{imgs}\n</details>\n')
             G.append("")
     (OUT / "gallery.md").write_text("\n".join(G))
 

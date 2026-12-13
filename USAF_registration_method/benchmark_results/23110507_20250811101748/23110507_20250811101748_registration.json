@@ -90,13 +90,13 @@
     "printed group numbers: 0 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 0, '+2 groups': 0}, references {'2': 3, '3': 3, '4': 3, '5': 3, '6': 2} -> no decision (0.1s)",
     "blur and saturation model: sigma 2.58 px (\u22483.36 \u00b5m), clip 1.00, NCC 0.941 on the largest bar sets",
     "refit with the model: 48 bar sets matched (was 48)",
-    "part fits in 4.9s; best: rotation 91.5\u00b0, mirrored=True, bar-set scale 0.3783 (\u22481.322 \u00b5m/px)",
+    "part fits in 5.0s; best: rotation 91.5\u00b0, mirrored=True, bar-set scale 0.3783 (\u22481.322 \u00b5m/px)",
     "  pair G2/G3: block not found (NCC 0.16); its bar sets are predicted only",
     "  pair G4/G5: block NCC 0.250 at scale x1.030",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.3783 (\u22481.322 \u00b5m/px), layout scale 0.3294",
     "  pair G6/G7: block NCC 0.444 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.3783 (\u22481.322 \u00b5m/px), layout scale 0.3308",
-    "MTF around G6E2: MTF50 0.0478 (H) / 0.0698 (V) cycles/px, MTF at Nyquist 0.0219 / 0.0489 (3.0s)",
+    "MTF around G6E2: MTF50 0.0478 (H) / 0.0698 (V) cycles/px, MTF at Nyquist 0.0219 / 0.0489 (3.1s)",
     "    PSF fit pass 1: robust residual 0.01041 of the bar amplitude, 0.6 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.008296 of the bar amplitude, 0.6 % of pixels weighted down",
     "    PSF fit pass 3: robust residual 0.008127 of the bar amplitude, 0.6 % of pixels weighted down",
@@ -104,7 +104,7 @@
     "    slanted edge H: none (no matched bar set with lines >= 23 px (the widest: 23.0 px))",
     "    slanted edge V: none (4 of the edges of G4E1V are clipped)"
   ],
-  "seconds": 17.4,
+  "seconds": 17.6,
   "elements": [
     {
       "group": 2,
@@ -1461,6 +1461,96 @@
   "mtf_slanted_edge": {
     "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
     "why_not_H": "no matched bar set with lines >= 23 px (the widest: 23.0 px)",
+    "edges_V": [
+      {
+        "bar_set": "G4E1V",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          2222.3,
+          520.1
+        ],
+        "to_px": [
+          2128.9,
+          517.7
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          2222.9,
+          496.4
+        ],
+        "to_px": [
+          2129.5,
+          494.0
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          2223.5,
+          472.7
+        ],
+        "to_px": [
+          2130.1,
+          470.3
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          2224.1,
+          449.0
+        ],
+        "to_px": [
+          2130.7,
+          446.6
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          2224.8,
+          425.3
+        ],
+        "to_px": [
+          2131.4,
+          422.9
+        ],
+        "status": "off by > 3 px",
+        "offset_px": 2.645,
+        "offset_slope_px_per_100px": 1.083
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          2225.4,
+          401.7
+        ],
+        "to_px": [
+          2132.0,
+          399.2
+        ],
+        "status": "off by > 3 px",
+        "offset_px": 1.666,
+        "offset_slope_px_per_100px": 3.414
+      }
+    ],
     "why_not_V": "4 of the edges of G4E1V are clipped"
   }
 }

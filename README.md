@@ -82,14 +82,23 @@ reports:
 - **The MTF** (modulation transfer function): two independent measurements.
   - **From the PSF.** The system's point-spread function is estimated from the registered bars near
     the limit, and the MTF is its Fourier transform, across the horizontal and the vertical lines.
-  - **Slanted edge.** ISO 12233 style, from the long edges of the largest bar sets.
+  - **Slanted edge.** ISO 12233 style, from the long edges of the largest bar sets. A figure shows which edges
+    were used, which were left out and why (clipped, misplaced, dim), and each step from the edge profile to
+    the MTF.
 
   Both give MTF50, MTF20, MTF10 and the MTF at Nyquist, in cycles/px and lp/mm. When they agree, both are
   probably right. When they differ, the usual reasons are a PSF that changes across the field, or clipping.
   `--no-mtf` skips both.
-- **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, and the distortion.
+- **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, the distortion,
+  and the slanted-edge MTF, pooled and for each large bar set on its own (a sharpness map across the field).
 
-Output files (in `registration_results/` next to the image, or `--out`):
+The field map is a separate command:
+
+```bash
+python usaf_field_map.py my_image.png   # field_map_results/: <stem>_field.json/.csv, _field_map.png, _field_slanted_edge.png
+```
+
+Output files of the reader (in `registration_results/` next to the image, or `--out`):
 
 | File | What it shows |
 |---|---|
@@ -99,14 +108,15 @@ Output files (in `registration_results/` next to the image, or `--out`):
 | `<stem>_registration_scan_zoom.png` | Close-up of the elements around the limit, pixel by pixel |
 | `<stem>_registration_ctf.png` | Contrast against frequency, both line directions |
 | `<stem>_registration_mtf.png` / `.csv` | The MTF from the PSF (solid) and the slanted edge (dash-dot), against lp/mm and cycles/px, with MTF50 and the bar contrasts marked |
+| `<stem>_registration_slanted_edge.png` | The slanted-edge MTF: the edges used (and left out, and why) on the image, the edge and line spread, the MTF, and the steps |
 | `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
 
 **Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
 
 - **Resolution limit:** exact on 87 % of the realistic images and within one element on 97 %.
 - **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
-- **MTF50 from the slanted edge:** median error 0.2 % (realistic), 8.8 % (microscopy), where there are
-  unclipped bars wide enough for the blur.
+- **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.4 % (microscopy), where there are
+  unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
 
 The details are in each folder's README.
 

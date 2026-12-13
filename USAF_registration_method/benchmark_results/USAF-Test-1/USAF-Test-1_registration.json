@@ -71,7 +71,7 @@
   ],
   "log": [
     "pose search: 928 poses in 2.2s; edge angle 0.07\u00b0",
-    "pose search on the fine structure at x 256-1012, y 180-565: 1.9s",
+    "pose search on the fine structure at x 256-1012, y 180-565: 1.8s",
     "  12 candidate poses: s=0.0107 rot=90.1\u00b0 mir=False pol=+, s=0.0428 rot=90.1\u00b0 mir=False pol=+, s=0.1711 rot=90.1\u00b0 mir=False pol=+, s=0.6845 rot=90.1\u00b0 mir=False pol=+, s=0.0102 rot=270.1\u00b0 mir=True pol=+, s=0.0407 rot=270.1\u00b0 mir=True pol=+, s=0.1630 rot=270.1\u00b0 mir=True pol=+, s=0.6519 rot=270.1\u00b0 mir=True pol=+, s=0.0113 rot=269.9\u00b0 mir=False pol=+, s=0.0452 rot=269.9\u00b0 mir=False pol=+, s=0.1809 rot=269.9\u00b0 mir=False pol=+, s=0.7236 rot=269.9\u00b0 mir=False pol=+",
     "  candidate s=0.0107: 24 bar sets matched, coverage 0.05, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.46",
     "  candidate s=0.0428: 49 bar sets matched, coverage 0.67, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.25, score 23.59",

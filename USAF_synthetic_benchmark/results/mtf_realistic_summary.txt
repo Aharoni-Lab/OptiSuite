@@ -1,7 +1,7 @@
 realistic: 494 of 500 images with an MTF
   RMS error 0..Nyquist: median 0.013, 90th percentile 0.037; under 0.03 for 85 %, under 0.05 for 94 %
   MTF50: median error -0.4 %, median |error| 1.6 %; within 5 % for 85 %, within 10 % for 95 %
-  slanted edge: 313 of 500 images, 602 directions (none: 210 directions with clipped edges, 148 with no bars wide enough, 40 other)
-    RMS error 0..Nyquist: median 0.003, 90th percentile 0.008
-    MTF50: median error -0.0 %, median |error| 0.2 %; within 5 % for 100 %, within 10 % for 100 %
-    against the PSF method's MTF50: median +0.3 %, median |difference| 1.2 %
+  slanted edge: 330 of 500 images, 641 directions (none: 200 directions with clipped edges, 148 with no bars wide enough, 11 other)
+    RMS error 0..Nyquist: median 0.002, 90th percentile 0.007
+    MTF50: median error -0.0 %, median |error| 0.1 %; within 5 % for 100 %, within 10 % for 100 %
+    against the PSF method's MTF50: median +0.3 %, median |difference| 1.3 %
