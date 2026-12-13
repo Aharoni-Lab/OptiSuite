@@ -1345,12 +1345,19 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             lw_um = round(500.0 / 2 ** (g + goff + (e - 1) / 6), 4)
         r = {"group": g + goff, "element": e, "lp_per_mm": f_lp, "line_width_um": lw_um, "line_width_px": round(w_c, 3),
              "placed_H": fh.how, "placed_V": fv.how, "ncc_H": round(fh.score, 3), "ncc_V": round(fv.score, 3)}
-        r["in_image"] = (fh.how not in ("outside",) and fv.how not in ("outside",)
-                         and inside(fh.M, fh.bs.box, raw.shape) and inside(fv.M, fv.bs.box, raw.shape))
+        for tag, sf in (("H", fh), ("V", fv)):
+            r[f"in_image_{tag}"] = bool(sf.how != "outside" and inside(sf.M, sf.bs.box, raw.shape))
+        r["in_image"] = r["in_image_H"] and r["in_image_V"]
         r["above_nyquist"] = w_c < 1.0
         r["located"] = fh.how != "unlocated" and fv.how != "unlocated"
+        # a bar set wholly in view whose partner is cut off by the frame (common for the large outer groups) is
+        # still measured, across its own lines only, when it was matched; with one direction only the element
+        # can't pass, so it doesn't count for the limit
+        r["partly_in_view"] = (not r["in_image"]) and any(r[f"in_image_{t}"] and f.how == "matched"
+                                                          for t, f in (("H", fh), ("V", fv)))
         for tag, sf in (("H", fh), ("V", fv)):
-            if r["in_image"] and r["located"]:
+            if (r["in_image"] and r["located"]) or (r["partly_in_view"] and r[f"in_image_{tag}"]
+                                                    and sf.how == "matched"):
                 u, p = bar_profile(raw, sf.M, sf.bs)
                 # the spline loses some of the finest bars' modulation: put it back (see interp_loss)
                 r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(sf.M, sf.bs), 4)
@@ -1456,8 +1463,15 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                                sat_level=sat_level, tpl=tpl)
         except Exception as e:          # the MTF is an extra: never lose the reading over it
             mlog.append(f"    MTF failed: {e!r}")
+        if mtf_res is not None and mtf_res.get("residual_rms_rel", 0) > 0.5:
+            # the ideal slide blurred by the best kernel leaves more than half the signal unexplained: the bar
+            # sets near the limit aren't where the registration puts them, so no PSF (and no MTF) from them
+            notes.append(f"no MTF from the PSF: the fitted model leaves {mtf_res['residual_rms_rel']:.1f} x the bar "
+                         "signal unexplained near the limit, so the registration there is wrong")
+            mtf_res = None
         if mtf_res is None:
-            say(f"MTF: not measured (too few registered bar sets near the limit) ({time.time() - t:.1f}s)")
+            say(f"MTF: not measured (too few registered bar sets near the limit, or the fit failed) "
+                f"({time.time() - t:.1f}s)")
         else:
             mtf_res.pop("_psf", None)
             mtf_res.pop("_halo", None)
@@ -1483,6 +1497,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             for tag in "HV":
                 if se_res.get(f"note_{tag}"):
                     notes.append(f"slanted-edge MTF ({tag}): {se_res[f'note_{tag}']}")
+                if se_res.get(f"window_note_{tag}"):
+                    notes.append(f"slanted-edge MTF ({tag}): {se_res[f'window_note_{tag}']}")
                 if se_res.get(f"few_edges_note_{tag}"):
                     notes.append(f"slanted-edge MTF ({tag}): {se_res[f'few_edges_note_{tag}']}")
                 if se_res.get(f"mtf_{tag}") is None:
@@ -1606,7 +1622,7 @@ def out_name(pf: PartsFit, bs: BarSet) -> str:
 def _paint(vis, pf: PartsFit, rows, result, scans, off=(0.0, 0.0), k=1.0, lw=1, labels=True):
     """Bar-set outlines and scan lines onto vis, whose pixel (X, Y) shows image pixel (off + (X, Y)/k).
     Outlines: green passes, red fails, orange the limit, thin = predicted (not matched), grey = outside the
-    image or not located. Scan lines: yellow, from the first to the last pixel read, with a dot on the pixel read
+    image or not located, light blue = measured across its own lines only (its partner bar set is out of view). Scan lines: yellow, from the first to the last pixel read, with a dot on the pixel read
     at each bar centre (cyan) and gap centre (magenta), the samples behind the scan-line contrast."""
     o = np.array(off, float)
     tr = lambda xy: np.round((np.asarray(xy, float) - o) * k + (k - 1) / 2).astype(np.int32)
@@ -1614,7 +1630,9 @@ def _paint(vis, pf: PartsFit, rows, result, scans, off=(0.0, 0.0), k=1.0, lw=1, 
     for v in pf.fits.values():
         lab = out_name(pf, v.bs)
         r = byname[lab]
-        if not r["in_image"] or not r["located"]:
+        if r.get("partly_in_view") and r.get(f"in_image_{v.bs.tag}") and v.how == "matched":
+            col = (255, 190, 60)
+        elif not r["in_image"] or not r["located"]:
             col = (150, 150, 150)
         elif result["result"] == lab:
             col = (0, 165, 255)
@@ -1624,7 +1642,9 @@ def _paint(vis, pf: PartsFit, rows, result, scans, off=(0.0, 0.0), k=1.0, lw=1, 
             continue
         pts = tr(apply(v.M, rect_corners(v.bs.box)) - 0.0)
         cv2.polylines(vis, [pts], True, col, lw if v.how == "matched" else max(1, lw // 2), cv2.LINE_AA)
-        if labels and v.bs.tag == "H" and r["in_image"] and r["line_width_px"] * k > 2.0:
+        if labels and r["line_width_px"] * k > 2.0 and (
+                (v.bs.tag == "H" and r["in_image"])
+                or (r.get("partly_in_view") and r.get(f"in_image_{v.bs.tag}") and v.how == "matched")):
             p = pts.min(0)
             cv2.putText(vis, lab, (int(p[0]), int(p[1]) - 3), cv2.FONT_HERSHEY_SIMPLEX,
                         max(0.3, 0.06 * min(r["line_width_px"] * k, 12)), col, 1, cv2.LINE_AA)
@@ -1711,7 +1731,7 @@ def draw_ctf(rows, result, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    rr = [r for r in rows if r["in_image"]]
+    rr = [r for r in rows if r["in_image"] or r.get("partly_in_view")]
     f = [r["lp_per_mm"] for r in rr]
     fig, ax = plt.subplots(figsize=(7, 4.2))
     ax.semilogx(f, [r["contrast_H"] for r in rr], "o-", label="horizontal lines", ms=4)
@@ -1755,7 +1775,7 @@ def draw_mtf(rows, result, path):
             ax.plot(x[sel], np.array(se[f"mtf_{tag}"])[sel], "-.", color={"H": "navy", "V": "saddlebrown"}[tag], lw=1.4,
                     label=f"slanted edge, {names[tag]} ({se[f'edges_used_{tag}']} edges, {sets[0][:-1]}"
                           f"{'…' + sets[-1][:-1] if len(sets) > 1 else ''})")
-    rr = [r for r in rows if r["in_image"] and r.get("contrast_H") is not None]
+    rr = [r for r in rows if (r["in_image"] or r.get("partly_in_view")) and r.get("contrast_H") is not None]
     if lp is not None and rr:
         ax.plot([r["lp_per_mm"] for r in rr], [r["contrast_H"] for r in rr], "o", ms=3.5, color="tab:blue",
                 alpha=0.55, label="bar contrast, horizontal (CTF)")
@@ -1827,12 +1847,16 @@ def draw_scanlines(rows, scans, result, path):
         ax.set_title(f"G{r['group']}E{r['element']} {tag}-lines  {r['lp_per_mm']:.1f} lp/mm  "
                      f"reader {100 * r[f'contrast_{tag}']:.1f}%  scan {100 * r[f'scanline_contrast_{tag}']:.1f}%"
                      + ("" if placed == "matched" else f"  ({placed})")
-                     + ("  > Nyquist" if r["above_nyquist"] else ""),
-                     fontsize=8, color="0.5" if r["above_nyquist"] else ("tab:green" if r["passes"] else "tab:red"))
+                     + ("  > Nyquist" if r["above_nyquist"] else "")
+                     + ("  (other direction out of view)" if r.get("partly_in_view") else ""),
+                     fontsize=8, color="0.5" if r["above_nyquist"] else (
+                         "tab:blue" if r.get("partly_in_view") else ("tab:green" if r["passes"] else "tab:red")))
         ax.tick_params(labelsize=7)
         if i >= (nrows - 1) * 4:
             ax.set_xlabel("position across bars [µm]", fontsize=7)
-    axes[0, 0].legend(fontsize=7, loc="lower right")
+    first = next((a for a in axes.ravel() if a.get_legend_handles_labels()[0]), None)
+    if first is not None:
+        first.legend(fontsize=7, loc="lower right")
     fig.suptitle(f"{result['image']} - scan lines (template registration)\nshaded = ideal bar positions; dashed = "
                  f"bar (green) / gap (purple) levels from the scan line; title colour = element pass/fail at "
                  f"{100 * result['contrast_threshold']:.0f}%", fontsize=10)

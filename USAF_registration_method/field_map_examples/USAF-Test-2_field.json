@@ -891,16 +891,100 @@
   "mtf_V": null,
   "edges_V": [
    {
+    "bar_set": "G2E1V",
+    "edge": 1,
+    "rising_into_bar": true,
+    "from_px": [
+     336.4,
+     1471.9
+    ],
+    "to_px": [
+     225.3,
+     1679.7
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 2,
+    "rising_into_bar": false,
+    "from_px": [
+     381.0,
+     1495.7
+    ],
+    "to_px": [
+     269.9,
+     1703.6
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 3,
+    "rising_into_bar": true,
+    "from_px": [
+     425.6,
+     1519.6
+    ],
+    "to_px": [
+     314.5,
+     1727.4
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 4,
+    "rising_into_bar": false,
+    "from_px": [
+     470.2,
+     1543.4
+    ],
+    "to_px": [
+     359.1,
+     1751.2
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 5,
+    "rising_into_bar": true,
+    "from_px": [
+     514.8,
+     1567.2
+    ],
+    "to_px": [
+     403.6,
+     1775.1
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 6,
+    "rising_into_bar": false,
+    "from_px": [
+     559.3,
+     1591.1
+    ],
+    "to_px": [
+     448.2,
+     1798.9
+    ],
+    "status": "clipped"
+   },
+   {
     "bar_set": "G2E2V",
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     484.9,
-     186.2
+     484.5,
+     186.9
     ],
     "to_px": [
-     386.0,
-     371.2
+     386.4,
+     370.4
     ],
     "status": "clipped"
    },
@@ -909,12 +993,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     524.6,
-     207.4
+     524.2,
+     208.2
     ],
     "to_px": [
-     425.7,
-     392.5
+     426.1,
+     391.7
     ],
     "status": "clipped"
    },
@@ -923,12 +1007,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     564.4,
-     228.6
+     564.0,
+     229.4
     ],
     "to_px": [
-     465.4,
-     413.7
+     465.8,
+     412.9
     ],
     "status": "clipped"
    },
@@ -937,12 +1021,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     604.1,
-     249.9
+     603.7,
+     250.6
     ],
     "to_px": [
-     505.1,
-     434.9
+     505.6,
+     434.2
     ],
     "status": "clipped"
    },
@@ -951,12 +1035,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     643.8,
-     271.1
+     643.4,
+     271.9
     ],
     "to_px": [
-     544.9,
-     456.2
+     545.3,
+     455.4
     ],
     "status": "clipped"
    },
@@ -965,12 +1049,96 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     683.5,
-     292.3
+     683.1,
+     293.1
     ],
     "to_px": [
-     584.6,
-     477.4
+     585.0,
+     476.6
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 1,
+    "rising_into_bar": true,
+    "from_px": [
+     268.6,
+     505.9
+    ],
+    "to_px": [
+     179.7,
+     672.1
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 2,
+    "rising_into_bar": false,
+    "from_px": [
+     304.9,
+     525.3
+    ],
+    "to_px": [
+     216.0,
+     691.5
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 3,
+    "rising_into_bar": true,
+    "from_px": [
+     341.2,
+     544.7
+    ],
+    "to_px": [
+     252.3,
+     710.9
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 4,
+    "rising_into_bar": false,
+    "from_px": [
+     377.4,
+     564.1
+    ],
+    "to_px": [
+     288.5,
+     730.3
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 5,
+    "rising_into_bar": true,
+    "from_px": [
+     413.7,
+     583.5
+    ],
+    "to_px": [
+     324.8,
+     749.7
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E3V",
+    "edge": 6,
+    "rising_into_bar": false,
+    "from_px": [
+     450.0,
+     602.8
+    ],
+    "to_px": [
+     361.1,
+     769.1
     ],
     "status": "clipped"
    },
@@ -979,12 +1147,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     1179.6,
-     562.8
+     1179.2,
+     563.6
     ],
     "to_px": [
-     1126.5,
-     662.2
+     1126.9,
+     661.4
     ],
     "status": "clipped"
    },
@@ -993,12 +1161,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     1202.2,
-     574.9
+     1201.8,
+     575.7
     ],
     "to_px": [
-     1149.1,
-     674.2
+     1149.5,
+     673.4
     ],
     "status": "clipped"
    },
@@ -1007,12 +1175,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1224.8,
-     587.0
+     1224.3,
+     587.8
     ],
     "to_px": [
-     1171.7,
-     686.3
+     1172.1,
+     685.5
     ],
     "status": "clipped"
    },
@@ -1021,12 +1189,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     1247.3,
-     599.0
+     1246.9,
+     599.8
     ],
     "to_px": [
-     1194.2,
-     698.4
+     1194.7,
+     697.6
     ],
     "status": "clipped"
    },
@@ -1035,12 +1203,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     1269.9,
-     611.1
+     1269.5,
+     611.9
     ],
     "to_px": [
-     1216.8,
-     710.4
+     1217.2,
+     709.6
     ],
     "status": "clipped"
    },
@@ -1049,12 +1217,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     1292.5,
-     623.2
+     1292.1,
+     624.0
     ],
     "to_px": [
-     1239.4,
-     722.5
+     1239.8,
+     721.7
     ],
     "status": "clipped"
    },
@@ -1063,12 +1231,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     1105.1,
-     769.3
+     1104.7,
+     770.1
     ],
     "to_px": [
-     1058.6,
-     856.3
+     1059.0,
+     855.5
     ],
     "status": "clipped"
    },
@@ -1077,12 +1245,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     1125.2,
-     780.1
+     1124.8,
+     780.8
     ],
     "to_px": [
-     1078.7,
-     867.1
+     1079.1,
+     866.3
     ],
     "status": "clipped"
    },
@@ -1091,12 +1259,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1145.3,
-     790.8
+     1144.9,
+     791.6
     ],
     "to_px": [
-     1098.8,
-     877.8
+     1099.2,
+     877.0
     ],
     "status": "clipped"
    },
@@ -1105,12 +1273,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     1165.4,
-     801.6
+     1165.0,
+     802.3
     ],
     "to_px": [
-     1118.9,
-     888.6
+     1119.3,
+     887.8
     ],
     "status": "clipped"
    },
@@ -1119,12 +1287,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     1185.5,
-     812.3
+     1185.1,
+     813.1
     ],
     "to_px": [
-     1139.0,
-     899.3
+     1139.4,
+     898.5
     ],
     "status": "clipped"
    },
@@ -1133,12 +1301,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     1205.6,
-     823.1
+     1205.2,
+     823.8
     ],
     "to_px": [
-     1159.1,
-     910.1
+     1159.5,
+     909.3
     ],
     "status": "clipped"
    },
@@ -1147,12 +1315,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     1038.7,
-     953.3
+     1038.3,
+     954.0
     ],
     "to_px": [
-     998.1,
-     1029.3
+     998.5,
+     1028.5
     ],
     "status": "clipped"
    },
@@ -1161,12 +1329,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     1056.6,
-     962.8
+     1056.2,
+     963.6
     ],
     "to_px": [
-     1016.0,
-     1038.9
+     1016.4,
+     1038.1
     ],
     "status": "clipped"
    },
@@ -1175,12 +1343,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1074.5,
-     972.4
+     1074.1,
+     973.2
     ],
     "to_px": [
-     1033.9,
-     1048.4
+     1034.3,
+     1047.7
     ],
     "status": "clipped"
    },
@@ -1189,12 +1357,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     1092.5,
-     982.0
+     1092.0,
+     982.8
     ],
     "to_px": [
-     1051.8,
-     1058.0
+     1052.2,
+     1057.2
     ],
     "status": "clipped"
    },
@@ -1203,12 +1371,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     1110.4,
-     991.6
+     1110.0,
+     992.3
     ],
     "to_px": [
-     1069.7,
-     1067.6
+     1070.1,
+     1066.8
     ],
     "status": "clipped"
    },
@@ -1217,12 +1385,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     1128.3,
-     1001.1
+     1127.9,
+     1001.9
     ],
     "to_px": [
-     1087.6,
-     1077.2
+     1088.1,
+     1076.4
     ],
     "status": "clipped"
    },
@@ -1231,12 +1399,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     979.7,
-     1117.0
+     979.3,
+     1117.8
     ],
     "to_px": [
-     944.3,
-     1183.3
+     944.7,
+     1182.5
     ],
     "status": "clipped"
    },
@@ -1245,12 +1413,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     995.6,
-     1125.6
+     995.2,
+     1126.3
     ],
     "to_px": [
-     960.2,
-     1191.8
+     960.6,
+     1191.0
     ],
     "status": "clipped"
    },
@@ -1259,12 +1427,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1011.6,
-     1134.1
+     1011.2,
+     1134.9
     ],
     "to_px": [
-     976.2,
-     1200.4
+     976.6,
+     1199.6
     ],
     "status": "clipped"
    },
@@ -1273,12 +1441,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     1027.6,
-     1142.6
+     1027.1,
+     1143.4
     ],
     "to_px": [
-     992.1,
-     1208.9
+     992.6,
+     1208.1
     ],
     "status": "clipped"
    },
@@ -1287,12 +1455,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     1043.5,
-     1151.2
+     1043.1,
+     1151.9
     ],
     "to_px": [
-     1008.1,
-     1217.4
+     1008.5,
+     1216.6
     ],
     "status": "clipped"
    },
@@ -1301,12 +1469,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     1059.5,
-     1159.7
+     1059.1,
+     1160.5
     ],
     "to_px": [
-     1024.1,
-     1226.0
+     1024.5,
+     1225.2
     ],
     "status": "clipped"
    },
@@ -1315,12 +1483,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     927.1,
-     1263.2
+     926.7,
+     1264.0
     ],
     "to_px": [
-     896.3,
-     1320.7
+     896.7,
+     1320.0
     ],
     "status": "clipped"
    },
@@ -1329,12 +1497,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     941.3,
-     1270.8
+     940.9,
+     1271.6
     ],
     "to_px": [
-     910.5,
-     1328.3
+     910.9,
+     1327.6
     ],
     "status": "clipped"
    },
@@ -1343,12 +1511,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     955.5,
-     1278.4
+     955.1,
+     1279.2
     ],
     "to_px": [
-     924.7,
-     1335.9
+     925.2,
+     1335.2
     ],
     "status": "clipped"
    },
@@ -1357,12 +1525,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     969.7,
-     1286.0
+     969.3,
+     1286.8
     ],
     "to_px": [
-     939.0,
-     1343.5
+     939.4,
+     1342.8
     ],
     "status": "clipped"
    },
@@ -1371,12 +1539,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     983.9,
-     1293.6
+     983.5,
+     1294.4
     ],
     "to_px": [
-     953.2,
-     1351.1
+     953.6,
+     1350.4
     ],
     "status": "clipped"
    },
@@ -1385,101 +1553,17 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     998.2,
-     1301.2
+     997.8,
+     1302.0
     ],
     "to_px": [
-     967.4,
-     1358.7
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 1,
-    "rising_into_bar": true,
-    "from_px": [
-     880.3,
-     1393.4
-    ],
-    "to_px": [
-     853.7,
-     1443.2
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 2,
-    "rising_into_bar": false,
-    "from_px": [
-     893.0,
-     1400.2
-    ],
-    "to_px": [
-     866.4,
-     1450.0
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 3,
-    "rising_into_bar": true,
-    "from_px": [
-     905.7,
-     1407.0
-    ],
-    "to_px": [
-     879.1,
-     1456.7
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 4,
-    "rising_into_bar": false,
-    "from_px": [
-     918.3,
-     1413.7
-    ],
-    "to_px": [
-     891.7,
-     1463.5
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 5,
-    "rising_into_bar": true,
-    "from_px": [
-     931.0,
-     1420.5
-    ],
-    "to_px": [
-     904.4,
-     1470.3
-    ],
-    "status": "clipped"
-   },
-   {
-    "bar_set": "G3E6V",
-    "edge": 6,
-    "rising_into_bar": false,
-    "from_px": [
-     943.7,
-     1427.3
-    ],
-    "to_px": [
-     917.1,
-     1477.1
+     967.8,
+     1358.0
     ],
     "status": "clipped"
    }
   ],
-  "why_not_V": "42 of the edges of G2E2V, G3E1V, G3E2V, G3E3V, G3E4V, G3E5V, G3E6V are clipped"
+  "why_not_V": "48 of the edges of G2E1V, G2E2V, G2E3V, G3E1V, G3E2V, G3E3V, G3E4V, G3E5V are clipped"
  },
  "slanted_edge_per_bar_set": 0,
  "size_field_correlation": 0.308,

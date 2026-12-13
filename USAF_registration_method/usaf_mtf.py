@@ -203,7 +203,8 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     goff = getattr(pf, "goff", 0)
     for v in pf.fits.values():
         r = byname.get(f"G{v.bs.group + goff}E{v.bs.element}")
-        if v.how in ("matched", "predicted") and r is not None and r["in_image"] and r["located"]:
+        if v.how in ("matched", "predicted") and r is not None and ((r["in_image"] and r["located"]) or (
+                v.how == "matched" and r.get("partly_in_view") and r.get(f"in_image_{v.bs.tag}"))):
             sets.append((v, r))
     matched = [(v, r) for v, r in sets if v.how == "matched"]
     if len(matched) < 4:
@@ -507,7 +508,7 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
         cand = []
         for v in pf.fits.values():
             r = byname.get(f"G{v.bs.group + goff}E{v.bs.element}")
-            if v.bs.tag != tag or v.how != "matched" or r is None or not r["in_image"]:
+            if v.bs.tag != tag or v.how != "matched" or r is None or not r.get(f"in_image_{tag}", r["in_image"]):
                 continue
             if sets is not None and out_name_(v, goff) not in sets:
                 continue
@@ -515,7 +516,18 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             w_px = v.bs.w_t / np.linalg.norm(Minv[1 if tag == "H" else 0, :2])
             cand.append((w_px, v, r))
         cand.sort(key=lambda t: -t[0])
-        suit = [c for c in cand if c[0] >= 2 * h_req][:SE_MAX_SETS]
+        suit, skipped = [], []
+        for c in cand:
+            if c[0] < 2 * h_req or len(suit) >= SE_MAX_SETS:
+                continue
+            # a set with every edge clipped adds nothing: don't let it take one of the places
+            es = _edge_samples(raw, c[1], h_req, polarity, sat_level)
+            if es and all(e["clipped"] for e in es):
+                skipped.append(c)
+                continue
+            suit.append(c)
+        if not suit and skipped:
+            suit = skipped[:SE_MAX_SETS]          # all clipped: kept, so the figure and the reason show them
         if not suit:
             # none wide enough: a window cut short of the edge's spread loses its tails and reads far too
             # high (tested: MTF50 +15 % to +90 %), so there is no slanted-edge MTF this way
@@ -681,6 +693,15 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             out[f"mtf{int(lvl * 100)}_{tag}_cyc_per_px"] = None if c_ is None else round(c_, 4)
             out[f"mtf{int(lvl * 100)}_{tag}_lp_per_mm"] = None if c_ is None or not to_lpmm else round(c_ * to_lpmm, 2)
         out[f"mtf_at_nyquist_{tag}"] = round(float(np.interp(0.5, f, m)), 4)
+        # the LSF should have died away before the taper: if not, the window cuts its tails and the MTF reads high
+        ls_ = np.convolve(lsf_raw, np.ones(5) / 5, mode="same")         # over 1.25 px, against bin noise
+        pk = float(np.max(ls_)) or 1.0
+        tail = float(np.max(np.abs(ls_[(u >= 0.75) & (u <= 0.85)]))) / pk
+        out[f"lsf_at_window_edge_{tag}"] = round(tail, 3)
+        if tail > 0.1:
+            out[f"window_note_{tag}"] = (f"the blur nearly fills the window (the LSF is still {100 * tail:.0f} % of its "
+                                         f"peak where the taper starts, ±{0.75 * h:.0f} px): its tails are cut, so this "
+                                         "MTF reads somewhat high; larger bars would measure it fully")
         if n_used < 12:
             out[f"few_edges_note_{tag}"] = (f"only {n_used} usable edges (the rest clipped or left out): less certain "
                                             "than a measurement from a dozen or more; a shorter exposure that keeps "

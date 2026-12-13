@@ -296,7 +296,7 @@
   "mtf_H": null,
   "why_not_H": "no matched bar set with lines >= 55 px (the widest: 46.4 px)",
   "mtf_V": null,
-  "why_not_V": "no matched bar set with lines >= 55 px (the widest: 45.5 px)"
+  "why_not_V": "no matched bar set with lines >= 55 px (the widest: 51.0 px)"
  },
  "slanted_edge_per_bar_set": 0,
  "size_field_correlation": 0.806,

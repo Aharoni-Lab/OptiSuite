@@ -388,7 +388,7 @@ Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · b
 
 Registration **G6E3** · truth G6E6 · matched filter G6E3 · 2.479 µm/px · blur σ 5.33 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 5 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g6e6/test_image_g6e6_registration_overlay.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_check.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_check.jpg" width="49%"></a>
 
@@ -428,7 +428,7 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 
 Registration **G2E5** · matched filter — · 1.7391 µm/px · blur σ 11.165 µm
 
-not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast
+not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast; no MTF from the PSF: the fitted model leaves 5.7 x the bar signal unexplained near the limit, so the registration there is wrong
 
 <a href="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_check.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_check.jpg" width="49%"></a>
 
@@ -439,7 +439,7 @@ not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3
 
 <details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
 
-<a href="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png"><img src="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png" width="60%"></a>
+<a href="24020043_20261112182551/24020043_20261112182551_registration_mtf.png"><img src="24020043_20261112182551/24020043_20261112182551_registration_mtf.png" width="38%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png"><img src="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -447,7 +447,7 @@ not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3
 
 Registration **G7E4** · matched filter — · 1.876 µm/px · blur σ 2.795 µm · saturation clip 0.85
 
-group numbers read from the printed numbers on the slide (2 read clearly); 6.62 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 6 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more
+group numbers read from the printed numbers on the slide (2 read clearly); 6.62 % of pixels are at full scale: clipped bars bias the contrast
 
 <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg" width="49%"></a>
 
@@ -542,7 +542,7 @@ isolated failure stepped over (the next element passes): G6E2; group numbers rea
 
 Registration **G6E1** · matched filter G6E1 · 1.1734 µm/px · blur σ 6.277 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G5E6; group numbers read from the printed numbers on the slide (2 read clearly); 9.23 % of pixels are at full scale: clipped bars bias the contrast
+isolated failure stepped over (the next element passes): G5E6; group numbers read from the printed numbers on the slide (2 read clearly); 9.23 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 10 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more
 
 <a href="USAF-Test-3/USAF-Test-3_registration_overlay.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_check.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_check.jpg" width="49%"></a>
 
@@ -561,7 +561,7 @@ isolated failure stepped over (the next element passes): G5E6; group numbers rea
 
 Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
 
-group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 7 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 7 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 6 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg" width="49%"></a>
 

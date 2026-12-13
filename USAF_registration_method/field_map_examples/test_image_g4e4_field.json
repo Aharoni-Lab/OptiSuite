@@ -295,7 +295,7 @@
    396.55,
    400.555
   ],
-  "min_window_px": 19.81,
+  "min_window_px": 18.3,
   "mtf_H": null,
   "edges_H": [
    {
@@ -303,12 +303,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     1765.5,
-     43.4
+     1765.8,
+     43.2
     ],
     "to_px": [
-     1600.9,
-     132.1
+     1600.5,
+     132.3
     ],
     "status": "clipped"
    },
@@ -317,12 +317,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     1787.2,
-     83.6
+     1787.5,
+     83.4
     ],
     "to_px": [
-     1622.6,
-     172.4
+     1622.2,
+     172.6
     ],
     "status": "clipped"
    },
@@ -331,12 +331,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1808.9,
-     123.9
+     1809.2,
+     123.7
     ],
     "to_px": [
-     1644.2,
-     212.6
+     1643.9,
+     212.8
     ],
     "status": "clipped"
    },
@@ -345,12 +345,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     1830.5,
-     164.1
+     1830.9,
+     163.9
     ],
     "to_px": [
-     1665.9,
-     252.8
+     1665.6,
+     253.1
     ],
     "status": "clipped"
    },
@@ -359,12 +359,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     1852.2,
-     204.4
+     1852.6,
+     204.2
     ],
     "to_px": [
-     1687.6,
-     293.1
+     1687.3,
+     293.3
     ],
     "status": "clipped"
    },
@@ -373,12 +373,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     1873.9,
-     244.6
+     1874.3,
+     244.4
     ],
     "to_px": [
-     1709.3,
-     333.3
+     1708.9,
+     333.5
     ],
     "status": "clipped"
    },
@@ -387,12 +387,12 @@
     "edge": 1,
     "rising_into_bar": true,
     "from_px": [
-     1946.7,
-     382.1
+     1947.1,
+     381.9
     ],
     "to_px": [
-     1808.5,
-     456.7
+     1808.1,
+     456.9
     ],
     "status": "clipped"
    },
@@ -401,12 +401,12 @@
     "edge": 2,
     "rising_into_bar": false,
     "from_px": [
-     1965.6,
-     417.1
+     1966.0,
+     416.9
     ],
     "to_px": [
-     1827.3,
-     491.6
+     1826.9,
+     491.9
     ],
     "status": "clipped"
    },
@@ -415,12 +415,12 @@
     "edge": 3,
     "rising_into_bar": true,
     "from_px": [
-     1984.4,
-     452.1
+     1984.8,
+     451.9
     ],
     "to_px": [
-     1846.2,
-     526.6
+     1845.8,
+     526.8
     ],
     "status": "clipped"
    },
@@ -429,12 +429,12 @@
     "edge": 4,
     "rising_into_bar": false,
     "from_px": [
-     2003.3,
-     487.1
+     2003.7,
+     486.9
     ],
     "to_px": [
-     1865.0,
-     561.6
+     1864.6,
+     561.8
     ],
     "status": "clipped"
    },
@@ -443,12 +443,12 @@
     "edge": 5,
     "rising_into_bar": true,
     "from_px": [
-     2022.2,
-     522.1
+     2022.5,
+     521.8
     ],
     "to_px": [
-     1883.9,
-     596.6
+     1883.5,
+     596.8
     ],
     "status": "clipped"
    },
@@ -457,12 +457,12 @@
     "edge": 6,
     "rising_into_bar": false,
     "from_px": [
-     2041.0,
-     557.0
+     2041.4,
+     556.8
     ],
     "to_px": [
-     1902.7,
-     631.6
+     1902.3,
+     631.8
     ],
     "status": "clipped"
    }
@@ -470,6 +470,90 @@
   "why_not_H": "12 of the edges of G2E2H, G2E3H are clipped",
   "mtf_V": null,
   "edges_V": [
+   {
+    "bar_set": "G2E1V",
+    "edge": 1,
+    "rising_into_bar": true,
+    "from_px": [
+     1663.3,
+     1476.4
+    ],
+    "to_px": [
+     1762.3,
+     1660.1
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 2,
+    "rising_into_bar": false,
+    "from_px": [
+     1619.2,
+     1500.2
+    ],
+    "to_px": [
+     1718.2,
+     1683.8
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 3,
+    "rising_into_bar": true,
+    "from_px": [
+     1575.1,
+     1524.0
+    ],
+    "to_px": [
+     1674.1,
+     1707.6
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 4,
+    "rising_into_bar": false,
+    "from_px": [
+     1531.0,
+     1547.7
+    ],
+    "to_px": [
+     1630.0,
+     1731.4
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 5,
+    "rising_into_bar": true,
+    "from_px": [
+     1487.0,
+     1571.5
+    ],
+    "to_px": [
+     1586.0,
+     1755.1
+    ],
+    "status": "clipped"
+   },
+   {
+    "bar_set": "G2E1V",
+    "edge": 6,
+    "rising_into_bar": false,
+    "from_px": [
+     1442.9,
+     1595.2
+    ],
+    "to_px": [
+     1541.9,
+     1778.9
+    ],
+    "status": "clipped"
+   },
    {
     "bar_set": "G2E2V",
     "edge": 1,
@@ -639,7 +723,7 @@
     "status": "clipped"
    }
   ],
-  "why_not_V": "12 of the edges of G2E2V, G2E3V are clipped"
+  "why_not_V": "18 of the edges of G2E1V, G2E2V, G2E3V are clipped"
  },
  "slanted_edge_per_bar_set": 0,
  "size_field_correlation": 0.719,

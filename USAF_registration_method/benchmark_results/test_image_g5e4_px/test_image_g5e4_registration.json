@@ -69,22 +69,22 @@
     "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.06",
     "blur and saturation model: sigma 3.72 px (\u22489.10 \u00b5m), clip 0.70, NCC 0.838 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 67)",
-    "part fits in 1.3s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1995 (\u22482.506 \u00b5m/px)",
+    "part fits in 1.2s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1995 (\u22482.506 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.285 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.1995 (\u22482.506 \u00b5m/px), layout scale 0.1744",
     "  pair G4/G5: block NCC 0.383 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.1995 (\u22482.506 \u00b5m/px), layout scale 0.1743",
     "  pair G6/G7: block NCC 0.618 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.1995 (\u22482.506 \u00b5m/px), layout scale 0.1725",
-    "MTF around G4E6: MTF50 0.0656 (H) / 0.0665 (V) cycles/px, MTF at Nyquist 0.0051 / 0.003 (1.7s)",
+    "MTF around G4E6: MTF50 0.0656 (H) / 0.0665 (V) cycles/px, MTF at Nyquist 0.0051 / 0.003 (1.6s)",
     "    PSF fit pass 1: robust residual 0.005586 of the bar amplitude, 2.0 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.005153 of the bar amplitude, 2.3 % of pixels weighted down",
     "    PSF fit pass 3: robust residual 0.005096 of the bar amplitude, 2.3 % of pixels weighted down",
-    "slanted-edge MTF: MTF50 0.0714 (H) / None (V) cycles/px (0.0s)",
-    "    slanted edge H: 4 edges of G2E2H, G2E3H, G2E4H, G2E5H, G2E6H, G3E1H (lines 24.9-46.0 px, window \u00b112.2 px), 30 clipped edges left out, 100 % of the 1/4-px bins filled",
-    "    slanted edge V: none (34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped)"
+    "slanted-edge MTF: MTF50 0.0716 (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: 4 edges of G2E6H (lines 28.0-28.0 px, window \u00b113.5 px), 0 clipped edges left out, 100 % of the 1/4-px bins filled",
+    "    slanted edge V: none (4 of the edges of G2E6V are clipped)"
   ],
-  "seconds": 10.8,
+  "seconds": 10.5,
   "elements": [
     {
       "group": 2,
@@ -96,15 +96,18 @@
       "placed_V": "matched",
       "ncc_H": 0.835,
       "ncc_V": 0.958,
+      "in_image_H": false,
+      "in_image_V": true,
       "in_image": false,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": true,
       "contrast_H": NaN,
       "lockin_H": NaN,
       "scanline_contrast_H": NaN,
-      "contrast_V": NaN,
-      "lockin_V": NaN,
-      "scanline_contrast_V": NaN,
+      "contrast_V": 0.9422,
+      "lockin_V": 0.9206,
+      "scanline_contrast_V": 0.9381,
       "passes": false,
       "obscured": false
     },
@@ -118,9 +121,12 @@
       "placed_V": "matched",
       "ncc_H": 0.694,
       "ncc_V": 0.893,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8735,
       "lockin_H": 0.7593,
       "scanline_contrast_H": 0.8747,
@@ -140,9 +146,12 @@
       "placed_V": "matched",
       "ncc_H": 0.798,
       "ncc_V": 0.915,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8684,
       "lockin_H": 0.7566,
       "scanline_contrast_H": 0.8647,
@@ -162,9 +171,12 @@
       "placed_V": "matched",
       "ncc_H": 0.842,
       "ncc_V": 0.903,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8885,
       "lockin_H": 0.7837,
       "scanline_contrast_H": 0.8822,
@@ -184,9 +196,12 @@
       "placed_V": "matched",
       "ncc_H": 0.772,
       "ncc_V": 0.931,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.9313,
       "lockin_H": 0.8925,
       "scanline_contrast_H": 0.9272,
@@ -206,9 +221,12 @@
       "placed_V": "matched",
       "ncc_H": 0.705,
       "ncc_V": 0.904,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.939,
       "lockin_H": 0.978,
       "scanline_contrast_H": 0.9368,
@@ -228,9 +246,12 @@
       "placed_V": "matched",
       "ncc_H": 0.821,
       "ncc_V": 0.872,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.9234,
       "lockin_H": 0.8716,
       "scanline_contrast_H": 0.9078,
@@ -250,9 +271,12 @@
       "placed_V": "matched",
       "ncc_H": 0.847,
       "ncc_V": 0.951,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.9032,
       "lockin_H": 0.8049,
       "scanline_contrast_H": 0.8947,
@@ -272,9 +296,12 @@
       "placed_V": "matched",
       "ncc_H": 0.822,
       "ncc_V": 0.967,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8453,
       "lockin_H": 0.7378,
       "scanline_contrast_H": 0.8458,
@@ -294,9 +321,12 @@
       "placed_V": "matched",
       "ncc_H": 0.898,
       "ncc_V": 0.976,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8826,
       "lockin_H": 0.775,
       "scanline_contrast_H": 0.8877,
@@ -316,9 +346,12 @@
       "placed_V": "matched",
       "ncc_H": 0.911,
       "ncc_V": 0.972,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8706,
       "lockin_H": 0.7514,
       "scanline_contrast_H": 0.8716,
@@ -338,9 +371,12 @@
       "placed_V": "matched",
       "ncc_H": 0.93,
       "ncc_V": 0.985,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.8962,
       "lockin_H": 0.8259,
       "scanline_contrast_H": 0.8924,
@@ -360,9 +396,12 @@
       "placed_V": "matched",
       "ncc_H": 0.836,
       "ncc_V": 0.978,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.7517,
       "lockin_H": 0.5816,
       "scanline_contrast_H": 0.7434,
@@ -382,9 +421,12 @@
       "placed_V": "matched",
       "ncc_H": 0.753,
       "ncc_V": 0.904,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.6336,
       "lockin_H": 0.4123,
       "scanline_contrast_H": 0.6175,
@@ -404,9 +446,12 @@
       "placed_V": "matched",
       "ncc_H": 0.8,
       "ncc_V": 0.912,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.5971,
       "lockin_H": 0.3976,
       "scanline_contrast_H": 0.575,
@@ -426,9 +471,12 @@
       "placed_V": "matched",
       "ncc_H": 0.847,
       "ncc_V": 0.924,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.5283,
       "lockin_H": 0.3573,
       "scanline_contrast_H": 0.4822,
@@ -448,9 +496,12 @@
       "placed_V": "matched",
       "ncc_H": 0.845,
       "ncc_V": 0.925,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.3773,
       "lockin_H": 0.2694,
       "scanline_contrast_H": 0.3512,
@@ -470,9 +521,12 @@
       "placed_V": "matched",
       "ncc_H": 0.919,
       "ncc_V": 0.958,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.3753,
       "lockin_H": 0.258,
       "scanline_contrast_H": 0.3538,
@@ -492,9 +546,12 @@
       "placed_V": "matched",
       "ncc_H": 0.666,
       "ncc_V": 0.795,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.2707,
       "lockin_H": 0.2288,
       "scanline_contrast_H": 0.2232,
@@ -514,9 +571,12 @@
       "placed_V": "matched",
       "ncc_H": 0.767,
       "ncc_V": 0.936,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.2657,
       "lockin_H": 0.205,
       "scanline_contrast_H": 0.2494,
@@ -536,9 +596,12 @@
       "placed_V": "matched",
       "ncc_H": 0.749,
       "ncc_V": 0.934,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.1678,
       "lockin_H": 0.1253,
       "scanline_contrast_H": 0.1544,
@@ -558,9 +621,12 @@
       "placed_V": "matched",
       "ncc_H": 0.816,
       "ncc_V": 0.926,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.1297,
       "lockin_H": 0.0995,
       "scanline_contrast_H": 0.1089,
@@ -580,9 +646,12 @@
       "placed_V": "matched",
       "ncc_H": 0.863,
       "ncc_V": 0.929,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.0989,
       "lockin_H": 0.0899,
       "scanline_contrast_H": 0.0707,
@@ -602,9 +671,12 @@
       "placed_V": "matched",
       "ncc_H": 0.938,
       "ncc_V": 0.954,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.1179,
       "lockin_H": 0.108,
       "scanline_contrast_H": 0.1008,
@@ -624,9 +696,12 @@
       "placed_V": "matched",
       "ncc_H": 0.801,
       "ncc_V": 0.978,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.0333,
       "lockin_H": 0.0264,
       "scanline_contrast_H": 0.0136,
@@ -646,9 +721,12 @@
       "placed_V": "matched",
       "ncc_H": 0.706,
       "ncc_V": 0.77,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0644,
       "lockin_H": -0.0739,
       "scanline_contrast_H": -0.0429,
@@ -668,9 +746,12 @@
       "placed_V": "matched",
       "ncc_H": 0.87,
       "ncc_V": 0.925,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0437,
       "lockin_H": -0.0518,
       "scanline_contrast_H": -0.0504,
@@ -690,9 +771,12 @@
       "placed_V": "matched",
       "ncc_H": 0.904,
       "ncc_V": 0.925,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0363,
       "lockin_H": -0.0443,
       "scanline_contrast_H": -0.0511,
@@ -712,9 +796,12 @@
       "placed_V": "matched",
       "ncc_H": 0.898,
       "ncc_V": 0.915,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0348,
       "lockin_H": -0.0436,
       "scanline_contrast_H": -0.0213,
@@ -734,9 +821,12 @@
       "placed_V": "matched",
       "ncc_H": 0.944,
       "ncc_V": 0.95,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0265,
       "lockin_H": -0.0356,
       "scanline_contrast_H": -0.0394,
@@ -756,9 +846,12 @@
       "placed_V": "matched",
       "ncc_H": 0.681,
       "ncc_V": 0.458,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0572,
       "lockin_H": -0.0635,
       "scanline_contrast_H": -0.0564,
@@ -778,9 +871,12 @@
       "placed_V": "matched",
       "ncc_H": 0.774,
       "ncc_V": 0.579,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0087,
       "lockin_H": -0.0159,
       "scanline_contrast_H": -0.037,
@@ -800,9 +896,12 @@
       "placed_V": "matched",
       "ncc_H": 0.847,
       "ncc_V": 0.876,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0178,
       "lockin_H": -0.0225,
       "scanline_contrast_H": -0.0242,
@@ -822,9 +921,12 @@
       "placed_V": "matched",
       "ncc_H": 0.858,
       "ncc_V": 0.92,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": false,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0407,
       "lockin_H": -0.0391,
       "scanline_contrast_H": -0.0229,
@@ -844,9 +946,12 @@
       "placed_V": "matched",
       "ncc_H": 0.872,
       "ncc_V": 0.903,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": true,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": 0.0152,
       "lockin_H": 0.0118,
       "scanline_contrast_H": 0.0188,
@@ -866,9 +971,12 @@
       "placed_V": "matched",
       "ncc_H": 0.78,
       "ncc_V": 0.775,
+      "in_image_H": true,
+      "in_image_V": true,
       "in_image": true,
       "above_nyquist": true,
       "located": true,
+      "partly_in_view": false,
       "contrast_H": -0.0165,
       "lockin_H": -0.0111,
       "scanline_contrast_H": -0.0058,
@@ -1649,421 +1757,452 @@
     "min_window_px": 12.25,
     "mtf_H": [
       1.0,
-      0.9841,
-      0.9385,
-      0.8688,
-      0.7833,
-      0.6904,
-      0.598,
-      0.5113,
-      0.4331,
-      0.3638,
-      0.3028,
-      0.2488,
-      0.2011,
-      0.1597,
-      0.1251,
-      0.0977,
-      0.0774,
-      0.0636,
-      0.0546,
-      0.0486,
-      0.0441,
-      0.0399,
-      0.0355,
-      0.031,
-      0.0269,
-      0.0238,
-      0.0219,
-      0.0212,
-      0.0209,
-      0.0206,
-      0.0199,
-      0.0188,
-      0.0175,
-      0.0161,
-      0.015,
-      0.014,
-      0.0132,
-      0.0123,
-      0.0113,
-      0.0103,
-      0.0096,
-      0.0095,
-      0.0104,
-      0.012,
-      0.0141,
+      0.9837,
+      0.9372,
+      0.8666,
+      0.7806,
+      0.6881,
+      0.5969,
+      0.5119,
+      0.4354,
+      0.3671,
+      0.3058,
+      0.2505,
+      0.2009,
+      0.1577,
+      0.1222,
+      0.095,
+      0.076,
+      0.0638,
+      0.0559,
+      0.0502,
+      0.0447,
+      0.0389,
+      0.0329,
+      0.0274,
+      0.0233,
+      0.0214,
+      0.0216,
+      0.023,
+      0.0243,
+      0.0245,
+      0.0233,
+      0.0211,
+      0.0185,
       0.016,
-      0.0171,
-      0.017,
-      0.0156,
-      0.013,
-      0.0099,
-      0.0069,
-      0.0058,
-      0.0075,
-      0.0103,
-      0.0132,
-      0.0157,
-      0.0181,
-      0.0205,
-      0.0234,
-      0.0267,
-      0.0297,
-      0.0317,
-      0.032,
-      0.0302,
-      0.0267,
-      0.0227,
-      0.019,
-      0.0161,
-      0.0136,
-      0.0113,
+      0.0137,
+      0.0115,
       0.0095,
       0.0087,
-      0.0096,
-      0.013,
-      0.0185,
-      0.0248,
-      0.0298,
-      0.0321,
-      0.0311,
-      0.0268,
+      0.0094,
+      0.0105,
+      0.0112,
+      0.0113,
+      0.0114,
+      0.0116,
+      0.0121,
+      0.0129,
+      0.0139,
+      0.0149,
+      0.0154,
+      0.0151,
+      0.0146,
+      0.0141,
+      0.0139,
+      0.0143,
+      0.0162,
       0.0195,
-      0.0093,
-      0.0081,
-      0.0256,
-      0.0457,
-      0.0645,
-      0.0783,
-      0.0846,
-      0.0831,
-      0.0759,
-      0.0669,
-      0.0589,
-      0.0512,
-      0.0411,
-      0.028,
-      0.0179,
-      0.0233,
-      0.0352,
-      0.0447,
-      0.0511
+      0.0232,
+      0.0261,
+      0.0282,
+      0.0299,
+      0.0313,
+      0.0318,
+      0.0303,
+      0.0266,
+      0.0215,
+      0.0166,
+      0.0138,
+      0.0136,
+      0.0146,
+      0.0152,
+      0.0148,
+      0.014,
+      0.0146,
+      0.0174,
+      0.0204,
+      0.0218,
+      0.0213,
+      0.0203,
+      0.0205,
+      0.0227,
+      0.0267,
+      0.0321,
+      0.0385,
+      0.0448,
+      0.0494,
+      0.0519,
+      0.053,
+      0.0539,
+      0.0549,
+      0.0551,
+      0.0531,
+      0.0491,
+      0.0451,
+      0.0434,
+      0.0434,
+      0.0418,
+      0.0363,
+      0.0276,
+      0.0197,
+      0.0197,
+      0.027
     ],
     "esf_H": {
       "d_px": [
-        -12.123,
-        -11.873,
-        -11.623,
-        -11.373,
-        -11.123,
-        -10.873,
-        -10.623,
-        -10.373,
-        -10.123,
-        -9.873,
-        -9.623,
-        -9.373,
-        -9.123,
-        -8.873,
-        -8.623,
-        -8.373,
-        -8.123,
-        -7.873,
-        -7.623,
-        -7.373,
-        -7.123,
-        -6.873,
-        -6.623,
-        -6.373,
-        -6.123,
-        -5.873,
-        -5.623,
-        -5.373,
-        -5.123,
-        -4.873,
-        -4.623,
-        -4.373,
-        -4.123,
-        -3.873,
-        -3.623,
-        -3.373,
-        -3.123,
-        -2.873,
-        -2.623,
-        -2.373,
-        -2.123,
-        -1.873,
-        -1.623,
-        -1.373,
-        -1.123,
-        -0.873,
-        -0.623,
-        -0.373,
-        -0.123,
-        0.127,
-        0.377,
-        0.627,
-        0.877,
-        1.127,
-        1.377,
-        1.627,
-        1.877,
-        2.127,
-        2.377,
-        2.627,
-        2.877,
-        3.127,
-        3.377,
-        3.627,
-        3.877,
-        4.127,
-        4.377,
-        4.627,
-        4.877,
-        5.127,
-        5.377,
-        5.627,
-        5.877,
-        6.127,
-        6.377,
-        6.627,
-        6.877,
-        7.127,
-        7.377,
-        7.627,
-        7.877,
-        8.127,
-        8.377,
-        8.627,
-        8.877,
-        9.127,
-        9.377,
-        9.627,
-        9.877,
-        10.127,
-        10.377,
-        10.627,
-        10.877,
-        11.127,
-        11.377,
-        11.627,
-        11.877,
-        12.127
+        -13.372,
+        -13.122,
+        -12.872,
+        -12.622,
+        -12.372,
+        -12.122,
+        -11.872,
+        -11.622,
+        -11.372,
+        -11.122,
+        -10.872,
+        -10.622,
+        -10.372,
+        -10.122,
+        -9.872,
+        -9.622,
+        -9.372,
+        -9.122,
+        -8.872,
+        -8.622,
+        -8.372,
+        -8.122,
+        -7.872,
+        -7.622,
+        -7.372,
+        -7.122,
+        -6.872,
+        -6.622,
+        -6.372,
+        -6.122,
+        -5.872,
+        -5.622,
+        -5.372,
+        -5.122,
+        -4.872,
+        -4.622,
+        -4.372,
+        -4.122,
+        -3.872,
+        -3.622,
+        -3.372,
+        -3.122,
+        -2.872,
+        -2.622,
+        -2.372,
+        -2.122,
+        -1.872,
+        -1.622,
+        -1.372,
+        -1.122,
+        -0.872,
+        -0.622,
+        -0.372,
+        -0.122,
+        0.128,
+        0.378,
+        0.628,
+        0.878,
+        1.128,
+        1.378,
+        1.628,
+        1.878,
+        2.128,
+        2.378,
+        2.628,
+        2.878,
+        3.128,
+        3.378,
+        3.628,
+        3.878,
+        4.128,
+        4.378,
+        4.628,
+        4.878,
+        5.128,
+        5.378,
+        5.628,
+        5.878,
+        6.128,
+        6.378,
+        6.628,
+        6.878,
+        7.128,
+        7.378,
+        7.628,
+        7.878,
+        8.128,
+        8.378,
+        8.628,
+        8.878,
+        9.128,
+        9.378,
+        9.628,
+        9.878,
+        10.128,
+        10.378,
+        10.628,
+        10.878,
+        11.128,
+        11.378,
+        11.628,
+        11.878,
+        12.128,
+        12.378,
+        12.628,
+        12.878,
+        13.128,
+        13.378
       ],
       "value": [
-        -0.0031,
-        -0.0032,
-        -0.003,
         -0.0028,
-        -0.0024,
-        -0.0006,
+        -0.0039,
+        -0.0044,
+        -0.0023,
+        -0.0028,
+        -0.003,
+        -0.0029,
+        -0.0028,
+        -0.0022,
+        -0.0018,
         -0.0008,
-        -0.0005,
         -0.0004,
-        0.0004,
-        0.0018,
-        0.0012,
+        -0.0,
+        0.0,
+        0.0007,
         0.0019,
-        0.0028,
-        0.0035,
-        0.0049,
-        0.0047,
-        0.0069,
-        0.0075,
-        0.0091,
-        0.0096,
-        0.0118,
-        0.0137,
-        0.0157,
-        0.0197,
-        0.0213,
-        0.026,
-        0.0295,
-        0.0367,
-        0.0411,
-        0.05,
-        0.059,
-        0.0702,
-        0.0825,
-        0.0951,
-        0.1113,
-        0.1282,
-        0.1518,
-        0.1701,
-        0.1942,
-        0.2226,
-        0.2513,
-        0.2846,
-        0.3168,
-        0.3526,
-        0.387,
-        0.4307,
-        0.4725,
-        0.5192,
-        0.5529,
-        0.6001,
-        0.6415,
-        0.674,
-        0.7094,
-        0.7334,
-        0.7721,
-        0.7951,
-        0.8181,
-        0.839,
-        0.8561,
-        0.8814,
-        0.8901,
-        0.9133,
-        0.9144,
-        0.9332,
-        0.9356,
-        0.9445,
-        0.9554,
-        0.9578,
-        0.9733,
-        0.9645,
-        0.9763,
-        0.967,
-        0.985,
-        0.9797,
-        0.9885,
-        0.9873,
-        0.9814,
-        0.9976,
-        0.9837,
-        0.9979,
-        0.9829,
-        0.9996,
-        0.996,
-        0.998,
-        0.9929,
-        0.9928,
-        1.0112,
-        0.9904,
-        1.0069,
-        0.9916,
-        1.0117,
-        0.9994,
-        1.0037,
-        1.0078,
-        0.9963,
-        1.0136,
-        0.9954
+        0.002,
+        0.0019,
+        0.0031,
+        0.0036,
+        0.005,
+        0.0053,
+        0.0073,
+        0.0079,
+        0.0084,
+        0.0109,
+        0.012,
+        0.0138,
+        0.0164,
+        0.0188,
+        0.0221,
+        0.0253,
+        0.0304,
+        0.0358,
+        0.0413,
+        0.0499,
+        0.0582,
+        0.0699,
+        0.0803,
+        0.0952,
+        0.1103,
+        0.1279,
+        0.1504,
+        0.1673,
+        0.1956,
+        0.2208,
+        0.2498,
+        0.2814,
+        0.3149,
+        0.3515,
+        0.3866,
+        0.4297,
+        0.4669,
+        0.5201,
+        0.5534,
+        0.5969,
+        0.6383,
+        0.6712,
+        0.7086,
+        0.7331,
+        0.7704,
+        0.7875,
+        0.8211,
+        0.8351,
+        0.8615,
+        0.8741,
+        0.8898,
+        0.9113,
+        0.9124,
+        0.9396,
+        0.9257,
+        0.949,
+        0.9479,
+        0.9662,
+        0.9677,
+        0.9609,
+        0.9749,
+        0.9669,
+        0.9862,
+        0.9713,
+        0.9894,
+        0.9841,
+        0.9883,
+        0.9911,
+        0.9804,
+        0.9942,
+        0.9861,
+        0.9987,
+        0.9901,
+        0.9944,
+        0.992,
+        0.9954,
+        1.0014,
+        0.991,
+        1.0041,
+        0.9949,
+        1.0101,
+        0.9937,
+        1.001,
+        1.0024,
+        0.9986,
+        1.0084,
+        0.9924,
+        1.0104,
+        0.9954,
+        1.0032,
+        0.994,
+        0.9995
       ],
       "lsf": [
-        -0.0004,
-        0.0001,
-        0.0007,
-        0.0012,
-        0.0045,
+        -0.0043,
+        -0.003,
         0.0033,
-        0.0001,
-        0.0008,
-        0.0017,
-        0.0043,
-        0.0017,
-        0.0002,
         0.0032,
+        -0.0014,
+        -0.0003,
+        0.0004,
+        0.0014,
+        0.002,
+        0.0028,
+        0.0028,
+        0.0015,
+        0.0008,
+        0.0014,
+        0.0038,
+        0.0027,
+        0.0001,
+        0.0021,
         0.0033,
-        0.0042,
-        0.0024,
-        0.004,
-        0.0055,
-        0.0044,
-        0.0042,
-        0.0054,
-        0.0084,
-        0.0077,
-        0.0118,
-        0.0113,
-        0.0128,
-        0.0163,
-        0.0213,
-        0.0232,
-        0.0266,
-        0.0357,
-        0.0404,
-        0.047,
-        0.0499,
-        0.0576,
-        0.0661,
-        0.081,
-        0.0838,
-        0.0847,
-        0.1052,
-        0.1144,
-        0.124,
-        0.1309,
-        0.1359,
-        0.1405,
-        0.1561,
-        0.1709,
-        0.1771,
-        0.1608,
-        0.1618,
-        0.1773,
-        0.1478,
-        0.1357,
-        0.1188,
-        0.1254,
-        0.1234,
-        0.0921,
-        0.0878,
-        0.076,
-        0.0847,
-        0.0681,
-        0.0639,
-        0.0485,
-        0.0397,
-        0.0425,
-        0.0226,
-        0.0395,
-        0.0266,
-        0.0359,
-        0.0136,
-        0.006,
-        0.0049,
-        0.0174,
-        0.0254,
-        0.0069,
-        0.0152,
-        -0.0142,
-        0.0206,
-        0.0046,
-        0.0007,
-        -0.0015,
+        0.0038,
         0.0034,
-        0.0261,
-        -0.0031,
-        -0.0061,
-        -0.0105,
-        0.0367,
-        -0.0048,
-        -0.0088,
-        0.0026,
-        0.0096,
-        0.0155,
-        -0.0159,
+        0.0047,
+        0.0051,
+        0.0022,
+        0.006,
+        0.0071,
+        0.0059,
+        0.0088,
+        0.0101,
+        0.0114,
+        0.0129,
         0.0167,
-        -0.0149,
-        0.0116,
-        -0.0018,
-        -0.0729
+        0.021,
+        0.0217,
+        0.0282,
+        0.0338,
+        0.04,
+        0.0442,
+        0.0506,
+        0.06,
+        0.0654,
+        0.0803,
+        0.0787,
+        0.0903,
+        0.107,
+        0.1085,
+        0.1213,
+        0.1303,
+        0.1402,
+        0.1434,
+        0.1565,
+        0.1605,
+        0.1808,
+        0.173,
+        0.1534,
+        0.1698,
+        0.1486,
+        0.1406,
+        0.1239,
+        0.1237,
+        0.1088,
+        0.1014,
+        0.095,
+        0.0808,
+        0.0782,
+        0.0565,
+        0.0743,
+        0.0453,
+        0.0566,
+        0.0266,
+        0.0188,
+        0.0445,
+        0.0345,
+        0.0395,
+        -0.0106,
+        0.0146,
+        0.012,
+        0.0224,
+        0.0087,
+        0.0065,
+        0.0258,
+        -0.0023,
+        0.0139,
+        -0.0157,
+        0.0061,
+        0.0112,
+        0.0091,
+        0.0081,
+        -0.0085,
+        0.0037,
+        0.002,
+        0.0189,
+        -0.0088,
+        0.0054,
+        0.0076,
+        0.0119,
+        -0.0023,
+        -0.0182,
+        0.0174,
+        -0.0047,
+        0.012,
+        -0.0124,
+        0.0039,
+        0.0059,
+        -0.0143,
+        -0.0027,
+        -0.0074,
+        0.0221
       ],
       "taper": [
-        0.0041,
-        0.0366,
-        0.0993,
-        0.1883,
-        0.2977,
-        0.4203,
-        0.5481,
-        0.6728,
-        0.7862,
-        0.8809,
-        0.9506,
-        0.9908,
+        0.0034,
+        0.0302,
+        0.0823,
+        0.1569,
+        0.2501,
+        0.3567,
+        0.4711,
+        0.587,
+        0.6982,
+        0.7988,
+        0.8832,
+        0.947,
+        0.9866,
         1.0,
         1.0,
         1.0,
@@ -2138,961 +2277,205 @@
         1.0,
         1.0,
         1.0,
-        0.9904,
-        0.9497,
-        0.8795,
-        0.7845,
-        0.6709,
-        0.5461,
-        0.4183,
-        0.2958,
-        0.1867,
-        0.0981,
-        0.0358,
-        0.0038
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9859,
+        0.9457,
+        0.8814,
+        0.7965,
+        0.6957,
+        0.5842,
+        0.4683,
+        0.354,
+        0.2477,
+        0.1549,
+        0.0808,
+        0.0292,
+        0.0031
       ]
     },
     "edges_H": [
       {
-        "bar_set": "G2E2H",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          1776.2,
-          35.0
-        ],
-        "to_px": [
-          1597.0,
-          131.3
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2H",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          1797.9,
-          75.5
-        ],
-        "to_px": [
-          1618.8,
-          171.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2H",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          1819.7,
-          116.0
-        ],
-        "to_px": [
-          1640.6,
-          212.2
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2H",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          1841.5,
-          156.5
-        ],
-        "to_px": [
-          1662.3,
-          252.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2H",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          1863.2,
-          197.0
-        ],
-        "to_px": [
-          1684.1,
-          293.2
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2H",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          1885.0,
-          237.5
-        ],
-        "to_px": [
-          1705.8,
-          333.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          1958.4,
-          377.0
-        ],
-        "to_px": [
-          1807.4,
-          458.2
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          1977.2,
-          411.9
-        ],
-        "to_px": [
-          1826.1,
-          493.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          1995.9,
-          446.7
-        ],
-        "to_px": [
-          1844.9,
-          527.9
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          2014.7,
-          481.6
-        ],
-        "to_px": [
-          1863.6,
-          562.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          2033.4,
-          516.5
-        ],
-        "to_px": [
-          1882.4,
-          597.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3H",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          2052.1,
-          551.4
-        ],
-        "to_px": [
-          1901.1,
-          632.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          2122.0,
-          676.7
-        ],
-        "to_px": [
-          1990.0,
-          747.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          2138.7,
-          707.7
-        ],
-        "to_px": [
-          2006.7,
-          778.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          2155.4,
-          738.8
-        ],
-        "to_px": [
-          2023.4,
-          809.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          2172.1,
-          769.9
-        ],
-        "to_px": [
-          2040.1,
-          840.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          2188.8,
-          800.9
-        ],
-        "to_px": [
-          2056.8,
-          871.9
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4H",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          2205.5,
-          832.0
-        ],
-        "to_px": [
-          2073.5,
-          903.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          2267.9,
-          943.8
-        ],
-        "to_px": [
-          2152.8,
-          1005.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          2282.7,
-          971.5
-        ],
-        "to_px": [
-          2167.7,
-          1033.3
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          2297.6,
-          999.2
-        ],
-        "to_px": [
-          2182.5,
-          1061.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          2312.5,
-          1026.8
-        ],
-        "to_px": [
-          2197.4,
-          1088.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          2327.4,
-          1054.5
-        ],
-        "to_px": [
-          2212.3,
-          1116.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5H",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          2342.2,
-          1082.2
-        ],
-        "to_px": [
-          2227.2,
-          1144.0
-        ],
-        "status": "clipped"
-      },
-      {
         "bar_set": "G2E6H",
         "edge": 1,
         "rising_into_bar": true,
         "from_px": [
-          2397.6,
-          1182.1
+          2396.5,
+          1182.7
         ],
         "to_px": [
-          2297.7,
-          1235.8
+          2298.8,
+          1235.2
         ],
         "status": "used",
-        "offset_px": 0.161,
-        "offset_slope_px_per_100px": 1.13,
-        "contrast": 159.0
+        "offset_px": 0.168,
+        "offset_slope_px_per_100px": 0.929,
+        "contrast": 158.0
       },
       {
         "bar_set": "G2E6H",
         "edge": 2,
         "rising_into_bar": false,
         "from_px": [
-          2410.9,
-          1206.7
+          2409.8,
+          1207.3
         ],
         "to_px": [
-          2310.9,
-          1260.4
+          2312.0,
+          1259.9
         ],
         "status": "used",
-        "offset_px": 0.865,
-        "offset_slope_px_per_100px": -0.67,
-        "contrast": 151.5
+        "offset_px": 0.892,
+        "offset_slope_px_per_100px": -1.258,
+        "contrast": 153.0
       },
       {
         "bar_set": "G2E6H",
         "edge": 3,
         "rising_into_bar": true,
         "from_px": [
-          2424.1,
-          1231.4
+          2423.0,
+          1232.0
         ],
         "to_px": [
-          2324.2,
-          1285.1
+          2325.3,
+          1284.5
         ],
         "status": "used",
         "offset_px": 0.893,
-        "offset_slope_px_per_100px": 1.008,
-        "contrast": 90.0
+        "offset_slope_px_per_100px": 1.042,
+        "contrast": 89.0
       },
       {
         "bar_set": "G2E6H",
         "edge": 4,
         "rising_into_bar": false,
         "from_px": [
-          2437.4,
-          1256.0
+          2436.3,
+          1256.6
         ],
         "to_px": [
-          2337.4,
-          1309.8
+          2338.5,
+          1309.2
         ],
         "status": "used",
-        "offset_px": 0.592,
-        "offset_slope_px_per_100px": -1.166,
-        "contrast": 83.0
+        "offset_px": 0.512,
+        "offset_slope_px_per_100px": -1.216,
+        "contrast": 85.0
       },
       {
         "bar_set": "G2E6H",
         "edge": 5,
         "rising_into_bar": true,
         "from_px": [
-          2450.6,
-          1280.7
+          2449.5,
+          1281.3
         ],
         "to_px": [
-          2350.7,
-          1334.4
+          2351.8,
+          1333.8
         ],
         "status": "dim",
-        "offset_px": 1.833,
-        "offset_slope_px_per_100px": -0.571,
-        "contrast": 28.0
+        "offset_px": 1.743,
+        "offset_slope_px_per_100px": -0.631,
+        "contrast": 27.0
       },
       {
         "bar_set": "G2E6H",
         "edge": 6,
         "rising_into_bar": false,
         "from_px": [
-          2463.9,
-          1305.4
+          2462.8,
+          1306.0
         ],
         "to_px": [
-          2363.9,
-          1359.1
+          2365.0,
+          1358.5
         ],
         "status": "dim",
-        "offset_px": -0.314,
-        "offset_slope_px_per_100px": -0.358,
+        "offset_px": -0.568,
+        "offset_slope_px_per_100px": 0.536,
         "contrast": 25.0
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          650.0,
-          651.1
-        ],
-        "to_px": [
-          563.5,
-          697.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          661.8,
-          673.1
-        ],
-        "to_px": [
-          575.3,
-          719.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          673.6,
-          695.0
-        ],
-        "to_px": [
-          587.1,
-          741.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          685.4,
-          717.0
-        ],
-        "to_px": [
-          598.9,
-          763.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          697.2,
-          739.0
-        ],
-        "to_px": [
-          610.7,
-          785.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1H",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          709.0,
-          760.9
-        ],
-        "to_px": [
-          622.5,
-          807.4
-        ],
-        "status": "clipped"
       }
     ],
     "direction_H_deg": 61.75,
     "edge_tilt_to_pixel_grid_H_deg": 28.25,
     "bar_sets_H": [
-      "G2E2H",
-      "G2E3H",
-      "G2E4H",
-      "G2E5H",
-      "G2E6H",
-      "G3E1H"
+      "G2E6H"
     ],
     "line_width_px_H": [
-      45.97,
-      39.59,
-      35.27,
-      31.42,
-      27.99,
-      24.94
+      27.99
     ],
     "edges_used_H": 4,
-    "edges_clipped_H": 30,
+    "edges_clipped_H": 0,
     "bins_filled_H": 1.0,
-    "window_H_px": 12.25,
+    "window_H_px": 13.5,
     "centre_H_px": [
-      1838.8,
-      753.8
+      2380.8,
+      1270.6
     ],
-    "mtf50_H_cyc_per_px": 0.0714,
-    "mtf50_H_lp_per_mm": 29.77,
-    "mtf20_H_cyc_per_px": 0.1203,
-    "mtf20_H_lp_per_mm": 50.11,
-    "mtf10_H_cyc_per_px": 0.1492,
-    "mtf10_H_lp_per_mm": 62.15,
-    "mtf_at_nyquist_H": 0.0099,
+    "mtf50_H_cyc_per_px": 0.0716,
+    "mtf50_H_lp_per_mm": 29.81,
+    "mtf20_H_cyc_per_px": 0.1202,
+    "mtf20_H_lp_per_mm": 50.09,
+    "mtf10_H_cyc_per_px": 0.1482,
+    "mtf10_H_lp_per_mm": 61.73,
+    "mtf_at_nyquist_H": 0.0146,
+    "lsf_at_window_edge_H": 0.02,
     "few_edges_note_H": "only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more",
     "mtf_V": null,
     "edges_V": [
       {
-        "bar_set": "G2E2V",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          1515.3,
-          196.2
-        ],
-        "to_px": [
-          1607.9,
-          368.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2V",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          1476.1,
-          217.3
-        ],
-        "to_px": [
-          1568.8,
-          389.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2V",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          1437.0,
-          238.3
-        ],
-        "to_px": [
-          1529.6,
-          410.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2V",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          1397.9,
-          259.3
-        ],
-        "to_px": [
-          1490.5,
-          431.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2V",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          1358.7,
-          280.4
-        ],
-        "to_px": [
-          1451.4,
-          452.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E2V",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          1319.6,
-          301.4
-        ],
-        "to_px": [
-          1412.2,
-          473.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          1730.5,
-          513.6
-        ],
-        "to_px": [
-          1814.0,
-          669.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          1694.8,
-          532.8
-        ],
-        "to_px": [
-          1778.3,
-          688.2
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          1659.0,
-          552.0
-        ],
-        "to_px": [
-          1742.5,
-          707.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          1623.3,
-          571.2
-        ],
-        "to_px": [
-          1706.8,
-          726.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          1587.5,
-          590.4
-        ],
-        "to_px": [
-          1671.1,
-          745.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E3V",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          1551.8,
-          609.6
-        ],
-        "to_px": [
-          1635.3,
-          765.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          1920.2,
-          801.7
-        ],
-        "to_px": [
-          1991.1,
-          933.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          1889.1,
-          818.4
-        ],
-        "to_px": [
-          1960.0,
-          950.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          1858.0,
-          835.1
-        ],
-        "to_px": [
-          1929.0,
-          967.1
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          1827.0,
-          851.8
-        ],
-        "to_px": [
-          1897.9,
-          983.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          1795.9,
-          868.5
-        ],
-        "to_px": [
-          1866.8,
-          1000.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E4V",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          1764.8,
-          885.2
-        ],
-        "to_px": [
-          1835.8,
-          1017.2
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          2090.1,
-          1055.7
-        ],
-        "to_px": [
-          2151.9,
-          1170.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          2062.4,
-          1070.6
-        ],
-        "to_px": [
-          2124.2,
-          1185.7
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          2034.7,
-          1085.5
-        ],
-        "to_px": [
-          2096.5,
-          1200.5
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          2007.0,
-          1100.4
-        ],
-        "to_px": [
-          2068.9,
-          1215.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          1979.4,
-          1115.2
-        ],
-        "to_px": [
-          2041.2,
-          1230.3
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G2E5V",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          1951.7,
-          1130.1
-        ],
-        "to_px": [
-          2013.5,
-          1245.2
-        ],
-        "status": "clipped"
-      },
-      {
         "bar_set": "G2E6V",
         "edge": 1,
         "rising_into_bar": true,
         "from_px": [
-          2241.3,
-          1282.9
+          2241.9,
+          1284.0
         ],
         "to_px": [
-          2295.0,
-          1382.8
+          2294.5,
+          1381.7
         ],
         "status": "used",
-        "offset_px": -0.279,
-        "offset_slope_px_per_100px": -0.128,
-        "contrast": 193.0
+        "offset_px": -0.187,
+        "offset_slope_px_per_100px": -0.163,
+        "contrast": 195.0
       },
       {
         "bar_set": "G2E6V",
         "edge": 2,
         "rising_into_bar": false,
         "from_px": [
-          2216.7,
-          1296.1
+          2217.3,
+          1297.2
         ],
         "to_px": [
-          2270.4,
-          1396.1
+          2269.8,
+          1395.0
         ],
         "status": "used",
-        "offset_px": 1.363,
-        "offset_slope_px_per_100px": 0.584,
-        "contrast": 198.0
+        "offset_px": 1.428,
+        "offset_slope_px_per_100px": 0.802,
+        "contrast": 197.0
       },
       {
         "bar_set": "G2E6V",
         "edge": 3,
         "rising_into_bar": true,
         "from_px": [
-          2192.0,
-          1309.4
+          2192.6,
+          1310.5
         ],
         "to_px": [
-          2245.7,
-          1409.3
+          2245.1,
+          1408.2
         ],
         "status": "clipped"
       },
@@ -3101,12 +2484,12 @@
         "edge": 4,
         "rising_into_bar": false,
         "from_px": [
-          2167.4,
-          1322.6
+          2167.9,
+          1323.7
         ],
         "to_px": [
-          2221.1,
-          1422.6
+          2220.5,
+          1421.5
         ],
         "status": "clipped"
       },
@@ -3115,12 +2498,12 @@
         "edge": 5,
         "rising_into_bar": true,
         "from_px": [
-          2142.7,
-          1335.9
+          2143.3,
+          1337.0
         ],
         "to_px": [
-          2196.4,
-          1435.8
+          2195.8,
+          1434.7
         ],
         "status": "clipped"
       },
@@ -3129,100 +2512,16 @@
         "edge": 6,
         "rising_into_bar": false,
         "from_px": [
-          2118.0,
-          1349.1
+          2118.6,
+          1350.2
         ],
         "to_px": [
-          2171.8,
-          1449.1
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 1,
-        "rising_into_bar": true,
-        "from_px": [
-          824.5,
-          571.6
-        ],
-        "to_px": [
-          871.0,
-          658.1
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 2,
-        "rising_into_bar": false,
-        "from_px": [
-          802.5,
-          583.5
-        ],
-        "to_px": [
-          849.0,
-          670.0
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 3,
-        "rising_into_bar": true,
-        "from_px": [
-          780.6,
-          595.3
-        ],
-        "to_px": [
-          827.1,
-          681.8
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 4,
-        "rising_into_bar": false,
-        "from_px": [
-          758.6,
-          607.1
-        ],
-        "to_px": [
-          805.1,
-          693.6
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 5,
-        "rising_into_bar": true,
-        "from_px": [
-          736.6,
-          618.9
-        ],
-        "to_px": [
-          783.1,
-          705.4
-        ],
-        "status": "clipped"
-      },
-      {
-        "bar_set": "G3E1V",
-        "edge": 6,
-        "rising_into_bar": false,
-        "from_px": [
-          714.7,
-          630.7
-        ],
-        "to_px": [
-          761.2,
-          717.2
+          2171.2,
+          1448.0
         ],
         "status": "clipped"
       }
     ],
-    "why_not_V": "34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped"
+    "why_not_V": "4 of the edges of G2E6V are clipped"
   }
 }

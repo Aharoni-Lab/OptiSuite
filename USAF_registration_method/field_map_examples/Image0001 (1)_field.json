@@ -1606,6 +1606,7 @@
   "mtf10_H_cyc_per_px": 0.1931,
   "mtf10_H_lp_per_mm": 97.09,
   "mtf_at_nyquist_H": 0.0074,
+  "lsf_at_window_edge_H": 0.017,
   "note_H": "the edges are only 0.41\u00b0 off the pixel grid (ISO 12233 asks for about 5\u00b0): the sub-pixel phases come from the bars' spacing and the slight tilt, and uneven light along a bar shows as ripple in the LSF; turning the target a few degrees gives a cleaner measurement",
   "mtf_V": [
    1.0,
@@ -2916,6 +2917,7 @@
   "mtf10_V_cyc_per_px": 0.1844,
   "mtf10_V_lp_per_mm": 92.76,
   "mtf_at_nyquist_V": 0.0159,
+  "lsf_at_window_edge_V": 0.026,
   "note_V": "the edges are only 0.41\u00b0 off the pixel grid (ISO 12233 asks for about 5\u00b0): the sub-pixel phases come from the bars' spacing and the slight tilt, and uneven light along a bar shows as ripple in the LSF; turning the target a few degrees gives a cleaner measurement"
  },
  "slanted_edge_per_bar_set": 16,
