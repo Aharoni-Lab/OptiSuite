@@ -132,8 +132,8 @@ against the truth where it measured:
 
 | Set | Images with one | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|
-| Realistic | 313 of 500 | 0.003 / 0.008 | 0.0 %, 0.2 % | 100 % / 100 % |
-| Microscopy | 240 of 500 | 0.035 / 0.082 | +4.7 %, 8.8 % | 33 % / 55 % |
+| Realistic | 330 of 500 | 0.002 / 0.007 | 0.0 %, 0.1 % | 100 % / 100 % |
+| Microscopy | 262 of 500 | 0.033 / 0.076 | +4.8 %, 8.4 % | 34 % / 57 % |
 
 Where there is none, the edges are clipped or no bars are wide enough for the blur.
 

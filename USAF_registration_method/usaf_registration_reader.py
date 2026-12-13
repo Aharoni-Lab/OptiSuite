@@ -1441,7 +1441,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
 
     # --- step 5: MTF, from the PSF the registered bars give (usaf_mtf.py)
-    mtf_res = se_res = None
+    mtf_res = se_res = se_full = None
     if mtf:
         t = time.time()
         import usaf_mtf
@@ -1477,12 +1477,19 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         except Exception as e:
             se_res = None
             slog.append(f"    slanted edge failed: {e!r}")
+        se_full = se_res
         if se_res is not None:
+            se_res = {k: v for k, v in se_res.items() if not k.startswith("_")}
             for tag in "HV":
+                if se_res.get(f"note_{tag}"):
+                    notes.append(f"slanted-edge MTF ({tag}): {se_res[f'note_{tag}']}")
+                if se_res.get(f"few_edges_note_{tag}"):
+                    notes.append(f"slanted-edge MTF ({tag}): {se_res[f'few_edges_note_{tag}']}")
                 if se_res.get(f"mtf_{tag}") is None:
                     slog.append(f"    slanted edge {tag}: none ({se_res.get(f'why_not_{tag}')})")
             if se_res.get("mtf_H") is None and se_res.get("mtf_V") is None:
-                se_res = {k: v for k, v in se_res.items() if k.startswith("why_not") or k == "method"}
+                se_res = {k: v for k, v in se_res.items()
+                          if k.startswith("why_not") or k.startswith("edges_") or k == "method"}
         say(f"slanted-edge MTF: MTF50 {(se_res or {}).get('mtf50_H_cyc_per_px')} (H) / "
             f"{(se_res or {}).get('mtf50_V_cyc_per_px')} (V) cycles/px ({time.time() - t:.1f}s)")
         for m_ in slog:
@@ -1533,6 +1540,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             draw_scanlines(rows, scans, result, out_dir / f"{stem}_registration_scanlines{plot_ext}")
             if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
                 draw_mtf(rows, result, out_dir / f"{stem}_registration_mtf.png")
+            if se_full is not None and se_full.get("freq_cyc_per_px"):
+                usaf_mtf.draw_slanted_edge(raw, se_full, image_path.name,
+                                           out_dir / f"{stem}_registration_slanted_edge.png")
         if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
             src = mtf_res if mtf_res is not None else se_res
             n_f = len(src["freq_cyc_per_px"])

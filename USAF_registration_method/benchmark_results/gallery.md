@@ -17,6 +17,11 @@ group numbers read from the printed numbers on the slide (4 read clearly)
 <a href="synA_s2.0/synA_s2.0_registration_scan_zoom.jpg"><img src="synA_s2.0/synA_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s2.0/synA_s2.0_registration_scanlines.jpg"><img src="synA_s2.0/synA_s2.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s2.0/synA_s2.0_registration_mtf.png"><img src="synA_s2.0/synA_s2.0_registration_mtf.png" width="38%"></a> <a href="synA_s2.0/synA_s2.0_registration_slanted_edge.png"><img src="synA_s2.0/synA_s2.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synA_s3.0.png
 
@@ -29,6 +34,11 @@ group numbers read from the printed numbers on the slide (4 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synA_s3.0/synA_s3.0_registration_scan_zoom.jpg"><img src="synA_s3.0/synA_s3.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s3.0/synA_s3.0_registration_scanlines.jpg"><img src="synA_s3.0/synA_s3.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s3.0/synA_s3.0_registration_mtf.png"><img src="synA_s3.0/synA_s3.0_registration_mtf.png" width="38%"></a> <a href="synA_s3.0/synA_s3.0_registration_slanted_edge.png"><img src="synA_s3.0/synA_s3.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -45,6 +55,11 @@ group numbers read from the printed numbers on the slide (4 read clearly)
 <a href="synA_s4.0/synA_s4.0_registration_scan_zoom.jpg"><img src="synA_s4.0/synA_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s4.0/synA_s4.0_registration_scanlines.jpg"><img src="synA_s4.0/synA_s4.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s4.0/synA_s4.0_registration_mtf.png"><img src="synA_s4.0/synA_s4.0_registration_mtf.png" width="38%"></a> <a href="synA_s4.0/synA_s4.0_registration_slanted_edge.png"><img src="synA_s4.0/synA_s4.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synA_s5.5.png
 
@@ -57,6 +72,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synA_s5.5/synA_s5.5_registration_scan_zoom.jpg"><img src="synA_s5.5/synA_s5.5_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s5.5/synA_s5.5_registration_scanlines.jpg"><img src="synA_s5.5/synA_s5.5_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s5.5/synA_s5.5_registration_mtf.png"><img src="synA_s5.5/synA_s5.5_registration_mtf.png" width="38%"></a> <a href="synA_s5.5/synA_s5.5_registration_slanted_edge.png"><img src="synA_s5.5/synA_s5.5_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -73,6 +93,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <a href="synA_s7.0/synA_s7.0_registration_scan_zoom.jpg"><img src="synA_s7.0/synA_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s7.0/synA_s7.0_registration_scanlines.jpg"><img src="synA_s7.0/synA_s7.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s7.0/synA_s7.0_registration_mtf.png"><img src="synA_s7.0/synA_s7.0_registration_mtf.png" width="38%"></a> <a href="synA_s7.0/synA_s7.0_registration_slanted_edge.png"><img src="synA_s7.0/synA_s7.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synA_s9.0.png
 
@@ -85,6 +110,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synA_s9.0/synA_s9.0_registration_scan_zoom.jpg"><img src="synA_s9.0/synA_s9.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synA_s9.0/synA_s9.0_registration_scanlines.jpg"><img src="synA_s9.0/synA_s9.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synA_s9.0/synA_s9.0_registration_mtf.png"><img src="synA_s9.0/synA_s9.0_registration_mtf.png" width="38%"></a> <a href="synA_s9.0/synA_s9.0_registration_slanted_edge.png"><img src="synA_s9.0/synA_s9.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -101,6 +131,11 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 <a href="synB_s2.0/synB_s2.0_registration_scan_zoom.jpg"><img src="synB_s2.0/synB_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s2.0/synB_s2.0_registration_scanlines.jpg"><img src="synB_s2.0/synB_s2.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s2.0/synB_s2.0_registration_mtf.png"><img src="synB_s2.0/synB_s2.0_registration_mtf.png" width="38%"></a> <a href="synB_s2.0/synB_s2.0_registration_slanted_edge.png"><img src="synB_s2.0/synB_s2.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synB_s3.0.png
 
@@ -113,6 +148,11 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synB_s3.0/synB_s3.0_registration_scan_zoom.jpg"><img src="synB_s3.0/synB_s3.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s3.0/synB_s3.0_registration_scanlines.jpg"><img src="synB_s3.0/synB_s3.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s3.0/synB_s3.0_registration_mtf.png"><img src="synB_s3.0/synB_s3.0_registration_mtf.png" width="38%"></a> <a href="synB_s3.0/synB_s3.0_registration_slanted_edge.png"><img src="synB_s3.0/synB_s3.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -129,6 +169,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <a href="synB_s4.0/synB_s4.0_registration_scan_zoom.jpg"><img src="synB_s4.0/synB_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s4.0/synB_s4.0_registration_scanlines.jpg"><img src="synB_s4.0/synB_s4.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s4.0/synB_s4.0_registration_mtf.png"><img src="synB_s4.0/synB_s4.0_registration_mtf.png" width="38%"></a> <a href="synB_s4.0/synB_s4.0_registration_slanted_edge.png"><img src="synB_s4.0/synB_s4.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synB_s5.5.png
 
@@ -143,6 +188,11 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 <a href="synB_s5.5/synB_s5.5_registration_scan_zoom.jpg"><img src="synB_s5.5/synB_s5.5_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s5.5/synB_s5.5_registration_scanlines.jpg"><img src="synB_s5.5/synB_s5.5_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s5.5/synB_s5.5_registration_mtf.png"><img src="synB_s5.5/synB_s5.5_registration_mtf.png" width="38%"></a> <a href="synB_s5.5/synB_s5.5_registration_slanted_edge.png"><img src="synB_s5.5/synB_s5.5_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synB_s7.0.png
 
@@ -153,6 +203,11 @@ Registration **G5E3** · truth G5E3 · matched filter G5E3 · 2.3842 µm/px · b
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synB_s7.0/synB_s7.0_registration_scan_zoom.jpg"><img src="synB_s7.0/synB_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s7.0/synB_s7.0_registration_scanlines.jpg"><img src="synB_s7.0/synB_s7.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s7.0/synB_s7.0_registration_mtf.png"><img src="synB_s7.0/synB_s7.0_registration_mtf.png" width="38%"></a> <a href="synB_s7.0/synB_s7.0_registration_slanted_edge.png"><img src="synB_s7.0/synB_s7.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -169,6 +224,11 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 <a href="synB_s9.0/synB_s9.0_registration_scan_zoom.jpg"><img src="synB_s9.0/synB_s9.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synB_s9.0/synB_s9.0_registration_scanlines.jpg"><img src="synB_s9.0/synB_s9.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synB_s9.0/synB_s9.0_registration_mtf.png"><img src="synB_s9.0/synB_s9.0_registration_mtf.png" width="38%"></a> <a href="synB_s9.0/synB_s9.0_registration_slanted_edge.png"><img src="synB_s9.0/synB_s9.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synC_s2.0.png
 
@@ -181,6 +241,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synC_s2.0/synC_s2.0_registration_scan_zoom.jpg"><img src="synC_s2.0/synC_s2.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s2.0/synC_s2.0_registration_scanlines.jpg"><img src="synC_s2.0/synC_s2.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synC_s2.0/synC_s2.0_registration_mtf.png"><img src="synC_s2.0/synC_s2.0_registration_mtf.png" width="38%"></a> <a href="synC_s2.0/synC_s2.0_registration_slanted_edge.png"><img src="synC_s2.0/synC_s2.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -197,6 +262,11 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 <a href="synC_s4.0/synC_s4.0_registration_scan_zoom.jpg"><img src="synC_s4.0/synC_s4.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s4.0/synC_s4.0_registration_scanlines.jpg"><img src="synC_s4.0/synC_s4.0_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synC_s4.0/synC_s4.0_registration_mtf.png"><img src="synC_s4.0/synC_s4.0_registration_mtf.png" width="38%"></a> <a href="synC_s4.0/synC_s4.0_registration_slanted_edge.png"><img src="synC_s4.0/synC_s4.0_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### synC_s7.0.png
 
@@ -209,6 +279,11 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="synC_s7.0/synC_s7.0_registration_scan_zoom.jpg"><img src="synC_s7.0/synC_s7.0_registration_scan_zoom.jpg" width="49%"></a> <a href="synC_s7.0/synC_s7.0_registration_scanlines.jpg"><img src="synC_s7.0/synC_s7.0_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="synC_s7.0/synC_s7.0_registration_mtf.png"><img src="synC_s7.0/synC_s7.0_registration_mtf.png" width="38%"></a> <a href="synC_s7.0/synC_s7.0_registration_slanted_edge.png"><img src="synC_s7.0/synC_s7.0_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -227,6 +302,11 @@ Registration **G3E5** · truth G3E6 · matched filter G3E5 · 2.4037 µm/px · b
 <a href="test_image_g3e6/test_image_g3e6_registration_scan_zoom.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g3e6/test_image_g3e6_registration_scanlines.jpg"><img src="test_image_g3e6/test_image_g3e6_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g3e6/test_image_g3e6_registration_mtf.png"><img src="test_image_g3e6/test_image_g3e6_registration_mtf.png" width="38%"></a> <a href="test_image_g3e6/test_image_g3e6_registration_slanted_edge.png"><img src="test_image_g3e6/test_image_g3e6_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### test_image_g3e6_(1).png
 
@@ -239,6 +319,11 @@ Registration **G3E6** · truth G3E6 · matched filter G3E6 · 2.4236 µm/px · b
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scan_zoom.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scanlines.jpg"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_mtf.png"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_mtf.png" width="38%"></a> <a href="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_slanted_edge.png"><img src="test_image_g3e6_(1)/test_image_g3e6_(1)_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -255,12 +340,17 @@ group numbers read from the printed numbers on the slide (2 read clearly); 8.79 
 <a href="test_image_g4e4/test_image_g4e4_registration_scan_zoom.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g4e4/test_image_g4e4_registration_scanlines.jpg"><img src="test_image_g4e4/test_image_g4e4_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g4e4/test_image_g4e4_registration_mtf.png"><img src="test_image_g4e4/test_image_g4e4_registration_mtf.png" width="38%"></a> <a href="test_image_g4e4/test_image_g4e4_registration_slanted_edge.png"><img src="test_image_g4e4/test_image_g4e4_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### test_image_g5e4.png
 
 Registration **G4E6** · truth G5E4 · matched filter G5E1 · 2.4842 µm/px · blur σ 9.241 µm · saturation clip 0.7
 
-group numbers read from the printed numbers on the slide (2 read clearly); 8.64 % of pixels are at full scale: clipped bars bias the contrast; 95 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (2 read clearly); 8.64 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 95 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g5e4/test_image_g5e4_registration_overlay.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_check.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_check.jpg" width="49%"></a>
 
@@ -269,12 +359,17 @@ group numbers read from the printed numbers on the slide (2 read clearly); 8.64 
 <a href="test_image_g5e4/test_image_g5e4_registration_scan_zoom.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_scanlines.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g5e4/test_image_g5e4_registration_mtf.png"><img src="test_image_g5e4/test_image_g5e4_registration_mtf.png" width="38%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_slanted_edge.png"><img src="test_image_g5e4/test_image_g5e4_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### test_image_g6e1.png
 
 Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · blur σ 9.172 µm · saturation clip 0.7
 
-8.68 % of pixels are at full scale: clipped bars bias the contrast; 83 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+8.68 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 83 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g6e1/test_image_g6e1_registration_overlay.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_check.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_check.jpg" width="49%"></a>
 
@@ -283,18 +378,28 @@ Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · b
 <a href="test_image_g6e1/test_image_g6e1_registration_scan_zoom.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_scanlines.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g6e1/test_image_g6e1_registration_mtf.png"><img src="test_image_g6e1/test_image_g6e1_registration_mtf.png" width="38%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_slanted_edge.png"><img src="test_image_g6e1/test_image_g6e1_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### test_image_g6e6.png
 
 Registration **G6E3** · truth G6E6 · matched filter G6E3 · 2.479 µm/px · blur σ 5.33 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 5 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g6e6/test_image_g6e6_registration_overlay.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_check.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="test_image_g6e6/test_image_g6e6_registration_scan_zoom.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_scan_zoom.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_scanlines.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="test_image_g6e6/test_image_g6e6_registration_mtf.png"><img src="test_image_g6e6/test_image_g6e6_registration_mtf.png" width="38%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_slanted_edge.png"><img src="test_image_g6e6/test_image_g6e6_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -313,6 +418,11 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 <a href="23110507_20250811101748/23110507_20250811101748_registration_scan_zoom.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_scan_zoom.jpg" width="49%"></a> <a href="23110507_20250811101748/23110507_20250811101748_registration_scanlines.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="23110507_20250811101748/23110507_20250811101748_registration_mtf.png"><img src="23110507_20250811101748/23110507_20250811101748_registration_mtf.png" width="38%"></a> <a href="23110507_20250811101748/23110507_20250811101748_registration_slanted_edge.png"><img src="23110507_20250811101748/23110507_20250811101748_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### 24020043_20261112182551.bmp
 
@@ -327,18 +437,28 @@ not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3
 <a href="24020043_20261112182551/24020043_20261112182551_registration_scan_zoom.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_scan_zoom.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_scanlines.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png"><img src="24020043_20261112182551/24020043_20261112182551_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### IMX33_teledyne_202511.bmp
 
 Registration **G7E4** · matched filter — · 1.876 µm/px · blur σ 2.795 µm · saturation clip 0.85
 
-group numbers read from the printed numbers on the slide (2 read clearly); 6.62 % of pixels are at full scale: clipped bars bias the contrast
+group numbers read from the printed numbers on the slide (2 read clearly); 6.62 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 6 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more
 
 <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_overlay.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scan_zoom.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scan_zoom.jpg" width="49%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scanlines.jpg"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_mtf.png"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_mtf.png" width="38%"></a> <a href="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_slanted_edge.png"><img src="IMX33_teledyne_202511/IMX33_teledyne_202511_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -355,18 +475,28 @@ isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels 
 <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scan_zoom.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scan_zoom.jpg" width="49%"></a> <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scanlines.jpg"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_mtf.png"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_mtf.png" width="38%"></a> <a href="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_slanted_edge.png"><img src="STIMscopeLFOVImage/STIMscopeLFOVImage_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### SingleWell.PNG
 
 Registration **G6E5** · matched filter G7E1 · 3.8732 µm/px · blur σ 5.771 µm · saturation clip 0.85
 
-not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; group numbers read from the printed numbers on the slide (2 read clearly); 1.01 % of pixels are at full scale: clipped bars bias the contrast; 74 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; group numbers read from the printed numbers on the slide (2 read clearly); 1.01 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 8 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 74 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="SingleWell/SingleWell_registration_overlay.jpg"><img src="SingleWell/SingleWell_registration_overlay.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_check.jpg"><img src="SingleWell/SingleWell_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="SingleWell/SingleWell_registration_scan_zoom.jpg"><img src="SingleWell/SingleWell_registration_scan_zoom.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_scanlines.jpg"><img src="SingleWell/SingleWell_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="SingleWell/SingleWell_registration_mtf.png"><img src="SingleWell/SingleWell_registration_mtf.png" width="38%"></a> <a href="SingleWell/SingleWell_registration_slanted_edge.png"><img src="SingleWell/SingleWell_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -383,6 +513,11 @@ isolated failure stepped over (the next element passes): G5E1; another pose expl
 <a href="USAF-Test-1/USAF-Test-1_registration_scan_zoom.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-1/USAF-Test-1_registration_scanlines.jpg"><img src="USAF-Test-1/USAF-Test-1_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="USAF-Test-1/USAF-Test-1_registration_mtf.png"><img src="USAF-Test-1/USAF-Test-1_registration_mtf.png" width="38%"></a> <a href="USAF-Test-1/USAF-Test-1_registration_slanted_edge.png"><img src="USAF-Test-1/USAF-Test-1_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### USAF-Test-2.png
 
@@ -395,6 +530,11 @@ isolated failure stepped over (the next element passes): G6E2; group numbers rea
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="USAF-Test-2/USAF-Test-2_registration_scan_zoom.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_scanlines.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="USAF-Test-2/USAF-Test-2_registration_mtf.png"><img src="USAF-Test-2/USAF-Test-2_registration_mtf.png" width="38%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_slanted_edge.png"><img src="USAF-Test-2/USAF-Test-2_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -411,12 +551,17 @@ isolated failure stepped over (the next element passes): G5E6; group numbers rea
 <a href="USAF-Test-3/USAF-Test-3_registration_scan_zoom.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_scan_zoom.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_scanlines.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="USAF-Test-3/USAF-Test-3_registration_mtf.png"><img src="USAF-Test-3/USAF-Test-3_registration_mtf.png" width="38%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_slanted_edge.png"><img src="USAF-Test-3/USAF-Test-3_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### res_slide_with i44_432.bmp
 
 Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
 
-group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 7 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg" width="49%"></a>
 
@@ -425,18 +570,28 @@ group numbers read from the printed numbers on the slide (2 read clearly); 10.80
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_scan_zoom.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_scan_zoom.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_scanlines.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_scanlines.jpg" width="49%"></a>
 </details>
 
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="res_slide_with i44_432/res_slide_with i44_432_registration_mtf.png"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_mtf.png" width="38%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_slanted_edge.png"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_slanted_edge.png" width="60%"></a>
+</details>
+
 
 ### Image0001 (1).bmp
 
 Registration **G5E5** · matched filter — · 1.9885 µm/px · blur σ 6.164 µm · saturation clip 0.7
 
-group numbers read from the printed numbers on the slide (2 read clearly)
+group numbers read from the printed numbers on the slide (2 read clearly); slanted-edge MTF (H): the edges are only 0.41° off the pixel grid (ISO 12233 asks for about 5°): the sub-pixel phases come from the bars' spacing and the slight tilt, and uneven light along a bar shows as ripple in the LSF; turning the target a few degrees gives a cleaner measurement; slanted-edge MTF (V): the edges are only 0.41° off the pixel grid (ISO 12233 asks for about 5°): the sub-pixel phases come from the bars' spacing and the slight tilt, and uneven light along a bar shows as ripple in the LSF; turning the target a few degrees gives a cleaner measurement
 
 <a href="Image0001 (1)/Image0001 (1)_registration_overlay.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_overlay.jpg" width="49%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_check.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_check.jpg" width="49%"></a>
 
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="Image0001 (1)/Image0001 (1)_registration_scan_zoom.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_scan_zoom.jpg" width="49%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_scanlines.jpg"><img src="Image0001 (1)/Image0001 (1)_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="Image0001 (1)/Image0001 (1)_registration_mtf.png"><img src="Image0001 (1)/Image0001 (1)_registration_mtf.png" width="38%"></a> <a href="Image0001 (1)/Image0001 (1)_registration_slanted_edge.png"><img src="Image0001 (1)/Image0001 (1)_registration_slanted_edge.png" width="60%"></a>
 </details>
 
 
@@ -451,5 +606,10 @@ Registration **G3E6** · matched filter — · 2.449 µm/px · blur σ 18.857 µ
 <details><summary>Scan lines: where they cross the bars (close-up around the limit) and what they read</summary>
 
 <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scan_zoom.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scan_zoom.jpg" width="49%"></a> <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scanlines.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_scanlines.jpg" width="49%"></a>
+</details>
+
+<details><summary>MTF: from the PSF and from the slanted edges, and which edges were used and how</summary>
+
+<a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_mtf.png"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_mtf.png" width="38%"></a> <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_slanted_edge.png"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_slanted_edge.png" width="60%"></a>
 </details>
 

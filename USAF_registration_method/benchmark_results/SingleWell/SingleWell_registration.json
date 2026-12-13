@@ -67,11 +67,12 @@
     "not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6",
     "group numbers read from the printed numbers on the slide (2 read clearly)",
     "1.01 % of pixels are at full scale: clipped bars bias the contrast",
+    "slanted-edge MTF (V): only 8 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more",
     "74 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there"
   ],
   "log": [
-    "pose search: 928 poses in 3.1s; edge angle -30.66\u00b0",
-    "pose search on the fine structure at x 451-1123, y 252-946: 3.5s",
+    "pose search: 928 poses in 3.0s; edge angle -30.66\u00b0",
+    "pose search on the fine structure at x 451-1123, y 252-946: 3.4s",
     "  12 candidate poses: s=0.0269 rot=59.3\u00b0 mir=False pol=+, s=0.1075 rot=59.3\u00b0 mir=False pol=+, s=0.4302 rot=59.3\u00b0 mir=False pol=+, s=1.7207 rot=59.3\u00b0 mir=False pol=+, s=0.0256 rot=329.3\u00b0 mir=True pol=+, s=0.1024 rot=329.3\u00b0 mir=True pol=+, s=0.4097 rot=329.3\u00b0 mir=True pol=+, s=1.6387 rot=329.3\u00b0 mir=True pol=+, s=0.0259 rot=239.4\u00b0 mir=True pol=+, s=0.1037 rot=239.4\u00b0 mir=True pol=+, s=0.4146 rot=239.4\u00b0 mir=True pol=+, s=1.6585 rot=239.4\u00b0 mir=True pol=+",
     "  candidate s=0.0269: 46 bar sets matched, coverage 0.59, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.09, score 20.38",
     "  candidate s=0.1075: 49 bar sets matched, coverage 0.65, on dark background 0.02, light beyond the finest pair 0.00, outside the coarsest 0.00, score 24.02",
@@ -85,7 +86,7 @@
     "  candidate s=0.1037: 14 bar sets matched, coverage 0.22, on dark background 0.09, light beyond the finest pair 0.00, outside the coarsest 0.00, score 1.76",
     "  candidate s=0.4146: 7 bar sets matched, coverage 0.23, on dark background 0.21, light beyond the finest pair 0.67, outside the coarsest 0.00, score 0.57",
     "  candidate s=1.6585: 2 bar sets matched, coverage 0.03, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.05",
-    "printed group numbers: 2 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 2, '+2 groups': 0}, references {'1': 1, '2': 1, '3': 2, '4': 2, '5': 2, '6': 2} -> +0 groups (0.1s)",
+    "printed group numbers: 2 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 2, '+2 groups': 0}, references {'1': 1, '2': 1, '3': 2, '4': 2, '5': 2, '6': 2} -> +0 groups (0.0s)",
     "blur and saturation model: sigma 1.49 px (\u22485.87 \u00b5m), clip 0.85, NCC 0.736 on the largest bar sets",
     "refit with the model: 48 bar sets matched (was 49)",
     "part fits in 3.5s; best: rotation 59.3\u00b0, mirrored=False, bar-set scale 0.1291 (\u22483.873 \u00b5m/px)",
@@ -103,11 +104,11 @@
     "    PSF fit pass 1: robust residual 0.04587 of the bar amplitude, 7.6 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.03449 of the bar amplitude, 11.8 % of pixels weighted down",
     "    PSF fit pass 3: robust residual 0.02976 of the bar amplitude, 13.9 % of pixels weighted down",
-    "slanted-edge MTF: MTF50 None (H) / 0.2399 (V) cycles/px (0.0s)",
-    "    slanted edge V: 5 edges of G3E3V, G3E4V, G4E1V (lines 8.1-12.8 px, window \u00b14.0 px), 6 clipped edges left out, 100 % of the 1/4-px bins filled",
+    "slanted-edge MTF: MTF50 None (H) / 0.2234 (V) cycles/px (0.0s)",
+    "    slanted edge V: 8 edges of G3E3V, G3E4V, G4E1V (lines 8.1-12.8 px, window \u00b14.0 px), 6 clipped edges left out, 100 % of the 1/4-px bins filled",
     "    slanted edge H: none (6 of the edges of G4E1H are clipped)"
   ],
-  "seconds": 12.6,
+  "seconds": 12.5,
   "elements": [
     {
       "group": 2,
@@ -1671,109 +1672,195 @@
     ],
     "min_window_px": 4.0,
     "mtf_H": null,
+    "edges_H": [
+      {
+        "bar_set": "G4E1H",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          754.8,
+          703.2
+        ],
+        "to_px": [
+          770.3,
+          729.3
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1H",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          747.9,
+          707.3
+        ],
+        "to_px": [
+          763.4,
+          733.4
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1H",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          741.0,
+          711.4
+        ],
+        "to_px": [
+          756.4,
+          737.5
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1H",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          734.0,
+          715.5
+        ],
+        "to_px": [
+          749.5,
+          741.6
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1H",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          727.1,
+          719.6
+        ],
+        "to_px": [
+          742.6,
+          745.7
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1H",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          720.1,
+          723.8
+        ],
+        "to_px": [
+          735.6,
+          749.9
+        ],
+        "status": "clipped"
+      }
+    ],
     "why_not_H": "6 of the edges of G4E1H are clipped",
     "mtf_V": [
       1.0,
-      0.9988,
-      0.9953,
-      0.9894,
-      0.9813,
-      0.9709,
-      0.9582,
-      0.9435,
-      0.9267,
-      0.908,
-      0.8875,
-      0.8653,
-      0.8415,
-      0.8164,
-      0.79,
-      0.7627,
-      0.7344,
-      0.7055,
-      0.6761,
-      0.6465,
-      0.6167,
-      0.5869,
-      0.5574,
-      0.5283,
-      0.4997,
-      0.4718,
-      0.4446,
-      0.4183,
-      0.393,
-      0.3687,
-      0.3454,
-      0.3233,
-      0.3024,
-      0.2827,
-      0.2642,
-      0.2469,
-      0.2307,
-      0.2157,
-      0.2018,
-      0.1889,
-      0.177,
-      0.1659,
-      0.1556,
-      0.146,
-      0.1369,
-      0.1282,
-      0.12,
-      0.112,
-      0.1042,
-      0.0967,
-      0.0892,
-      0.0819,
-      0.0748,
-      0.0678,
-      0.0609,
-      0.0542,
-      0.0478,
-      0.0416,
-      0.0357,
-      0.0301,
-      0.0249,
-      0.0201,
-      0.0157,
-      0.0116,
-      0.0079,
-      0.005,
-      0.0038,
-      0.0054,
-      0.0084,
-      0.0118,
-      0.0154,
-      0.0192,
-      0.0231,
-      0.0272,
-      0.0313,
-      0.0354,
-      0.0394,
-      0.0431,
+      0.9982,
+      0.9927,
+      0.9838,
+      0.9714,
+      0.9559,
+      0.9375,
+      0.9164,
+      0.8931,
+      0.8677,
+      0.8408,
+      0.8126,
+      0.7836,
+      0.7541,
+      0.7244,
+      0.6948,
+      0.6656,
+      0.637,
+      0.6092,
+      0.5823,
+      0.5564,
+      0.5316,
+      0.5078,
+      0.485,
+      0.4632,
+      0.4423,
+      0.4221,
+      0.4026,
+      0.3835,
+      0.3649,
+      0.3466,
+      0.3285,
+      0.3106,
+      0.2927,
+      0.2749,
+      0.2571,
+      0.2395,
+      0.222,
+      0.2047,
+      0.1878,
+      0.1713,
+      0.1553,
+      0.1401,
+      0.1258,
+      0.1124,
+      0.1002,
+      0.0893,
+      0.0797,
+      0.0716,
+      0.0649,
+      0.0596,
+      0.0556,
+      0.0527,
+      0.0507,
+      0.0493,
+      0.0483,
+      0.0474,
       0.0466,
-      0.0497,
-      0.0524,
-      0.0544,
-      0.0559,
-      0.0568,
-      0.057,
-      0.0565,
-      0.0554,
-      0.0536,
-      0.0514,
-      0.0487,
-      0.0456,
+      0.0458,
+      0.0448,
+      0.0436,
       0.0422,
+      0.0406,
       0.0387,
-      0.0352,
-      0.0317,
-      0.0284,
-      0.0252,
-      0.0224,
-      0.02,
-      0.018,
-      0.0165
+      0.0366,
+      0.0343,
+      0.0318,
+      0.0291,
+      0.0264,
+      0.0237,
+      0.0213,
+      0.0192,
+      0.0177,
+      0.0172,
+      0.0177,
+      0.0193,
+      0.0217,
+      0.0247,
+      0.0281,
+      0.0318,
+      0.0357,
+      0.0396,
+      0.0436,
+      0.0476,
+      0.0514,
+      0.0551,
+      0.0585,
+      0.0616,
+      0.0643,
+      0.0667,
+      0.0685,
+      0.0699,
+      0.0708,
+      0.0712,
+      0.071,
+      0.0704,
+      0.0693,
+      0.0677,
+      0.0658,
+      0.0636,
+      0.0611
     ],
     "esf_V": {
       "d_px": [
@@ -1811,40 +1898,396 @@
         3.875
       ],
       "value": [
-        -0.0037,
-        -0.0044,
-        -0.0001,
-        -0.0022,
-        -0.0007,
-        0.0033,
-        0.0083,
-        0.014,
-        0.0208,
-        0.0325,
-        0.0496,
-        0.0846,
-        0.1284,
-        0.2074,
-        0.294,
-        0.4162,
-        0.5457,
-        0.6654,
-        0.7497,
-        0.84,
-        0.8816,
-        0.9322,
-        0.9312,
-        0.9529,
-        0.9554,
-        0.9516,
-        0.9712,
-        0.945,
-        0.9602,
-        0.9354,
-        0.9621,
-        0.9389
+        -0.0072,
+        -0.0062,
+        -0.0029,
+        -0.0012,
+        0.0017,
+        0.0056,
+        0.0106,
+        0.0163,
+        0.0247,
+        0.036,
+        0.0537,
+        0.0907,
+        0.1386,
+        0.2194,
+        0.3129,
+        0.4366,
+        0.569,
+        0.685,
+        0.7676,
+        0.8517,
+        0.8952,
+        0.9499,
+        0.9467,
+        0.9692,
+        0.9728,
+        0.9805,
+        0.9857,
+        0.9778,
+        0.9981,
+        0.9937,
+        1.012,
+        0.9947
+      ],
+      "lsf": [
+        0.0042,
+        0.0087,
+        0.0099,
+        0.0092,
+        0.0137,
+        0.0178,
+        0.0214,
+        0.0281,
+        0.0394,
+        0.0581,
+        0.1094,
+        0.1699,
+        0.2574,
+        0.3485,
+        0.4343,
+        0.5122,
+        0.4969,
+        0.3972,
+        0.3334,
+        0.2553,
+        0.1964,
+        0.1029,
+        0.0385,
+        0.0522,
+        0.0227,
+        0.0259,
+        -0.0054,
+        0.0247,
+        0.0318,
+        0.028,
+        0.002,
+        -0.0695
+      ],
+      "taper": [
+        0.0381,
+        0.3087,
+        0.6913,
+        0.9619,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9619,
+        0.6913,
+        0.3087,
+        0.0381
       ]
     },
+    "edges_V": [
+      {
+        "bar_set": "G3E3V",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          998.6,
+          761.4
+        ],
+        "to_px": [
+          952.2,
+          789.0
+        ],
+        "status": "used",
+        "offset_px": 2.078,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 107.5
+      },
+      {
+        "bar_set": "G3E3V",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          1005.2,
+          772.5
+        ],
+        "to_px": [
+          958.7,
+          800.0
+        ],
+        "status": "used",
+        "offset_px": -0.898,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 110.5
+      },
+      {
+        "bar_set": "G3E3V",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          1011.7,
+          783.5
+        ],
+        "to_px": [
+          965.2,
+          811.0
+        ],
+        "status": "used",
+        "offset_px": -0.102,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 84.0
+      },
+      {
+        "bar_set": "G3E3V",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          1018.2,
+          794.5
+        ],
+        "to_px": [
+          971.8,
+          822.1
+        ],
+        "status": "used",
+        "offset_px": 1.161,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 73.0
+      },
+      {
+        "bar_set": "G3E3V",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          1024.8,
+          805.5
+        ],
+        "to_px": [
+          978.3,
+          833.1
+        ],
+        "status": "dim",
+        "offset_px": -2.05,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 40.5
+      },
+      {
+        "bar_set": "G3E3V",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          1031.3,
+          816.5
+        ],
+        "to_px": [
+          984.8,
+          844.1
+        ],
+        "status": "off by > 3 px",
+        "offset_px": 3.086,
+        "offset_slope_px_per_100px": 0.0
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          922.1,
+          825.6
+        ],
+        "to_px": [
+          881.7,
+          849.6
+        ],
+        "status": "used",
+        "offset_px": 1.898,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 139.25
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          927.9,
+          835.4
+        ],
+        "to_px": [
+          887.5,
+          859.4
+        ],
+        "status": "used",
+        "offset_px": -0.759,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 141.0
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          933.8,
+          845.2
+        ],
+        "to_px": [
+          893.3,
+          869.2
+        ],
+        "status": "used",
+        "offset_px": -0.086,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 109.75
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          939.6,
+          855.0
+        ],
+        "to_px": [
+          899.1,
+          879.0
+        ],
+        "status": "used",
+        "offset_px": 0.992,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 99.25
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          945.4,
+          864.9
+        ],
+        "to_px": [
+          904.9,
+          888.9
+        ],
+        "status": "dim",
+        "offset_px": -1.868,
+        "offset_slope_px_per_100px": 0.0,
+        "contrast": 50.5
+      },
+      {
+        "bar_set": "G3E4V",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          951.2,
+          874.7
+        ],
+        "to_px": [
+          910.7,
+          898.7
+        ],
+        "status": "off by > 3 px",
+        "offset_px": 3.019,
+        "offset_slope_px_per_100px": 0.0
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 1,
+        "rising_into_bar": true,
+        "from_px": [
+          718.4,
+          652.6
+        ],
+        "to_px": [
+          692.3,
+          668.0
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 2,
+        "rising_into_bar": false,
+        "from_px": [
+          722.5,
+          659.5
+        ],
+        "to_px": [
+          696.4,
+          675.0
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 3,
+        "rising_into_bar": true,
+        "from_px": [
+          726.6,
+          666.4
+        ],
+        "to_px": [
+          700.5,
+          681.9
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 4,
+        "rising_into_bar": false,
+        "from_px": [
+          730.7,
+          673.4
+        ],
+        "to_px": [
+          704.6,
+          688.9
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 5,
+        "rising_into_bar": true,
+        "from_px": [
+          734.9,
+          680.3
+        ],
+        "to_px": [
+          708.8,
+          695.8
+        ],
+        "status": "clipped"
+      },
+      {
+        "bar_set": "G4E1V",
+        "edge": 6,
+        "rising_into_bar": false,
+        "from_px": [
+          739.0,
+          687.3
+        ],
+        "to_px": [
+          712.9,
+          702.7
+        ],
+        "status": "clipped"
+      }
+    ],
     "direction_V_deg": 59.34,
     "edge_tilt_to_pixel_grid_V_deg": 30.66,
     "bar_sets_V": [
@@ -1857,7 +2300,7 @@
       11.41,
       8.07
     ],
-    "edges_used_V": 5,
+    "edges_used_V": 8,
     "edges_clipped_V": 6,
     "bins_filled_V": 1.0,
     "window_V_px": 4.0,
@@ -1865,12 +2308,13 @@
       874.6,
       780.9
     ],
-    "mtf50_V_cyc_per_px": 0.2399,
-    "mtf50_V_lp_per_mm": 61.94,
-    "mtf20_V_cyc_per_px": 0.3814,
-    "mtf20_V_lp_per_mm": 98.47,
-    "mtf10_V_cyc_per_px": 0.4856,
-    "mtf10_V_lp_per_mm": 125.37,
-    "mtf_at_nyquist_V": 0.0892
+    "mtf50_V_cyc_per_px": 0.2234,
+    "mtf50_V_lp_per_mm": 57.68,
+    "mtf20_V_cyc_per_px": 0.3828,
+    "mtf20_V_lp_per_mm": 98.83,
+    "mtf10_V_cyc_per_px": 0.4502,
+    "mtf10_V_lp_per_mm": 116.24,
+    "mtf_at_nyquist_V": 0.0596,
+    "few_edges_note_V": "only 8 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more"
   }
 }

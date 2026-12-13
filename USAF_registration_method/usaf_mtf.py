@@ -425,6 +425,8 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
 SE_BIN = 0.25            # ESF bin, px (ISO 12233's 4x oversampling)
 SE_MAX_SETS = 8          # largest suitable bar sets used per direction
 SE_MAX_WINDOW = 32.0     # largest ESF half-window, px
+SE_MAX_SHIFT = 3.0       # an edge may sit this far (px) from where the registration puts it
+SE_SEG = 20.0            # segment along an edge for its levels and centre, px
 
 
 def _crossing(f, m, level):
@@ -437,7 +439,9 @@ def _crossing(f, m, level):
 
 def _edge_samples(raw, v, h, polarity, sat_level):
     """Every pixel within h px of each long bar edge of bar set v (away from the bar ends): its signed
-    distance across the edge in camera px (positive into the bar) and its value. One array pair per edge."""
+    distance across the edge in camera px (positive into the bar), its value and its position along the edge,
+    and where the used stretch of the edge runs in the image. One dict per edge; `clipped` marks an edge with
+    saturated pixels (its top is flat, not blurred)."""
     H, W = raw.shape
     M = np.array(v.M, float)
     Minv = np.linalg.inv(M)
@@ -464,18 +468,19 @@ def _edge_samples(raw, v, h, polarity, sat_level):
     for k in range(6):
         e = base + k * w
         d = (across - e) / g_across * (1.0 if k % 2 == 0 else -1.0)       # camera px, + into the bar
-        sel = keep_a & (np.abs(d) <= h)
+        sel = keep_a & (np.abs(d) <= h + SE_MAX_SHIFT)
         if sel.sum() < 20:
             continue
+        ends = [[lo_a + trim, e], [hi_a - trim, e]] if bs.tag == "H" else [[e, lo_a + trim], [e, hi_a - trim]]
+        p0, p1 = _apply(M, ends)
         val = vals[sel]
-        if sat_level is not None and np.mean(val >= sat_level) > 0.005:
-            out.append(None)                                  # clipped: the edge's top is flat, not blurred
-            continue
-        out.append((d[sel], val * (1.0 if polarity > 0 else -1.0), along[sel] / g_along))
+        out.append({"k": k, "from": p0, "to": p1, "d": d[sel], "val": val * (1.0 if polarity > 0 else -1.0),
+                    "al": along[sel] / g_along,
+                    "clipped": bool(sat_level is not None and np.mean(val >= sat_level) > 0.005)})
     return out
 
 
-def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None, log=None):
+def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None, log=None, sets=None):
     """ISO 12233-style slanted-edge MTF from the long edges of the largest suitable matched bar sets, across
     each kind of bar. Independent of the PSF fit: only the registration (where the edges are) is shared.
 
@@ -486,7 +491,9 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
     ESF is binned at 1/4 px, differentiated, tapered at its ends, and Fourier-transformed; the bin and the
     derivative's own transfer are divided out. Because the slide is turned against the pixels and its scale
     is not a whole number of pixels, the pooled edges fill the sub-pixel bins (reported as
-    `bins_filled`)."""
+    `bins_filled`).
+
+    `sets` (names such as "G2E1H") limits it to those bar sets, e.g. one at a time for a map across the field."""
     goff = getattr(pf, "goff", 0)
     byname = {f"G{r['group']}E{r['element']}": r for r in rows}
     f = np.round(np.arange(0, 1.0001, 0.01), 4)
@@ -502,6 +509,8 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             r = byname.get(f"G{v.bs.group + goff}E{v.bs.element}")
             if v.bs.tag != tag or v.how != "matched" or r is None or not r["in_image"]:
                 continue
+            if sets is not None and out_name_(v, goff) not in sets:
+                continue
             Minv = np.linalg.inv(np.array(v.M, float))
             w_px = v.bs.w_t / np.linalg.norm(Minv[1 if tag == "H" else 0, :2])
             cand.append((w_px, v, r))
@@ -516,18 +525,24 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             continue
         # the widest window the chosen bars allow (half a line), for an aberrated PSF's tails, up to 32 px
         h = float(min(max(h_req, 0.5 * suit[-1][0] - 0.5), SE_MAX_WINDOW))
-        edges, n_clip = [], 0
+        edges, n_clip, recs = [], 0, []
         for w_px, v, r in suit:
             for e in _edge_samples(raw, v, h, polarity, sat_level):
-                if e is None:
+                rec = {"bar_set": out_name_(v, goff), "edge": e["k"] + 1,
+                       "rising_into_bar": e["k"] % 2 == 0,
+                       "from_px": [round(float(e["from"][0]), 1), round(float(e["from"][1]), 1)],
+                       "to_px": [round(float(e["to"][0]), 1), round(float(e["to"][1]), 1)], "status": "used"}
+                recs.append(rec)
+                if e["clipped"]:
                     n_clip += 1
+                    rec["status"] = "clipped"
                 else:
-                    edges.append(e)
+                    edges.append((e["d"], e["val"], e["al"], rec))
         # per edge: its own levels, centre and contrast
         nb = int(round(2 * h / SE_BIN))
         bins = -h + (np.arange(nb) + 0.5) * SE_BIN
         norm, amps = [], []
-        cb = np.arange(-h, h + 1e-9, 0.5)
+        cb = np.arange(-h - SE_MAX_SHIFT, h + SE_MAX_SHIFT + 1e-9, 0.5)
 
         def centroid(d, vn):
             """Centre of an edge: the centroid of the LSF of a coarse (1/2 px) binned ESF, near its peak only
@@ -547,24 +562,44 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             wl = np.clip(lsf, 0, None) * (np.abs(mid - mid[ip]) <= max(2.0, 3.0 * sigma_px))
             return float(np.sum(wl * mid) / wl.sum()) if wl.sum() > 0 else None
 
-        for d, val, al in edges:
-            lo = np.median(val[d < -0.6 * h]) if np.any(d < -0.6 * h) else None
-            hi = np.median(val[d > 0.6 * h]) if np.any(d > 0.6 * h) else None
-            if lo is None or hi is None or hi <= lo:
-                continue
-            vn = (val - lo) / (hi - lo)
-            # where the edge is, along its length: the registration's angle can be off by a little, which on a
-            # long edge is a fraction of a pixel end to end. So, as in ISO 12233, the centre is found in
-            # segments along the edge and fitted with a line.
-            nseg = int(np.clip((al.max() - al.min()) / 20.0, 1, 6))
+        def levels(d, val, al, segs):
+            """Dark and bright levels of an edge in each segment along it (light can change along a bar, and
+            with the edge nearly parallel to the pixel rows, position along it is sub-pixel phase), and the
+            normalised values. None if a segment has no clear levels."""
+            vn = np.empty_like(val)
+            amp = []
+            for lo_s, hi_s in segs:
+                m_ = (al >= lo_s) & (al <= hi_s)
+                dk, br = m_ & (d < -0.6 * h) & (d >= -h), m_ & (d > 0.6 * h) & (d <= h)
+                if dk.sum() < 3 or br.sum() < 3:
+                    return None, None
+                lo, hi = np.median(val[dk]), np.median(val[br])
+                if hi <= lo:
+                    return None, None
+                vn[m_] = (val[m_] - lo) / (hi - lo)
+                amp.append(hi - lo)
+            return vn, float(np.median(amp))
+
+        for d, val, al, rec in edges:
+            nseg = int(np.clip((al.max() - al.min()) / SE_SEG, 1, 12))
             qs = np.quantile(al, np.linspace(0, 1, nseg + 1))
+            qs[0] -= 1e-6; qs[-1] += 1e-6
+            segs = list(zip(qs[:-1], qs[1:]))
+            vn, amp = levels(d, val, al, segs)
+            if vn is None:
+                rec["status"] = "no contrast"
+                continue
+            # where the edge is, along its length: the registration can be a few px off on a real slide, and
+            # its angle a little off, which on a long edge is a fraction of a pixel end to end. So, as in
+            # ISO 12233, the centre is found in segments along the edge and fitted with a line.
             pts = []
-            for i in range(nseg):
-                m_ = (al >= qs[i]) & (al <= qs[i + 1])
+            for lo_s, hi_s in segs:
+                m_ = (al >= lo_s) & (al <= hi_s)
                 c_ = centroid(d[m_], vn[m_]) if m_.sum() > 20 else None
                 if c_ is not None:
-                    pts.append((0.5 * (qs[i] + qs[i + 1]), c_))
+                    pts.append((0.5 * (lo_s + hi_s), c_))
             if not pts:
+                rec["status"] = "no contrast"
                 continue
             pts = np.array(pts)
             if len(pts) >= 3:
@@ -572,19 +607,32 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             else:
                 b, a = 0.0, float(np.mean(pts[:, 1]))
             shift = a + b * (al - al.mean())
-            if np.abs(shift).max() > 1.0:     # more than a pixel off: misregistered here, leave it out
+            rec["offset_px"] = round(float(a), 3)
+            rec["offset_slope_px_per_100px"] = round(float(100 * b), 3)
+            if np.abs(shift).max() > SE_MAX_SHIFT:
+                rec["status"] = f"off by > {SE_MAX_SHIFT:g} px"
                 continue
-            norm.append((d - shift, vn))
-            amps.append(hi - lo)
+            d = d - shift
+            vn, amp = levels(d, val, al, segs)           # again, about the edge where it really is
+            if vn is None:
+                rec["status"] = "no contrast"
+                continue
+            rec["contrast"] = round(amp, 3)
+            norm.append((d, vn, rec))
+            amps.append(amp)
         if len(norm) < 3:
             out[f"mtf_{tag}"] = None
+            out[f"edges_{tag}"] = recs
             out[f"why_not_{tag}"] = (f"{n_clip} of the edges of {', '.join(out_name_(v, goff) for _, v, _ in suit)} "
                                      f"are clipped" if n_clip else "too few usable edges")
             continue
         amps = np.array(amps)
         keep = amps >= 0.5 * np.median(amps)                   # dust, a damaged bar
-        D = np.concatenate([d for (d, _), k in zip(norm, keep) if k])
-        V = np.concatenate([v_ for (_, v_), k in zip(norm, keep) if k])
+        for (_, _, rec), k in zip(norm, keep):
+            if not k:
+                rec["status"] = "dim"
+        D = np.concatenate([d for (d, _, _), k in zip(norm, keep) if k])
+        V = np.concatenate([v_ for (_, v_, _), k in zip(norm, keep) if k])
         sel = np.abs(D) < h
         D, V = D[sel], V[sel]
         idx = np.clip(((D + h) / SE_BIN).astype(int), 0, nb - 1)
@@ -597,7 +645,9 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
         lsf = np.gradient(esf, SE_BIN)
         # taper: flat over the middle, a cosine over the outer quarter on each side
         u = np.abs(bins) / h
-        lsf *= np.where(u < 0.75, 1.0, 0.5 * (1 + np.cos(np.pi * (u - 0.75) / 0.25)))
+        taper = np.where(u < 0.75, 1.0, 0.5 * (1 + np.cos(np.pi * (u - 0.75) / 0.25)))
+        lsf_raw = lsf.copy()
+        lsf = lsf * taper
         G = np.abs(np.exp(-2j * np.pi * np.outer(f, bins)) @ lsf)
         G /= G[0]
         corr = np.sinc(f * SE_BIN) * np.sinc(2 * f * SE_BIN)         # bin width; central difference
@@ -610,7 +660,13 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
         nrm = nrm / np.linalg.norm(nrm)
         ang = math.degrees(math.atan2(nrm[1], nrm[0])) % 90
         out[f"mtf_{tag}"] = m.round(4).tolist()
-        out[f"esf_{tag}"] = {"d_px": bins.round(3).tolist(), "value": esf.round(4).tolist()}
+        out[f"esf_{tag}"] = {"d_px": bins.round(3).tolist(), "value": esf.round(4).tolist(),
+                             "lsf": lsf_raw.round(4).tolist(), "taper": taper.round(4).tolist()}
+        out[f"edges_{tag}"] = recs
+        # a sample of the pooled pixels, for the picture of how it was measured (not written to the JSON)
+        rs_ = np.random.default_rng(0)
+        pick = rs_.choice(len(D), min(len(D), 6000), replace=False)
+        out[f"_samples_{tag}"] = (D[pick], V[pick])
         out[f"direction_{tag}_deg"] = round(math.degrees(math.atan2(nrm[1], nrm[0])) % 180, 2)
         out[f"edge_tilt_to_pixel_grid_{tag}_deg"] = round(min(ang, 90 - ang), 2)
         out[f"bar_sets_{tag}"] = [out_name_(v, goff) for _, v, _ in suit]
@@ -625,6 +681,15 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
             out[f"mtf{int(lvl * 100)}_{tag}_cyc_per_px"] = None if c_ is None else round(c_, 4)
             out[f"mtf{int(lvl * 100)}_{tag}_lp_per_mm"] = None if c_ is None or not to_lpmm else round(c_ * to_lpmm, 2)
         out[f"mtf_at_nyquist_{tag}"] = round(float(np.interp(0.5, f, m)), 4)
+        if n_used < 12:
+            out[f"few_edges_note_{tag}"] = (f"only {n_used} usable edges (the rest clipped or left out): less certain "
+                                            "than a measurement from a dozen or more; a shorter exposure that keeps "
+                                            "the bars below saturation gives more")
+        if out[f"edge_tilt_to_pixel_grid_{tag}_deg"] < 1.0:
+            out[f"note_{tag}"] = (f"the edges are only {out[f'edge_tilt_to_pixel_grid_{tag}_deg']}° off the pixel grid "
+                                  "(ISO 12233 asks for about 5°): the sub-pixel phases come from the bars' spacing "
+                                  "and the slight tilt, and uneven light along a bar shows as ripple in the LSF; "
+                                  "turning the target a few degrees gives a cleaner measurement")
         have = True
         if log:
             log(f"    slanted edge {tag}: {n_used} edges of {', '.join(out[f'bar_sets_{tag}'])} "
@@ -635,3 +700,143 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
 
 def out_name_(v, goff):
     return f"G{v.bs.group + goff}E{v.bs.element}{v.bs.tag}"
+
+
+SE_STATUS_STYLE = {"used": dict(ls="-", lw=1.6, alpha=0.95),
+                   "clipped": dict(color="red", ls="--", lw=1.2, alpha=0.9),
+                   "off by > 3 px": dict(color="grey", ls=":", lw=1.4, alpha=0.9),
+                   "dim": dict(color="magenta", ls=":", lw=1.4, alpha=0.9),
+                   "no contrast": dict(color="grey", ls="-.", lw=1.0, alpha=0.8)}
+
+
+def draw_slanted_edge(raw, se, title, path):
+    """How the slanted-edge MTF was measured: which edges were used (and which left out, and why) on the
+    image, the pooled edge spread function with its pixels, the line spread function, and the MTF."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    cols = {"H": "tab:blue", "V": "tab:orange"}
+    names = {"H": "across the horizontal lines", "V": "across the vertical lines"}
+    fig = plt.figure(figsize=(16, 9.6))
+    gs = fig.add_gridspec(3, 3, width_ratios=[1.35, 1, 1], height_ratios=[1, 1, 0.42])
+    ai = fig.add_subplot(gs[0:2, 0])
+    img = raw.astype(np.float64)
+    lo, hi = np.percentile(img, [0.5, 99.5])
+    ai.imshow(np.clip((img - lo) / max(hi - lo, 1e-9), 0, 1), cmap="gray", interpolation="nearest")
+    pts = [p for t in "HV" for e in se.get(f"edges_{t}") or [] for p in (e["from_px"], e["to_px"])]
+    labelled = set()
+    for tag in "HV":
+        for e in se.get(f"edges_{tag}") or []:
+            st = dict(SE_STATUS_STYLE.get(e["status"], SE_STATUS_STYLE["no contrast"]))
+            if e["status"] == "used":
+                st["color"] = cols[tag]
+            (x0, y0), (x1, y1) = e["from_px"], e["to_px"]
+            ai.plot([x0, x1], [y0, y1], **st)
+            if e["bar_set"] not in labelled:
+                labelled.add(e["bar_set"])
+                ai.annotate(e["bar_set"][:-1], ((x0 + x1) / 2, (y0 + y1) / 2), xytext=(4, 4),
+                            textcoords="offset points", fontsize=7, color="yellow",
+                            bbox=dict(boxstyle="round,pad=0.15", fc="black", alpha=0.5, lw=0))
+    if pts:
+        P = np.array(pts)
+        pad = 0.08 * max(np.ptp(P[:, 0]), np.ptp(P[:, 1]), 60)
+        ai.set_xlim(max(P[:, 0].min() - pad, -0.5), min(P[:, 0].max() + pad, img.shape[1] - 0.5))
+        ai.set_ylim(min(P[:, 1].max() + pad, img.shape[0] - 0.5), max(P[:, 1].min() - pad, -0.5))
+    leg = [Line2D([], [], color=cols["H"], lw=2, label="used: edge of a horizontal bar (MTF across H lines)"),
+           Line2D([], [], color=cols["V"], lw=2, label="used: edge of a vertical bar (MTF across V lines)")]
+    seen = {e["status"] for t in "HV" for e in se.get(f"edges_{t}") or []}
+    why = {"clipped": "left out: clipped pixels", "off by > 3 px": "left out: > 3 px from where the fit puts it",
+           "dim": "left out: under half the median contrast", "no contrast": "left out: no clear dark/bright levels"}
+    for k_, lbl in why.items():
+        if k_ in seen:
+            leg.append(Line2D([], [], label=lbl, **SE_STATUS_STYLE[k_]))
+    ai.legend(handles=leg, fontsize=7, loc="lower left", framealpha=0.85)
+    ai.set_title("Which edges: the long edges of the largest bar sets, used stretch only", fontsize=10)
+    ai.set_xticks([]); ai.set_yticks([])
+
+    for j, tag in enumerate("HV"):
+        a = fig.add_subplot(gs[0, 1 + j])
+        e = se.get(f"esf_{tag}")
+        if e is None:
+            a.text(0.5, 0.5, f"no slanted-edge MTF {names[tag]}:\n{se.get(f'why_not_{tag}')}", ha="center",
+                   va="center", wrap=True, fontsize=8, transform=a.transAxes)
+            a.set_axis_off()
+            continue
+        smp = se.get(f"_samples_{tag}")
+        if smp is not None:
+            a.plot(smp[0], smp[1], ".", ms=1.2, color=cols[tag], alpha=0.25, label="pixels (a sample), by distance")
+        a.plot(e["d_px"], e["value"], "k-", lw=1.3, label=f"binned at {SE_BIN} px (ESF)")
+        a.axvline(0, color="grey", lw=0.6)
+        a.set_xlabel("distance across the edge (camera px, + into the bar)")
+        a.set_ylabel("normalised value (dark 0, bright 1)")
+        a.set_ylim(-0.25, 1.25)
+        a.set_title(f"Edge spread {names[tag]}: {se[f'edges_used_{tag}']} edges pooled\n"
+                    f"edges {se[f'edge_tilt_to_pixel_grid_{tag}_deg']}° off the pixel grid, "
+                    f"{100 * se[f'bins_filled_{tag}']:.0f} % of bins filled", fontsize=9,
+                    color="firebrick" if se[f"edge_tilt_to_pixel_grid_{tag}_deg"] < 1.0 else "black")
+        a.legend(fontsize=7, loc="upper left"); a.grid(alpha=0.3)
+
+    a = fig.add_subplot(gs[1, 1])
+    for tag in "HV":
+        e = se.get(f"esf_{tag}")
+        if e is None:
+            continue
+        l_ = np.array(e["lsf"]); t_ = np.array(e["taper"])
+        mx = l_.max() if l_.max() > 0 else 1
+        a.plot(e["d_px"], l_ / mx, color=cols[tag], lw=1.3, label=f"LSF {names[tag]}")
+        if tag == "H" or se.get("esf_H") is None:
+            a.plot(e["d_px"], t_, "--", color="grey", lw=0.9, label="taper applied before the FT")
+    a.set_xlabel("distance across the edge (camera px)"); a.set_ylabel("LSF (peak = 1)")
+    a.set_title("Line spread: the derivative of the ESF", fontsize=9)
+    a.legend(fontsize=7); a.grid(alpha=0.3)
+
+    a = fig.add_subplot(gs[1, 2])
+    f = np.array(se["freq_cyc_per_px"])
+    sel = f <= 0.75
+    for tag in "HV":
+        if se.get(f"mtf_{tag}") is None:
+            continue
+        a.plot(f[sel], np.array(se[f"mtf_{tag}"])[sel], color=cols[tag], lw=1.6,
+               label=f"{names[tag]}: MTF50 {se.get(f'mtf50_{tag}_cyc_per_px')} cyc/px"
+                     + (f" ({se.get(f'mtf50_{tag}_lp_per_mm')} lp/mm)" if se.get(f"mtf50_{tag}_lp_per_mm") else ""))
+        m50 = se.get(f"mtf50_{tag}_cyc_per_px")
+        if m50:
+            a.plot([m50], [0.5], "v", color=cols[tag], ms=7)
+    a.axvline(0.5, color="k", lw=0.8, ls=":", label="Nyquist")
+    a.axhline(0.5, color="grey", lw=0.6, ls="--")
+    a.set_ylim(-0.02, 1.05); a.set_xlim(0, 0.75)
+    a.set_xlabel("cycles per pixel"); a.set_ylabel("MTF")
+    a.set_title("MTF: |Fourier transform of the LSF|, bin and derivative divided out", fontsize=9)
+    a.legend(fontsize=7); a.grid(alpha=0.3)
+
+    at = fig.add_subplot(gs[2, :])
+    at.set_axis_off()
+    lines = ["How it was measured (ISO 12233 style):"]
+    lines.append(f"1. Bar sets: the largest matched ones whose lines are at least 2 x the window wide, so an edge's whole "
+                 f"blur fits before the next edge (window >= {se.get('min_window_px')} px = 4 x the PSF core width); up to "
+                 f"{SE_MAX_SETS} per direction, all six long edges of each, the bar ends trimmed off.")
+    for tag in "HV":
+        if se.get(f"mtf_{tag}") is not None:
+            bsets = se[f"bar_sets_{tag}"]
+            st = [e["status"] for e in se[f"edges_{tag}"]]
+            lines.append(f"     {names[tag]}: {', '.join(b[:-1] for b in bsets)} (lines "
+                         f"{min(se[f'line_width_px_{tag}']):.1f}-{max(se[f'line_width_px_{tag}']):.1f} px), window "
+                         f"±{se[f'window_{tag}_px']} px; {st.count('used')} of {len(st)} edges used"
+                         + "".join(f", {st.count(k_)} {k_}" for k_ in why if st.count(k_)))
+        else:
+            lines.append(f"     {names[tag]}: none ({se.get(f'why_not_{tag}')})")
+    lines.append("2. Each pixel near an edge is placed by its exact distance across it (from the registration); each edge is "
+                 "scaled by its own dark and bright levels (in 20-px segments along it, for uneven light) and centred on its "
+                 f"own LSF (centroids along the edge, fitted with a line; up to {SE_MAX_SHIFT:g} px from where the registration puts it).")
+    lines.append(f"3. The edges are pooled and binned at {SE_BIN} px: the edges are tilted to the pixel grid, so the pixels "
+                 "fall at every sub-pixel distance. ESF -> derivative (LSF) -> taper -> Fourier transform -> divide out the "
+                 "bin and the derivative's own transfer -> MTF, normalised to 1 at 0.")
+    import textwrap
+    txt = "\n".join(textwrap.fill(l_, 175, subsequent_indent="     ") for l_ in lines)
+    at.text(0.0, 1.0, txt, va="top", ha="left", fontsize=8, family="monospace", transform=at.transAxes)
+    fig.suptitle(f"{title}: slanted-edge MTF, which edges and how", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(path, dpi=110)
+    plt.close(fig)

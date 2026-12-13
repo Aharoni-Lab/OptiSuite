@@ -99,7 +99,7 @@
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.2063 (\u22482.424 \u00b5m/px), layout scale 0.1777",
     "  pair G6/G7: block NCC 0.456 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.2063 (\u22482.424 \u00b5m/px), layout scale 0.1766",
-    "MTF around G4E1: MTF50 0.0271 (H) / 0.0276 (V) cycles/px, MTF at Nyquist 0.0191 / 0.0107 (3.0s)",
+    "MTF around G4E1: MTF50 0.0271 (H) / 0.0276 (V) cycles/px, MTF at Nyquist 0.0191 / 0.0107 (2.9s)",
     "    PSF fit pass 1: robust residual 0.03051 of the bar amplitude, 3.1 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.02307 of the bar amplitude, 6.1 % of pixels weighted down",
     "    PSF fit pass 3: robust residual 0.0203 of the bar amplitude, 7.1 % of pixels weighted down",
@@ -107,7 +107,7 @@
     "    slanted edge H: none (no matched bar set with lines >= 53 px (the widest: 46.8 px))",
     "    slanted edge V: none (no matched bar set with lines >= 53 px (the widest: 45.4 px))"
   ],
-  "seconds": 14.2,
+  "seconds": 14.3,
   "elements": [
     {
       "group": 2,
