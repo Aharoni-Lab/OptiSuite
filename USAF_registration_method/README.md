@@ -43,8 +43,9 @@ Results go to `registration_results/` next to the image (or `--out`):
 - `<stem>_registration_ctf.png`: contrast against frequency for both line directions.
 - `<stem>_registration_mtf.png` / `.csv`: the MTF across the horizontal and across the vertical lines (and the
   average over all directions), against frequency at the slide (lp/mm) and in cycles per pixel, with MTF50
-  marked and the measured bar contrasts for reference. The JSON's `mtf` entry has the curves, MTF50, MTF20,
-  MTF10 and the MTF at Nyquist for each, and where it was measured. See [MTF](#mtf).
+  marked and the measured bar contrasts for reference, and the slanted-edge MTF from the largest bar edges as
+  an independent check (dash-dot). The JSON's `mtf` and `mtf_slanted_edge` entries have the curves, MTF50,
+  MTF20, MTF10 and the MTF at Nyquist for each, and where they were measured. See [MTF](#mtf).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its centre**, across the bars, reading the nearest raw pixel
   (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
@@ -392,6 +393,49 @@ aberration spread a few percent of the light tens of pixels out, which lowers th
 On the microscopy set that is why MTF50 reads a few percent high (+4.6 % median). Fitting that far light as
 well (wide rings added to the model) helped those images but misfired on others, where it took up small misfits
 of the background instead, so it was left out.
+
+### Slanted edge: an independent check
+
+The long edges of the largest bar sets are also measured the classic way, as in ISO 12233, so there is a second
+MTF that shares nothing with the PSF fit but the registration (where the edges are):
+
+- **Suitable edges.** An edge is used when its bars are wide enough for its whole spread to fit before the next
+  edge: line width ≥ 2 × the window, the window being 4 × the PSF's core width (from the fit above) and at least
+  4 px. The widest window the chosen bars allow (half a line, up to 32 px) is used, to catch an aberrated PSF's
+  tails. The 8 largest such bar sets per direction give up to 48 edges, all six long edges of each, away from
+  the bar ends. A window cut shorter than the edge's spread loses its tails and reads far too high (tested:
+  MTF50 +15 % to +90 %), so when no bars are wide enough there is no slanted-edge MTF, and the JSON says why.
+- **Each edge** is placed pixel by pixel by its exact distance across the edge, normalised by its own dark and
+  bright levels, and centred on its own LSF, since registration leaves a fraction of a pixel: the centre is found in segments
+  along the edge and fitted with a line, as in ISO 12233, so a registration angle off by a little (a fraction
+  of a pixel from one end of a long edge to the other) doesn't blur the pooled edge. Edges with any
+  clipped pixels are left out: a clipped edge's top is flat, not blurred. So are edges more than a pixel off,
+  and dim ones (dust, a damaged bar).
+- **The pooled ESF** is binned at ¼ px, differentiated, tapered at its ends and Fourier-transformed. The bin
+  width's and the derivative's own transfer are divided out. Because the slide is turned against the pixels
+  and its scale isn't a whole number of pixels, the pooled edges fill the sub-pixel bins (`bins_filled`: at least
+  98 % on the 254 benchmark curves checked); empty bins are interpolated.
+
+It measures somewhere else than the PSF fit: on the largest bars, usually away from the limit. With a PSF
+that changes across the field, the two can differ for that reason alone.
+
+**Accuracy** against each image's true MTF at the place it measured:
+
+| Set | Images with a slanted-edge MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % | Against the PSF method's MTF50 (median \|difference\|) |
+|---|---|---|---|---|---|
+| Realistic (500) | 313 | 0.003 / 0.008 | 0.0 %, 0.2 % | 100 % / 100 % | 1.2 % |
+| Microscopy (500) | 240 | 0.035 / 0.082 | +4.7 %, 8.8 % | 33 % / 55 % | 7.5 % |
+
+Where it applies it is the more accurate of the two on clean optics (0.2 % against 1.6 % for MTF50 on the
+realistic set; on `synA/B/C` within 1 % of the truth on all 15). But it applies less often: of the 398 directions (of 1,000) without one on the realistic set, 210 had
+only clipped edges and 148 had no bars wide enough for the blur. On the microscopy set its bars sit further
+out in an aberrated field, and its window can't hold the halos, so it does worse there than the PSF fit.
+On the photos, five get a slanted-edge MTF in at least one direction. The rest are clipped or blurred too
+much for their widest bars. Where both exist the edge often reads higher: by 10–20 % on `Image0001 (1)`,
+`SingleWell` (V), `test_image_g6e1` (H) and `test_image_g6e6` (H). The truth isn't known for these photos.
+A PSF that is sharper where the large bars are is one possible reason. When the two
+agree, both are probably right; when they disagree, a PSF that changes across the field or
+clipping is the usual reason.
 
 The field map below also gives an MTF, from a Gaussian-blurred edge model of the largest bar sets: it is
 quick, but it assumes the PSF's shape, while this one doesn't.

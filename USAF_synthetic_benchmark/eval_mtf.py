@@ -11,6 +11,9 @@ reader used, in cycles per camera pixel:
 times, for both, the object raster's Gaussian (r_o / 2) and the camera pixel's area (the 2 x 2 sub-pixel mean),
 the way the generators render. The reader runs with no hints, as it would for a user.
 
+The slanted-edge MTF (from the largest suitable bar edges) is scored the same way, against the truth at the
+place of the bar sets it used.
+
 Writes results/mtf_<set>.csv (one row per image and direction: errors, MTF50s) and results/mtf_<set>.png (a
 sample of curves against the truth), and prints a summary. Resumes from runs/<set>/mtf.jsonl.
 
@@ -81,11 +84,28 @@ def job(path: Path) -> dict:
     except Exception as e:
         return {"image": path.name, "error": repr(e)[:200]}
     m = r.get("mtf")
+    se = r.get("mtf_slanted_edge") or {}
+    out = {"image": path.name, "result": r["result"]}
+    for tag in "HV":                 # the slanted edge, at its own place (the large bar sets it used)
+        if se.get(f"mtf_{tag}") is None:
+            out[f"se_why_not_{tag}"] = se.get(f"why_not_{tag}")
+            continue
+        f = np.array(se["freq_cyc_per_px"])
+        a = math.radians(se[f"direction_{tag}_deg"])
+        n = np.array([math.cos(a), math.sin(a)])
+        tr = true_mtf(d["params"], se[f"centre_{tag}_px"], n, f)
+        est = np.array(se[f"mtf_{tag}"])
+        sel = f <= 0.5
+        out[f"se_est_{tag}"], out[f"se_true_{tag}"] = est.round(4).tolist(), tr.round(4).tolist()
+        out[f"se_rms_to_nyquist_{tag}"] = round(float(np.sqrt(np.mean((est[sel] - tr[sel]) ** 2))), 4)
+        out[f"se_mtf50_est_{tag}"], out[f"se_mtf50_true_{tag}"] = crossing(f, est), crossing(f, tr)
+        out[f"se_edges_{tag}"] = se[f"edges_used_{tag}"]
     if m is None:
-        return {"image": path.name, "error": "no MTF"}
+        out["error"] = "no MTF"
+        return out
     f = np.array(m["freq_cyc_per_px"])
-    out = {"image": path.name, "around": m["around_element"], "kernel_radius_px": m["kernel_radius_px"],
-           "subpixel": m["subpixel"], "result": r["result"], "f": f.tolist()}
+    out.update({"around": m["around_element"], "kernel_radius_px": m["kernel_radius_px"],
+                "subpixel": m["subpixel"], "f": f.tolist()})
     for tag in "HV":
         a = math.radians(m[f"direction_{tag}_deg"])
         n = np.array([math.cos(a), math.sin(a)])
@@ -99,7 +119,31 @@ def job(path: Path) -> dict:
     return out
 
 
+def _se_summary(rs):
+    v = [(r[f"se_rms_to_nyquist_{t}"], r[f"se_mtf50_est_{t}"], r[f"se_mtf50_true_{t}"]) for r in rs for t in "HV"
+         if f"se_rms_to_nyquist_{t}" in r]
+    imgs = sum(1 for r in rs if any(f"se_rms_to_nyquist_{t}" in r for t in "HV"))
+    why = [r.get(f"se_why_not_{t}") or "" for r in rs for t in "HV" if f"se_rms_to_nyquist_{t}" not in r]
+    if not v:
+        return "  slanted edge: none"
+    rms = np.array([x[0] for x in v])
+    e = np.array([x[1] / x[2] - 1 for x in v if x[1] and x[2]])
+    # where both exist: how far apart the two methods' MTF50s are (they measure at different places)
+    ag = np.array([r[f"se_mtf50_est_{t}"] / r[f"mtf50_est_{t}"] - 1 for r in rs for t in "HV"
+                   if r.get(f"se_mtf50_est_{t}") and r.get(f"mtf50_est_{t}")])
+    return "\n".join([
+        f"  slanted edge: {imgs} of {len(rs)} images, {len(v)} directions "
+        f"(none: {sum('clipped' in w for w in why)} directions with clipped edges, "
+        f"{sum('lines >=' in w for w in why)} with no bars wide enough, {len(why) - sum('clipped' in w for w in why) - sum('lines >=' in w for w in why)} other)",
+        f"    RMS error 0..Nyquist: median {np.median(rms):.3f}, 90th percentile {np.percentile(rms, 90):.3f}",
+        f"    MTF50: median error {100 * np.median(e):+.1f} %, median |error| {100 * np.median(np.abs(e)):.1f} %; "
+        f"within 5 % for {100 * np.mean(np.abs(e) < 0.05):.0f} %, within 10 % for {100 * np.mean(np.abs(e) < 0.10):.0f} %",
+        f"    against the PSF method's MTF50: median {100 * np.median(ag):+.1f} %, median |difference| "
+        f"{100 * np.median(np.abs(ag)):.1f} %" if len(ag) else "    (no image with both)"])
+
+
 def summary(rs, name):
+    se_lines = _se_summary(rs)
     ok = [r for r in rs if "error" not in r]
     lines = [f"{name}: {len(ok)} of {len(rs)} images with an MTF"]
     v = np.array([r[f"rms_to_nyquist_{t}"] for r in ok for t in "HV"])
@@ -110,6 +154,7 @@ def summary(rs, name):
     lines.append(f"  MTF50: median error {100 * np.median(e):+.1f} %, median |error| {100 * np.median(np.abs(e)):.1f} %; "
                  f"within 5 % for {100 * np.mean(np.abs(e) < 0.05):.0f} %, within 10 % for "
                  f"{100 * np.mean(np.abs(e) < 0.10):.0f} %")
+    lines.append(se_lines)
     return "\n".join(lines)
 
 
@@ -126,16 +171,19 @@ def plot(rs, path, n=24):
         ax.axis("off")
     for ax, r in zip(axs.ravel(), ok):
         f = np.array(r["f"])
-        for tag, c in (("H", "tab:blue"), ("V", "tab:orange")):
+        for tag, c, c2 in (("H", "tab:blue", "navy"), ("V", "tab:orange", "saddlebrown")):
             ax.plot(f, r[f"true_{tag}"], color=c, lw=2.5, alpha=0.4)
             ax.plot(f, r[f"est_{tag}"], "--", color=c, lw=1.2)
+            if f"se_est_{tag}" in r:
+                ax.plot(f, r[f"se_est_{tag}"], ":", color=c2, lw=1.2)
         ax.axvline(0.5, color="k", lw=0.5)
         ax.set_xlim(0, 0.75)
         ax.set_ylim(-0.03, 1.05)
         ax.set_title(f"{r['image']}  rms {max(r['rms_to_nyquist_H'], r['rms_to_nyquist_V']):.3f}", fontsize=8)
         ax.tick_params(labelsize=7)
-    fig.suptitle("MTF from the registration reader (dashed) against the truth (thick); blue: across horizontal "
-                 "lines, orange: across vertical lines; x: cycles/px, Nyquist at 0.5", fontsize=9)
+    fig.suptitle("MTF from the registration reader's PSF (dashed) and slanted edges (dotted, dark) against the truth "
+                 "at the PSF patch (thick); blue: across horizontal lines, orange: across vertical lines; x: cycles/px, "
+                 "Nyquist at 0.5", fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=90)
     plt.close(fig)
@@ -166,15 +214,18 @@ def main():
     with open(res_dir / f"mtf_{name}.csv", "w", newline="") as fh:
         wr = csv.writer(fh)
         wr.writerow(["image", "direction", "around_element", "rms_error_to_nyquist", "max_error_to_nyquist",
-                     "mtf50_estimated_cyc_per_px", "mtf50_true_cyc_per_px", "error"])
+                     "mtf50_estimated_cyc_per_px", "mtf50_true_cyc_per_px", "error", "slanted_edge_rms_error",
+                     "slanted_edge_mtf50_estimated", "slanted_edge_mtf50_true", "slanted_edge_why_not"])
         for r in rs:
-            if "error" in r:
-                wr.writerow([r["image"], "", "", "", "", "", "", r["error"]])
-                continue
+            rd = lambda x: None if x is None else round(x, 4)
             for t in "HV":
+                se_cols = [r.get(f"se_rms_to_nyquist_{t}"), rd(r.get(f"se_mtf50_est_{t}")),
+                           rd(r.get(f"se_mtf50_true_{t}")), r.get(f"se_why_not_{t}") or ""]
+                if "error" in r:
+                    wr.writerow([r["image"], t, "", "", "", "", "", r["error"]] + se_cols)
+                    continue
                 wr.writerow([r["image"], t, r["around"], r[f"rms_to_nyquist_{t}"], r[f"max_to_nyquist_{t}"],
-                             None if r[f"mtf50_est_{t}"] is None else round(r[f"mtf50_est_{t}"], 4),
-                             None if r[f"mtf50_true_{t}"] is None else round(r[f"mtf50_true_{t}"], 4), ""])
+                             rd(r[f"mtf50_est_{t}"]), rd(r[f"mtf50_true_{t}"]), ""] + se_cols)
     plot(rs, res_dir / f"mtf_{name}.png")
     s = summary(rs, name)
     (res_dir / f"mtf_{name}_summary.txt").write_text(s + "\n")

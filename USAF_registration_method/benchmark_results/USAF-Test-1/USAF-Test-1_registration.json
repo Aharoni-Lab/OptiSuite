@@ -70,7 +70,7 @@
     "another pose explains the image almost as well (0.89 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it."
   ],
   "log": [
-    "pose search: 928 poses in 2.3s; edge angle 0.07\u00b0",
+    "pose search: 928 poses in 2.2s; edge angle 0.07\u00b0",
     "pose search on the fine structure at x 256-1012, y 180-565: 1.9s",
     "  12 candidate poses: s=0.0107 rot=90.1\u00b0 mir=False pol=+, s=0.0428 rot=90.1\u00b0 mir=False pol=+, s=0.1711 rot=90.1\u00b0 mir=False pol=+, s=0.6845 rot=90.1\u00b0 mir=False pol=+, s=0.0102 rot=270.1\u00b0 mir=True pol=+, s=0.0407 rot=270.1\u00b0 mir=True pol=+, s=0.1630 rot=270.1\u00b0 mir=True pol=+, s=0.6519 rot=270.1\u00b0 mir=True pol=+, s=0.0113 rot=269.9\u00b0 mir=False pol=+, s=0.0452 rot=269.9\u00b0 mir=False pol=+, s=0.1809 rot=269.9\u00b0 mir=False pol=+, s=0.7236 rot=269.9\u00b0 mir=False pol=+",
     "  candidate s=0.0107: 24 bar sets matched, coverage 0.05, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 1.00, score 0.46",
@@ -88,18 +88,21 @@
     "printed group numbers: 1 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 1, '+2 groups': 0}, references {'1': 1, '2': 2, '3': 3, '4': 3, '5': 3, '6': 2} -> no decision (0.0s)",
     "blur and saturation model: sigma 2.58 px (\u22486.54 \u00b5m), clip 1.00, NCC 0.978 on the largest bar sets",
     "refit with the model: 48 bar sets matched (was 48)",
-    "part fits in 2.4s; best: rotation 90.1\u00b0, mirrored=False, bar-set scale 0.1946 (\u22482.569 \u00b5m/px)",
+    "part fits in 2.3s; best: rotation 90.1\u00b0, mirrored=False, bar-set scale 0.1946 (\u22482.569 \u00b5m/px)",
     "  pair G2/G3: block not found (only 37 % inside the image); its bar sets are predicted only",
     "  pair G4/G5: block NCC 0.309 at scale x0.970",
     "  pair G4/G5: 24/24 bar sets matched; bar-set scale 0.1946 (\u22482.569 \u00b5m/px), layout scale 0.1686",
     "  pair G6/G7: block NCC 0.567 at scale x0.970",
     "  pair G6/G7: 24/24 bar sets matched; bar-set scale 0.1946 (\u22482.569 \u00b5m/px), layout scale 0.1661",
-    "MTF around G5E5: MTF50 0.0846 (H) / 0.0736 (V) cycles/px, MTF at Nyquist 0.0432 / 0.0448 (2.7s)",
+    "MTF around G5E5: MTF50 0.0846 (H) / 0.0736 (V) cycles/px, MTF at Nyquist 0.0432 / 0.0448 (2.6s)",
     "    PSF fit pass 1: robust residual 0.01148 of the bar amplitude, 0.5 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.01126 of the bar amplitude, 0.7 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 0.01129 of the bar amplitude, 0.7 % of pixels weighted down"
+    "    PSF fit pass 3: robust residual 0.01129 of the bar amplitude, 0.7 % of pixels weighted down",
+    "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: none (no matched bar set with lines >= 17 px (the widest: 12.2 px))",
+    "    slanted edge V: none (no matched bar set with lines >= 17 px (the widest: 12.2 px))"
   ],
-  "seconds": 10.3,
+  "seconds": 10.0,
   "elements": [
     {
       "group": 2,
@@ -912,6 +915,7 @@
     "residual_rms_rel": 0.01129,
     "pixels_used": 2716,
     "clipped_bar_pixels": 0.0,
+    "core_sigma_px": 2.156,
     "direction_H_deg": 0.07,
     "direction_V_deg": 90.07,
     "freq_cyc_per_px": [
@@ -1451,5 +1455,10 @@
     "mtf10_radial_cyc_per_px": 0.2159,
     "mtf10_radial_lp_per_mm": 84.02,
     "mtf_at_nyquist_radial": 0.0142
+  },
+  "mtf_slanted_edge": {
+    "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "why_not_H": "no matched bar set with lines >= 17 px (the widest: 12.2 px)",
+    "why_not_V": "no matched bar set with lines >= 17 px (the widest: 12.2 px)"
   }
 }

@@ -71,4 +71,4 @@ Per-bar-set contrast error vs the analytic truth (no hint): mean 0.35 %, 95th pe
 | af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955.png | G3E6 | — | — | — | 2.449 | 9.07 % of pixels are at full scale: clipped bars bias the contrast; 66 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there |
 | res_slide_with i44_432.bmp | G7E6 | — | — | — | 1.8529 | group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there |
 
-Run time per image: median 12.0 s, max 18.4 s.
+Run time per image: median 11.8 s, max 17.4 s.

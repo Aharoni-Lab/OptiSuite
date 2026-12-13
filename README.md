@@ -53,15 +53,70 @@ The plate designs are in [`Images/`](Images). Several holder versions are includ
    with soft travel limits, and can pause and resume between steps.
 3. **Autofocus.** Focus is found by scoring image sharpness (Laplacian variance, Tenengrad or
    Brenner) through a Z sweep.
-4. **Analysis.** Images are analyzed automatically. For the resolution target, the
-   [USAF matched-filter reader](USAF_matched_filter_reader) identifies every group and element and
-   reports the finest one that still reaches the required contrast (20 % by default).
+4. **Analysis.** Images are analyzed automatically. For the resolution target, a USAF reader
+   identifies every group and element and reports the finest one that still reaches the required
+   contrast (20 % by default). There are two readers: the
+   [template-registration reader](USAF_registration_method) and the
+   [matched-filter reader](USAF_matched_filter_reader). See [USAF resolution analysis](#usaf-resolution-analysis).
+
+## USAF resolution analysis
+
+Give the reader one image of the USAF 1951 target. It needs no pixel size and no hint of which groups
+are in view:
+
+```bash
+cd USAF_registration_method
+pip install -r requirements.txt
+python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
+python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, if known
+```
+
+The [registration reader](USAF_registration_method) fits the ideal slide to the image, so it knows where every
+bar set is, and reads the printed group numbers to tell apart nested groups that look alike. From that it
+reports:
+
+- **The resolution limit**: the finest element that still reaches the contrast threshold, in lp/mm and µm.
+- **Contrast per element**: of the horizontal and the vertical lines (Michelson, and a lock-in
+  modulation), checked by a single raw scan line through each bar set.
+- **The pixel size at the sample** the fit implies, and the slide's rotation and mirroring.
+- **The MTF** (modulation transfer function): two independent measurements.
+  - **From the PSF.** The system's point-spread function is estimated from the registered bars near
+    the limit, and the MTF is its Fourier transform, across the horizontal and the vertical lines.
+  - **Slanted edge.** ISO 12233 style, from the long edges of the largest bar sets.
+
+  Both give MTF50, MTF20, MTF10 and the MTF at Nyquist, in cycles/px and lp/mm. When they agree, both are
+  probably right. When they differ, the usual reasons are a PSF that changes across the field, or clipping.
+  `--no-mtf` skips both.
+- **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, and the distortion.
+
+Output files (in `registration_results/` next to the image, or `--out`):
+
+| File | What it shows |
+|---|---|
+| `<stem>_registration.json` / `.csv` | Every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results |
+| `<stem>_registration_overlay.png` | Every fitted bar set outlined (green passes, red fails, orange the limit), with the scan lines |
+| `<stem>_registration_check.png` | The capture (green) against the fitted model (magenta): the quickest check that the fit worked |
+| `<stem>_registration_scan_zoom.png` | Close-up of the elements around the limit, pixel by pixel |
+| `<stem>_registration_ctf.png` | Contrast against frequency, both line directions |
+| `<stem>_registration_mtf.png` / `.csv` | The MTF from the PSF (solid) and the slanted edge (dash-dot), against lp/mm and cycles/px, with MTF50 and the bar contrasts marked |
+| `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
+
+**Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
+
+- **Resolution limit:** exact on 87 % of the realistic images and within one element on 97 %.
+- **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
+- **MTF50 from the slanted edge:** median error 0.2 % (realistic), 8.8 % (microscopy), where there are
+  unclipped bars wide enough for the blur.
+
+The details are in each folder's README.
 
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
+| [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge) and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
+| [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |
 | [`Python versions/SC3U_Headless_C++_Library_093025/`](Python%20versions/SC3U_Headless_C++_Library_093025) | Headless C++ stage-control library (no GUI) with build instructions. |

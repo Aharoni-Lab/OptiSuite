@@ -62,13 +62,13 @@
     "96 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there"
   ],
   "log": [
-    "pose search: 928 poses in 3.1s; edge angle -28.25\u00b0",
+    "pose search: 928 poses in 3.0s; edge angle -28.25\u00b0",
     "  2 candidate poses: s=0.1710 rot=331.7\u00b0 mir=True pol=+, s=0.1795 rot=151.7\u00b0 mir=False pol=+",
     "  candidate s=0.1710: 67 bar sets matched, coverage 0.75, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 36.77",
     "  candidate s=0.1795: 1 bar sets matched, coverage 0.06, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.06",
     "blur and saturation model: sigma 3.72 px (\u22489.10 \u00b5m), clip 0.70, NCC 0.838 on the largest bar sets",
     "refit with the model: 72 bar sets matched (was 67)",
-    "part fits in 1.3s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1995 (\u22482.506 \u00b5m/px)",
+    "part fits in 1.2s; best: rotation 331.7\u00b0, mirrored=True, bar-set scale 0.1995 (\u22482.506 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.285 at scale x0.970",
     "  pair G2/G3: 24/24 bar sets matched; bar-set scale 0.1995 (\u22482.506 \u00b5m/px), layout scale 0.1744",
     "  pair G4/G5: block NCC 0.383 at scale x0.970",
@@ -78,9 +78,12 @@
     "MTF around G4E6: MTF50 0.0656 (H) / 0.0665 (V) cycles/px, MTF at Nyquist 0.0051 / 0.003 (1.6s)",
     "    PSF fit pass 1: robust residual 0.005586 of the bar amplitude, 2.0 % of pixels weighted down",
     "    PSF fit pass 2: robust residual 0.005153 of the bar amplitude, 2.3 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 0.005096 of the bar amplitude, 2.3 % of pixels weighted down"
+    "    PSF fit pass 3: robust residual 0.005096 of the bar amplitude, 2.3 % of pixels weighted down",
+    "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
+    "    slanted edge H: none (30 of the edges of G2E2H, G2E3H, G2E4H, G2E5H, G2E6H, G3E1H are clipped)",
+    "    slanted edge V: none (34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped)"
   ],
-  "seconds": 10.9,
+  "seconds": 10.4,
   "elements": [
     {
       "group": 2,
@@ -893,6 +896,7 @@
     "residual_rms_rel": 0.0051,
     "pixels_used": 2884,
     "clipped_bar_pixels": 0.9554,
+    "core_sigma_px": 3.062,
     "direction_H_deg": 61.75,
     "direction_V_deg": 151.75,
     "freq_cyc_per_px": [
@@ -1432,5 +1436,10 @@
     "mtf10_radial_cyc_per_px": 0.1266,
     "mtf10_radial_lp_per_mm": 52.75,
     "mtf_at_nyquist_radial": 0.0038
+  },
+  "mtf_slanted_edge": {
+    "method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
+    "why_not_H": "30 of the edges of G2E2H, G2E3H, G2E4H, G2E5H, G2E6H, G3E1H are clipped",
+    "why_not_V": "34 of the edges of G2E2V, G2E3V, G2E4V, G2E5V, G2E6V, G3E1V are clipped"
   }
 }
