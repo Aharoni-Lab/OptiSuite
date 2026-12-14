@@ -73,6 +73,21 @@ python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at t
 python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # also the lens's aberrations
 ```
 
+**What you need to give.** Only the image. Everything else is optional:
+
+| Input | Needed for | If you leave it out |
+|---|---|---|
+| Pixel size at the sample (`--pixel-size`, µm/px = camera pixel ÷ magnification) | Nothing. A rough value (within ×/÷2) narrows the search; the registration reader then uses it for the MTF and aberrations in lp/mm, so give it only if it's accurate | It's measured from the target itself (`pixel_size_um_from_fit` in the JSON) and used for every µm and lp/mm |
+| Camera pixel + magnification | Only the matched-filter reader takes them as such (`--camera-pixel`, `--magnification`) | For the registration reader, divide them and give `--pixel-size` |
+| NA of the objective (`--na`) | The aberrations (`--aberrations`) only | The Airy radius is fitted, and the aberration terms are less certain. Resolution, PSF, MTF and the field map don't use it |
+| Wavelengths (`--wavelengths`) | The aberrations only | White light (0.47, 0.55, 0.63 µm) is assumed |
+| Contrast threshold (`--contrast`) | The resolution limit | 20 % |
+
+The resolution limit, the contrast per element, the PSF, the MTF (both kinds) and the field map need no
+optical parameters at all. The registration reader always finds which groups are in view; the matched-filter
+reader may stop and ask for a rough `--pixel-size` (or `--coarsest-group`) when the target's nested groups
+leave it ambiguous.
+
 The [registration reader](USAF_registration_method) fits the ideal slide to the image, so it knows where every
 bar set is, and reads the printed group numbers to tell apart nested groups that look alike. From that it
 reports:
