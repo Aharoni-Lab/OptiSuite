@@ -1,4 +1,4 @@
-# UCLA OptiSuite
+# OptiSuite
 
 **An open-source platform for characterizing optical microscopes.**
 
@@ -102,6 +102,19 @@ The field map is a separate command:
 ```bash
 python usaf_field_map.py my_image.png   # field_map_results/: <stem>_field.json/.csv, _field_map.png, _field_slanted_edge.png
 ```
+
+**What the output looks like.** An image taken with one of the microscopes (`Image0001`), read with the defaults:
+
+<p align="center">
+  <img src="Images/usaf_example_output.png" width="900" alt="Reader output on a microscope image: the registered target with every matched bar set outlined, the contrast per element against frequency, and the MTF">
+</p>
+
+(a) The ideal slide fitted to the image: 72 bar sets matched (green passes, red fails, orange the limit) and
+a pixel size of 1.99 µm at the sample. The limit at 20 % contrast is **group 5 element 5, 50.8 lp/mm** (9.8 µm
+lines). (b) The contrast of every element, horizontal and vertical lines, falling through 20 % at the limit.
+(c) The MTF from the PSF (solid) and from the slanted edge (dash-dot), with the bar contrasts on it: MTF50
+36–40 lp/mm from the PSF, 45–46 from the edges. With `--aberrations` (NA 0.3) the same image gives
+[this figure](USAF_registration_method/aberration_examples/na0.3/Image0001%20%281%29_aberrations.png).
 
 Output files of the reader (in `registration_results/` next to the image, or `--out`):
 
