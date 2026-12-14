@@ -70,6 +70,7 @@ cd USAF_registration_method
 pip install -r requirements.txt
 python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, if known
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # also the lens's aberrations
 ```
 
 The [registration reader](USAF_registration_method) fits the ideal slide to the image, so it knows where every
@@ -90,6 +91,9 @@ reports:
   Both give MTF50, MTF20, MTF10 and the MTF at Nyquist, in cycles/px and lp/mm. When they agree, both are
   probably right. When they differ, the usual reasons are a PSF that changes across the field, or clipping.
   `--no-mtf` skips both.
+- **The aberrations** (`--aberrations`, a few minutes): the PSF measured all over the field, and the classic
+  (Seidel) wavefront fitted to it: defocus, spherical, coma, astigmatism and field curvature in waves, the RMS
+  wavefront error and Strehl ratio across the field. Give the objective's NA (`--na`) when it's known.
 - **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, the distortion,
   and the slanted-edge MTF, pooled and for each large bar set on its own (a sharpness map across the field).
 
@@ -103,13 +107,14 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 | File | What it shows |
 |---|---|
-| `<stem>_registration.json` / `.csv` | Every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results |
+| `<stem>_registration.json` / `.csv` | Every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results (and `aberrations`, with `--aberrations`) |
 | `<stem>_registration_overlay.png` | Every fitted bar set outlined (green passes, red fails, orange the limit), with the scan lines |
 | `<stem>_registration_check.png` | The capture (green) against the fitted model (magenta): the quickest check that the fit worked |
 | `<stem>_registration_scan_zoom.png` | Close-up of the elements around the limit, pixel by pixel |
 | `<stem>_registration_ctf.png` | Contrast against frequency, both line directions |
 | `<stem>_registration_mtf.png` / `.csv` | The MTF from the PSF (solid) and the slanted edge (dash-dot), against lp/mm and cycles/px, with MTF50 and the bar contrasts marked |
 | `<stem>_registration_slanted_edge.png` | The slanted-edge MTF: the edges used (and left out, and why) on the image, the edge and line spread, the MTF, and the steps |
+| `<stem>_registration_aberrations.png` | With `--aberrations`: the field points, data against the fitted model at each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field |
 | `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
 
 **Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
@@ -118,6 +123,9 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 - **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
+- **Aberrations** (60 microscopy images, NA given): the RMS wavefront error within 5 % where the optics
+  don't vignette (8 % where they do); coma within 0.03 waves and spherical within 0.04 (median), defocus 0.04,
+  astigmatism 0.07 and field curvature 0.21. Vignetting makes coma and astigmatism much less reliable.
 
 The details are in each folder's README.
 
@@ -126,7 +134,7 @@ The details are in each folder's README.
 | Folder | Contents |
 |---|---|
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
-| [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge) and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
+| [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
 | [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |

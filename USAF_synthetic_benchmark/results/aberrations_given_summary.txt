@@ -1,0 +1,23 @@
+aberrations, microscopy set, Airy radius given: 60 images, 60 fitted
+  no vignetting stop (18 images): error in waves, median / 90th percentile; correlation
+    W020_defocus           0.043 / 0.211;  r = 0.81  (true values spread 0.19)
+    W040_spherical         0.040 / 0.131;  r = 1.00  (true values spread 0.82)
+    W131_coma              0.026 / 0.048;  r = 1.00  (true values spread 0.27)
+    W222_astigmatism       0.071 / 0.313;  r = 0.94  (true values spread 0.39)
+    W220_field_curvature   0.208 / 0.552;  r = 0.96  (true values spread 1.13)
+    RMS wavefront at the field points: median error 0.010 waves (5 %), r = 0.99
+  with a vignetting stop (not modelled) (42 images): error in waves, median / 90th percentile; correlation
+    W020_defocus           0.073 / 0.281;  r = 0.66  (true values spread 0.21)
+    W040_spherical         0.076 / 0.341;  r = 0.95  (true values spread 0.62)
+    W131_coma              0.101 / 0.288;  r = 0.69  (true values spread 0.25)
+    W222_astigmatism       0.171 / 0.564;  r = 0.56  (true values spread 0.32)
+    W220_field_curvature   0.110 / 0.494;  r = 0.80  (true values spread 0.53)
+    RMS wavefront at the field points: median error 0.014 waves (8 %), r = 0.95
+  all (60 images): error in waves, median / 90th percentile; correlation
+    W020_defocus           0.066 / 0.285;  r = 0.70  (true values spread 0.20)
+    W040_spherical         0.064 / 0.231;  r = 0.97  (true values spread 0.69)
+    W131_coma              0.060 / 0.243;  r = 0.78  (true values spread 0.26)
+    W222_astigmatism       0.158 / 0.444;  r = 0.67  (true values spread 0.35)
+    W220_field_curvature   0.112 / 0.520;  r = 0.90  (true values spread 0.76)
+    RMS wavefront at the field points: median error 0.012 waves (6 %), r = 0.97
+  seconds per image: median 120

@@ -40,6 +40,7 @@ LAM = 20.0 / 729         # kernel smoothness weight, per pixel used (tuned on th
 R_MAX = 24               # kernel radius cap, px (14 on a sub-pixel grid)
 MIN_HALF = 80            # smallest patch half-side, px
 MAX_PATCH = 360          # largest patch side, px
+AT_HALF = 64             # largest patch half-side at a given place (at=), px
 MAX_SUB = 760            # largest patch side on the sub-pixel grid (else a 1-px grid, for time)
 SUPER = 4                # render supersampling within each sub-pixel (area coverage)
 
@@ -195,8 +196,11 @@ def mtf_along(g, s, n, f):
 
 
 def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=None, sat_level=None, tpl=None,
-                _refined=False):
-    """MTF around the limit (or the finest located element). Returns a dict, or None if there is too little."""
+                _refined=False, at=None, keep_fit=False, R_min=None):
+    """MTF around the limit (or the finest located element). Returns a dict, or None if there is too little.
+
+    `at` = (x, y, line width px): a patch centred there instead, sized for bars of that width (for PSFs across
+    the field). `keep_fit`: also return the patch's data, weights and forward operator under "_fit"."""
     H, W = raw.shape
     sets = []                       # (bs, M) of located bar sets
     byname = {f"G{r['group']}E{r['element']}": r for r in rows}
@@ -217,11 +221,18 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     w_lim = ref["line_width_px"]
     # kernel radius from the blur estimate
     R = int(np.clip(math.ceil(3.5 * max(sigma_px, 0.5) + 2.0), 3, R_MAX))
+    if R_min:
+        R = int(min(max(R, R_min), R_MAX))
     # sub-pixel grid: finer where the MTF reaches the pixel scale; a wide blur has none left there
     s = 5 if R <= 5 else (3 if sigma_px < 3.0 else 1)
     if s > 1:
         R = min(R, 14)
+    at_req = at
+    if at_req is not None:
+        w_lim = at_req[2]
     half = int(np.clip(12 * w_lim + 2 * R, MIN_HALF, MAX_PATCH / 2))
+    if at_req is not None:          # a small patch: the PSF there, wherever it falls on the bars
+        half = int(np.clip(6 * w_lim + 2 * R, 4 * R + 8, AT_HALF))
     if s > 1 and 2 * half * s > MAX_SUB:     # a large patch (a coarse limit): no finer grid, for time
         s = 1
     boxes = [(v, r, _apply(v.M, _corners(v.bs.box))) for v, r in sets]
@@ -236,7 +247,15 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
         return (X0, Y0, X1, Y1), near, inside
     order = sorted(matched, key=lambda t: abs(math.log(t[1]["lp_per_mm"] / ref["lp_per_mm"])))
     best = None
-    while True:             # a larger patch if no place has four bar sets (few in view, as near the limit)
+    if at_req is not None:
+        c_at = np.array(at_req[:2], float)
+        _, r_at = min(matched, key=lambda t: np.linalg.norm(
+            _apply(t[0].M, [[(t[0].bs.box[0] + t[0].bs.box[2]) / 2, (t[0].bs.box[1] + t[0].bs.box[3]) / 2]])[0] - c_at))
+        pt = patch_at(c_at)
+        if not pt[1]:
+            return None
+        best = (c_at, r_at) + pt
+    while best is None:             # a larger patch if no place has four bar sets (few in view, as near the limit)
         for v, r in order:
             c = _apply(v.M, [[(v.bs.box[0] + v.bs.box[2]) / 2, (v.bs.box[1] + v.bs.box[3]) / 2]])[0]
             pt = patch_at(c)
@@ -259,7 +278,7 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     # the ideal slide over the patch plus R px around it: every located bar set near it
     polys = [_apply(v.M, _corners(bb)) for v, _, _ in near_sets for bb in _bars_template(v.bs)]
     holes = [_apply(v.M, _corners(v.bs.box)) for v in pf.fits.values() if v.how == "unlocated"]
-    if len(polys) < 12:
+    if len(polys) < (3 if at_req is not None else 12):
         return None
     T = render_ideal(polys, X0 - R, Y0 - R, Wp + 2 * R, Hp + 2 * R, s).astype(np.float64)
     y = raw[Y0:Y1, X0:X1].astype(np.float64)
@@ -366,7 +385,8 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
             if log:
                 log(f"    the kernel's core is {sig_core:.2f} px (sigma), not {sigma_px:.2f}: again with that")
             again = measure_mtf(raw, pf, rows, limit, max(sig_core, 0.5), clip, pixel_um, polarity, log=log,
-                                sat_level=sat_level, tpl=tpl, _refined=True)
+                                sat_level=sat_level, tpl=tpl, _refined=True, at=at_req, keep_fit=keep_fit,
+                                R_min=R_min)
             if again is not None:
                 return again
     if not np.isfinite(g).all() or g.sum() <= 0:
@@ -416,6 +436,8 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
             out[f"mtf{int(lvl * 100)}_{tag}_lp_per_mm"] = None if c_ is None or not to_lpmm else round(c_ * to_lpmm, 2)
         out[f"mtf_at_nyquist_{tag}"] = round(float(np.interp(0.5, f, m)), 4)
     out["_psf"] = g
+    if keep_fit:
+        out["_fit"] = {"y": yn, "wts": wts, "op": op, "s": s, "R": R, "X0": X0, "Y0": Y0, "sigma": sig}
     return out
 
 
