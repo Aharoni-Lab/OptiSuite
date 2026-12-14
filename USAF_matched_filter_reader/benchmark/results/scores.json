@@ -447,9 +447,9 @@
   "YOLO (OmniTargetReader)": 2.0,
   "SIFT pipeline, default (auto)": 4.4,
   "SIFT pipeline, forced SIFT": 3.9,
-  "Matched-filter reader, no hint": 14.8,
-  "Matched-filter reader, pixel size given": 14.9,
-  "Matched-filter reader + CTF fit, no hint": 14.8,
-  "Matched-filter reader + CTF fit, pixel size given": 14.9
+  "Matched-filter reader, no hint": 14.4,
+  "Matched-filter reader, pixel size given": 14.6,
+  "Matched-filter reader + CTF fit, no hint": 14.4,
+  "Matched-filter reader + CTF fit, pixel size given": 14.6
  }
 }

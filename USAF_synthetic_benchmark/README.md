@@ -16,14 +16,39 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **437 (87 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.7 %** | **18 s** |
-| Realistic | Matched filter | 398 (80 %) | 427 (85 %) | 34 (7 %) | 25 | 2.0 % | 25 s |
-| Microscopy | Registration | **373 (75 %)** | **449 (90 %)** | 16 (3 %) | 8 | 2.0 % | **15 s** |
-| Microscopy | Matched filter | 318 (64 %) | 383 (77 %) | 63 (13 %) | 28 | **1.9 %** | 23 s |
+| Realistic | Registration | **452 (90 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.6 %** | **20 s** |
+| Realistic | Matched filter | 408 (82 %) | 440 (88 %) | 22 (4 %) | 25 | 2.0 % | 27 s |
+| Microscopy | Registration | **378 (76 %)** | **450 (90 %)** | 15 (3 %) | 8 | **1.8 %** | **16 s** |
+| Microscopy | Matched filter | 334 (67 %) | 401 (80 %) | 45 (9 %) | 28 | 1.9 % | 22 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
 
-**Changes in this round.** On the realistic set, before the changes below, registration read 80 % exactly
+**Latest changes** (both readers, scored on the same 1,000 images before and after):
+
+- **Registration: each bar set placed across its bars from its outer edges.** The pose puts a small bar
+  set where the template's layout has it. On the real slides a set can sit a pixel or so off that (the
+  separate element 2 of the even groups did, by about half a line width), and near the limit that moves
+  the bar and gap samples onto the edges, which reads as no contrast: G6E2's horizontal bars read −2 %
+  where the matched filter read 27 %. The set's two outer edges stay visible after the bars inside have
+  merged, and their midpoint is its centre whatever the blur or clipping, so each matched set is now
+  centred there (at most half a line width). Exact reads went from 437 to 452 on the realistic set (16
+  images better, 1 worse) and from 373 to 378 on microscopy (17 better, 11 worse, all by one element);
+  the 95th-percentile contrast error fell from 1.7 % to 1.6 % and from 2.0 % to 1.8 %.
+- **Matched filter: the unresolved-finer-pair test goes one level only.** When it found light where a finer
+  pair should be, it renumbered by 2 groups and tested again, one level deeper. But a pair two levels finer
+  is 16× smaller and sits inside the blurred blob of the first one, so the test passed there too: every
+  image it renumbered by 4 or 6 groups was wrong (37 of 37, with pixel sizes up to 47 µm/px), while the
+  first step was right on 42 of 46.
+- **Matched filter: the printed group numbers decide in more cases.** When no two numbers read clearly, a
+  numbering is still ruled out by a number that clearly isn't the digit it predicts there (the registration
+  reader's rule, now shared in `group_digits.py`).
+
+  Together: exact 398 → 408 and within one element 427 → 440 on the realistic set, 318 → 334 and
+  383 → 401 on microscopy; whole-group errors 34 → 22 and 63 → 45 (44 images better, 1 worse, and on that
+  one the groups are now numbered right). The runs before these changes are kept as
+  `runs/<set>/results_before_alignment.jsonl`.
+
+**Earlier changes.** On the realistic set, before the changes below, registration read 80 % exactly
 (91 % within one element) and the matched filter 60 % (67 %). The matched filter's contrast error was
 first reported as 8.7 % at the 95th percentile. That was a scoring artefact: on targets rotated by about 90°
 it named the horizontal and vertical lines by the image's axes. Scored against the bars' own directions, it
@@ -87,8 +112,8 @@ was 2.4 %.
   lost, and on the real photos the numbers confirmed the existing numbering on 23 of 32 and contradicted it
   on none.
 
-The two readers agree on 397 realistic images, and 94 % of those agreements are exact. On the microscopy
-set they agree on 357 images, 82 % exact.
+The two readers agree on 419 realistic images, and 95 % of those agreements are exact. On the microscopy
+set they agree on 396 images, 80 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and

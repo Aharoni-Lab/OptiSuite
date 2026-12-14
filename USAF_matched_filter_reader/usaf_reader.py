@@ -1555,6 +1555,10 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                     break
                 K0 -= 12
                 shifted += 1
+                # one level only: a pair two levels finer is 16x smaller and sits inside the blurred blob of
+                # the pair one level finer, whose light passes the test there too. On the synthetic benchmark
+                # every second or third shift was wrong (37 of 37 images) and the first one nearly always right
+                break
             if shifted:
                 method = ("layout (mod 12) + finest groups located by the light of the unresolved "
                           "finer pair(s)")
@@ -1581,6 +1585,13 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         cands = [K0 + d for d in span if r_lo + K0 + d >= k_min and r_hi + K0 + d <= K_MAX_HIRES]
         digits = group_digits.read_group_numbers(img, elements, K0, polarity, cands, single=one_pair)
         best = digits["best"]
+        if best is None and digits.get("transposed") != "undecided":
+            # no two clear readings: clear readings plus numbers that clearly aren't the digit a numbering
+            # predicts can still single one out (as in the registration reader)
+            w, how = group_digits.shift_with_mismatches(digits)
+            if w is not None and K0 + 6 * w in cands:
+                best = K0 + 6 * w
+                digits["best"], digits["decided_by"] = best, how
         log(f"    printed group numbers: {digits['readable']} readable, votes {digits['votes']}"
             f" -> {'no decision' if best is None else f'{(best - K0) // 6:+d} groups'}")
         if best is not None:

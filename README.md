@@ -170,7 +170,7 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 **Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
 
-- **Resolution limit:** exact on 87 % of the realistic images and within one element on 97 %.
+- **Resolution limit:** exact on 90 % of the realistic images and within one element on 97 %.
 - **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.

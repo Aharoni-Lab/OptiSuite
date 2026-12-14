@@ -56,7 +56,9 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    are blurred flat, a pair that exists still puts light there (about as much as three solid bars), while empty
    background does not (with dark bars on a bright field it is shadow, not light, that the check looks for; before
    this was handled, the bright background read as a finer pair on almost every dark-bar image, and the labels moved
-   2–6 groups too coarse). Each finer pair found moves the labels two groups coarser. If only one pair is visible this
+   2–6 groups too coarse). A finer pair found moves the labels two groups coarser, once: a pair two levels finer is
+   16× smaller and sits inside the blurred blob of the first, whose light passes the check there too (on the synthetic
+   benchmark every second or third step was wrong, 37 of 37 images, while the first was right on 42 of 46). If only one pair is visible this
    check isn't possible; the printed group numbers (below) then decide, or the result says the group number was assumed.
    **Printed group numbers.** Light at the next finer position can also mean the slide simply continues: the
    standard slide ends at group 7, high-resolution slides go on to group 9. So the printed group numbers are read
@@ -71,7 +73,9 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    - The group number is the digit-shaped blob above its column. It is compared with every reference digit at
      equal height and equal stroke weight (group numbers are often printed bolder). It counts only when it
      reads clearly as one digit, ahead of all the others, so a blurred number never votes.
-   - Two clear readings, none against, decide. With only one group pair in view nothing else can test the group
+   - Two clear readings, none against, decide. Failing that, a numbering is also ruled out by a group number that
+     clearly isn't the digit it predicts there (below 0.60 against it); one clear reading for a numbering and every
+     other numbering ruled out decide too (the registration reader's rule, `shift_with_mismatches`). With only one group pair in view nothing else can test the group
      number, so every pair of the slide (groups 0–9) is a candidate and a single reading decides, but only a very
      clear one (score ≥ 0.85 and 0.18 ahead of every other digit, against 0.75 and 0.10 normally); the notes say so.
      Over all 32 test images, started from five placements each, no clear reading ever named a wrong group.

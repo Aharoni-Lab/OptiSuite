@@ -499,6 +499,72 @@ def ecc_polish(cap: Pyramid, tpl: Template, M: np.ndarray, box, w_t, f, polarity
     return Mn, float(cc)
 
 
+def _end_edge(t, prof, t_end, inward, e, step, rng):
+    """Half-level crossing at one end of a bar set's profile (t in capture px, prof bright = bar): halfway
+    between the dark level outside and the bright level just inside, each end on its own so a brightness slope
+    doesn't move it; the crossing nearest the predicted end t_end, rising into the bars. None if unclear."""
+    out = (t >= t_end - e) & (t <= t_end - 0.5 * e) if inward > 0 else (t >= t_end + 0.5 * e) & (t <= t_end + e)
+    ins = (t >= t_end + 0.3 * e) & (t <= t_end + e) if inward > 0 else (t >= t_end - e) & (t <= t_end - 0.3 * e)
+    if out.sum() < 2 or ins.sum() < 2:
+        return None
+    lo, hi = float(np.median(prof[out])), float(np.max(prof[ins]))
+    if hi - lo < 0.25 * rng:
+        return None
+    half = 0.5 * (lo + hi)
+    sel = np.nonzero((t >= t_end - e) & (t <= t_end + e))[0]
+    above = prof[sel] >= half
+    cross = np.nonzero(above[1:] != above[:-1])[0]
+    cand = []
+    for q in cross:
+        a, b = sel[q], sel[q] + 1
+        tc = t[a] + (half - prof[a]) / (prof[b] - prof[a]) * step
+        if (prof[b] > prof[a]) == (inward > 0):        # rising into the bar
+            cand.append(tc)
+    return min(cand, key=lambda x: abs(x - t_end)) if cand else None
+
+
+def across_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1):
+    """Place a bar set across its bars from its two outer edges. The pose and the area fits put a small set
+    where the template's layout has it; on a real slide a set can sit a pixel or so off that (seen on the
+    separate element 2 of the even groups), and near the limit half a line width off moves the bar and gap
+    samples onto the edges, which reads as no contrast. The outer edges of the set (the first bar's leading
+    edge, the last bar's trailing one) stay sharp-ish after the bars inside have merged, and their midpoint is
+    the set's centre whatever the blur or clipping; the set is centred there. Returns the shifted M, or M if
+    the edges aren't clear, don't fit the set's width, or would move it by more than half a line width."""
+    img = cap.norm
+    w = bs.w_t
+    s = scale_of(M)
+    Wd = 5 * w * s                                     # the set's width across the bars, capture px
+    if w * s < 1.2:
+        return M
+    step = 0.2
+    e = max(0.8 * w * s, 2.0)                          # search this far around each predicted outer edge
+    t = np.arange(-e, Wd + e + 1e-9, step)             # capture px across the bars from the predicted edge
+    vs = np.linspace(0.2, 0.8, 9) * 5 * w              # along the bars: their middle part
+    V, U = np.meshgrid(vs, t / s)
+    x0, y0 = bs.box[0], bs.box[1]
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    H, W = img.shape
+    if (c < 0).any() or (c[:, 0] > W - 1).any() or (c[:, 1] > H - 1).any():
+        return M
+    prof = map_coordinates(img, [c[:, 1], c[:, 0]], order=1).reshape(U.shape).mean(1) * (1 if polarity > 0 else -1)
+    rng = float(np.ptp(prof))
+    if rng <= 0:
+        return M
+    t1 = _end_edge(t, prof, 0.0, +1, e, step, rng)
+    t2 = _end_edge(t, prof, Wd, -1, e, step, rng)
+    if t1 is None or t2 is None or abs((t2 - t1) - Wd) > 0.15 * Wd:
+        return M
+    d = 0.5 * (t1 + t2) - 0.5 * Wd                     # capture px across the bars
+    if abs(d) > 0.5 * w * s or abs(d) < 0.05:
+        return M
+    e_vec = np.array([0.0, 1.0]) if bs.tag == "H" else np.array([1.0, 0.0])
+    T = np.eye(3)
+    T[:2, 2] = (d / s) * e_vec
+    return M @ T
+
+
 def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.0):
     """Place a bar set along its bars from where its bars end. Across the bars the three bars fix the
     position well; along them the only cue is the two bar ends, and the area-based fits (NCC, ECC) are pulled
@@ -531,32 +597,8 @@ def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.
     if rng <= 0:
         return M
 
-    def edge(t_end, inward):
-        """Half-level crossing at one end: halfway between the dark level outside and the bright level just
-        inside (each end on its own, so a brightness slope along the bars doesn't move it)."""
-        out = (t >= t_end - e) & (t <= t_end - 0.5 * e) if inward > 0 else (t >= t_end + 0.5 * e) & (t <= t_end + e)
-        ins = (t >= t_end + 0.3 * e) & (t <= t_end + e) if inward > 0 else (t >= t_end - e) & (t <= t_end - 0.3 * e)
-        if out.sum() < 2 or ins.sum() < 2:
-            return None
-        lo, hi = float(np.median(prof[out])), float(np.max(prof[ins]))
-        if hi - lo < 0.25 * rng:
-            return None
-        half = 0.5 * (lo + hi)
-        sel = np.nonzero((t >= t_end - e) & (t <= t_end + e))[0]
-        above = prof[sel] >= half
-        cross = np.nonzero(above[1:] != above[:-1])[0]
-        if len(cross) == 0:
-            return None
-        cand = []
-        for q in cross:
-            a, b = sel[q], sel[q] + 1
-            tc = t[a] + (half - prof[a]) / (prof[b] - prof[a]) * step
-            if (prof[b] > prof[a]) == (inward > 0):        # rising into the bar
-                cand.append(tc)
-        return min(cand, key=lambda x: abs(x - t_end)) if cand else None
-
-    t1 = edge(0.0, +1)                                 # start of the bars
-    t2 = edge(L, -1)                                   # end of the bars
+    t1 = _end_edge(t, prof, 0.0, +1, e, step, rng)    # start of the bars
+    t2 = _end_edge(t, prof, L, -1, e, step, rng)      # end of the bars
     if t1 is None or t2 is None or abs((t2 - t1) - L) > 0.15 * L:
         return M
     d = 0.5 * (t1 + t2) - 0.5 * L                      # capture px along the bars
@@ -1100,53 +1142,10 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
         return None
     dg["shift"] = None if dg["best"] is None else dg["best"] // 6
     if dg["shift"] is None and not dg.get("transposed") == "undecided":
-        dg["shift"], how = _shift_with_mismatches(dg)
+        dg["shift"], how = group_digits.shift_with_mismatches(dg)
         if dg["shift"] is not None:
             dg["decided_by"] = how
     return dg
-
-
-DIGIT_MISMATCH = 0.60       # a group number scoring below this against a predicted digit is not that digit
-DIGIT_SURE = (0.95, 0.10)   # a reading this good, this far ahead, also rules out digits with no reference
-
-
-def _shift_with_mismatches(dg: dict) -> tuple:
-    """The digit reader needs two clear readings. Past group 6 that is often impossible: the slide prints
-    element numbers 1-6 only, so a 7, 8 or 9 has no reference digit and never reads clearly. But it is still
-    clearly not the 5 (or 3) another numbering predicts there: legible group numbers score 0.85 or more
-    against their own digit, and below DIGIT_MISMATCH against a wrong one. And a reading that is all but
-    certain (DIGIT_SURE) rules out a numbering that predicts any other digit there, 7-9 included. So a numbering is also ruled out
-    by a group number that clearly isn't the digit it predicts. A shift wins with at least one clear reading
-    for it and none for any other, every other shift ruled out, and two pieces of evidence in all."""
-    sh = lambda key: int(key.split()[0])
-    shifts = [sh(k) for k in dg["votes"]]
-    pos, ruled, evidence = {}, {}, 0
-    for r in dg["readings"]:
-        sc = {int(k): v for k, v in r["digit_scores"].items()}
-        top = sorted(sc.values(), reverse=True)
-        sure = r["read_as"] is not None and len(top) >= 2 and top[0] >= DIGIT_SURE[0] \
-            and top[0] - top[1] >= DIGIT_SURE[1]
-        used = False
-        for key, d in r["predicted"].items():
-            if r["read_as"] is not None:
-                if d == r["read_as"]:
-                    pos[sh(key)] = pos.get(sh(key), 0) + 1
-                    used = True
-                elif d in sc or sure:
-                    ruled.setdefault(sh(key), 0)
-                    ruled[sh(key)] += 1
-            elif d in sc and sc[d] < DIGIT_MISMATCH:
-                ruled.setdefault(sh(key), 0)
-                ruled[sh(key)] += 1
-                used = True
-        evidence += used
-    winners = [x for x in shifts if pos.get(x) and not ruled.get(x)]
-    if len(winners) != 1 or evidence < 2:
-        return None, None
-    w = winners[0]
-    if any(pos.get(x) for x in shifts if x != w) or not all(ruled.get(x) for x in shifts if x != w):
-        return None, None
-    return w, "clear readings and clear mismatches"
 
 
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
@@ -1321,6 +1320,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     for v in pf.fits.values():
         if v.how == "matched":
             v.M = along_polish(cap, v.M, v.bs, pf.pose.polarity, sigma)
+            v.M = across_polish(cap, v.M, v.bs, pf.pose.polarity)
     say(f"part fits in {time.time() - t:.1f}s; best: rotation {math.degrees(pf.pose.th) % 360:.1f}°, "
         f"mirrored={pf.pose.mirror}, bar-set scale {pf.s_size:.4f} (≈{tpl.pixel_um / pf.s_size:.3f} µm/px)")
     for m in pf.log:

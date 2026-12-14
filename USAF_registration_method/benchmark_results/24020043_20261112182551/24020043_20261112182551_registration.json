@@ -62,10 +62,10 @@
     "the limit element's V bar set was not matched, only predicted from its neighbours",
     "another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.",
     "5.51 % of pixels are at full scale: clipped bars bias the contrast",
-    "no MTF from the PSF: the fitted model leaves 5.7 x the bar signal unexplained near the limit, so the registration there is wrong"
+    "no MTF from the PSF: the fitted model leaves 5.3 x the bar signal unexplained near the limit, so the registration there is wrong"
   ],
   "log": [
-    "pose search: 928 poses in 2.6s; edge angle 21.23\u00b0",
+    "pose search: 928 poses in 2.7s; edge angle 21.23\u00b0",
     "  7 candidate poses: s=0.0472 rot=201.2\u00b0 mir=False pol=+, s=0.1890 rot=201.2\u00b0 mir=False pol=+, s=0.7560 rot=201.2\u00b0 mir=False pol=+, s=3.0238 rot=201.2\u00b0 mir=False pol=+, s=0.1254 rot=21.2\u00b0 mir=False pol=+, s=0.5014 rot=21.2\u00b0 mir=False pol=+, s=2.0058 rot=21.2\u00b0 mir=False pol=+",
     "  candidate s=0.0472: 0 bar sets matched, coverage 0.00, on dark background 0.00, light beyond the finest pair 0.00, outside the coarsest 0.00, score 0.00",
     "  candidate s=0.1890: 8 bar sets matched, coverage 0.36, on dark background 0.15, light beyond the finest pair 1.00, outside the coarsest 0.00, score 0.78",
@@ -77,22 +77,22 @@
     "printed group numbers: 0 readable, votes {'-4 groups': 0, '-2 groups': 0, '+0 groups': 0, '+2 groups': 0, '+4 groups': 0}, references {} -> no decision (0.0s)",
     "blur and saturation model: sigma 6.42 px (\u224811.16 \u00b5m), clip 1.00, NCC 0.653 on the largest bar sets",
     "refit with the model: 5 bar sets matched (was 8)",
-    "part fits in 2.9s; best: rotation 201.2\u00b0, mirrored=False, bar-set scale 0.2875 (\u22481.739 \u00b5m/px)",
+    "part fits in 3.0s; best: rotation 201.2\u00b0, mirrored=False, bar-set scale 0.2875 (\u22481.739 \u00b5m/px)",
     "  pair G2/G3: block NCC 0.282 at scale x1.241",
     "  pair G2/G3: 6/24 bar sets matched; bar-set scale 0.2875 (\u22481.739 \u00b5m/px), layout scale 0.2439",
     "  pair G4/G5: block not found (NCC 0.20); its bar sets are predicted only",
     "  pair G6/G7: block NCC 0.285 at scale x0.970",
     "  pair G6/G7: 0/24 bar sets matched; bar-set scale 0.2875 (\u22481.739 \u00b5m/px), layout scale 0.2789",
     "  pair G4/G5: 2 bar sets in view matched from the inner pair's layout",
-    "MTF: not measured (too few registered bar sets near the limit, or the fit failed) (2.1s)",
-    "    PSF fit pass 1: robust residual 5.854 of the bar amplitude, 0.0 % of pixels weighted down",
-    "    PSF fit pass 2: robust residual 5.828 of the bar amplitude, 0.0 % of pixels weighted down",
-    "    PSF fit pass 3: robust residual 5.745 of the bar amplitude, 0.0 % of pixels weighted down",
+    "MTF: not measured (too few registered bar sets near the limit, or the fit failed) (2.0s)",
+    "    PSF fit pass 1: robust residual 5.403 of the bar amplitude, 0.0 % of pixels weighted down",
+    "    PSF fit pass 2: robust residual 5.359 of the bar amplitude, 0.0 % of pixels weighted down",
+    "    PSF fit pass 3: robust residual 5.319 of the bar amplitude, 0.0 % of pixels weighted down",
     "slanted-edge MTF: MTF50 None (H) / None (V) cycles/px (0.0s)",
     "    slanted edge H: none (no matched bar set with lines >= 51 px (the widest: 47.4 px))",
     "    slanted edge V: none (4 of the edges of G2E3V are clipped)"
   ],
-  "seconds": 12.6,
+  "seconds": 13.0,
   "elements": [
     {
       "group": 2,
@@ -113,9 +113,9 @@
       "contrast_H": NaN,
       "lockin_H": NaN,
       "scanline_contrast_H": NaN,
-      "contrast_V": 0.9358,
-      "lockin_V": 0.952,
-      "scanline_contrast_V": 0.9377,
+      "contrast_V": 0.9364,
+      "lockin_V": 0.9521,
+      "scanline_contrast_V": 0.9341,
       "passes": false,
       "obscured": false
     },
@@ -163,9 +163,9 @@
       "contrast_H": NaN,
       "lockin_H": NaN,
       "scanline_contrast_H": NaN,
-      "contrast_V": 0.9504,
-      "lockin_V": 0.9781,
-      "scanline_contrast_V": 0.9551,
+      "contrast_V": 0.9493,
+      "lockin_V": 0.9806,
+      "scanline_contrast_V": 0.9553,
       "passes": false,
       "obscured": false
     },
@@ -188,9 +188,9 @@
       "contrast_H": NaN,
       "lockin_H": NaN,
       "scanline_contrast_H": NaN,
-      "contrast_V": 0.9507,
-      "lockin_V": 0.9865,
-      "scanline_contrast_V": 0.9532,
+      "contrast_V": 0.9506,
+      "lockin_V": 0.987,
+      "scanline_contrast_V": 0.9497,
       "passes": false,
       "obscured": false
     },
@@ -210,9 +210,9 @@
       "above_nyquist": false,
       "located": true,
       "partly_in_view": false,
-      "contrast_H": 0.9558,
-      "lockin_H": 0.9864,
-      "scanline_contrast_H": 0.9579,
+      "contrast_H": 0.9561,
+      "lockin_H": 0.9883,
+      "scanline_contrast_H": 0.9533,
       "contrast_V": 0.8993,
       "lockin_V": 0.4882,
       "scanline_contrast_V": 0.8546,
@@ -1005,12 +1005,12 @@
         "edge": 1,
         "rising_into_bar": true,
         "from_px": [
-          2331.2,
-          2098.0
+          2328.7,
+          2097.0
         ],
         "to_px": [
-          2413.1,
-          1887.1
+          2410.7,
+          1886.1
         ],
         "status": "no contrast"
       },
@@ -1019,12 +1019,12 @@
         "edge": 2,
         "rising_into_bar": false,
         "from_px": [
-          2278.2,
-          2077.4
+          2275.8,
+          2076.5
         ],
         "to_px": [
-          2360.2,
-          1866.5
+          2357.7,
+          1865.5
         ],
         "status": "no contrast"
       },
@@ -1033,12 +1033,12 @@
         "edge": 3,
         "rising_into_bar": true,
         "from_px": [
-          2225.2,
-          2056.9
+          2222.8,
+          2055.9
         ],
         "to_px": [
-          2307.2,
-          1845.9
+          2304.7,
+          1844.9
         ],
         "status": "clipped"
       },
@@ -1047,12 +1047,12 @@
         "edge": 4,
         "rising_into_bar": false,
         "from_px": [
-          2172.3,
-          2036.3
+          2169.8,
+          2035.3
         ],
         "to_px": [
-          2254.2,
-          1825.3
+          2251.8,
+          1824.4
         ],
         "status": "clipped"
       },
@@ -1061,12 +1061,12 @@
         "edge": 5,
         "rising_into_bar": true,
         "from_px": [
-          2119.3,
-          2015.7
+          2116.8,
+          2014.7
         ],
         "to_px": [
-          2201.2,
-          1804.8
+          2198.8,
+          1803.8
         ],
         "status": "clipped"
       },
@@ -1075,12 +1075,12 @@
         "edge": 6,
         "rising_into_bar": false,
         "from_px": [
-          2066.3,
-          1995.1
+          2063.9,
+          1994.2
         ],
         "to_px": [
-          2148.3,
-          1784.2
+          2145.8,
+          1783.2
         ],
         "status": "clipped"
       }
