@@ -1,5 +1,5 @@
 group,element,lp_per_mm,line_width_um,line_width_px,placed_H,placed_V,ncc_H,ncc_V,in_image_H,in_image_V,in_image,above_nyquist,located,partly_in_view,contrast_H,lockin_H,scanline_contrast_H,contrast_V,lockin_V,scanline_contrast_V,passes,obscured
-2,1,4.0,125.0,51.774,matched,matched,0.994,0.993,True,True,True,False,True,False,0.8918,0.9314,0.9064,0.8919,0.9311,0.8871,True,False
+2,1,4.0,125.0,51.774,matched,matched,0.994,0.993,True,True,True,False,True,False,0.8918,0.9314,0.9064,0.8921,0.9312,0.8872,True,False
 2,2,4.4898,111.3623,46.125,outside,matched,-1.0,0.711,False,False,False,False,True,False,nan,nan,nan,nan,nan,nan,False,False
 2,3,5.0397,99.2126,41.093,matched,matched,0.941,0.972,True,True,True,False,True,False,0.893,0.9323,0.8915,0.892,0.9289,0.905,True,False
 2,4,5.6569,88.3883,36.61,matched,matched,0.977,0.959,True,True,True,False,True,False,0.8925,0.9293,0.8903,0.8935,0.9291,0.888,True,False
@@ -26,12 +26,12 @@ group,element,lp_per_mm,line_width_um,line_width_px,placed_H,placed_V,ncc_H,ncc_
 6,1,64.0,7.8125,3.236,matched,matched,0.976,0.983,True,True,True,False,True,False,0.511,0.4618,0.4535,0.5114,0.4599,0.4477,True,False
 6,2,71.8376,6.9601,2.883,matched,matched,0.96,0.977,True,True,True,False,True,False,0.4231,0.3854,0.3482,0.4193,0.3798,0.3459,True,False
 6,3,80.6349,6.2008,2.568,matched,matched,0.963,0.958,True,True,True,False,True,False,0.3262,0.2985,0.2639,0.3267,0.2968,0.2925,True,False
-6,4,90.5097,5.5243,2.288,matched,matched,0.963,0.964,True,True,True,False,True,False,0.2354,0.2173,0.191,0.23,0.2136,0.1863,True,False
-6,5,101.5937,4.9216,2.038,matched,matched,0.961,0.967,True,True,True,False,True,False,0.1486,0.1351,0.1203,0.1499,0.1372,0.1339,False,False
-6,6,114.035,4.3846,1.816,matched,matched,0.965,0.973,True,True,True,False,True,False,0.0879,0.0786,0.0534,0.0801,0.0718,0.047,False,False
-7,1,128.0,3.9062,1.618,matched,matched,0.969,0.97,True,True,True,False,True,False,0.0319,0.0251,0.0121,0.0207,0.0145,-0.0093,False,False
+6,4,90.5097,5.5243,2.288,matched,matched,0.963,0.964,True,True,True,False,True,False,0.2362,0.2181,0.2013,0.23,0.2136,0.1863,True,False
+6,5,101.5937,4.9216,2.038,matched,matched,0.961,0.967,True,True,True,False,True,False,0.1504,0.1369,0.1311,0.1499,0.1372,0.1339,False,False
+6,6,114.035,4.3846,1.816,matched,matched,0.965,0.973,True,True,True,False,True,False,0.0879,0.0786,0.0534,0.0817,0.0733,0.0448,False,False
+7,1,128.0,3.9062,1.618,matched,matched,0.969,0.97,True,True,True,False,True,False,0.0319,0.0251,0.0121,0.0299,0.0231,0.0112,False,False
 7,2,143.6751,3.4801,1.441,matched,matched,0.964,0.976,True,True,True,False,True,False,-0.0056,-0.0116,-0.0107,-0.0011,-0.0068,-0.0246,False,False
-7,3,161.2699,3.1004,1.284,matched,matched,0.966,0.975,True,True,True,False,True,False,-0.019,-0.024,-0.0199,-0.0271,-0.0311,-0.0565,False,False
+7,3,161.2699,3.1004,1.284,matched,matched,0.966,0.975,True,True,True,False,True,False,-0.019,-0.024,-0.0199,-0.0288,-0.0327,-0.0386,False,False
 7,4,181.0193,2.7621,1.144,matched,matched,0.963,0.975,True,True,True,False,True,False,-0.0372,-0.0379,-0.0323,-0.0426,-0.0417,-0.0092,False,False
 7,5,203.1873,2.4608,1.019,matched,matched,0.963,0.97,True,True,True,False,True,False,-0.0546,-0.0463,-0.0428,-0.0487,-0.0416,-0.0332,False,False
 7,6,228.0701,2.1923,0.908,matched,matched,0.94,0.98,True,True,True,True,True,False,-0.0762,-0.0527,-0.0362,-0.0554,-0.0388,-0.0332,False,False

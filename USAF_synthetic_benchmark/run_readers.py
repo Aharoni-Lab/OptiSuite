@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 
 import cv2
 import subprocess
@@ -33,8 +34,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-REG_DIR = ROOT / "USAF_registration_method"
-MF = ROOT / "USAF_matched_filter_reader" / "usaf_reader.py"
+# USAF_REG_DIR / USAF_MF_DIR: run another copy of a reader (e.g. a snapshot, to compare before and after a change)
+REG_DIR = Path(os.environ.get("USAF_REG_DIR", ROOT / "USAF_registration_method"))
+MF = Path(os.environ.get("USAF_MF_DIR", ROOT / "USAF_matched_filter_reader")) / "usaf_reader.py"
 _tpl = None
 
 

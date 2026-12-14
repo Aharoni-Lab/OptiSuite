@@ -251,7 +251,7 @@ group numbers read from the printed numbers on the slide (3 read clearly)
 
 ### synC_s4.0.png
 
-Registration **G6E1** · truth G6E2 · matched filter G6E1 · 2.3842 µm/px · blur σ 4.268 µm
+Registration **G6E2** · truth G6E2 · matched filter G6E1 · 2.3842 µm/px · blur σ 4.268 µm
 
 group numbers read from the printed numbers on the slide (3 read clearly)
 
@@ -348,9 +348,9 @@ group numbers read from the printed numbers on the slide (2 read clearly); 8.79 
 
 ### test_image_g5e4.png
 
-Registration **G4E6** · truth G5E4 · matched filter G5E1 · 2.4842 µm/px · blur σ 9.241 µm · saturation clip 0.7
+Registration **G5E1** · truth G5E4 · matched filter G5E1 · 2.4842 µm/px · blur σ 9.241 µm · saturation clip 0.7
 
-group numbers read from the printed numbers on the slide (2 read clearly); 8.64 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 95 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (2 read clearly); 8.64 % of pixels are at full scale: clipped bars bias the contrast; 85 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g5e4/test_image_g5e4_registration_overlay.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_overlay.jpg" width="49%"></a> <a href="test_image_g5e4/test_image_g5e4_registration_check.jpg"><img src="test_image_g5e4/test_image_g5e4_registration_check.jpg" width="49%"></a>
 
@@ -369,7 +369,7 @@ group numbers read from the printed numbers on the slide (2 read clearly); 8.64 
 
 Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · blur σ 9.172 µm · saturation clip 0.7
 
-8.68 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 83 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+8.68 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 85 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g6e1/test_image_g6e1_registration_overlay.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e1/test_image_g6e1_registration_check.jpg"><img src="test_image_g6e1/test_image_g6e1_registration_check.jpg" width="49%"></a>
 
@@ -388,7 +388,7 @@ Registration **G5E3** · truth G6E1 · matched filter G5E3 · 2.4657 µm/px · b
 
 Registration **G6E3** · truth G6E6 · matched filter G6E3 · 2.479 µm/px · blur σ 5.33 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (3 read clearly); 8.60 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 63 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="test_image_g6e6/test_image_g6e6_registration_overlay.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_overlay.jpg" width="49%"></a> <a href="test_image_g6e6/test_image_g6e6_registration_check.jpg"><img src="test_image_g6e6/test_image_g6e6_registration_check.jpg" width="49%"></a>
 
@@ -409,7 +409,7 @@ isolated failure stepped over (the next element passes): G6E2; group numbers rea
 
 Registration **G6E2** · matched filter — · 1.3216 µm/px · blur σ 3.41 µm
 
-not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pixels are at full scale: clipped bars bias the contrast; 42 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pixels are at full scale: clipped bars bias the contrast; 43 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="23110507_20250811101748/23110507_20250811101748_registration_overlay.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_overlay.jpg" width="49%"></a> <a href="23110507_20250811101748/23110507_20250811101748_registration_check.jpg"><img src="23110507_20250811101748/23110507_20250811101748_registration_check.jpg" width="49%"></a>
 
@@ -428,7 +428,7 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 
 Registration **G2E5** · matched filter — · 1.7391 µm/px · blur σ 11.165 µm
 
-not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast; no MTF from the PSF: the fitted model leaves 5.7 x the bar signal unexplained near the limit, so the registration there is wrong
+not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast; no MTF from the PSF: the fitted model leaves 5.3 x the bar signal unexplained near the limit, so the registration there is wrong
 
 <a href="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_check.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_check.jpg" width="49%"></a>
 
@@ -485,7 +485,7 @@ isolated failure stepped over (the next element passes): G4E6; 4.01 % of pixels 
 
 Registration **G6E5** · matched filter G7E1 · 3.8732 µm/px · blur σ 5.771 µm · saturation clip 0.85
 
-not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; group numbers read from the printed numbers on the slide (2 read clearly); 1.01 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 8 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 74 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+not located (no light where the layout puts them), skipped: G2E1, G2E3, G2E4, G2E5, G2E6, G3E1, G3E2, G3E3, G3E4, G3E5, G3E6; group numbers read from the printed numbers on the slide (2 read clearly); 1.01 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 9 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 74 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="SingleWell/SingleWell_registration_overlay.jpg"><img src="SingleWell/SingleWell_registration_overlay.jpg" width="49%"></a> <a href="SingleWell/SingleWell_registration_check.jpg"><img src="SingleWell/SingleWell_registration_check.jpg" width="49%"></a>
 
@@ -523,7 +523,7 @@ isolated failure stepped over (the next element passes): G5E1; another pose expl
 
 Registration **G6E3** · matched filter G6E3 · 2.4419 µm/px · blur σ 5.25 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G6E2; group numbers read from the printed numbers on the slide (3 read clearly); 9.26 % of pixels are at full scale: clipped bars bias the contrast; 62 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (3 read clearly); 9.26 % of pixels are at full scale: clipped bars bias the contrast; 63 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="USAF-Test-2/USAF-Test-2_registration_overlay.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-2/USAF-Test-2_registration_check.jpg"><img src="USAF-Test-2/USAF-Test-2_registration_check.jpg" width="49%"></a>
 
@@ -542,7 +542,7 @@ isolated failure stepped over (the next element passes): G6E2; group numbers rea
 
 Registration **G6E1** · matched filter G6E1 · 1.1734 µm/px · blur σ 6.277 µm · saturation clip 0.7
 
-isolated failure stepped over (the next element passes): G5E6; group numbers read from the printed numbers on the slide (2 read clearly); 9.23 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): only 10 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more
+group numbers read from the printed numbers on the slide (2 read clearly); 9.23 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (V): the blur nearly fills the window (the LSF is still 12 % of its peak where the taper starts, ±15 px): its tails are cut, so this MTF reads somewhat high; larger bars would measure it fully; slanted-edge MTF (V): only 10 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more
 
 <a href="USAF-Test-3/USAF-Test-3_registration_overlay.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_overlay.jpg" width="49%"></a> <a href="USAF-Test-3/USAF-Test-3_registration_check.jpg"><img src="USAF-Test-3/USAF-Test-3_registration_check.jpg" width="49%"></a>
 
@@ -561,7 +561,7 @@ isolated failure stepped over (the next element passes): G5E6; group numbers rea
 
 Registration **G7E6** · matched filter — · 1.8529 µm/px · blur σ 3.317 µm · saturation clip 0.55
 
-group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 7 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 6 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+group numbers read from the printed numbers on the slide (2 read clearly); 10.80 % of pixels are at full scale: clipped bars bias the contrast; slanted-edge MTF (H): only 8 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; slanted-edge MTF (V): only 4 usable edges (the rest clipped or left out): less certain than a measurement from a dozen or more; a shorter exposure that keeps the bars below saturation gives more; 68 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_overlay.jpg" width="49%"></a> <a href="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg"><img src="res_slide_with i44_432/res_slide_with i44_432_registration_check.jpg" width="49%"></a>
 
@@ -599,7 +599,7 @@ group numbers read from the printed numbers on the slide (2 read clearly); slant
 
 Registration **G3E6** · matched filter — · 2.449 µm/px · blur σ 18.857 µm · saturation clip 0.55
 
-9.07 % of pixels are at full scale: clipped bars bias the contrast; 66 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
+9.07 % of pixels are at full scale: clipped bars bias the contrast; 67 % of the bar pixels in the MTF patch are clipped: the MTF comes from the unclipped ones (edges, gaps) and is less certain; the bar contrasts are not a CTF there
 
 <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_overlay.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_overlay.jpg" width="49%"></a> <a href="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_check.jpg"><img src="af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_registration_check.jpg" width="49%"></a>
 

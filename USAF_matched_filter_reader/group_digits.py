@@ -467,3 +467,50 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             "votes": {hyp(K): sum(1 for w, _ in votes if w == K) for K in candidates},
             "references": {str(k): len(v) for k, v in sorted(refs.items())}, "readings": out_read,
             "transposed": bool(swap)}
+
+
+# --------------------------------------------------------------------------------------------------
+# when the votes don't decide: clear readings plus clear mismatches (used by both readers)
+# --------------------------------------------------------------------------------------------------
+
+DIGIT_MISMATCH = 0.60       # a group number scoring below this against a predicted digit is not that digit
+DIGIT_SURE = (0.95, 0.10)   # a reading this good, this far ahead, also rules out digits with no reference
+
+
+def shift_with_mismatches(dg: dict) -> tuple:
+    """The digit reader needs two clear readings. Past group 6 that is often impossible: the slide prints
+    element numbers 1-6 only, so a 7, 8 or 9 has no reference digit and never reads clearly. But it is still
+    clearly not the 5 (or 3) another numbering predicts there: legible group numbers score 0.85 or more
+    against their own digit, and below DIGIT_MISMATCH against a wrong one. And a reading that is all but
+    certain (DIGIT_SURE) rules out a numbering that predicts any other digit there, 7-9 included. So a numbering is also ruled out
+    by a group number that clearly isn't the digit it predicts. A shift wins with at least one clear reading
+    for it and none for any other, every other shift ruled out, and two pieces of evidence in all."""
+    sh = lambda key: int(key.split()[0])
+    shifts = [sh(k) for k in dg["votes"]]
+    pos, ruled, evidence = {}, {}, 0
+    for r in dg["readings"]:
+        sc = {int(k): v for k, v in r["digit_scores"].items()}
+        top = sorted(sc.values(), reverse=True)
+        sure = r["read_as"] is not None and len(top) >= 2 and top[0] >= DIGIT_SURE[0] \
+            and top[0] - top[1] >= DIGIT_SURE[1]
+        used = False
+        for key, d in r["predicted"].items():
+            if r["read_as"] is not None:
+                if d == r["read_as"]:
+                    pos[sh(key)] = pos.get(sh(key), 0) + 1
+                    used = True
+                elif d in sc or sure:
+                    ruled.setdefault(sh(key), 0)
+                    ruled[sh(key)] += 1
+            elif d in sc and sc[d] < DIGIT_MISMATCH:
+                ruled.setdefault(sh(key), 0)
+                ruled[sh(key)] += 1
+                used = True
+        evidence += used
+    winners = [x for x in shifts if pos.get(x) and not ruled.get(x)]
+    if len(winners) != 1 or evidence < 2:
+        return None, None
+    w = winners[0]
+    if any(pos.get(x) for x in shifts if x != w) or not all(ruled.get(x) for x in shifts if x != w):
+        return None, None
+    return w, "clear readings and clear mismatches"

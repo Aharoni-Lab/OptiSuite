@@ -170,9 +170,8 @@ fine, as a set of parts:
    On the example it finds σ ≈ 7.7 px and clipping at 55 %, and the second fit matches 72 of 72 bar sets
    instead of 51. σ is reported in µm (`blur_sigma_um`).
 
-   **Along the bars**, the last step places each matched set by its own bar ends (`along_polish`). Across the
-   bars, the three bars fix the position well. Along them, the only cue is the two bar ends, and the area-based
-   fits get pulled off by anything the model lacks. On the STIMscope photo, the brightness falls steadily
+   **Along the bars**, the last step places each matched set by its own bar ends (`along_polish`). Along them,
+   the only cue is the two bar ends, and the area-based fits get pulled off by anything the model lacks. On the STIMscope photo, the brightness falls steadily
    along the vertical bars, so the model slid toward the bright top and the boxes sat 2–3 px too high. Each end
    is now found as the point halfway between the dark level outside and the bright level just inside, which
    a brightness slope doesn't move, and the set is centred between the two ends. The search stops short of the
@@ -180,6 +179,17 @@ fine, as a set of parts:
    15 %, the set is left where it was. This runs once, after the pose is chosen, so it changes no answer. On the
    benchmark, contrasts moved by at most 0.85 % and no limit changed. The simulated images, where the fit was
    already right, stay within about 0.1 px.
+
+   **Across the bars**, each matched set is then centred between its two outer edges (`across_polish`): the
+   first bar's leading edge and the last bar's trailing one, each at the half level between the dark outside
+   and the bright inside. Near the limit the bars fix the position poorly, and on real slides a small set can
+   sit a pixel or so from where the template's layout puts it: the separate element 2 of the even groups sat
+   about half a line width off on the team's photos, so the bar and gap samples fell on the edges and G6E2's
+   horizontal bars read −2 % where the matched filter read 27 %. The outer edges stay visible after the bars
+   inside have merged, and their midpoint is the set's centre whatever the blur or clipping. A set moves at most
+   half a line width, and only when both edges are clear and give its width within 15 %. On the 1,000-image
+   benchmark it took exact reads from 437 to 452 (realistic) and from 373 to 378 (microscopy); on the six
+   labelled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
 5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
    transform and sampled from the raw image (cubic interpolation). Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centres and 2 gap centres, signed. It is the same definition as
@@ -254,19 +264,19 @@ the nearest pixel misses bar and gap centres by up to half a pixel, and noise is
 
 | Reader | Exact | Within 1 element | Mean abs. error (elements) |
 |---|---|---|---|
-| Registration, no hint | 13/15 | 15/15 | 0.13 |
-| Registration, pixel size given | 13/15 | 15/15 | 0.13 |
+| Registration, no hint | 14/15 | 15/15 | 0.07 |
+| Registration, pixel size given | 14/15 | 15/15 | 0.07 |
 | Matched filter, no hint | 13/15 | 15/15 | 0.13 |
 | SIFT pipeline | 0/15 | 0/15 | 22.0 (12 no answer) |
 
-- Per bar set, the contrast is within **0.35 %** of the analytic truth on average (95 % within 1.4 %, worst
+- Per bar set, the contrast is within **0.33 %** of the analytic truth on average (95 % within 1.4 %, worst
   3.7 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
   limit locked half a line width off and read about 0 %. The blur model removed those.
 - The fitted blur is within about 10 % of the simulated one, and the pixel size is 2.37–2.43 µm/px (true 2.4).
-- The misses are one element coarse, at elements whose true contrast is just above 20 %.
+- The miss is one element coarse, at an element whose true contrast is just above 20 %.
 
 **Team-labelled photos** (6; the label is a judgement of "resolved", not a measured 20 %): 1/6 exact, mean
-error −2.5 elements. That's close to the matched-filter reader, whose answers it matches on 5 of 6. Both read
+error −2.3 elements. That's close to the matched-filter reader, whose answers it now matches on 6 of 6. Both read
 coarser than the team's labels, which look like a lower contrast threshold.
 
 **Unlabelled photos** (11):
@@ -298,24 +308,27 @@ Use **registration as the default reader** and the
 benchmark summaries ([this one](benchmark_results/summary.md) and
 [the matched filter's](../USAF_matched_filter_reader/benchmark/results/summary.md)).
 
-**Accuracy: a tie on these 15 simulated images and the photos. On 1,000 varied synthetic images,
+**Accuracy: about even on these 15 simulated images and the photos. On 1,000 varied synthetic images,
 registration is ahead.**
 
 | | Registration | Matched filter |
 |---|---|---|
-| Simulated images, limit exact | 13/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
-| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.35 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
+| Simulated images, limit exact | 14/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
+| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.33 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
 | Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
 | Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
-| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 87 % / 97 % / 5 | 80 % / 85 % / 25 |
-| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 75 % / 90 % / 8 | 64 % / 77 % / 28 |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 90 % / 97 % / 5 | 82 % / 88 % / 25 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 76 % / 90 % / 8 | 67 % / 80 % / 28 |
 
-- Both miss the same two simulated images, by one element.
+- Registration misses one simulated image and the matched filter two, each by one element.
 - On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and
   crops that show too little to tell which group pair is in view. Where both answer, they agree closely, and
   their contrast is equally close to the truth (95th percentile about 2 %).
 - On the labelled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
-  the team's judgement by eye, not a fault of either reader.
+  the team's judgement by eye, not a fault of either reader: the two measure the same contrast (within 0.05
+  up to the limit), and at the labelled element the better direction is at 11–21 % and the other often
+  near 0. No single contrast rule reproduces all six labels; a lower threshold (`--contrast 0.08`–`0.10`) puts
+  four or five within one element.
 - The contrast errors are close but not strictly like for like: the matched filter's counts each element once
   (507), registration's counts the H and V bar sets separately (1044).
 
