@@ -116,6 +116,29 @@ lines). (b) The contrast of every element, horizontal and vertical lines, fallin
 36–40 lp/mm from the PSF, 45–46 from the edges. With `--aberrations` (NA 0.3) the same image gives
 [this figure](USAF_registration_method/aberration_examples/na0.3/Image0001%20%281%29_aberrations.png).
 
+**PSF and aberrations.** The same image, with `--aberrations --na 0.3` and the field map (`usaf_field_map.py`):
+
+<p align="center">
+  <img src="Images/usaf_psf_aberrations.png" width="900" alt="PSF and aberrations of a microscope image: the measured PSF, its profiles, the blur of every bar set across the field, and the RMS wavefront error across the field">
+</p>
+
+(a) The PSF measured from the registered bars near the limit, at the sample's scale. (b) Its profiles across
+both line directions: a sharper core than a Gaussian of the same width, and wider tails. (c) The field map: the
+blur of each bar set where it sits in the field (σ about 5 µm, larger on the big bars towards the edges; part of
+that trend is bar size, as the field map's notes say). (d) The aberration fit: the RMS wavefront error grows
+from near diffraction-limited at the centre (Strehl 0.98) to about 0.9 waves at the last measured bar set,
+mostly as astigmatism and a focus tilt (the slide or sensor slightly tilted). At NA 0.3 the Airy disc is
+smaller than a pixel here, so these coefficients describe the blur rather than the lens alone; see
+[Aberrations](USAF_registration_method/README.md#aberrations).
+
+<details>
+<summary>The full aberration figure: the data against the fitted model at each field point, and the wavefront maps</summary>
+
+<p align="center">
+  <img src="USAF_registration_method/aberration_examples/na0.3/Image0001%20(1)_aberrations.png" width="900" alt="Aberration fit of a microscope image: field points, data and model patches, wavefront maps and RMS wavefront across the field">
+</p>
+</details>
+
 Output files of the reader (in `registration_results/` next to the image, or `--out`):
 
 | File | What it shows |
