@@ -36,7 +36,21 @@ from scipy.sparse import lil_matrix
 import usaf_mtf as UM
 
 TERMS = ("W020_defocus", "W040_spherical", "W131_coma", "W222_astigmatism", "W220_field_curvature")
-EVEN = (0, 1, 3, 4)
+NW = 7                  # the five Seidel terms and the focus tilt (x, y): see wavefront()
+EVEN = (0, 1, 3, 4, 5, 6)
+
+
+def wavefront(Wc, X, Y, h):
+    """W in waves at pupil points (X, Y) for field h. Wc: the five Seidel coefficients (TERMS), then the focus
+    tilt (Wc[5], Wc[6]): defocus that changes linearly across the field, (t.h) rho^2. A rotationally symmetric
+    system has none; a slide or sensor tilted against the optical axis has (the plane of best focus is tilted),
+    and with it every bar set is in focus to a different degree in a way the Seidel terms (all even in h) can't
+    follow."""
+    r2 = X * X + Y * Y
+    rh = X * h[0] + Y * h[1]
+    h2 = h[0] ** 2 + h[1] ** 2
+    t = (Wc[5] * h[0] + Wc[6] * h[1]) if len(Wc) > 5 else 0.0
+    return ((Wc[0] + t) * r2 + Wc[1] * r2 * r2 + Wc[2] * rh * r2 + Wc[3] * rh * rh + Wc[4] * h2 * r2)
 MAX_POINTS = 7          # field points (patches)
 MAX_PIX = 12000         # pixels used per patch (a random subset of the usable ones)
 WHITE = (0.47 / 0.55, 1.0, 0.63 / 0.55)   # white light: blue, green, red, relative to the reference (0.55 µm)
@@ -54,35 +68,67 @@ class SeidelPSF:
         self.s, self.R, self.bands = s, R, bands
         self.K = 2 * R * s + 1
 
-    def kernel(self, a, W, h, d=(0.0, 0.0)):
+    def kernel(self, a, W, h, d=(0.0, 0.0), v=0.0):
         """a: the Airy radius at the reference wavelength; W in waves there. Each band scales both (the Airy
-        radius with lambda, W in waves with 1/lambda); the bands are added with equal energy."""
-        k = sum(self._mono(a * b, np.asarray(W, float) / b, h, d) for b in self.bands)
+        radius with lambda, W in waves with 1/lambda); the bands are added with equal energy. v: the variance
+        (px^2) of an extra Gaussian blur, the same in every band (sensor crosstalk, vibration, ...)."""
+        k = sum(self._mono(a * b, np.asarray(W, float) / b, h, d, v) for b in self.bands)
         return k / max(k.sum(), 1e-30)
 
-    def _mono(self, a, W, h, d, rp=32):
-        """The pupil on a small grid (radius rp samples), its autocorrelation (the OTF) by FFT, and the kernel
-        on the sub-pixel grid by a direct (matrix) DFT of the OTF times the pixel footprint: cheap, as the OTF
-        is band-limited (cutoff 1.22 / a cycles per px)."""
-        s, R = self.s, self.R
+    _otf_cache: dict = {}
+
+    def _otf(self, a, W, h):
+        """The OTF on its lag grid (rows: y lag, columns: x lag) and the lag frequencies (cycles per px).
+
+        The pupil is sampled with rp points per radius. 32 is plenty for a PSF of a few Airy radii, but the
+        kernel computed from the sampled OTF repeats every 2 rp a / 1.22 px, and the wavefront's slope must be
+        sampled too: when the blur is many Airy radii wide (a sub-pixel Airy disc, several waves of
+        aberration) rp is raised for both, and the lags are then taken every m-th, as the kernel only needs a
+        period well beyond its support. The OTF doesn't depend on the shift, so it's kept for the Jacobian's
+        shift columns."""
+        key = (round(a, 12), tuple(np.round(W, 12)), round(h[0], 12), round(h[1], 12), self.R)
+        hit = SeidelPSF._otf_cache.get(key)
+        if hit is not None:
+            return hit
+        R = self.R
+        h2 = h[0] ** 2 + h[1] ** 2
+        hn = math.sqrt(h2)
+        slope = (2 * abs(W[0]) + 4 * abs(W[1]) + 3 * abs(W[2]) * hn + 2 * (abs(W[3]) + abs(W[4])) * h2
+                 + (2 * (abs(W[5]) + abs(W[6])) * hn if len(W) > 5 else 0.0))
+        rp = max(32.0, 3.0 * slope, 1.22 * (3 * R + 6) / (2 * a))
+        rp = 32 if rp <= 32 else int(min(128, 16 * math.ceil(rp / 16)))
         N = sfft.next_fast_len(4 * rp + 8)
         j = (np.arange(N) - N // 2) / rp
         X, Y = np.meshgrid(j, j)
         r2 = X * X + Y * Y
-        rh = X * h[0] + Y * h[1]
-        Wv = (W[0] * r2 + W[1] * r2 * r2 + W[2] * rh * r2 + W[3] * rh * rh + W[4] * (h[0] ** 2 + h[1] ** 2) * r2)
-        E = np.where(r2 <= 1.0, np.exp(2j * np.pi * Wv), 0)
+        E = np.where(r2 <= 1.0, np.exp(2j * np.pi * wavefront(W, X, Y, h)), 0)
         C = sfft.ifft2(np.abs(sfft.fft2(E, workers=-1)) ** 2, workers=-1)       # autocorrelation, index = lag
         L = 2 * rp
-        k = np.arange(-L, L + 1)
-        C = C[np.ix_(k % N, k % N)]                         # rows: y lag, columns: x lag
         df = 1.22 / a / (2 * rp)                            # cycles per px per lag
+        # every m-th lag: the kernel then repeats every 1 / (m df) px, kept beyond 3 R + 6 (the default
+        # rp = 32 takes every lag, as before)
+        m = 1 if rp == 32 else max(1, int(1.0 / (df * (3 * R + 6))))
+        k = m * np.arange(-(L // m), L // m + 1)
+        C = C[np.ix_(k % N, k % N)]
         f = k * df
+        if len(SeidelPSF._otf_cache) > 512:
+            SeidelPSF._otf_cache.clear()
+        SeidelPSF._otf_cache[key] = (C, f)
+        return C, f
+
+    def _mono(self, a, W, h, d, v=0.0):
+        """The OTF (see _otf), and the kernel on the sub-pixel grid by a direct (matrix) DFT of the OTF times
+        the pixel footprint: cheap, as the OTF is band-limited (cutoff 1.22 / a cycles per px)."""
+        s, R = self.s, self.R
+        C, f = self._otf(a, W, h)
         bx = np.sinc(f) / np.maximum(np.sinc(f / s), 0.2)   # pixel footprint, less the render's 1/s box
+        if v > 0:
+            bx = bx * np.exp(-math.pi ** 2 * v * f * f)     # sqrt of the Gaussian's MTF, in x and in y
         x = np.arange(-R * s, R * s + 1) / s
         Ex = np.exp(-2j * np.pi * np.outer(x - d[0], f)) * bx
         Ey = np.exp(-2j * np.pi * np.outer(x - d[1], f)) * bx
-        k_ = np.real(Ey @ C @ Ex.T)
+        with np.errstate(all="ignore"):     # numpy's Accelerate BLAS (macOS) warns spuriously in matmul
+            k_ = np.real(Ey @ C @ Ex.T)
         k_ = np.clip(k_, 0, None)
         return k_ / max(k_.sum(), 1e-30)
 
@@ -183,22 +229,22 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
     core = float(np.median([p["m"]["core_sigma_px"] for p in patches]))
     a0 = airy_px if airy_px else max(0.6, core / 0.344)
 
-    def predict(p, a, Wc, d):
+    def predict(p, a, Wc, d, v=0.0):
         """The patch through the model: the PSF changes across a patch (field curvature and astigmatism grow
         as |h|^2), so it is computed at the patch's corners and blended bilinearly between them."""
         F = p["F"]
         gen = SeidelPSF(F["s"], F["R"], bands)
         if p["corners"] is None:
-            return F["op"].fwd(gen.kernel(a, Wc, p["h"], d))
+            return F["op"].fwd(gen.kernel(a, Wc, p["h"], d, v))
         out = 0.0
         for hc, wc in p["corners"]:
-            out = out + wc * F["op"].fwd(gen.kernel(a, Wc, hc, d))
+            out = out + wc * F["op"].fwd(gen.kernel(a, Wc, hc, d, v))
         return out
 
-    def patch_resid(p, a, Wc, d):
+    def patch_resid(p, a, Wc, d, v=0.0, want_coef=False):
         F = p["F"]
-        mod = predict(p, a, Wc, d).ravel()[p["sel"]]
-        gc = SeidelPSF(F["s"], F["R"], bands).kernel(a, Wc, p["h"], d)
+        mod = predict(p, a, Wc, d, v).ravel()[p["sel"]]
+        gc = SeidelPSF(F["s"], F["R"], bands).kernel(a, Wc, p["h"], d, v)
         warp = [op.fwd(gc).ravel()[p["sel"]] for op in p["warp"]]
         yv = F["y"].ravel()[p["sel"]]
         Hp, Wp = F["y"].shape
@@ -209,32 +255,55 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         # and the patch's geometry let flex a little (x and y scale, rotation; linearised): the registration
         # of a single bar set can be ~1 % off in scale, which the fit would otherwise explain as coma
         A = np.stack([mod, mod * u, mod * v] + warp + [np.ones_like(mod), u, v], 1)
-        coef, *_ = np.linalg.lstsq(A, yv, rcond=None)
-        return (yv - A @ coef) / p["noise"]
+        with np.errstate(all="ignore"):     # (spurious BLAS warnings, as in SeidelPSF._mono)
+            coef, *_ = np.linalg.lstsq(A, yv, rcond=None)
+            res = (yv - A @ coef) / p["noise"]
+        return (res, coef) if want_coef else res
 
     n = len(patches)
     fix_a = airy_px is not None
 
+    # with the Airy radius given and the blur well beyond it, an extra Gaussian blur (its variance, px^2) is
+    # fitted too: what blurs the image besides the optics (pixel crosstalk, vibration, a source of finite
+    # size, an NA that's off). Not with the Airy radius fitted, which it would trade against, nor near the
+    # diffraction limit (a blur under ~1 wave of defocus), where a small Gaussian looks like a little defocus
+    # and the two trade (on the synthetic set, it made defocus and spherical worse)
+    fit_v = fix_a and 0.61 * core / airy_px > 1.0
+    i0 = 0 if fix_a else 1
+    ng = i0 + NW + (1 if fit_v else 0)
+
     def unpack(x):
-        i = 0
         a = airy_px if fix_a else math.exp(x[0])
-        i = 0 if fix_a else 1
-        Wc = x[i:i + 5]
-        d = x[i + 5:].reshape(n, 2)
-        return a, Wc, d
+        Wc = x[i0:i0 + NW]
+        v = float(x[i0 + NW]) if fit_v else 0.0
+        d = x[ng:].reshape(n, 2)
+        return a, Wc, d, v
+
+    # a weak pull towards a small wavefront: terms the patches don't pin down (coma and astigmatism can
+    # trade against each other when the field covered is small) stay small instead of wandering off to tens
+    # of waves along a flat valley. Each term is judged by what it does at the edge of the field covered by
+    # the patches (a field-dependent term grows with |h| or |h|^2, so a large coefficient can be a small
+    # effect there). tau: about twice the defocus a blur as wide as the core would take, so it barely
+    # touches a wavefront the data do call for.
+    sizes = [len(p["sel"]) for p in patches]
+    tau = max(2.0, 1.22 * core / (airy_px if fix_a else 0.5))
+    hcov = max(0.05, max(math.hypot(*p["h"]) for p in patches))
+    w_prior = (math.sqrt(1e-2 * sum(sizes)) / tau
+               * np.array([1.0, 1.0, hcov, hcov ** 2, hcov ** 2, hcov, hcov]))
 
     def fun(x):
-        a, Wc, d = unpack(x)
-        return np.concatenate([patch_resid(p, a, Wc, d[k]) for k, p in enumerate(patches)])
+        a, Wc, d, v = unpack(x)
+        return np.concatenate([patch_resid(p, a, Wc, d[k], v) for k, p in enumerate(patches)]
+                              + [w_prior * np.asarray(Wc, float)])
 
-    sizes = [len(p["sel"]) for p in patches]
-    ng = (0 if fix_a else 1) + 5
-    sp = lil_matrix((sum(sizes), ng + 2 * n), dtype=int)
+    sp = lil_matrix((sum(sizes) + NW, ng + 2 * n), dtype=int)
     o = 0
     for k, m_ in enumerate(sizes):
         sp[o:o + m_, :ng] = 1
         sp[o:o + m_, ng + 2 * k:ng + 2 * k + 2] = 1
         o += m_
+    for t in range(NW):
+        sp[o + t, i0 + t] = 1
 
     # the Airy radius at most that of a pure Airy pattern as wide as the measured core (aberrations only widen it)
     a_hi = 1.15 * max(0.6, core / 0.344)
@@ -242,6 +311,8 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
     hi = np.full(ng + 2 * n, np.inf)
     if not fix_a:
         lo[0], hi[0] = math.log(0.3), math.log(a_hi)
+    if fit_v:
+        lo[i0 + NW], hi[i0 + NW] = 0.0, (2.0 * max(core, 0.5)) ** 2
 
     def solve(x0, nfev, pin=False):
         # robust: pixels the model can't explain (anything on the slide it doesn't have, a misplaced bar) are
@@ -254,8 +325,11 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         return least_squares(fun, x0, jac_sparsity=sp, method="trf", x_scale="jac", diff_step=1e-3,
                              max_nfev=nfev, xtol=1e-6, ftol=1e-8, loss="soft_l1", f_scale=3.0, bounds=(l_, h_))
 
-    def start(a_, W0):
-        return np.concatenate(([] if fix_a else [math.log(a_)], W0, np.zeros(2 * n)))
+    def start(a_, W0, v0=None):
+        if v0 is None:
+            v0 = (0.3 * core) ** 2
+        W0 = list(W0) + [0.0] * (NW - len(W0))       # (no focus tilt to start with)
+        return np.concatenate(([] if fix_a else [math.log(a_)], W0, [v0] if fit_v else [], np.zeros(2 * n)))
 
     # starts: a short run from each, then the best one to convergence. The Airy radius trades against the
     # aberrations (a wide diffraction blur looks like a smaller, aberrated one), so a ladder of sizes from that
@@ -271,10 +345,21 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         if best is None or r.cost < best.cost:
             best = r
     a_b = unpack(best.x)[0]
-    with np.errstate(all="ignore"):
-        r = solve(start(a_b, [-0.3, 0, 0, 0, 0]), 10, pin=True)
-    if r.cost < best.cost:
-        best = r
+    # with the Airy radius given (or come out) much smaller than the blur, the blur is aberration of several
+    # waves, far from a start of 0.3: defocus that would make a blur this wide (a defocused spot's sigma is
+    # ~W020 lambda / NA = W020 a / 0.61), and half of it with the rest as spherical of either sign
+    W_blur = 0.61 * core / a_b
+    W0s = [[-0.3, 0, 0, 0, 0]]
+    if W_blur > 0.6:
+        W0s += [[W_blur, 0, 0, 0, 0], [0.5 * W_blur, 0.25 * W_blur, 0, 0, 0],
+                [0.5 * W_blur, -0.25 * W_blur, 0, 0, 0]]
+    for W0 in W0s:
+        with np.errstate(all="ignore"):
+            r = solve(start(a_b, W0), 10, pin=True)
+        if log:
+            log(f"    start W {np.round(W0, 2)}: cost {r.cost:.0f}, W {np.round(unpack(r.x)[1], 2)}")
+        if r.cost < best.cost:
+            best = r
     with np.errstate(all="ignore"):
         best = solve(best.x, 60)
     if log:
@@ -290,7 +375,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
             r = solve(x1, 30)
         if r.cost < best.cost:
             best = r
-    a, Wc, d = unpack(best.x)
+    a, Wc, d, v = unpack(best.x)
     Wc = np.array(Wc, float)
     Wc_fit = Wc.copy()
     # the sign convention for the even terms (see the module's docstring)
@@ -307,15 +392,24 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
     except Exception:
         err = np.full(len(best.x), np.nan)
     i0 = 0 if fix_a else 1
-    errW = err[i0:i0 + 5]
+    errW = err[i0:i0 + NW]
     # how much better than the free kernels: the model's residual against theirs, per patch
-    rms_model = [float(np.sqrt(np.mean(patch_resid(p, a, Wc, d[k]) ** 2))) for k, p in enumerate(patches)]
+    rms_model, edge_off = [], []
+    for k, p in enumerate(patches):
+        r_, c_ = patch_resid(p, a, Wc_fit, d[k], v, want_coef=True)
+        rms_model.append(float(np.sqrt(np.mean(r_ ** 2))))
+        e_ = float(c_[6] / c_[0]) if abs(c_[0]) > 1e-9 else None      # the width term / gain
+        edge_off.append(e_ if e_ is not None and abs(e_) <= p["F"]["R"] else None)   # (none: no bar signal)
     hs = np.array([p["h"] for p in patches])
     hmax = float(np.max(np.hypot(hs[:, 0], hs[:, 1])))
     out = {
         "method": "Seidel wavefront fitted to the registered bars in patches across the field",
         "airy_radius_px": round(float(a), 3), "airy_radius_fixed": fix_a,
+        # (fitted with the Airy radius given; the blur besides the optics)
+        "extra_gaussian_blur_sigma_px": round(math.sqrt(max(v, 0.0)), 3) if fit_v else None,
         "coefficients_waves": {t: round(float(v), 4) for t, v in zip(TERMS, Wc)},
+        # defocus added per unit of field (h = 1 at the frame corner) along x and y: a tilted slide or sensor
+        "focus_tilt_waves": {"x": round(float(Wc[5]), 4), "y": round(float(Wc[6]), 4)},
         # (from the noise alone: model and registration errors are larger; see the README for typical errors)
         "noise_only_uncertainty_waves": {t: round(float(v), 4) for t, v in zip(TERMS, errW)},
         "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign "
@@ -324,6 +418,8 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
                           "h": [round(float(p["h"][0]), 3), round(float(p["h"][1]), 3)],
                           "around_element": p["m"]["around_element"], "shift_px": [round(float(v), 3) for v in d[k]],
                           "residual_vs_noise": round(rms_model[k], 3),
+                          # every bar edge out (+) or in (-) from the template's, px (printed width, blooming)
+                          "bar_edge_offset_px": None if edge_off[k] is None else round(edge_off[k], 3),
                           "rms_wavefront_waves": round(rms_wavefront(Wc, p["h"]), 4),
                           "free_kernel_shape": kernel_shape(p["m"]["_psf"], p["F"]["s"])}
                          for k, p in enumerate(patches)],
@@ -335,7 +431,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
     out["strehl_at_corner"] = round(math.exp(-(2 * math.pi * out["rms_wavefront_at_corner_waves"]) ** 2), 3)
     out["notes"] = notes_for(Wc, hmax, fix_a, a)
     out["_patches"] = patches
-    out["_model"] = (a, Wc, d)
+    out["_model"] = (a, Wc, d, v)
     out["_resid"] = patch_resid
 
     def render(k):
@@ -344,7 +440,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         sel0 = p["sel"]
         Hp, Wp = p["F"]["y"].shape
         p["sel"] = np.arange(Hp * Wp)
-        r_ = patch_resid(p, a, Wc_fit, d[k]).reshape(Hp, Wp)
+        r_ = patch_resid(p, a, Wc_fit, d[k], v).reshape(Hp, Wp)
         p["sel"] = sel0
         y_ = p["F"]["y"]
         m_ = p["F"]["wts"] > 0
@@ -367,7 +463,11 @@ def _warp_ops(F):
     Y = (yy + 0.5) / s - R - Hp / 2
     sc = 1.0 / max(Wp, Hp)
     out = []
-    for D in (X * gx * sc, Y * gy * sc, (Y * gx - X * gy) * sc):
+    # and the bars' width: every edge moved out by e px (T + e |grad T|). Printed bars are seldom exactly their
+    # nominal width, and a saturated camera spreads a bright bar into its neighbours: either way the edges sit
+    # off where the template puts them, by the same amount on both sides of a bar, which a blur can only
+    # imitate by widening (the fit then makes up aberrations to do it)
+    for D in (X * gx * sc, Y * gy * sc, (Y * gx - X * gy) * sc, np.hypot(gx, gy)):
         out.append(UM._Op(D, R, s, Hp, Wp))
     return out
 
@@ -376,12 +476,11 @@ def rms_wavefront(Wc, h):
     """RMS of W over the pupil at field h, with piston and tilt removed (numerically, on a polar grid)."""
     rr, tt = np.meshgrid(np.sqrt((np.arange(48) + 0.5) / 48), np.linspace(0, 2 * np.pi, 96, endpoint=False))
     X, Y = (rr * np.cos(tt)).ravel(), (rr * np.sin(tt)).ravel()
-    r2 = X * X + Y * Y
-    rh = X * h[0] + Y * h[1]
-    w = Wc[0] * r2 + Wc[1] * r2 * r2 + Wc[2] * rh * r2 + Wc[3] * rh * rh + Wc[4] * (h[0] ** 2 + h[1] ** 2) * r2
+    w = wavefront(Wc, X, Y, h)
     A = np.stack([np.ones_like(X), X, Y], 1)
-    c, *_ = np.linalg.lstsq(A, w, rcond=None)
-    return float(np.std(w - A @ c))
+    with np.errstate(all="ignore"):         # (spurious BLAS warnings, as in SeidelPSF._mono)
+        c, *_ = np.linalg.lstsq(A, w, rcond=None)
+        return float(np.std(w - A @ c))
 
 
 def notes_for(Wc, hmax, fix_a, a=None):
@@ -437,8 +536,9 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
     import matplotlib.pyplot as plt
     from matplotlib.gridspec import GridSpec
     P = ab["_patches"]
-    a, Wc_fit, d = ab["_model"]
-    Wc = np.array([ab["coefficients_waves"][t] for t in TERMS])
+    a, Wc_fit, d, _ = ab["_model"]
+    Wc = np.array([ab["coefficients_waves"][t] for t in TERMS]
+                  + [ab.get("focus_tilt_waves", {}).get(k, 0.0) for k in ("x", "y")])
     H, W = raw.shape
     ctr = np.array([(W - 1) / 2, (H - 1) / 2])
     rn = math.hypot(W, H) / 2
@@ -486,8 +586,7 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
     vmax = 0.0
     maps = []
     for lab, h in spots:
-        rh = X * h[0] + Y * h[1]
-        w = Wc[0] * r2 + Wc[1] * r2 * r2 + Wc[2] * rh * r2 + Wc[3] * rh * rh + Wc[4] * (h[0] ** 2 + h[1] ** 2) * r2
+        w = wavefront(Wc, X, Y, h)
         A = np.stack([np.ones(m.sum()), X[m], Y[m]], 1)
         c, *_ = np.linalg.lstsq(A, w[m], rcond=None)
         w = np.where(m, w - (c[0] + c[1] * X + c[2] * Y), np.nan)
@@ -526,10 +625,15 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
     axT.axis("off")
     lines = [f"Airy radius {ab['airy_radius_px']:.2f} px" + (" (given)" if ab["airy_radius_fixed"] else " (fitted)")
              + f";  wavelengths {', '.join(f'{0.55 * b:.2f}' for b in bands)} µm",
+             *([f"extra Gaussian blur (besides the optics) sigma {ab['extra_gaussian_blur_sigma_px']:.2f} px"]
+               if ab.get("extra_gaussian_blur_sigma_px") is not None else []),
              "Seidel coefficients (waves at 0.55 µm; even terms up to one common sign):"]
     for t in TERMS:
         lines.append(f"   {t.split('_', 1)[1].replace('_', ' '):17s} {t.split('_')[0]}  "
                      f"{ab['coefficients_waves'][t]:+.3f}")
+    if "focus_tilt_waves" in ab:
+        ft = ab["focus_tilt_waves"]
+        lines.append(f"   focus tilt (defocus per unit field) x {ft['x']:+.3f}, y {ft['y']:+.3f}")
     lines.append(f"Strehl (Maréchal) centre {ab['strehl_at_centre']:.2f}, corner {ab['strehl_at_corner']:.2f}"
                  + ("  (Maréchal's formula holds below ~0.1 waves RMS)"
                     if max(ab["rms_wavefront_at_centre_waves"], ab["rms_wavefront_at_corner_waves"]) > 0.1 else ""))

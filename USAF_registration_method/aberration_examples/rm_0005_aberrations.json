@@ -4,19 +4,24 @@
     "method": "Seidel wavefront fitted to the registered bars in patches across the field",
     "airy_radius_px": 2.781,
     "airy_radius_fixed": true,
+    "extra_gaussian_blur_sigma_px": 0.879,
     "coefficients_waves": {
-      "W020_defocus": 0.4099,
-      "W040_spherical": 0.9343,
-      "W131_coma": 0.6376,
-      "W222_astigmatism": -0.2403,
-      "W220_field_curvature": 0.6834
+      "W020_defocus": 0.4158,
+      "W040_spherical": 0.9359,
+      "W131_coma": 0.6341,
+      "W222_astigmatism": -0.2158,
+      "W220_field_curvature": 0.6055
+    },
+    "focus_tilt_waves": {
+      "x": 0.0014,
+      "y": 0.0514
     },
     "noise_only_uncertainty_waves": {
-      "W020_defocus": 0.0025,
-      "W040_spherical": 0.0019,
-      "W131_coma": 0.0048,
-      "W222_astigmatism": 0.0119,
-      "W220_field_curvature": 0.0104
+      "W020_defocus": 0.0052,
+      "W040_spherical": 0.0031,
+      "W131_coma": 0.0052,
+      "W222_astigmatism": 0.0128,
+      "W220_field_curvature": 0.0272
     },
     "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
     "field_points": [
@@ -31,11 +36,12 @@
         ],
         "around_element": "G2E1",
         "shift_px": [
-          0.726,
-          -0.241
+          0.787,
+          -0.205
         ],
-        "residual_vs_noise": 0.243,
-        "rms_wavefront_waves": 0.4598,
+        "residual_vs_noise": 0.245,
+        "bar_edge_offset_px": -0.089,
+        "rms_wavefront_waves": 0.4508,
         "free_kernel_shape": {
           "sigma_major_px": 9.102,
           "sigma_minor_px": 8.542,
@@ -57,11 +63,12 @@
         ],
         "around_element": "G2E2",
         "shift_px": [
-          1.439,
-          -1.109
+          1.313,
+          -1.411
         ],
-        "residual_vs_noise": 0.339,
-        "rms_wavefront_waves": 0.4007,
+        "residual_vs_noise": 0.338,
+        "bar_edge_offset_px": -0.331,
+        "rms_wavefront_waves": 0.4048,
         "free_kernel_shape": {
           "sigma_major_px": 8.058,
           "sigma_minor_px": 7.722,
@@ -83,11 +90,12 @@
         ],
         "around_element": "G3E1",
         "shift_px": [
-          0.029,
-          0.515
+          0.034,
+          0.564
         ],
-        "residual_vs_noise": 0.704,
-        "rms_wavefront_waves": 0.4145,
+        "residual_vs_noise": 0.702,
+        "bar_edge_offset_px": 0.098,
+        "rms_wavefront_waves": 0.4093,
         "free_kernel_shape": {
           "sigma_major_px": 7.522,
           "sigma_minor_px": 7.28,
@@ -109,11 +117,12 @@
         ],
         "around_element": "G2E6",
         "shift_px": [
-          -0.169,
-          0.151
+          -0.211,
+          0.128
         ],
-        "residual_vs_noise": 0.646,
-        "rms_wavefront_waves": 0.4563,
+        "residual_vs_noise": 0.643,
+        "bar_edge_offset_px": 0.136,
+        "rms_wavefront_waves": 0.4546,
         "free_kernel_shape": {
           "sigma_major_px": 8.387,
           "sigma_minor_px": 7.806,
@@ -135,11 +144,12 @@
         ],
         "around_element": "G4E3",
         "shift_px": [
-          0.097,
-          0.022
+          0.112,
+          0.031
         ],
-        "residual_vs_noise": 0.811,
-        "rms_wavefront_waves": 0.4089,
+        "residual_vs_noise": 0.806,
+        "bar_edge_offset_px": -0.236,
+        "rms_wavefront_waves": 0.4083,
         "free_kernel_shape": {
           "sigma_major_px": 7.11,
           "sigma_minor_px": 6.973,
@@ -161,11 +171,12 @@
         ],
         "around_element": "G3E5",
         "shift_px": [
-          0.045,
-          -0.349
+          0.075,
+          -0.257
         ],
-        "residual_vs_noise": 0.656,
-        "rms_wavefront_waves": 0.4372,
+        "residual_vs_noise": 0.652,
+        "bar_edge_offset_px": -0.06,
+        "rms_wavefront_waves": 0.4287,
         "free_kernel_shape": {
           "sigma_major_px": 7.943,
           "sigma_minor_px": 7.127,
@@ -187,11 +198,12 @@
         ],
         "around_element": "G2E4",
         "shift_px": [
-          0.297,
-          0.029
+          0.308,
+          0.019
         ],
-        "residual_vs_noise": 0.603,
-        "rms_wavefront_waves": 0.4211,
+        "residual_vs_noise": 0.599,
+        "bar_edge_offset_px": 0.015,
+        "rms_wavefront_waves": 0.4231,
         "free_kernel_shape": {
           "sigma_major_px": 8.082,
           "sigma_minor_px": 7.45,
@@ -204,8 +216,8 @@
       }
     ],
     "field_covered_h": 0.626,
-    "rms_wavefront_at_centre_waves": 0.3942,
-    "rms_wavefront_at_corner_waves": 0.5621,
+    "rms_wavefront_at_centre_waves": 0.3963,
+    "rms_wavefront_at_corner_waves": 0.5557,
     "strehl_at_centre": 0.002,
     "strehl_at_corner": 0.0,
     "notes": [],

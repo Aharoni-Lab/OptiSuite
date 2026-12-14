@@ -153,10 +153,10 @@ the truth):
 
 | Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
 |---|---|---|---|---|---|---|---|
-| given | 18, no vignetting | 0.06 (0.78) | 0.05 (1.00) | 0.03 (0.99) | 0.04 (0.93) | 0.15 (0.97) | 3 % (0.99) |
-| given | 42, vignetting | 0.07 (0.64) | 0.06 (0.93) | 0.11 (0.68) | 0.16 (0.68) | 0.10 (0.84) | 8 % (0.99) |
-| fitted | 18, no vignetting | 0.07 (0.73) | 0.08 (0.98) | 0.03 (0.99) | 0.08 (0.88) | 0.17 (0.93) | 10 % (0.88) |
-| fitted | 42, vignetting | 0.07 (0.69) | 0.07 (0.95) | 0.09 (0.66) | 0.19 (0.77) | 0.11 (0.87) | 13 % (0.73) |
+| given | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (1.00) | 0.07 (0.94) | 0.21 (0.96) | 5 % (0.99) |
+| given | 42, vignetting | 0.07 (0.66) | 0.08 (0.95) | 0.10 (0.69) | 0.17 (0.56) | 0.11 (0.80) | 8 % (0.95) |
+| fitted | 18, no vignetting | 0.06 (0.78) | 0.05 (0.99) | 0.03 (0.99) | 0.06 (0.93) | 0.19 (0.95) | 8 % (0.96) |
+| fitted | 42, vignetting | 0.09 (0.67) | 0.08 (0.95) | 0.08 (0.66) | 0.19 (0.55) | 0.10 (0.81) | 11 % (0.72) |
 
 The even terms are compared with the sign that fits best (one image can't tell it). Vignetting (an
 off-axis stop the generator draws for 70 % of the images) isn't in the model.

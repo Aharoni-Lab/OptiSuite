@@ -91,7 +91,7 @@ reports:
   Both give MTF50, MTF20, MTF10 and the MTF at Nyquist, in cycles/px and lp/mm. When they agree, both are
   probably right. When they differ, the usual reasons are a PSF that changes across the field, or clipping.
   `--no-mtf` skips both.
-- **The aberrations** (`--aberrations`, 1–3 minutes): the PSF measured all over the field, and the classic
+- **The aberrations** (`--aberrations`, a few minutes): the PSF measured all over the field, and the classic
   (Seidel) wavefront fitted to it: defocus, spherical, coma, astigmatism and field curvature in waves, the RMS
   wavefront error and Strehl ratio across the field. Give the objective's NA (`--na`) when it's known.
 - **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, the distortion,
@@ -123,9 +123,9 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 - **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
-- **Aberrations** (60 microscopy images, NA given): the RMS wavefront error within 3 % where the optics
-  don't vignette (8 % where they do); coma within 0.03 waves and spherical within 0.05 (median), astigmatism
-  0.04 and field curvature 0.15. Vignetting makes coma and astigmatism much less reliable.
+- **Aberrations** (60 microscopy images, NA given): the RMS wavefront error within 5 % where the optics
+  don't vignette (8 % where they do); coma within 0.03 waves and spherical within 0.04 (median), defocus 0.04,
+  astigmatism 0.07 and field curvature 0.21. Vignetting makes coma and astigmatism much less reliable.
 
 The details are in each folder's README.
 

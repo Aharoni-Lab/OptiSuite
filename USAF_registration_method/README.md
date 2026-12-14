@@ -11,7 +11,7 @@ python usaf_registration_reader.py my_image.png                    # 20 % contra
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
 python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
-python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # + Seidel aberrations (1-3 min)
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # + Seidel aberrations (2-10 min)
 python run_benchmark.py                                            # all benchmark images, see below
 ```
 
@@ -622,14 +622,30 @@ How:
    astigmatism change it within a patch. Each patch has its own sub-pixel shift, and its geometry may flex
    slightly (x and y scale, rotation): a single bar set's registration can be ~1 % off in scale, which the
    fit would otherwise explain as coma.
-3. **The fit** is robust least squares over all patches' pixels at once (soft L1 beyond 3 noise sigmas):
-   the 5 coefficients, the Airy radius if not given, the shifts. The even terms have local minima near focus
-   and the Airy radius trades against them, so it starts from several Airy radii (held while the
-   coefficients adapt) and either sign of defocus, then tries the twin with astigmatism's sign swapped.
+3. **What else is in the model.** Besides the five Seidel terms:
+   - **Focus tilt**, (t·h) ρ²: defocus changing linearly across the field, from a slide or sensor that isn't
+     square to the axis (two coefficients, x and y). On the microscope images this was often the largest
+     single gain.
+   - **An extra Gaussian blur**, the same over the field, when the NA is given and the blur is well beyond the
+     diffraction limit (the bars' blur more than the Airy radius): scatter, vibration, a sensor's crosstalk,
+     the parts of a defocused PSF the five terms can't shape. Without it the coefficients grow to many waves
+     to make the blur up. It's left out near the diffraction limit, where it trades against small defocus.
+   - **The bar width** per patch: the printed bars can be slightly wider or narrower than nominal, which
+     looks like blur at the edges (`bar_edge_offset_px` per field point).
+   - **A weak prior** pulling each coefficient towards 0, scaled to the blur and to how far out the bars
+     reach, so a term the data can't pin down (field curvature on an image covering only its central third)
+     stays modest instead of running to tens of waves.
+   - The pupil is sampled finely enough for several waves of aberration on a sub-pixel Airy disc (otherwise
+     the computed PSF wraps around).
+4. **The fit** is robust least squares over all patches' pixels at once (soft L1 beyond 3 noise sigmas):
+   the coefficients, the Airy radius if not given, the extra blur, the shifts. The even terms have local
+   minima near focus and the Airy radius trades against them, so it starts from several Airy radii (held while
+   the coefficients adapt), either sign of defocus, and, when the blur is large, from mostly defocus and from
+   defocus with astigmatism of either sign; then it tries the twin with astigmatism's sign swapped.
 
-The JSON gets an `aberrations` block: the coefficients, the Airy radius, each field
-point (where, its residual against the noise, the RMS wavefront there, the free kernel's shape), the RMS
-wavefront and Strehl ratio (Maréchal) at the centre and corner, and notes. The figure
+The JSON gets an `aberrations` block: the coefficients, the focus tilt, the Airy radius, the extra blur
+(`extra_gaussian_blur_sigma_px`), each field point (where, its residual against the noise, the RMS wavefront
+there, the bar-width offset, the free kernel's shape), the RMS wavefront and Strehl ratio (Maréchal) at the centre and corner, and notes. The figure
 `<stem>_registration_aberrations.png` shows the field points on the image, the data against the model for
 each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field (grey where it's
 extrapolated beyond the last bar set).
@@ -649,35 +665,81 @@ vignette (see below):
 
 | Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
 |---|---|---|---|---|---|---|---|
-| given (NA known) | 18, no vignetting | 0.06 (0.78) | 0.05 (1.00) | 0.03 (0.99) | 0.04 (0.93) | 0.15 (0.97) | 3 % (0.99) |
-| given | 42, vignetting | 0.07 (0.64) | 0.06 (0.93) | 0.11 (0.68) | 0.16 (0.68) | 0.10 (0.84) | 8 % (0.99) |
-| fitted | 18, no vignetting | 0.07 (0.73) | 0.08 (0.98) | 0.03 (0.99) | 0.08 (0.88) | 0.17 (0.93) | 10 % (0.88) |
-| fitted | 42, vignetting | 0.07 (0.69) | 0.07 (0.95) | 0.09 (0.66) | 0.19 (0.77) | 0.11 (0.87) | 13 % (0.73) |
+| given (NA known) | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (1.00) | 0.07 (0.94) | 0.21 (0.96) | 5 % (0.99) |
+| given | 42, vignetting | 0.07 (0.66) | 0.08 (0.95) | 0.10 (0.69) | 0.17 (0.56) | 0.11 (0.80) | 8 % (0.95) |
+| fitted | 18, no vignetting | 0.06 (0.78) | 0.05 (0.99) | 0.03 (0.99) | 0.06 (0.93) | 0.19 (0.95) | 8 % (0.96) |
+| fitted | 42, vignetting | 0.09 (0.67) | 0.08 (0.95) | 0.08 (0.66) | 0.19 (0.55) | 0.10 (0.81) | 11 % (0.72) |
 
 The true values spread over ±0.2 (defocus) to ±1 wave (spherical, field curvature). The overall wavefront
 error (its RMS, and the Strehl ratio from it) is the most reliable number; coma and spherical are the best
 single terms, defocus the worst (its sign is the one the image can't tell, and it trades against spherical).
-With the Airy radius fitted, it comes out more than 30 % off on about a quarter of the images, nearly always
+With the Airy radius fitted, it comes out more than 30 % off on about a fifth of the images (18 %), nearly always
 too small on a near diffraction-limited system. The JSON's `noise_only_uncertainty_waves` are from the noise
 alone, and much smaller than these errors, which come from the model and the registration.
 
-| Synthetic (known truth, Airy radius given) | A photo (NA unknown) |
+| Synthetic (known truth, Airy radius given) | A microscope photo (NA 0.3) |
 |---|---|
-| ![rm_0005](aberration_examples/rm_0005_aberrations.png) | ![Image0001](aberration_examples/Image0001_aberrations.png) |
+| ![rm_0005](aberration_examples/rm_0005_aberrations.png) | ![Image0001](<aberration_examples/na0.3/Image0001 (1)_aberrations.png>) |
 
-On the synthetic image the fit gives defocus +0.41, spherical +0.93, coma +0.64, astigmatism −0.24 and
-field curvature +0.68 waves; the truth, in the same sign convention, is +0.40, +0.94, +0.63, −0.44 and +0.81
-([`aberration_examples/rm_0005_aberrations.json`](aberration_examples/rm_0005_aberrations.json)). On the photo,
-with no NA, the fitted Airy radius came out below a pixel (0.48 px) and the blur all aberration: the
-model matches the bars, but the split into terms is not the lens's own, and the notes say so. Its NA would
-settle it.
+On the synthetic image the fit gives defocus +0.42, spherical +0.94, coma +0.63, astigmatism −0.22 and
+field curvature +0.61 waves; the truth, in the same sign convention, is +0.40, +0.94, +0.63, −0.44 and +0.81.
+The extra blur came out at 0.9 px where the truth has none: it takes up part of the field curvature and
+astigmatism, the two terms it trades with
+([`aberration_examples/rm_0005_aberrations.json`](aberration_examples/rm_0005_aberrations.json)).
+
+**The microscope images, with NA 0.3.** All 17 of the real images (the labelled and the unlabelled photos)
+were run with `--na 0.3`; the figures and JSON are in [`aberration_examples/na0.3/`](aberration_examples/na0.3):
+
+| Image | Pixel (µm) | Blur σ (px) | Airy radius (px) | Extra blur σ (px) | RMS wavefront at the field points (waves, median) | Residual vs a free PSF (median) | Field covered |
+|---|---|---|---|---|---|---|---|
+| [23110507_20250811101748](aberration_examples/na0.3/23110507_20250811101748_aberrations.png) | 1.32 | 2.6 | 0.85 | 2.8 | 0.28 | 0.50 | 0.54 |
+| [24020043_20261112182551](aberration_examples/na0.3/24020043_20261112182551_aberrations.png) | 1.74 | 6.4 | 0.64 | 0.0 | 0.22 | 0.79 | 0.33 |
+| [IMX33_teledyne_202511](aberration_examples/na0.3/IMX33_teledyne_202511_aberrations.png) | 1.88 | 1.5 | 0.60 | 1.0 | 0.23 | 1.39 | 0.44 |
+| [Image0001 (1)](aberration_examples/na0.3/Image0001%20%281%29_aberrations.png) | 1.99 | 3.1 | 0.56 | 2.8 | 0.26 | 0.27 | 0.68 |
+| [STIMscopeLFOVImage](aberration_examples/na0.3/STIMscopeLFOVImage_aberrations.png) | 1.09 | 6.4 | 1.03 | 1.5 | 1.30 | 0.45 | 0.49 |
+| [SingleWell](aberration_examples/na0.3/SingleWell_aberrations.png) | 3.87 | 1.5 | 0.29 | 0.4 | 0.30 | 2.97 | 0.16 |
+| [USAF-Test-1](aberration_examples/na0.3/USAF-Test-1_aberrations.png) | 2.57 | 2.6 | 0.43 | 1.4 | 0.49 | 1.68 | 0.34 |
+| [USAF-Test-2](aberration_examples/na0.3/USAF-Test-2_aberrations.png) | 2.44 | 2.1 | 0.46 | 1.4 | 0.28 | 1.86 | 0.68 |
+| [USAF-Test-3](aberration_examples/na0.3/USAF-Test-3_aberrations.png) | 1.17 | 5.3 | 0.95 | 3.6 | 0.51 | 0.78 | 0.54 |
+| [af_z59_880_cam1_VEN-50…](aberration_examples/na0.3/af_z59_880_cam1_VEN-505-36U3M-M01_20260227_163955_aberrations.png) | 2.45 | 7.7 | 0.46 | 5.7 | 1.97 | 0.48 | 0.65 |
+| [res_slide_with i44_432](aberration_examples/na0.3/res_slide_with%20i44_432_aberrations.png) | 1.85 | 1.8 | 0.60 | 0.5 | 0.17 | 1.77 | 0.67 |
+| [test_image_g3e6_(1)](aberration_examples/na0.3/test_image_g3e6_%281%29_aberrations.png) | 2.42 | 7.7 | 0.46 | 7.3 | 1.36 | 0.85 | 0.65 |
+| [test_image_g3e6](aberration_examples/na0.3/test_image_g3e6_aberrations.png) | 2.40 | 9.2 | 0.47 | 5.5 | 2.04 | 0.80 | 0.64 |
+| [test_image_g4e4](aberration_examples/na0.3/test_image_g4e4_aberrations.png) | 2.50 | 5.3 | 0.45 | 4.1 | 1.47 | 1.94 | 0.63 |
+| [test_image_g5e4](aberration_examples/na0.3/test_image_g5e4_aberrations.png) | 2.48 | 3.7 | 0.45 | 3.6 | 0.63 | 1.88 | 0.63 |
+| [test_image_g6e1](aberration_examples/na0.3/test_image_g6e1_aberrations.png) | 2.47 | 3.7 | 0.45 | 1.4 | 0.56 | 2.88 | 0.64 |
+| [test_image_g6e6](aberration_examples/na0.3/test_image_g6e6_aberrations.png) | 2.48 | 2.1 | 0.45 | 1.6 | 0.32 | 2.36 | 0.64 |
+
+"Residual vs a free PSF" is each patch's residual over that of a free-form kernel fitted to the patch alone
+(1 = the model fits as well as a PSF with no physics in it). The changes above roughly halved it on these
+images: the median over the 17 went from 2.6 to 1.4, with the largest gains on the
+labelled `test_image_g3e6` (4.4 → 0.80), `24020043` (3.4 → 0.79) and `af_z59` (1.9 → 0.48).
+
+What to make of it:
+
+- **The pixel size and the NA together put the Airy radius at 0.3–1 px**, while the bars are blurred by σ 1.5–9
+  px. So the blur is 5–20× the diffraction limit at NA 0.3: either the objective works at a much lower
+  effective NA, or most of the blur is defocus, aberration and the extra Gaussian. Read the coefficients as an
+  effective description of the PSF across the field, not as the lens's own Seidel terms. On the heavily
+  blurred images they run to several waves and the corner values (extrapolated past the last bar set) to tens;
+  the RMS wavefront at the field points and the extra blur are the robust numbers.
+- **Near focus** (`Image0001`, `res_slide`, `IMX33`, `USAF-Test-2`, `test_image_g6e6`) the RMS wavefront at the
+  field points is 0.2–0.3 waves and the extra blur 0.5–2.8 px: Image0001 is close to diffraction-limited at the
+  centre (Strehl 0.98), its wavefront error growing towards the edge, mostly as astigmatism and the focus tilt.
+- **Defocused** (`test_image_g3e6*`, `g4e4`, `af_z59`, `STIMscope`) 1.3–2 waves, with an extra blur of 1.5–7 px.
+- **Saturated images** (`SingleWell`, `test_image_g6*`, `USAF-Test-2`, `g4e4`, `g5e4`): only the edges outside
+  the clipped bars are fitted, the residual stays 1.9–3× that of a free PSF, and the coefficients are the least
+  reliable. A shorter exposure would help most.
+- **Partial field** (`SingleWell` 0.16, `24020043` 0.33, `USAF-Test-1` 0.34): the field-dependent terms (coma,
+  astigmatism, field curvature, focus tilt) rest on bars near the centre and are extrapolated beyond; the notes
+  say so.
 
 **Vignetting** (a pupil clipped more towards the edge of the field, by a lens mount or a stop away from
 the pupil) isn't in the model. It makes the PSF lopsided like coma, and on images with it the coma and
 astigmatism are much less reliable (table). Fitting a vignetting stop as well was tried and made it worse: the
 two trade off.
 
-It takes 1–3 minutes per image, which is why it's not on by default.
+It takes 2–10 minutes per image (more on a large, heavily blurred one), which is why it's not on by default.
 
 ## Limitations
 
