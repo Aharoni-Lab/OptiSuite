@@ -30,7 +30,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'pupil', module: 'workspace', target: '[data-panel="pupil"]',
     title: 'A perfect lens with a circular pupil',
-    what: 'The pupil: the clear circular opening of the lens as seen from the image. Configuration A has been reset to a perfect f/4 lens, on axis, with no aberrations.',
+    what: 'The exit pupil: the image of the aperture stop seen from the image side (here the stop is at the lens). Configuration A has been reset to a perfect f/4 lens, on axis, with no aberrations.',
     why: 'Every aberration is a function defined on this disk. Its edge sets the numerical aperture and therefore the diffraction limit.',
     todo: null, expect: 'Nothing to change yet: press Next.', because: '',
     enter: (api) => { const A = defaultConfig('A'); api.replace(A, 'A'); },
@@ -42,7 +42,7 @@ export const TOUR_STEPS: TourStep[] = [
     why: 'Even a perfect lens cannot focus light to a point; this spot is the best possible. Aberrations are judged against it (Strehl ratio = 1 here).',
     todo: 'Switch the PSF panel to a logarithmic scale with its “log” checkbox.',
     expect: 'The faint rings around the core become visible.',
-    because: 'The rings carry only a few percent of the energy, so on a linear scale they are almost black. A log scale compresses the brightness range.',
+    because: 'The brightest ring peaks at only 1.75 % of the central intensity (all rings together hold about 16 % of the energy), so on a linear scale they look almost black. A log scale compresses the brightness range.',
     check: (A) => A.display.psfLog, doIt: (api) => api.update((c) => { c.display.psfLog = true; }),
   },
   {
@@ -77,8 +77,8 @@ export const TOUR_STEPS: TourStep[] = [
     id: 'zernike', module: 'workspace', target: '[data-panel="zernike"]',
     title: 'Its Zernike decomposition',
     what: 'The same wavefront written as Zernike coefficients. Pure ρ⁴ shows three bars: j = 12 (Z₄⁰, spherical), j = 4 (Z₂⁰, defocus) and j = 0 (Z₀⁰, piston).',
-    why: 'ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰ exactly: classical spherical aberration contains defocus and piston. Hover the bars to see each mode.',
-    todo: null, expect: 'Notice that the defocus bar (j = 4) is the largest. Press Next.', because: '',
+    why: 'ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰ exactly (unnormalized Zernikes): classical spherical aberration contains defocus and piston. The panel shows normalized coefficients (each equal to its RMS), so for W₀₄₀ = 1 λ the bars are 0.333 λ (piston), 0.289 λ (defocus) and only 0.075 λ (spherical). Hover the bars to see each mode.',
+    todo: null, expect: 'Notice that the defocus bar (j = 4) is about four times the spherical bar (j = 12): most of “spherical aberration” is defocus. Press Next.', because: '',
   },
   {
     id: 'balance', module: 'workspace', target: '[data-tour="coeff-W020"]',
@@ -118,7 +118,7 @@ export const TOUR_STEPS: TourStep[] = [
     id: 'compare', module: 'compare', target: '[data-tour="compare"]', cardAt: 'bottom-left',
     title: 'Compare the two configurations',
     what: 'A: the stopped-down lens (f/8). B: the same lens at f/4 with balanced spherical aberration. Same scales, MTF overlaid, metrics side by side.',
-    why: 'Neither is "better" in general: B transmits higher spatial frequencies (cutoff ∝ NA), A has the cleaner, more symmetric PSF. Which wins depends on the detail you need to see.',
-    todo: null, expect: 'Look at where the two MTF curves cross.', because: '',
+    why: 'Neither is "better" in general: B transmits higher spatial frequencies (cutoff ∝ NA), A is closer to its own diffraction limit (higher Strehl ratio) but its core is twice as wide. Which wins depends on the detail you need to see.',
+    todo: null, expect: 'Compare the MTF curves: B keeps contrast up to twice the frequency of A.', because: '',
   },
 ];

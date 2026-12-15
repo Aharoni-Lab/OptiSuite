@@ -28,6 +28,8 @@ export interface Bundle {
   metrics: Record<string, number>;
   warnings: string[];
   timeMs: number;
+  /** JSON of the configuration this bundle was computed for (lets consumers pair results with inputs). */
+  cfgKey: string;
 }
 
 function wavelengthsOf(cfg: OpticalConfig) {
@@ -256,7 +258,7 @@ export function computeBundle(cfg: OpticalConfig, opts: { throughFocus?: boolean
     ee: { r: eeRadii, ee: eeAcc, eeIdeal: eeIdealAcc },
     spot: { pts: Float32Array.from(pts), rms: spotRms, cx: scx, cy: scy },
     focus: { zs, sliceN, sliceDx, slices, xz, xzN, xzZ, xzDx, peakVsZ },
-    detector, metrics, warnings, timeMs: performance.now() - t0,
+    detector, metrics, warnings, timeMs: performance.now() - t0, cfgKey: JSON.stringify(cfg),
   };
 }
 

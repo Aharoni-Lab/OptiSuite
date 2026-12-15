@@ -60,19 +60,29 @@ function useTargetRect(selector: string | null, step: number) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
     if (!selector) { setRect(null); return; }
-    let raf = 0, scrolled = false, last = '';
+    let raf = 0, scrolls = 0, lastScroll = 0, last = '';
     const tick = () => {
       const el = document.querySelector(selector);
       if (el) {
-        if (!scrolled) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); scrolled = true; }
-        const r = el.getBoundingClientRect();
+        let r = el.getBoundingClientRect();
+        // Panels above the target can change height while the step's configuration is computed,
+        // which stops a smooth scroll short: scroll again while the target is still mostly hidden.
+        const visible = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 44);
+        const now = performance.now();
+        if (visible < Math.min(r.height, 160) && scrolls < 6 && now - lastScroll > (scrolls ? 700 : 0)) {
+          el.scrollIntoView({ block: r.height > window.innerHeight - 120 ? 'start' : 'center', behavior: scrolls ? 'auto' : 'smooth' });
+          scrolls++; lastScroll = now; r = el.getBoundingClientRect();
+        }
         const k = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
         if (k !== last) { last = k; setRect(r); }
       } else if (last !== 'none') { last = 'none'; setRect(null); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const userScrolled = () => { scrolls = 99; }; // never fight a user who scrolls on purpose
+    window.addEventListener('wheel', userScrolled, { passive: true });
+    window.addEventListener('touchmove', userScrolled, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('wheel', userScrolled); window.removeEventListener('touchmove', userScrolled); };
   }, [selector, step]);
   return rect;
 }

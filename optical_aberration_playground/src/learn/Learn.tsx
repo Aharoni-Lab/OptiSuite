@@ -9,6 +9,7 @@ import { GlossarySearch, TermView } from './HelpDrawer';
 import { glossaryById } from './glossary';
 import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
+import { OrderCounter } from './OrderCounter';
 
 export default function Learn() {
   const page = useLearn((s) => s.page);
@@ -23,6 +24,7 @@ export default function Learn() {
     <div className="learn">
       <nav className="learn-nav" aria-label="Fundamentals">
         {navItem(page.kind === 'home', <span>Overview</span>, () => go({ kind: 'home' }))}
+        {navItem(page.kind === 'order', <span><span className="star" aria-hidden>★</span> What does “order” mean?</span>, () => go({ kind: 'order' }))}
         <div className="learn-nav-head">Chapters</div>
         {CHAPTERS.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
           <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
@@ -34,6 +36,7 @@ export default function Learn() {
       </nav>
       <div className="learn-main" ref={main}>
         {page.kind === 'home' && <Home />}
+        {page.kind === 'order' && <OrderPage />}
         {page.kind === 'chapter' && <ChapterPage id={page.id} />}
         {page.kind === 'confusions' && <><h1 className="learn-title">Common confusions</h1><ConfusionsPage focus={page.id} /></>}
         {page.kind === 'glossary' && <GlossaryPage id={page.id} />}
@@ -95,6 +98,13 @@ function Home() {
         <button className="btn" onClick={() => startTour()}>Take the guided tour of the workspace</button>
         <button className="btn" onClick={() => go({ kind: 'confusions' })}>Common confusions</button>
       </div>
+      <section className="featured" aria-labelledby="featured-title">
+        <h2 id="featured-title">Start here: one word, three meanings</h2>
+        <p className="small">“Third-order”, “fourth-degree” and “Zernike order 4” are three different counts of the same equation. Count the powers yourself:</p>
+        <OrderCounter compact />
+        <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter 3 →</button>
+      </section>
+      <h2 className="home-h2">Chapters</h2>
       <ol className="chapter-cards">
         {CHAPTERS.map((c) => (
           <li key={c.id}>
@@ -109,6 +119,21 @@ function Home() {
       </ol>
       <p className="note">Legend used throughout: <span className="kind kind-exact">exact relation</span> <span className="kind kind-approx">physical approximation</span> <span className="kind kind-numerical">numerical result</span> <span className="kind kind-illustrative">illustrative / schematic</span>. Underlined terms open the glossary.</p>
     </div>
+  );
+}
+
+function OrderPage() {
+  const go = useLearn((s) => s.go);
+  return (
+    <article className="chapter">
+      <h1 className="learn-title">What does “order” mean?</h1>
+      <p className="lead">The five Seidel aberrations are called <i>third-order</i>, written as <i>fourth-degree</i> wavefront terms, and contain Zernike polynomials of <i>orders 1 to 4</i>. These are not contradictions: each is a different count of the powers in the same five terms. Pick what to count.</p>
+      <OrderCounter />
+      <div className="row tight">
+        <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter 3: the full explanation →</button>
+        <button className="btn" onClick={() => go({ kind: 'confusions', id: 'third-n3' })}>Related confusion: is third order Zernike n = 3?</button>
+      </div>
+    </article>
   );
 }
 

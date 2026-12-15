@@ -39,13 +39,14 @@ function Stage({ i, b, cfg }: { i: number; b: Bundle; cfg: OpticalConfig }) {
     ['Pupil amplitude', 'Which part of the beam gets through: 1 inside the clear pupil, 0 outside. (Apodized or obscured pupils have other values.)'],
     ['Wavefront phase', 'The OPD W(x, y) from the reference sphere, in waves. The phase of the light is 2πW/λ.'],
     ['Complex pupil function', 'Amplitude and phase combined: P = A·exp(i2πW/λ). Shown as its real and imaginary parts: this is what diffraction acts on.'],
-    ['Diffraction → PSF', 'Far from the pupil, the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
+    ['Diffraction → PSF', 'In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
     ['OTF and MTF', 'The Fourier transform of the PSF is the optical transfer function; its magnitude, the MTF, says how much contrast survives at each spatial frequency.'],
-    ['Image', 'For incoherent light the image is the object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
+    ['Image', 'For incoherent light, and within a region where the PSF does not change (isoplanatic patch), the image is the (magnified) object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
   ];
   return (
     <div>
       <p className="stage-text"><b>{text[i][0]}.</b> {text[i][1]}</p>
+      {i === 0 && <p className="note">Paraxial thin-lens schematic, not a ray trace. <Kind k="illustrative" /></p>}
       {i === 0 && <RayDiagram spec={cfg.system} sol={solveSystem(cfg.system)} field={0} height={220} />}
       {i === 1 && <Heatmap data={amp} nx={N} ny={N} cmap="gray" vmin={0} vmax={1} extent={pupilExt(b)} xLabel="x (mm, exit pupil)" yLabel="y (mm)" maxWidth={300} colorbar={false} />}
       {i === 2 && <Heatmap data={wv} nx={N} ny={N} cmap="coolwarm" symmetric extent={pupilExt(b)} xLabel="x (mm, exit pupil)" yLabel="y (mm)" cLabel="W (waves)" maxWidth={340} />}
@@ -150,7 +151,7 @@ function SameRms() {
             { x: Array.from(b.mtf.f, (v) => v * 1000), y: Array.from(b.mtf.T, (v, i) => 0.5 * (v + b.mtf.S[i])), label: 'Z₈⁰' },
             { x: Array.from(a.mtf.f, (v) => v * 1000), y: Array.from(a.mtf.dlAnalytic), label: 'diffraction limit', dash: '4 3', color: 'var(--muted)' },
           ]} legend="tr" />
-          <p className="note">Same RMS, nearly the same <T id="strehl">Strehl ratio</T> (Maréchal: S ≈ exp[−(2πσ)²] = {fmt(Math.exp(-((2 * Math.PI * rms) ** 2)))}), but the light goes to different places: low-order error broadens the core and lowers mid frequencies; high-order error keeps the core and scatters light far out, lowering contrast at low frequencies. <Kind k="numerical" /></p>
+          <p className="note">Same RMS, so nearly the same <T id="strehl">Strehl ratio</T> while σ ≲ 0.1 λ (Maréchal: S ≈ exp[−(2πσ)²] = {fmt(Math.exp(-((2 * Math.PI * rms) ** 2)))}; beyond that compare the computed values), but the light goes to different places: low-order error broadens the core and lowers mid frequencies; high-order error keeps the core and scatters light far out, lowering contrast at low frequencies. <Kind k="numerical" /></p>
         </>
       ) : <div className="placeholder">computing…</div>}
     </div>

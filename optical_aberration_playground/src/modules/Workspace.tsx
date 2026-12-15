@@ -4,6 +4,8 @@ import { useBundle } from '../state/useBundle';
 import { Panel } from '../ui/controls';
 import { PANEL_META } from './panels';
 import { Sidebar } from './Sidebar';
+import { Companion } from '../learn/LearningCompanion';
+import { useLearn } from '../learn/learnStore';
 
 export function Workspace() {
   const order = useStore((s) => s.panelOrder);
@@ -14,8 +16,9 @@ export function Workspace() {
   const toggleHidden = useStore((s) => s.toggleHidden);
   const { cfg, data: b, busy, error } = useBundle();
   const dragFrom = useRef<PanelId | null>(null);
+  const compOpen = useLearn((s) => s.companionOpen);
   return (
-    <div className="with-sidebar">
+    <div className={`with-sidebar with-companion ${compOpen ? '' : 'comp-collapsed'}`}>
       <Sidebar />
       <main className="workspace">
         <div className="panel-toggles">
@@ -43,6 +46,7 @@ export function Workspace() {
         )}
         {expanded && <div className="backdrop" onClick={() => setExpanded(null)} />}
       </main>
+      <Companion cfg={cfg} b={b} busy={busy} />
     </div>
   );
 }

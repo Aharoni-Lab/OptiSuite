@@ -111,7 +111,7 @@ function PropagationDemo() {
         <span>slope dW/dρ = {fmt((W(cursor + 1e-4) - W(cursor - 1e-4)) / 2e-4)} λ</span>
         <span>ray lands {cr.hit === 0 ? 'at' : cr.hit > 0 ? 'above' : 'below'} the paraxial focus</span>
       </div>
-      <p className="note">The thick curve is the wavefront as it leaves the exit pupil; the dashed curve is the ideal (reference) sphere centered on the paraxial focus. The short red segment along the highlighted ray is the <T id="opd">optical path difference</T> at that pupil point. Rays are drawn as normals of the wavefront, and later wavefronts are the surfaces reached after equal optical path along those rays. <Kind k="illustrative" /> The OPD is exaggerated about 10⁴× so it is visible: real aberrations are a few wavelengths across a pupil of millimeters.</p>
+      <p className="note">The thick curve is the wavefront as it leaves the exit pupil; the dashed curve is the ideal (reference) sphere centered on the paraxial focus. The short red segment along the highlighted ray is the <T id="opd">optical path difference</T> at that pupil point. Rays are drawn as normals of the wavefront, and later wavefronts are the surfaces reached after equal optical path along those rays. <Kind k="illustrative" /> The OPD is exaggerated roughly 10³× (for a pupil about 1 cm across) so it is visible: real aberrations are a few wavelengths across a pupil of millimeters.</p>
       <div className="row tight">
         <span className="small muted">Same phenomenon, other representations:</span>
         <Segmented small value={rep} onChange={setRep} options={[{ value: 'profile', label: 'OPD profile' }, { value: 'opd', label: 'OPD map' }, { value: 'phase', label: 'phase (wrapped)' }, { value: 'pupil', label: 'pupil amplitude' }]} />
@@ -142,7 +142,7 @@ export function GeomVsWave({ initialA = 0.5 }: { initialA?: number }) {
   return (
     <div className="demo">
       <div className="cols cols-2">
-        <Slider label="Balanced spherical aberration W₀₄₀ (with W₀₂₀ = −W₀₄₀)" value={A} min={0} max={6} step={0.05} unit="λ" onChange={setA} />
+        <Slider label="Spherical aberration (ρ⁴ term, refocused to best focus)" value={A} min={0} max={6} step={0.05} unit="λ" onChange={setA} />
         <Slider label="f-number" value={fnum} min={2} max={22} log unit="f/#" onChange={setFnum} />
       </div>
       {b ? (
@@ -169,12 +169,12 @@ export default function Ch1() {
     <>
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
-        <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the pupil. That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
+        <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter 2). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
         <PropagationDemo />
         <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <i>gradient</i> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{'\\text{OPL} = \\int n\\,ds, \\qquad W(\\rho) = \\text{OPL}_{\\text{actual}}(\\rho) - \\text{OPL}_{\\text{reference sphere}}(\\rho), \\qquad \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}'}</Tex></div>
-          <p>Here ρ is the normalized pupil coordinate (0 at the center, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the wave is ahead of the sphere.</p>
+          <div className="eq-box"><Tex block>{'\\text{OPL} = \\int n\\,ds, \\qquad W(\\rho) = \\text{OPL}(\\text{chief ray} \\to \\text{ref. sphere}) - \\text{OPL}(\\text{ray at } \\rho \\to \\text{ref. sphere}), \\qquad \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}'}</Tex></div>
+          <p>Here ρ is the normalized pupil coordinate (0 at the center, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the real wave is ahead of the reference sphere (closer to the image) at that pupil point.</p>
         </AtLevel>
         <AtLevel min="advanced">
           <p>The ray–wavefront duality is the eikonal equation |∇S| = n: rays are the orthogonal trajectories of the surfaces S = const (Malus–Dupin theorem). The relation ε = −(R/n′)∂W/∂y with y the physical pupil coordinate and R the reference radius becomes ε = −∂W/∂ρ / NA′ after normalizing y = ρ·R·NA′/n′ (Welford ch. 6; Mahajan Part I). It is a first-order result in W: it assumes the wave is close to the reference sphere and the image plane is near focus.</p>
@@ -187,7 +187,7 @@ export default function Ch1() {
         <p>Geometric (ray) optics predicts that a perfect lens focuses to a point. Light is a wave, so even a perfect lens forms a blurred spot, the <T id="airy">Airy pattern</T>, whose size is set by the wavelength and the <T id="na">NA</T>. The PSF below is computed by the wave model (<T id="psf">PSF</T>); the dots are where the rays land.</p>
         <GeomVsWave />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{'r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)}, \\qquad \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}} \\;\\Leftrightarrow\\; W_{\\text{RMS}} \\lesssim \\lambda/4'}</Tex></div>
+          <div className="eq-box"><Tex block>{'r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)}, \\qquad \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}}\\ (\\text{roughly } W_{\\text{RMS}} \\lesssim \\lambda/8\\text{–}\\lambda/4\\text{, depending on the aberration})'}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
           <p>The ray spot is computed from the same wavefront by ε = −∇W/NA′ on a grid of pupil points; the PSF is |FT{'{'}A·e<sup>i2πW/λ</sup>{'}'}|² with the scalar Debye model. The two converge in the limit of large aberration (stationary-phase approximation of the diffraction integral) — a geometric-optics regime that is never reached for W of a fraction of a wave.</p>

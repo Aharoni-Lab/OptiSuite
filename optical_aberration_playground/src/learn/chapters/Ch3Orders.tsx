@@ -11,6 +11,7 @@ import { classicalTerms, termLatex } from '../../engine/classical';
 import { projectZernike } from '../../engine/quadrature';
 import { modesUpTo, osaIndex, radialLatex, angularLatex, zernikeName } from '../../engine/zernike';
 import { fmt } from '../../viz/format';
+import { OrderCounter } from '../OrderCounter';
 
 const LAMBDA = 0.55;
 
@@ -23,7 +24,7 @@ function TaylorDemo() {
   const rows = [1, 3, 5, 7].map((k) => ({ k, v: ser(x, k), err: (ser(x, k) - Math.sin(x)) / Math.sin(x) }));
   return (
     <div className="demo">
-      <Slider label="Ray angle θ (marginal-ray angle of an f/1.2 lens is ≈ 23°)" value={deg} min={1} max={80} unit="°" onChange={setDeg} />
+      <Slider label="Ray angle θ (marginal-ray angle of an f/1.2 lens is ≈ 23–25°)" value={deg} min={1} max={80} unit="°" onChange={setDeg} />
       <LinePlot height={210} xLabel="ray angle θ (degrees)" yLabel="sin θ" series={[
         { x: ths, y: ths.map((d) => Math.sin(rad(d))), label: 'exact sin θ', width: 2.5 },
         { x: ths, y: ths.map((d) => ser(rad(d), 1)), label: 'θ (first order, paraxial)', dash: '4 3' },
@@ -169,16 +170,22 @@ export default function Ch3() {
         <Rho4Demo />
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
         <AtLevel min="math">
-          <p>In a centered, rotationally symmetric system the wavefront can only depend on the rotation invariants H⃗·H⃗ = H², ρ⃗·ρ⃗ = ρ², and H⃗·ρ⃗ = Hρ cos θ. Every product of these has an even total power in (H, ρ): 2, 4, 6, 8 … Differentiating with respect to ρ removes one power, so the ray aberrations have odd orders 1, 3, 5, 7.</p>
+          <p>With H the normalized field coordinate (0 = center, 1 = edge of the field): in a centered, rotationally symmetric system the wavefront can only depend on the rotation invariants H⃗·H⃗ = H², ρ⃗·ρ⃗ = ρ², and H⃗·ρ⃗ = Hρ cos θ. Every product of these has an even total power in (H, ρ): 2, 4, 6, 8 … Differentiating with respect to ρ removes one power, so the ray aberrations have odd orders 1, 3, 5, 7.</p>
           <div className="eq-box"><Tex block>{'W = \\sum_{a,b,c} W_{klm}\\,(\\vec H\\cdot\\vec H)^a(\\vec\\rho\\cdot\\vec\\rho)^b(\\vec H\\cdot\\vec\\rho)^c,\\quad k=2a+c,\\ l=2b+c,\\ m=c,\\quad \\text{degree} = k+l = 2(a+b+c)'}</Tex></div>
         </AtLevel>
         <MoreAt level="math" what="why only even degrees appear" />
       </LessonBlock>
 
+      <LessonBlock title="One family, three counts: count the powers yourself" kind="exact">
+        <p><T id="zernike">Zernike polynomials</T> (Chapter 5) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
+        <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter 4, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
+        <OrderCounter />
+      </LessonBlock>
+
       <LessonBlock title="The five primary aberrations in every numbering system" kind="exact">
-        <SeidelTable />
+        <AtLevel min="math"><SeidelTable /></AtLevel>
         <Callout kind="misconception" title="Third order ≠ Zernike n = 3, fourth degree ≠ Zernike n = 4">Classical wavefront degree counts the powers of <i>both</i> the field H and the pupil ρ. Zernike radial order n counts only the power of ρ in the pupil. Coma (Hρ³) is classical degree 4 but its highest Zernike order is n = 3; distortion (H³ρ) is degree 4 but only n = 1 (tilt).</Callout>
-        <p>Five numbering systems are in use. Pick any term and see its number in each:</p>
+        <p>Five different numbers get attached to the same term: ray order, wavefront degree, Zernike n, Zernike m, and a sequential index j (OSA, Noll or Fringe). Pick any term and see each:</p>
         <NumberingTranslator />
         <AtLevel min="advanced">
           <p>Sequential indices differ between conventions: Noll (1976) starts at 1 and orders sine/cosine by index parity; OSA/ANSI (Z80.28, Thibos et al. 2002) starts at 0 and orders by m from −n to n; Fringe (University of Arizona) orders by (n+|m|)/2 and is defined only for 37 terms. Always report (n, m), and the normalization, alongside any index.</p>
