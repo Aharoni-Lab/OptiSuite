@@ -546,6 +546,85 @@ def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.
     return M @ T
 
 
+PHASE_MAX_LW = 0.3          # phase re-centring moves a bar set at most this far across its bars (line widths)
+PHASE_BELOW_PX = 5.0        # ... and only bar sets with lines narrower than this (larger ones already sit to ~0.01 lw)
+FOURIER_BELOW_PX = 3.0      # Fourier contrast is reported for lines narrower than this (above, harmonics matter)
+
+
+def set_pixels(img: np.ndarray, M: np.ndarray, bs: BarSet):
+    """The image's own pixels over a bar set: across the bars u = 0..5 line widths, along them the central 60 %.
+    Returns (u, v, value) with u, v in line widths, or None. No interpolation, so nothing is blurred or damped."""
+    H, W = img.shape
+    w = bs.w_t
+    corners = apply(M, rect_corners(bs.box))
+    x0, y0 = np.maximum(np.floor(corners.min(0)).astype(int), 0)
+    x1, y1 = np.minimum(np.ceil(corners.max(0)).astype(int) + 1, [W, H])
+    if x1 <= x0 or y1 <= y0:
+        return None
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    tp = apply(np.linalg.inv(M), np.stack([xx.ravel(), yy.ravel()], 1).astype(float))
+    u = ((tp[:, 1] - bs.box[1]) if bs.tag == "H" else (tp[:, 0] - bs.box[0])) / w
+    v = ((tp[:, 0] - bs.box[0]) if bs.tag == "H" else (tp[:, 1] - bs.box[1])) / w
+    keep = (u >= 0) & (u <= 5) & (v > 1.0) & (v < 4.0)
+    if keep.sum() < 12:
+        return None
+    return u[keep], v[keep], img[y0:y1, x0:x1].ravel()[keep].astype(float)
+
+
+def fourier_fit(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1, d_max=PHASE_MAX_LW):
+    """The bars' fundamental (period 2 line widths) with its phase free, fitted by least squares to the raw pixels:
+    value = a0 + a1 cos(pi(u - 1/2)) + b1 sin(pi(u - 1/2)) + a slope along u and along v (uneven illumination;
+    over 2.5 periods a slope would otherwise leak into the sine term).
+    Returns (contrast, d): d = where the bars' centres sit relative to the box, in line widths (+ = further along
+    u), limited to +-d_max; contrast = amplitude / mean at that phase, i.e. the Michelson contrast of a sinusoid.
+    Within the window the amplitude's noise bias (|z|^2 = |z0|^2 + variance) is taken off. At the window's edge
+    the contrast is the projection on that phase.
+    Also returns the phase before the limit (d_raw, -1..1; beyond +-1/2 the pattern is inverted, as in spurious
+    resolution) and the amplitude's signal-to-noise ratio. All nan when the bar set has too few pixels."""
+    nan4 = (float("nan"),) * 4
+    s = set_pixels(img, M, bs)
+    if s is None:
+        return nan4
+    u, v, y = s
+    ph = math.pi * (u - 0.5)
+    X = np.stack([np.ones_like(u), np.cos(ph), np.sin(ph), u - 2.5, v - 2.5], 1)
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    a0, a1, b1 = float(coef[0]), polarity * float(coef[1]), polarity * float(coef[2])
+    if a0 <= 0:
+        return nan4
+    res = y - X @ coef
+    cov = float(res @ res) / max(len(y) - X.shape[1], 1) * np.linalg.pinv(X.T @ X)
+    noise = cov[1, 1] + cov[2, 2]
+    snr = math.hypot(a1, b1) / math.sqrt(max(noise / 2, 1e-30))
+    d_raw = d = math.atan2(b1, a1) / math.pi         # profile = a0 + A cos(pi(u - 1/2 - d))
+    if abs(d) <= d_max:
+        amp = math.sqrt(max(a1 * a1 + b1 * b1 - noise, 0.0))
+    else:
+        d = math.copysign(d_max, d)
+        amp = a1 * math.cos(math.pi * d) + b1 * math.sin(math.pi * d)
+    return amp / a0, d, d_raw, snr
+
+
+PHASE_MIN_SNR = 3.0         # re-centre only on a clearly detected fundamental
+
+
+def phase_polish(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1):
+    """Centre a bar set across its bars on the phase of its fundamental. Near the limit a bar set is a soft ripple,
+    and NCC/ECC can settle 0.05-0.2 line widths off. That reads several points of contrast low, since the bar and
+    gap centres are sampled off their peaks. The phase finds the offset to ~0.01 line widths (benchmark: 0.14 ->
+    0.02 lw at 1.5-2 px lines, 95th pct). A bar set blurred to noise, or with its pattern inverted (spurious
+    resolution), has no phase to trust and is left where it is.
+    Returns (M, d in line widths or nan if not moved, whether d hit the window's edge)."""
+    if bs.w_t * scale_of(M) >= PHASE_BELOW_PX:
+        return M, float("nan"), False
+    _, d, d_raw, snr = fourier_fit(img, M, bs, polarity)
+    if not (np.isfinite(d) and snr >= PHASE_MIN_SNR and abs(d_raw) < 0.5):
+        return M, float("nan"), False
+    T = np.eye(3)
+    T[1 if bs.tag == "H" else 0, 2] = d * bs.w_t     # across the bars, template px
+    return M @ T, d, abs(d) >= PHASE_MAX_LW - 1e-9
+
+
 @dataclass
 class SetFit:
     bs: BarSet
@@ -1096,6 +1175,14 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     for v in pf.fits.values():
         if v.how == "matched":
             v.M = along_polish(cap, v.M, v.bs, pf.pose.polarity, sigma)
+    # across the bars, centre each small matched set on the phase of its fundamental (see phase_polish); also after
+    # the pose is chosen, so it changes only where the boxes sit across their bars
+    phase = {}                  # key -> (offset applied in line widths, hit the +-PHASE_MAX_LW window)
+    for k, v in pf.fits.items():
+        if v.how == "matched" and inside(v.M, v.bs.box, raw.shape):
+            v.M, d, edge = phase_polish(raw, v.M, v.bs, pf.pose.polarity)
+            if np.isfinite(d):
+                phase[k] = (d, edge)
     say(f"part fits in {time.time() - t:.1f}s; best: rotation {math.degrees(pf.pose.th) % 360:.1f}°, "
         f"mirrored={pf.pose.mirror}, bar-set scale {pf.s_size:.4f} (≈{tpl.pixel_um / pf.s_size:.3f} µm/px)")
     for m in pf.log:
@@ -1132,11 +1219,19 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
                 su, sv, sxy = scan_line(raw, sf.M, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
+                # second opinion for small bar sets: the fundamental fitted to the raw pixels (no interpolation)
+                w_set = sf.bs.w_t * scale_of(sf.M)
+                r[f"fourier_contrast_{tag}"] = round(float(fourier_fit(raw, sf.M, sf.bs, pol)[0]), 4) \
+                    if 1.0 <= w_set < FOURIER_BELOW_PX else float("nan")
                 scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
                                       "bar": float(np.interp([0.5, 2.5, 4.5], su, sv).mean()),
                                       "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
                 r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
+                r[f"fourier_contrast_{tag}"] = float("nan")
+            d, edge = phase.get(name + tag, (float("nan"), False))
+            r[f"phase_shift_lw_{tag}"] = round(d, 4)
+            r[f"phase_at_limit_{tag}"] = edge
         r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
                            and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
         rows.append(r)
@@ -1203,6 +1298,11 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         for tag in ("H", "V"):
             if limit[f"placed_{tag}"] != "matched":
                 notes.append(f"the limit element's {tag} bar set was not matched, only predicted from its neighbours")
+        for r in [limit] + after[:1]:
+            for tag in ("H", "V"):
+                if r[f"phase_at_limit_{tag}"]:
+                    notes.append(f"G{r['group']}E{r['element']} {tag}: its bars sit {PHASE_MAX_LW} line widths or more "
+                                 f"from where it was matched; it may be misplaced, check the scan zoom")
     if runner_up > 0.8:
         notes.append(f"another pose explains the image almost as well ({runner_up:.2f} of the best score); the target "
                      f"is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.")
