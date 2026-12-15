@@ -32,7 +32,7 @@ export function Workspace() {
               const meta = PANEL_META[p];
               const C = meta.comp;
               return (
-                <Panel key={p} title={meta.title} info={meta.info} exportName={`${cfg.name}_${p}`} busy={busy}
+                <Panel key={p} help={p} dataId={p} title={meta.title} info={meta.info} exportName={`${cfg.name}_${p}`} busy={busy}
                   className={meta.wide ? 'wide' : ''} expanded={expanded === p} onExpand={() => setExpanded(expanded === p ? null : p)}
                   draggable onDragStart={() => (dragFrom.current = p)} onDropOn={() => { if (dragFrom.current && dragFrom.current !== p) movePanel(dragFrom.current, p); }}>
                   <C b={b} cfg={cfg} />

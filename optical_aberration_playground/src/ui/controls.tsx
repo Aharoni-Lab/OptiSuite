@@ -113,19 +113,30 @@ export function Explain({ title = 'Explanation', children, open = false }: { tit
   );
 }
 
+/** Hooks installed by the learning layer so any panel can offer contextual help. */
+type HelpHooks = { resolve: (title: string) => string | null; open: (id: string) => void };
+let helpHooks: HelpHooks | null = null;
+export function registerHelp(h: HelpHooks) { helpHooks = h; }
+
 export interface PanelProps {
   title: ReactNode; children: ReactNode; info?: ReactNode; actions?: ReactNode;
   id?: string; className?: string; exportName?: string; busy?: boolean;
   onExpand?: () => void; expanded?: boolean;
   draggable?: boolean; onDragStart?: () => void; onDropOn?: () => void;
   tag?: string;
+  /** help entry id; false disables the help button; default: resolved from the title */
+  help?: string | false;
+  /** stable id for the guided tour (data-panel attribute) */
+  dataId?: string;
 }
 
 export function Panel(p: PanelProps) {
   const body = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
+  const helpId = p.help === false ? null : p.help ?? (typeof p.title === 'string' ? helpHooks?.resolve(p.title) ?? null : null);
   return (
     <section
+      data-panel={p.dataId ?? helpId ?? undefined}
       className={`panel ${p.className ?? ''} ${p.expanded ? 'expanded' : ''} ${over ? 'drop-over' : ''}`}
       onDragOver={(e) => { if (p.onDropOn) { e.preventDefault(); setOver(true); } }}
       onDragLeave={() => setOver(false)}
@@ -136,6 +147,7 @@ export function Panel(p: PanelProps) {
         <h3>{p.title}</h3>
         {p.tag && <span className="tag">{p.tag}</span>}
         {p.info && <Info>{p.info}</Info>}
+        {helpId && <button className="help-btn" aria-label="Help for this panel" title="What does this panel show? (help)" onClick={() => helpHooks?.open(helpId)}>?</button>}
         {p.busy && <span className="spinner" title="computing" />}
         <span className="spacer" />
         {p.actions}

@@ -37,6 +37,7 @@ Other commands:
 
 | Tab | What it shows |
 |---|---|
+| **Learn optics** | Fundamentals: the interactive textbook, common confusions and the glossary (see below). |
 | **Workspace** | Twelve linked panels: optical system, entrance/exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
 | **Seidel ↔ Zernike** | Why the two descriptions differ (e.g. ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰), with an animated removal of piston and defocus. |
 | **Zernike** | Pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll/OSA/Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and the normalized/unnormalized toggle. |
@@ -52,6 +53,27 @@ Other commands:
 Two configurations, A and B, are edited from the top bar. The **File** menu saves and loads JSON,
 copies a share URL with the configuration in the hash, and exports the coefficients (CSV), the
 wavefront and PSF arrays (`.npy`/CSV) and the MTF (CSV).
+
+## Fundamentals and help
+
+The app also teaches the physics, for readers new to aberrations. The advanced workspace is unchanged.
+
+- **Learn optics (Fundamentals).** Eight interactive chapters, each built on the same engine:
+  1. light, rays and wavefronts;
+  2. apertures and pupils;
+  3. what aberration order means;
+  4. Seidel aberrations;
+  5. Zernike polynomials from first principles;
+  6. Seidel versus Zernike;
+  7. from wavefront to PSF, MTF and image;
+  8. aperture, diffraction and aberration trade-offs.
+
+  Each chapter offers three depths (Intuition, Mathematics, Advanced). Every result is labelled as an exact relation, a physical approximation, a numerical result or an illustration. Each chapter gives references and has an **Explore in workspace** button that loads its configuration; the previous configuration can be restored from the banner that appears.
+- **Equation inspector.** In the equations, any variable, exponent, coefficient or whole term can be hovered or clicked (or selected with the keyboard) for its meaning and a linked visualization. For example, select ρ³ in W₁₃₁Hρ³cosθ.
+- **Common confusions.** Fifteen questions (e.g. "Is third-order Seidel the same as Zernike n = 3?", "Why can two wavefronts give the same PSF?"), each answered with a live demonstration.
+- **Glossary.** About 50 terms, searchable from the top bar on every page. Each entry has a plain explanation, a formal definition, equations, misconceptions, related terms, its chapter and an experiment. Underlined terms in the lessons open it.
+- **Contextual help.** The **?** on each panel opens a drawer describing what the panel shows, how to read its axes and colours, the model, what changes it, misconceptions, limitations, and links to chapters, terms and experiments. Where useful it also shows values from the current configuration. **Learn the physics** in the top bar opens the chapter for the current module.
+- **Welcome and guided tour.** On a first visit, a welcome dialog offers a 10-step guided tour of the real workspace, the Fundamentals, or the workspace directly. The tour goes from a perfect pupil to defocus, spherical aberration, its Zernike decomposition, balancing, stopping down and an A/B comparison. Each step highlights the panel or control it concerns, waits for you to make the change (or do it for you, or skip it), and explains the result. On exit it offers to restore your configuration. The choice, tour completion and visited chapters are remembered in `localStorage`.
 
 ## Conventions
 
@@ -73,7 +95,9 @@ src/state/    zustand store (configs A/B, layout, URL sharing) and the bundle ho
 src/viz/      canvas heatmaps, SVG line plots, Three.js surface, bar chart, exporters
 src/ui/       shared controls (sliders, panels, KaTeX, info tips)
 src/modules/  one file per tab
-tests/        numerical validation
+src/learn/    Fundamentals: chapters, equation inspector, glossary, panel help,
+              common confusions, welcome dialog and guided tour
+tests/        numerical validation and interaction tests
 ```
 
 The engine has no UI dependencies. Every heavy computation runs in a Web Worker, so the interface
@@ -88,6 +112,16 @@ stays responsive.
 - **Through focus and sampling:** the sinc² axial intensity through focus, and convergence of the PSF as sampling increases.
 - **Scaling and sign conventions:** aperture scaling (R<sup>l</sup>) and decentred subapertures; consistent tilt signs.
 - **Other:** energy conservation in convolution; paraxial relations; and the Gram matrix of an annulus with its Gram–Schmidt basis.
+
+`tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:
+
+- **Links:** every glossary link and related term resolves.
+- **Panel help:** every workspace panel and module panel title has a help entry, and the Zernike help answers the five required questions.
+- **Chapters:** all eight chapters have Explore buttons, references and depth levels.
+- **Classification:** the Seidel table matches the classical classification.
+- **Equation inspector:** hover, click to pin, keyboard selection and whole-term selection.
+- **Help drawer:** the glossary search and the drawer's back navigation.
+- **Tour:** each tour step requires its interaction and is satisfied by "do it for me", the tour card never covers the header of the element it highlights, and exiting restores the configuration and module.
 
 ## Limits
 

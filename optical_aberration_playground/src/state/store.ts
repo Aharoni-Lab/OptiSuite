@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { defaultConfig, mergeConfig, type OpticalConfig } from '../engine/config';
 
 export type ConfigId = 'A' | 'B';
-export type ModuleId = 'workspace' | 'zernike' | 'seidel' | 'svz' | 'aperture' | 'scaling' | 'pupils' | 'tradeoff' | 'imaging' | 'experiments' | 'compare';
+export type ModuleId = 'learn' | 'workspace' | 'zernike' | 'seidel' | 'svz' | 'aperture' | 'scaling' | 'pupils' | 'tradeoff' | 'imaging' | 'experiments' | 'compare';
 
 export const PANEL_IDS = ['ray', 'pupil', 'wf2d', 'wf3d', 'seidel', 'zernike', 'psf', 'profiles', 'focus', 'mtf', 'image', 'metrics'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
