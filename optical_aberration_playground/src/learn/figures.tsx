@@ -1,0 +1,352 @@
+/**
+ * Simple labeled schematics for the glossary and lessons: what a chief ray, a pupil, the field
+ * coordinate H or the pupil coordinates (ρ, θ) look like. These are drawings, not ray traces; each
+ * one says so in its caption. Colors follow the theme through CSS classes (.fig …).
+ */
+import { useState, type ReactNode } from 'react';
+import { Slider } from '../ui/controls';
+
+type P = [number, number];
+const AX = 80; // optical axis height in the 340 × 160 side views
+
+/** A ray drawn through points, with an arrowhead on one segment. */
+function Ray({ pts, cls, head = 0, dash }: { pts: P[]; cls: string; head?: number; dash?: boolean }) {
+  const [a, b] = [pts[head], pts[head + 1]];
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const h = (d: number, s: number) => `${mx + 7 * Math.cos(ang + s * 0.42) * d},${my + 7 * Math.sin(ang + s * 0.42) * d}`;
+  return (
+    <g className={cls}>
+      <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" strokeDasharray={dash ? '4 3' : undefined} />
+      <polygon points={`${mx},${my} ${h(-1, 1)} ${h(-1, -1)}`} className="head" />
+    </g>
+  );
+}
+const Lens = ({ x, h = 55 }: { x: number; h?: number }) => <ellipse cx={x} cy={AX} rx={6} ry={h} className="lens" />;
+const Stop = ({ x, gap, len = 14, cls = 'stop' }: { x: number; gap: number; len?: number; cls?: string }) => (
+  <g className={cls}><line x1={x} y1={AX - gap - len} x2={x} y2={AX - gap} /><line x1={x} y1={AX + gap} x2={x} y2={AX + gap + len} /></g>
+);
+const Axis = ({ x1 = 8, x2 = 332 }: { x1?: number; x2?: number }) => <line x1={x1} y1={AX} x2={x2} y2={AX} className="axis" />;
+const T = ({ x, y, children, a = 'start', cls = '' }: { x: number; y: number; children: ReactNode; a?: 'start' | 'middle' | 'end'; cls?: string }) => <text x={x} y={y} textAnchor={a} className={cls}>{children}</text>;
+const Dot = ({ x, y, cls = '' }: { x: number; y: number; cls?: string }) => <circle cx={x} cy={y} r={3} className={`dot ${cls}`} />;
+/** Where a line through a and b reaches x. */
+const atX = (a: P, b: P, x: number): P => [x, a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])];
+
+function Fig({ children, caption, h = 160, label }: { children: ReactNode; caption: ReactNode; h?: number; label: string }) {
+  return (
+    <figure className="fig">
+      <svg viewBox={`0 0 340 ${h}`} role="img" aria-label={label}>{children}</svg>
+      <figcaption>{caption} <span className="fig-kind">Schematic, not to scale.</span></figcaption>
+    </figure>
+  );
+}
+
+export function ChiefMarginalFig() {
+  const obj: P = [24, 34], ax: P = [24, AX], L = 170, img = 306;
+  const chiefImg = atX(obj, [L, AX], img);
+  return (
+    <Fig label="Chief and marginal rays" caption={<><b className="c-mr">Marginal ray</b>: from the center of the object to the <i>edge</i> of the stop; its angle sets the NA. <b className="c-cr">Chief ray</b>: from an off-axis object point through the <i>center</i> of the stop; it sets where that point is imaged.</>}>
+      <Axis />
+      <Lens x={L} /><Stop x={L} gap={40} />
+      <line x1={obj[0]} y1={AX} x2={obj[0]} y2={obj[1]} className="obj" /><polygon points={`${obj[0]},${obj[1] - 3} ${obj[0] - 4},${obj[1] + 6} ${obj[0] + 4},${obj[1] + 6}`} className="obj-head" />
+      <line x1={img} y1={AX} x2={img} y2={chiefImg[1]} className="obj" />
+      <Ray pts={[ax, [L, AX + 40], [img, AX]]} cls="mr faint" />
+      <Ray pts={[ax, [L, AX - 40], [img, AX]]} cls="mr" />
+      <Ray pts={[obj, [L, AX], chiefImg]} cls="cr" />
+      <Dot x={ax[0]} y={ax[1]} /><Dot x={obj[0]} y={obj[1]} />
+      <T x={ax[0] - 2} y={AX + 14}>axial point</T>
+      <T x={obj[0] + 4} y={obj[1] - 6}>off-axis point</T>
+      <T x={L} y={AX - 62} a="middle">stop</T>
+      <T x={98} y={44} cls="c-mr">marginal</T>
+      <T x={92} y={70} cls="c-cr">chief</T>
+      <T x={img} y={AX + 52} a="middle">image</T>
+    </Fig>
+  );
+}
+
+export function PupilsFig() {
+  // Thin lenses f = 150 at x = 110 and 230, stop of radius 22 at x = 170. Imaged back through lens 1 the
+  // stop appears at x = 210 (entrance pupil); imaged through lens 2 it appears at x = 130 (exit pupil),
+  // both magnified 5/3. A ray aimed at the entrance-pupil edge passes the stop edge and leaves as if from
+  // the exit-pupil edge: that is what "image of the stop" means.
+  const L1 = 110, S = 170, L2 = 230, gap = 22, m = 5 / 3, xEP = 210, xXP = 130, src: P = [20, AX];
+  const epE: P = [xEP, AX - gap * m], xpE: P = [xXP, AX - gap * m];
+  const p1 = atX(src, epE, L1), p2: P = [S, AX - gap], p3 = atX(p1, p2, L2), out = atX(xpE, p3, 334);
+  return (
+    <Fig h={170} label="Aperture stop, entrance pupil and exit pupil" caption={<>The <b>aperture stop</b> (thick bars) is the physical opening that limits the beam. The <b className="c-ep">entrance pupil</b> is the stop as seen from the object side, through lens 1; the <b className="c-xp">exit pupil</b> is the stop as seen from the image side, through lens 2. Here both are virtual images. A ray aimed at the edge of the entrance pupil passes the edge of the stop and leaves as if it came from the edge of the exit pupil (dotted extensions).</>}>
+      <Axis />
+      <Lens x={L1} h={45} /><Lens x={L2} h={45} />
+      <Stop x={S} gap={gap} len={18} />
+      <Stop x={xEP} gap={gap * m} len={8} cls="ep" />
+      <Stop x={xXP} gap={gap * m} len={8} cls="xp" />
+      <Ray pts={[src, p1, p2, p3, out]} cls="mr" head={0} />
+      <line x1={p1[0]} y1={p1[1]} x2={epE[0]} y2={epE[1]} className="ext c-ep-s" />
+      <line x1={p3[0]} y1={p3[1]} x2={xpE[0]} y2={xpE[1]} className="ext c-xp-s" />
+      <T x={S} y={AX + gap + 32} a="middle">aperture stop</T>
+      <T x={xEP + 6} y={epE[1] - 12} cls="c-ep">entrance pupil</T>
+      <T x={xXP - 6} y={xpE[1] - 12} a="end" cls="c-xp">exit pupil</T>
+      <T x={L1} y={AX + 60} a="middle">lens 1</T><T x={L2} y={AX + 60} a="middle">lens 2</T>
+      <Dot x={src[0]} y={src[1]} /><T x={src[0]} y={AX + 14}>object point</T>
+    </Fig>
+  );
+}
+
+export function NaFnumFig() {
+  const L = 110, F = 286, D2 = 42;
+  return (
+    <Fig label="Numerical aperture and f-number" caption={<>A beam of diameter <b>D</b> focused at distance <b>f′</b>. The f-number is N = f′/D. The numerical aperture is NA′ = n′ sin α′, with α′ the half-angle of the cone at the focus. For an aplanatic lens with the object far away, NA′ = 1/(2N).</>}>
+      <Axis />
+      <Lens x={L} h={50} />
+      {[-1, -0.5, 0.5, 1].map((s) => <Ray key={s} pts={[[16, AX - s * D2], [L, AX - s * D2], [F, AX]]} cls={Math.abs(s) === 1 ? 'mr' : 'mr faint'} />)}
+      <line x1={30} y1={AX - D2} x2={30} y2={AX + D2} className="dim" /><T x={36} y={AX + 4}>D</T>
+      <line x1={L} y1={AX + 62} x2={F} y2={AX + 62} className="dim" /><T x={(L + F) / 2} y={AX + 58} a="middle">f′</T>
+      <path d={`M ${F - 46} ${AX} A 46 46 0 0 1 ${F - 46 * Math.cos(Math.atan(D2 / (F - L)))} ${AX - 46 * Math.sin(Math.atan(D2 / (F - L)))}`} className="arc" />
+      <T x={F - 62} y={AX - 4}>α′</T>
+      <Dot x={F} y={AX} /><T x={F + 4} y={AX + 14}>focus</T>
+    </Fig>
+  );
+}
+
+export function FieldFig() {
+  const L = 170, img = 310;
+  const pts = [0, 0.5, 1].map((H) => ({ H, o: [26, AX - 50 * H] as P }));
+  return (
+    <Fig label="Field of view and the normalized field coordinate H" caption={<>The <b>field</b> is the set of object points the system images. <b>H</b> says where an object point is: H = 0 at the center, H = 1 at the edge of the field (the largest field it is designed for). Each point has its own beam, here drawn by its chief ray.</>}>
+      <Axis />
+      <line x1={26} y1={AX + 50} x2={26} y2={AX - 50} className="plane" />
+      <line x1={img} y1={AX - 50} x2={img} y2={AX + 50} className="plane" />
+      <Lens x={L} h={52} /><Stop x={L} gap={30} />
+      {pts.map(({ H, o }) => <Ray key={H} pts={[o, [L, AX], atX(o, [L, AX], img)]} cls={H === 1 ? 'cr' : 'cr faint'} />)}
+      {pts.map(({ H, o }) => <g key={H}><Dot x={o[0]} y={o[1]} cls="c-h-f" /><T x={o[0] - 6} y={o[1] + 4} a="end" cls="c-h">H = {H}</T></g>)}
+      <T x={26} y={AX + 64} a="middle">object</T><T x={img} y={AX + 64} a="middle">image</T>
+    </Fig>
+  );
+}
+
+export function RayWavefrontFig() {
+  const F: P = [300, AX];
+  const rays = [-0.3, -0.15, 0, 0.15, 0.3];
+  return (
+    <Fig label="Rays are perpendicular to wavefronts" caption={<><b>Wavefronts</b> (curves) are surfaces of equal phase; <b>rays</b> (arrows) are their normals and show where the light goes. A perfect converging wave is a sphere centered on the image point.</>}>
+      <Axis x1={60} />
+      {[200, 150, 100].map((R) => { const a = Math.min(0.5, 62 / R); return <path key={R} d={`M ${F[0] - R * Math.cos(a)} ${AX - R * Math.sin(a)} A ${R} ${R} 0 0 0 ${F[0] - R * Math.cos(a)} ${AX + R * Math.sin(a)}`} className="wf" />; })}
+      {rays.map((s) => { const a = s; return <Ray key={s} pts={[[F[0] - 235 * Math.cos(a), AX - 235 * Math.sin(a)], F]} cls="mr faint" />; })}
+      <Dot x={F[0]} y={F[1]} /><T x={F[0] + 2} y={AX + 16}>image point</T>
+      <T x={100} y={14} a="middle" cls="c-wf">wavefronts</T>
+    </Fig>
+  );
+}
+
+export function OpdFig() {
+  const C: P = [320, AX], R = 170, a0 = 0.42;
+  const ref = (t: number): P => [C[0] - R * Math.cos(t), AX + R * Math.sin(t)];
+  const real = (t: number): P => { const r = R - 14 * (t / a0) ** 4; return [C[0] - r * Math.cos(t), AX + r * Math.sin(t)]; };
+  const ts = Array.from({ length: 41 }, (_, i) => -a0 + (2 * a0 * i) / 40);
+  const tm = -0.36;
+  return (
+    <Fig label="Optical path difference between the real wavefront and the reference sphere" caption={<>The <b className="c-xp">reference sphere</b> (dashed) is the perfect wave, centered on the ideal image point. The <b>real wavefront</b> deviates from it. Their separation along each ray is the <b className="c-mr">optical path difference</b> W at that pupil point (greatly exaggerated here).</>}>
+      <Axis x1={120} />
+      <polyline points={ts.map((t) => ref(t).join(',')).join(' ')} className="refsph" />
+      <polyline points={ts.map((t) => real(t).join(',')).join(' ')} className="wf" />
+      <line x1={real(tm)[0]} y1={real(tm)[1]} x2={C[0]} y2={C[1]} className="ext" />
+      <line x1={ref(tm)[0]} y1={ref(tm)[1]} x2={real(tm)[0]} y2={real(tm)[1]} className="opd" />
+      <T x={ref(tm)[0] - 8} y={ref(tm)[1] + 2} a="end" cls="c-mr">W</T>
+      <Dot x={C[0]} y={C[1]} /><T x={C[0] - 4} y={AX + 16} a="end">ideal image point</T>
+      <T x={ref(0.4)[0] + 10} y={ref(0.4)[1] - 2} cls="c-xp">reference sphere</T>
+      <T x={real(0.08)[0] - 6} y={real(0.08)[1] + 4} a="end">real wavefront</T>
+    </Fig>
+  );
+}
+
+export function LensAperturesFig() {
+  return (
+    <Fig h={150} label="Lens diameter, clear aperture and aperture stop" caption={<>Seen from the front: the <b>lens diameter</b> is the mechanical size, the <b>clear aperture</b> the part light can use, and the <b>aperture stop</b> the opening that actually limits the beam. The stop, not the glass, sets the NA.</>}>
+      <circle cx={110} cy={75} r={62} className="lens-face" />
+      <circle cx={110} cy={75} r={52} className="clear" />
+      <circle cx={110} cy={75} r={30} className="stop-face" />
+      {[['lens diameter', 62, 'c-muted'], ['clear aperture', 52, 'c-ep'], ['aperture stop', 30, 'c-mr']].map(([t, r, c], i) => (
+        <g key={t as string}><line x1={110 + (r as number) * 0.7} y1={75 - (r as number) * 0.7} x2={214} y2={34 + i * 34} className="leader" /><T x={218} y={38 + i * 34} cls={c as string}>{t}</T></g>
+      ))}
+    </Fig>
+  );
+}
+
+export function VignettingFig() {
+  const L = 120, R = 230, rim = 32, src: P = [16, 16];
+  const ys = [-30, -15, 0, 15, 30];
+  return (
+    <Fig label="Vignetting: an off-axis beam clipped by a lens rim" caption={<>The beam from an off-axis point (orange) passes the stop but part of it hits the rim of a later element and is blocked (×). The image of that point gets dimmer: <b>vignetting</b>. The on-axis beam (gray) passes completely.</>}>
+      <Axis />
+      <Lens x={L} h={50} /><Stop x={L} gap={34} />
+      <g className="rim"><line x1={R} y1={AX - rim - 30} x2={R} y2={AX - rim} /><line x1={R} y1={AX + rim} x2={R} y2={AX + rim + 30} /></g>
+      {ys.map((y) => <Ray key={`a${y}`} pts={[[16, AX], [L, AX + y], [326, AX - y * 0.3]]} cls="gr" />)}
+      {ys.map((y) => {
+        const p1: P = [L, AX + y], p2 = atX(src, p1, R);
+        const blocked = Math.abs(p2[1] - AX) > rim;
+        const end = blocked ? p2 : atX(src, p1, 326);
+        return <g key={`o${y}`}><Ray pts={[src, p1, end]} cls={blocked ? 'cr2 faint' : 'cr2'} />{blocked && <T x={R + 3} y={p2[1] + 3} cls="c-mr">×</T>}</g>;
+      })}
+      <T x={R} y={AX + rim + 44} a="middle">rim of lens 2</T>
+    </Fig>
+  );
+}
+
+export function ConjugatesFig() {
+  const L = 150, s = 100, sp = 120, h = 34, hp = (h * sp) / s;
+  return (
+    <Fig label="Object and image distances, magnification and working distance" caption={<>An object of height h at distance s is imaged at s′ with height h′. The lateral <b>magnification</b> is m = h′/h (negative: the image is inverted). The <b>working distance</b> is the free space between the object and the front of the lens.</>}>
+      <Axis />
+      <Lens x={L} h={50} />
+      <line x1={L - s} y1={AX} x2={L - s} y2={AX - h} className="obj" /><T x={L - s - 4} y={AX - h / 2} a="end">h</T>
+      <line x1={L + sp} y1={AX} x2={L + sp} y2={AX + hp} className="obj" /><T x={L + sp + 4} y={AX + hp / 2}>h′</T>
+      <Ray pts={[[L - s, AX - h], [L, AX], [L + sp, AX + hp]]} cls="cr" />
+      <Ray pts={[[L - s, AX - h], [L, AX - h], [L + sp, AX + hp]]} cls="mr" />
+      <line x1={L - s} y1={AX + 58} x2={L} y2={AX + 58} className="dim" /><T x={L - s / 2} y={AX + 54} a="middle">s</T>
+      <line x1={L} y1={AX + 58} x2={L + sp} y2={AX + 58} className="dim" /><T x={L + sp / 2} y={AX + 54} a="middle">s′</T>
+      <line x1={L - s} y1={AX - 58} x2={L - 6} y2={AX - 58} className="dim" /><T x={L - s / 2} y={AX - 62} a="middle">working distance</T>
+    </Fig>
+  );
+}
+
+export function ParaxialFig() {
+  return (
+    <Fig label="The paraxial region near the optical axis" caption={<>Rays close to the axis and at small angles (shaded band) obey sin θ ≈ θ: this is the <b>paraxial</b> region, where a lens images perfectly. Steeper rays leave it; the error they make is the aberration.</>}>
+      <rect x={8} y={AX - 12} width={324} height={24} className="band" />
+      <Axis />
+      <Lens x={150} h={55} />
+      {[6, -6].map((y) => <Ray key={y} pts={[[16, AX + y], [150, AX + y], [290, AX]]} cls="cr" />)}
+      {[44, -44].map((y) => <Ray key={y} pts={[[16, AX + y], [150, AX + y], [266, AX], [326, AX - y * 0.52]]} cls="mr" />)}
+      <T x={20} y={AX - 16}>paraxial region</T>
+      <Dot x={290} y={AX} /><T x={292} y={AX + 16}>paraxial focus</T>
+      <T x={262} y={AX + 66} a="middle" cls="c-mr">steep rays focus short</T>
+    </Fig>
+  );
+}
+
+export function SphericalRaysFig() {
+  const L = 110, fp = 300;
+  const hs = [12, 24, 36, 48];
+  return (
+    <Fig label="Spherical aberration: rays from different pupil zones focus at different distances" caption={<>With <b>spherical aberration</b>, rays through the outer zones of the pupil (orange) cross the axis before the paraxial focus of the central rays (blue). No single plane brings them all together.</>}>
+      <Axis />
+      <Lens x={L} h={55} />
+      {hs.flatMap((h) => [h, -h]).map((h) => { const z = fp - 70 * (h / 48) ** 2; return <Ray key={h} pts={[[16, AX - h], [L, AX - h], [z, AX], atX([L, AX - h], [z, AX], 334)]} cls={Math.abs(h) > 30 ? 'mr' : 'cr2b'} />; })}
+      <Dot x={fp} y={AX} /><T x={fp} y={AX + 52} a="middle">paraxial focus</T>
+      <Dot x={fp - 70} y={AX} /><T x={fp - 70} y={AX - 46} a="middle" cls="c-mr">marginal focus</T>
+    </Fig>
+  );
+}
+
+export function AstigFociFig() {
+  const L = 100, ft = 240, fs = 290;
+  return (
+    <Fig label="Astigmatism: tangential and sagittal sections focus at different distances" caption={<>With <b>astigmatism</b>, the rays in the tangential section (solid, the plane containing the field direction) focus at a different distance from those in the sagittal section (dashed). At each focus the spot is a short line; between them lies the most compact, roundest spot.</>}>
+      <Axis />
+      <Lens x={L} h={55} />
+      {[40, 20, -20, -40].map((h) => <Ray key={`t${h}`} pts={[[16, AX - h], [L, AX - h], [ft, AX], atX([L, AX - h], [ft, AX], 330)]} cls="mr" />)}
+      {[40, 20, -20, -40].map((h) => <Ray key={`s${h}`} pts={[[16, AX - h + 1], [L, AX - h + 1], [fs, AX], atX([L, AX - h + 1], [fs, AX], 330)]} cls="cr2b" dash />)}
+      <T x={ft} y={AX + 54} a="middle" cls="c-mr">tangential focus</T>
+      <T x={fs} y={AX - 46} a="middle" cls="c-xp">sagittal focus</T>
+      <line x1={ft} y1={AX - 10} x2={ft} y2={AX + 10} className="line-focus c-mr-s" />
+      <line x1={fs - 6} y1={AX} x2={fs + 6} y2={AX} className="line-focus c-xp-s" />
+    </Fig>
+  );
+}
+
+export function FieldCurvatureFig() {
+  const L = 140, f = 150, R = 190;
+  const surf = (y: number): number => L + f - (R - Math.sqrt(R * R - y * y));
+  const ys = Array.from({ length: 21 }, (_, i) => -60 + i * 6);
+  return (
+    <Fig label="Field curvature: the sharp image lies on a curved surface" caption={<>With <b>field curvature</b>, the points imaged sharply lie on a curved surface (solid curve), not on the flat sensor (dashed). Focus on the center and the edges blur, or the reverse.</>}>
+      <Axis />
+      <Lens x={L} h={55} />
+      <line x1={L + f} y1={AX - 62} x2={L + f} y2={AX + 62} className="plane" strokeDasharray="4 3" />
+      <polyline points={ys.map((y) => `${surf(y)},${AX + y}`).join(' ')} className="curved" />
+      {[0, -45].map((y) => { const tip: P = [surf(y), AX + y]; return [-30, 0, 30].map((h) => <Ray key={`${y}${h}`} pts={[[L - 100, AX + h - y * 0.55], [L, AX + h * 0.6], tip]} cls={y === 0 ? 'cr2b faint' : 'mr faint'} />); })}
+      <T x={L + f + 4} y={AX + 72}>flat sensor</T>
+      <T x={surf(-58) - 4} y={AX - 62} a="end" cls="c-mr">sharp images</T>
+    </Fig>
+  );
+}
+
+export function RayFanFig() {
+  const xs = Array.from({ length: 41 }, (_, i) => -1 + i / 20);
+  const X = (x: number) => 218 + x * 108, Y = (e: number) => AX - e * 52;
+  return (
+    <Fig label="A ray fan plot" caption={<>A <b>ray fan</b> plots where each ray lands in the image (ε, vertical) against where it crossed the pupil along one line (ρ, horizontal). A perfect lens gives a flat line at zero. The S-shaped curve here is spherical aberration (ε ∝ ρ³); its slope at the center is defocus.</>}>
+      <line x1={X(-1)} y1={AX} x2={X(1)} y2={AX} className="axis" /><line x1={X(0)} y1={AX - 64} x2={X(0)} y2={AX + 64} className="axis" />
+      <polyline points={xs.map((x) => `${X(x)},${Y(x ** 3)}`).join(' ')} className="curve" />
+      <T x={X(1)} y={AX + 14} a="end">ρ (pupil)</T><T x={X(0) + 4} y={AX - 54}>ε (image)</T>
+      <T x={X(-1)} y={AX - 6}>−1</T><T x={X(1)} y={AX - 6} a="end">+1</T>
+      <circle cx={40} cy={AX} r={26} className="clear" /><line x1={14} y1={AX} x2={66} y2={AX} className="ext c-mr-s" /><T x={40} y={AX + 40} a="middle">fan = one line</T><T x={40} y={AX + 52} a="middle">across the pupil</T>
+    </Fig>
+  );
+}
+
+/**
+ * What H, ρ and θ mean: the field disk (which object point) and the pupil disk (which ray of its beam),
+ * with θ measured from the field direction. Interactive by default; compact for legends.
+ */
+export function FieldPupilFigure({ interactive = true, compact = false, H0 = 0.7, rho0 = 0.75, theta0 = 40 }: { interactive?: boolean; compact?: boolean; H0?: number; rho0?: number; theta0?: number }) {
+  const [H, setH] = useState(H0), [rho, setRho] = useState(rho0), [th, setTh] = useState(theta0);
+  const R = 52, cF: P = [70, 84], cP: P = [266, 84];
+  const t = (th * Math.PI) / 180;
+  const pt: P = [cP[0] + R * rho * Math.sin(t), cP[1] - R * rho * Math.cos(t)];
+  return (
+    <figure className={`fig fig-hp ${compact ? 'compact' : ''}`}>
+      <svg viewBox="0 0 340 168" role="img" aria-label="Field coordinate H and pupil coordinates rho and theta">
+        <T x={cF[0]} y={14} a="middle" cls="fig-title">1. Field: <tspan className="c-h">which object point</tspan></T>
+        <circle cx={cF[0]} cy={cF[1]} r={R} className="disk" /><circle cx={cF[0]} cy={cF[1]} r={R / 2} className="ring" />
+        <line x1={cF[0]} y1={cF[1]} x2={cF[0]} y2={cF[1] - R * H} className="vec-h" />
+        <Dot x={cF[0]} y={cF[1] - R * H} cls="c-h-f" />
+        <T x={cF[0] + 8} y={cF[1] - R * H + (H > 0.15 ? 4 : -8)} cls="c-h">H = {H.toFixed(2)}</T>
+        <T x={cF[0]} y={cF[1] + 12} a="middle" cls="tiny">center, H = 0</T>
+        <T x={cF[0]} y={cF[1] + R + 13} a="middle" cls="tiny">edge of the field, H = 1</T>
+
+        <path d={`M ${cF[0] + R + 10} ${cF[1]} C ${cF[0] + R + 40} ${cF[1] - 28}, ${cP[0] - R - 40} ${cF[1] - 28}, ${cP[0] - R - 10} ${cF[1]}`} className="link" />
+        <T x={(cF[0] + cP[0]) / 2} y={cF[1] - 26} a="middle" cls="tiny">its beam fills the pupil</T>
+
+        <T x={cP[0]} y={14} a="middle" cls="fig-title">2. Pupil: <tspan className="c-r">which ray of that beam</tspan></T>
+        <circle cx={cP[0]} cy={cP[1]} r={R} className="disk" /><circle cx={cP[0]} cy={cP[1]} r={R / 2} className="ring" />
+        <line x1={cP[0]} y1={cP[1] + R + 4} x2={cP[0]} y2={cP[1] - R - 4} className="tan" />
+        <line x1={cP[0] - R - 4} y1={cP[1]} x2={cP[0] + R + 4} y2={cP[1]} className="sag" />
+        <T x={cP[0] + 3} y={cP[1] - R - 6} cls="tiny c-h">tangential (along H)</T>
+        <T x={cP[0] + R + 2} y={cP[1] + 12} a="end" cls="tiny">sagittal</T>
+        <line x1={cP[0]} y1={cP[1]} x2={pt[0]} y2={pt[1]} className="vec-r" />
+        {th !== 0 && <path d={`M ${cP[0]} ${cP[1] - 18} A 18 18 0 0 ${th > 0 ? 1 : 0} ${cP[0] + 18 * Math.sin(t)} ${cP[1] - 18 * Math.cos(t)}`} className="arc" />}
+        <Dot x={pt[0]} y={pt[1]} cls="c-r-f" />
+        <T x={pt[0] + (Math.sin(t) >= 0 ? 7 : -7)} y={pt[1] + 12} a={Math.sin(t) >= 0 ? 'start' : 'end'} cls="c-r">ρ = {rho.toFixed(2)}</T>
+        <T x={cP[0] + 20 * Math.sin(t / 2) + 2} y={cP[1] - 22 * Math.cos(t / 2) - 2} cls="c-t">θ</T>
+        <T x={cP[0]} y={cP[1] + R + 13} a="middle" cls="tiny">ρ = 0 center, ρ = 1 rim of the pupil</T>
+      </svg>
+      {interactive && !compact && (
+        <div className="cols cols-3 fig-ctl">
+          <Slider label="H (field)" value={H} min={0} max={1} step={0.05} onChange={setH} />
+          <Slider label="ρ (pupil radius)" value={rho} min={0} max={1} step={0.05} onChange={setRho} />
+          <Slider label="θ (from the field direction)" value={th} min={-180} max={180} step={5} unit="°" onChange={setTh} />
+        </div>
+      )}
+      {!compact && <figcaption><b className="c-h">H</b> picks <i>which object point</i> is imaged. All the light from that point fills the pupil; <b className="c-r">ρ</b> and <b className="c-t">θ</b> pick <i>which ray</i> of that beam. θ is measured from the field direction (the tangential axis). An aberration term H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ grows as H<sup>k</sup> across the field and as ρ<sup>l</sup> toward the rim of the pupil. <span className="fig-kind">Schematic, not to scale.</span></figcaption>}
+    </figure>
+  );
+}
+
+/** Figures available to glossary entries (GlossaryEntry.fig). */
+export const FIGURES: Record<string, () => ReactNode> = {
+  'chief-marginal': () => <ChiefMarginalFig />,
+  pupils: () => <PupilsFig />,
+  'na-fnum': () => <NaFnumFig />,
+  field: () => <FieldFig />,
+  'field-pupil': () => <FieldPupilFigure />,
+  'ray-wavefront': () => <RayWavefrontFig />,
+  opd: () => <OpdFig />,
+  'lens-apertures': () => <LensAperturesFig />,
+  vignetting: () => <VignettingFig />,
+  conjugates: () => <ConjugatesFig />,
+  paraxial: () => <ParaxialFig />,
+  'spherical-rays': () => <SphericalRaysFig />,
+  'astig-foci': () => <AstigFociFig />,
+  'field-curvature': () => <FieldCurvatureFig />,
+  'ray-fan': () => <RayFanFig />,
+};

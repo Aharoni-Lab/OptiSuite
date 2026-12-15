@@ -6,6 +6,7 @@ import { Slider, Segmented, Tex, Kind, Select } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { MiniMap } from '../maps';
+import { FieldPupilFigure } from '../figures';
 import { seidelRows, numberingOf, validityReason } from '../data';
 import { classicalTerms, termLatex } from '../../engine/classical';
 import { projectZernike } from '../../engine/quadrature';
@@ -179,6 +180,7 @@ export default function Ch3() {
       <LessonBlock title="One family, three counts: count the powers yourself" kind="exact">
         <p><T id="zernike">Zernike polynomials</T> (Chapter 5) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
         <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter 4, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
+        <FieldPupilFigure />
         <OrderCounter />
       </LessonBlock>
 

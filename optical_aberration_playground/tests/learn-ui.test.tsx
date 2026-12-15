@@ -217,3 +217,24 @@ describe('tour and welcome', () => {
     act(() => useTour.getState().close(true));
   });
 });
+
+describe('glossary schematic figures', () => {
+  it('every figure a glossary entry names exists and renders an SVG with a caption', async () => {
+    const { GLOSSARY } = await import('../src/learn/glossary');
+    const { FIGURES } = await import('../src/learn/figures');
+    const named = new Set(GLOSSARY.flatMap((g) => (g.fig ? [g.fig].flat() : [])));
+    expect(named.size).toBeGreaterThan(10);
+    for (const k of named) {
+      expect(FIGURES[k], k).toBeTypeOf('function');
+      const { container, unmount } = render(<>{FIGURES[k]()}</>);
+      expect(container.querySelector('svg'), k).not.toBeNull();
+      expect(container.querySelector('figcaption')?.textContent, k).toMatch(/\w{20,}|\w+ \w+ \w+/);
+      unmount();
+    }
+  });
+  it('chief and marginal ray entries show the ray figure', () => {
+    useLearn.getState().openDrawer({ kind: 'term', id: 'chief-ray' });
+    const { container } = render(<HelpDrawer />);
+    expect(container.querySelector('.term-fig figcaption')?.textContent).toMatch(/Chief ray/);
+  });
+});

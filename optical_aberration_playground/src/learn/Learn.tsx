@@ -9,6 +9,7 @@ import { GlossarySearch, TermView } from './HelpDrawer';
 import { glossaryById } from './glossary';
 import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
+import { FieldPupilFigure } from './figures';
 import { OrderCounter } from './OrderCounter';
 
 export default function Learn() {
@@ -128,6 +129,7 @@ function OrderPage() {
     <article className="chapter">
       <h1 className="learn-title">What does “order” mean?</h1>
       <p className="lead">The five Seidel aberrations are called <i>third-order</i>, written as <i>fourth-degree</i> wavefront terms, and contain Zernike polynomials of <i>orders 1 to 4</i>. These are not contradictions: each is a different count of the powers in the same five terms. Pick what to count.</p>
+      <FieldPupilFigure />
       <OrderCounter />
       <div className="row tight">
         <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter 3: the full explanation →</button>

@@ -8,6 +8,7 @@ import { LinePlot } from '../../viz/LinePlot';
 import { EquationInspector, type EqPart, type EqInfo } from '../EquationInspector';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, T, useLessonConfig } from '../kit';
 import { MiniMap } from '../maps';
+import { FieldPupilFigure } from '../figures';
 import { classicalTerms } from '../../engine/classical';
 import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
@@ -193,6 +194,7 @@ export default function Ch4() {
       <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact">
         <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
         <SeidelEquation />
+        <FieldPupilFigure />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
       </LessonBlock>
       <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">

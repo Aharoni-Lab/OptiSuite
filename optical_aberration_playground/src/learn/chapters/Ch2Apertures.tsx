@@ -8,6 +8,7 @@ import { solveSystem, defaultSystem, type SystemSpec } from '../../engine/paraxi
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig } from '../figures';
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 
@@ -161,6 +162,13 @@ export default function Ch2() {
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
       </LessonBlock>
 
+      <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact">
+        <p>Two rays are enough to describe the size of a beam and the size of the image. The <T id="marginal-ray">marginal ray</T> sets how wide the cone of light is (the NA); the <T id="chief-ray">chief ray</T> sets where an off-axis point lands and how big the field is.</p>
+        <ChiefMarginalFig />
+        <p>Aberration formulas use two matching normalized coordinates: <T id="field-coordinate">H</T> says which object point (how far along the chief-ray direction you are in the field) and <T id="pupil-coordinates">(ρ, θ)</T> say which ray of that point's beam (where it crosses the pupil, the marginal ray being ρ = 1).</p>
+        <FieldPupilFigure />
+      </LessonBlock>
+
       <LessonBlock title="The pupil is a flat disk, not the lens surface" kind="illustrative">
         <SurfaceVsPupil />
         <p>Because the pupil is a disk with normalized coordinates, the same <T id="zernike">Zernike</T> functions can describe the wavefront of a 4 mm microscope objective and a 25 mm camera lens:</p>
@@ -168,6 +176,7 @@ export default function Ch2() {
       </LessonBlock>
 
       <LessonBlock title="Numerical aperture and f-number" kind="exact">
+        <NaFnumFig />
         <NaVsFnum />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx \\Big(1-\\frac{m}{m_p}\\Big)N\\ (m<0\\text{ for a real image}),\\qquad NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'},\\qquad NA = |m|\\,NA'\\ (\\text{sine condition})"}</Tex></div>
