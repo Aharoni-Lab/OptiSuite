@@ -4,26 +4,42 @@ results/<set>/scores.csv (one row per image). <set> is images (Gaussian blur) or
 
     python score.py                  # images
     python score.py images_micro
+    python score.py images_micro --runs runs/images_micro/hints-pixel-size
 
 Error = reader's element index - truth's (6 elements = 1 group; negative = the reader says coarser than the truth).
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
 import sys
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-SET = sys.argv[1] if len(sys.argv) > 1 else "images"
+sys.path.insert(0, str(HERE))
+import models as M                                             # noqa: E402
+
+_ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+_ap.add_argument("set", nargs="?", default="images", help="images or images_micro")
+_ap.add_argument("--runs", type=Path, default=None,
+                 help="where results.jsonl is (default runs/<set>; a hinted run is runs/<set>/hints-...)")
+_ap.add_argument("--out", type=Path, default=None, help="default results/<set>")
+_A = _ap.parse_args()
+
+SET = _A.set
 IMG = HERE / SET
-OUT = HERE / "results" / SET
+RUNS = (_A.runs or HERE / "runs" / SET).resolve()
+OUT = (_A.out or HERE / "results" / SET).resolve()
 MICRO = SET == "images_micro"
-NAMES = {"reg": "Registration", "mf": "Matched filter"}
+
+#: models that name H/V by the image's axes, not the bars' own (their two directions may need swapping)
+BY_IMAGE_AXES = {n for n, m in M.REGISTRY.items() if m.axes == "image"}
 
 
 def k(ge):
@@ -35,12 +51,17 @@ def ge_name(ge):
 
 
 def load():
+    if not IMG.is_dir():
+        raise SystemExit(f"{IMG} does not exist: generate the set first (make_realistic.py / make_microscopy.py)")
+    jsonl = RUNS / "results.jsonl"
+    if not jsonl.exists():
+        raise SystemExit(f"{jsonl} does not exist: run run_models.py first")
     truth = {}
     for j in sorted(IMG.glob("r[sm]_*.json")):
-        d = json.loads(j.read_text())
+        d = json.loads(j.read_text(encoding="utf-8"))
         truth[d["image"]] = d
     runs = defaultdict(dict)
-    for line in (HERE / "runs" / SET / "results.jsonl").read_text().splitlines():
+    for line in (RUNS / "results.jsonl").read_text(encoding="utf-8").splitlines():
         if line.strip():
             r = json.loads(line)
             runs[r["image"]][r["reader"]] = r
@@ -109,10 +130,19 @@ def stats(errs):
     a = [e for e in errs if e is not None]
     if not n:
         return {}
-    ab = np.abs(a) if a else np.array([0])
     return {"n": n, "exact": sum(e == 0 for e in a), "within1": sum(abs(e) <= 1 for e in a),
             "group_off": sum(abs(e) >= 6 for e in a), "none": n - len(a),
-            "mae": float(np.mean(ab)) if a else float("nan"), "bias": float(np.mean(a)) if a else float("nan")}
+            "mae": float(np.mean(np.abs(a))) if a else None, "bias": float(np.mean(a)) if a else None}
+
+
+def _hint_line():
+    """Whether this run was given hints, for the summary's first paragraph."""
+    name = RUNS.name
+    if not name.startswith("hints-"):
+        return "Every model runs with no hints, as a deployed tool gets none."
+    given = name[len("hints-"):].replace("-", " ").replace("pixel size", "the pixel size") \
+                                .replace("coarsest group", "the coarsest group in view")
+    return f"Each model that accepts it is given {given} from the image's own truth."
 
 
 def pct(x, n):
@@ -121,15 +151,21 @@ def pct(x, n):
 
 def main():
     truth, runs = load()
+    if not truth:
+        raise SystemExit(f"no truth sidecars in {IMG}")
     OUT.mkdir(parents=True, exist_ok=True)
+    seen = {rd for img in truth for rd in runs.get(img, {})}
+    readers = [n for n in M.names() if n in seen] + sorted(seen - set(M.names()))
+    if not readers:
+        raise SystemExit(f"no results in {RUNS / 'results.jsonl'}")
     rows = []
-    con_err = {"reg": [], "mf": []}
-    px_err = {"reg": [], "mf": []}
-    secs = {"reg": [], "mf": []}
+    con_err = defaultdict(list)
+    px_err = defaultdict(list)
+    secs = defaultdict(list)
     for img, d in truth.items():
         tk = k(d["truth_limit"])
         row = {"image": img, "truth": ge_name(d["truth_limit"]), "bounded": d["limit_bounded"], **factors(d)}
-        for rd in ("reg", "mf"):
+        for rd in readers:
             r = runs.get(img, {}).get(rd)
             if r is None:
                 row[rd] = "not run"
@@ -152,25 +188,25 @@ def main():
                     if any(v is None or (isinstance(v, float) and math.isnan(v)) for v in c):
                         continue
                     t = [e["contrast_H"], e["contrast_V"]]
-                    # the matched filter names H/V by the image axes, so on a target turned by ~90°
-                    # its "H" is the slide's V set: match the two directions the way that fits
-                    if rd == "mf" and abs(c[0] - t[1]) + abs(c[1] - t[0]) < abs(c[0] - t[0]) + abs(c[1] - t[1]):
+                    # a model that names H/V by the image axes calls the slide's V set "H" on a target
+                    # turned by ~90°: match the two directions the way that fits
+                    if rd in BY_IMAGE_AXES and \
+                            abs(c[0] - t[1]) + abs(c[1] - t[0]) < abs(c[0] - t[0]) + abs(c[1] - t[1]):
                         c = c[::-1]
                     for i, tag in enumerate("HV"):
                         con_err[rd].append((c[i] - t[i], e[f"line_width_px_{tag}"]))
         rows.append(row)
 
-    readers = [rd for rd in ("reg", "mf") if any(rd in runs[i] for i in truth)]
     L = (["# Synthetic microscopy USAF benchmark (aberrated optics)", "",
           f"{len(truth)} images from `make_microscopy.py` (seed 20261211 + index): a Fourier-optics PSF with "
           "defocus, spherical aberration, coma, astigmatism and field curvature that change across the field, "
           "natural (cos⁴) and mechanical (cat's-eye) vignetting, white or one-colour light, plus the camera, "
-          "framing, noise, dust, distortion and JPEG of the first set. Both readers run with no hints. "
+          "framing, noise, dust, distortion and JPEG of the first set. " + _hint_line() + " "
           "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""] if MICRO else
          ["# Realistic synthetic USAF benchmark", "",
           f"{len(truth)} images from `make_realistic.py` (seed 20261210 + index): random camera, magnification, "
           "rotation, mirror, framing, polarity, PSF (elliptical Gaussian, sometimes with a defocus disk), "
-          "illumination, saturation, noise, dust, lens distortion and JPEG. Both readers run with no hints. "
+          "illumination, saturation, noise, dust, lens distortion and JPEG. " + _hint_line() + " "
           "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""])
 
     def table(sel, title):
@@ -180,27 +216,42 @@ def main():
             s = stats([r[f"{rd}_err"] for r in sel if r.get(rd) not in (None, "not run")])
             if not s:
                 continue
-            L.append(f"| {NAMES[rd]} | {s['n']} | {s['exact']} ({pct(s['exact'], s['n'])}) | {s['within1']} "
+            mae = "–" if s["mae"] is None else f"{s['mae']:.2f}"
+            bias = "–" if s["bias"] is None else f"{s['bias']:+.2f}"
+            L.append(f"| {M.label(rd)} | {s['n']} | {s['exact']} ({pct(s['exact'], s['n'])}) | {s['within1']} "
                      f"({pct(s['within1'], s['n'])}) | {s['group_off']} ({pct(s['group_off'], s['n'])}) | "
-                     f"{s['none']} | {s['mae']:.2f} | {s['bias']:+.2f} |")
+                     f"{s['none']} | {mae} | {bias} |")
         L.append("")
 
     table(rows, "All images")
     table([r for r in rows if r["bounded"]], "Images whose limit is bounded (the next finer element is in view)")
 
-    # agreement
-    both = [r for r in rows if all(r.get(rd) not in (None, "not run") for rd in readers)]
-    if len(readers) == 2 and both:
-        ok = lambda r, rd: r[f"{rd}_err"] is not None and abs(r[f"{rd}_err"]) <= 1
-        agree = [r for r in both if r["reg"] == r["mf"]]
-        agree_ok = sum(1 for r in agree if r["reg_err"] == 0)
-        L.extend(["### The two readers together (within 1 element counts as right)", "",
-                  "| | Images |", "|---|---|",
-                  f"| Both right | {sum(ok(r, 'reg') and ok(r, 'mf') for r in both)} |",
-                  f"| Only registration right | {sum(ok(r, 'reg') and not ok(r, 'mf') for r in both)} |",
-                  f"| Only matched filter right | {sum(ok(r, 'mf') and not ok(r, 'reg') for r in both)} |",
-                  f"| Both wrong | {sum(not ok(r, 'reg') and not ok(r, 'mf') for r in both)} |",
-                  f"| Same answer from both | {len(agree)}, of which exactly right {agree_ok} ({pct(agree_ok, len(agree))}) |", ""])
+    # agreement, pair by pair
+    ok = lambda r, rd: r[f"{rd}_err"] is not None and abs(r[f"{rd}_err"]) <= 1
+    pairs = []
+    for a, b in combinations(readers, 2):
+        both = [r for r in rows if all(r.get(rd) not in (None, "not run") for rd in (a, b))]
+        if not both:
+            continue
+        said = lambda r, rd: r[rd] not in ("none", "crash")   # a no-answer is not an agreement
+        agree = [r for r in both if r[a] == r[b] and said(r, a) and said(r, b)]
+        agree_ok = sum(1 for r in agree if r[f"{a}_err"] == 0)
+        pairs.append((a, b, len(both), sum(ok(r, a) and ok(r, b) for r in both),
+                      sum(ok(r, a) and not ok(r, b) for r in both),
+                      sum(ok(r, b) and not ok(r, a) for r in both),
+                      sum(not ok(r, a) and not ok(r, b) for r in both), len(agree), agree_ok))
+    if pairs:
+        L.extend(["### Two models at a time (within 1 element counts as right)", "",
+                  "Where both answered. The last column is how often the two give the same answer, and how "
+                  "much of that agreement is exactly right — an agreement that is usually right is worth "
+                  "trusting in the field, where there is no truth to check against.", "",
+                  "| Models | Images | Both right | Only the first | Only the second | Both wrong | "
+                  "Same answer |", "|---|---|---|---|---|---|---|"])
+        for a, b, n, bb, oa, ob, nn, ag, ag_ok in pairs:
+            L.append(f"| {M.label(a)} vs {M.label(b)} | {n} | {bb} ({pct(bb, n)}) | {oa} | {ob} | "
+                     f"{nn} ({pct(nn, n)}) | {ag} ({pct(ag, n)}), of which exact {ag_ok} "
+                     f"({pct(ag_ok, ag)}) |")
+        L.append("")
 
     # contrast, pixel size, time
     L.extend(["### Contrast and pixel size (images where the reader numbers the groups right)", "",
@@ -213,7 +264,7 @@ def main():
         if not len(ce):
             continue
         fine = np.abs(ce[lw < 2])
-        L.append(f"| {NAMES[rd]} | {len(ce)} | {ce.mean():+.2f} % | {np.median(np.abs(ce)):.2f} % | "
+        L.append(f"| {M.label(rd)} | {len(ce)} | {ce.mean():+.2f} % | {np.median(np.abs(ce)):.2f} % | "
                  f"{np.percentile(np.abs(ce), 95):.2f} % | {np.percentile(fine, 95) if len(fine) else float('nan'):.2f} % | "
                  f"{np.median(pe):.2f} % | {np.median(secs[rd]):.0f} s |")
     L.extend(["", "Times are wall time per read with 10 reads running at once on a 14-core laptop, so slower "
@@ -224,7 +275,7 @@ def main():
               "Share of images read exactly right / within 1 element, by property of the image.", ""])
     facs = list(factors(next(iter(truth.values()))).keys())
     for f in facs:
-        L.extend([f"**{f}**", "", "| Value | Images | " + " | ".join(f"{NAMES[rd]}: exact / within 1 / group off"
+        L.extend([f"**{f}**", "", "| Value | Images | " + " | ".join(f"{M.label(rd)}: exact / within 1 / group off"
                                                                      for rd in readers) + " |",
                   "|---|---|" + "---|" * len(readers)])
         for v in sorted({r[f] for r in rows}):
@@ -259,7 +310,7 @@ def main():
                 kinds["one element coarser"].append(r)
             elif e != 0:
                 kinds["other small error (2–5 elements, or +1)"].append(r)
-        L.extend([f"**{NAMES[rd]}**", "", "| Kind | Images | Examples |", "|---|---|---|"])
+        L.extend([f"**{M.label(rd)}**", "", "| Kind | Images | Examples |", "|---|---|---|"])
         for kd, rs_ in sorted(kinds.items(), key=lambda kv: -len(kv[1])):
             ex = ", ".join(f"{r['image']} ({r['truth']}→{r[rd]})" for r in rs_[:4])
             L.append(f"| {kd} | {len(rs_)} | {ex} |")
@@ -271,8 +322,8 @@ def main():
                           f"{len(g)} group-level errors, and fires on {sum(map(warn, okr))} of the {len(okr)} reads "
                           "within one element."])
         L.append("")
-    (OUT / "summary.md").write_text("\n".join(L) + "\n")
-    with open(OUT / "scores.csv", "w", newline="") as fh:
+    (OUT / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    with open(OUT / "scores.csv", "w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)

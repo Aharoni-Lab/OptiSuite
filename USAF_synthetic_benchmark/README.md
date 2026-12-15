@@ -1,7 +1,7 @@
 # Synthetic USAF benchmark
 
-1,000 randomised USAF 1951 images with exact ground truth, in two sets of 500. Both readers are scored on
-them with no hints (no pixel size, no group):
+1,000 randomised USAF 1951 images with exact ground truth, in two sets of 500. Every reader in `models/`
+can be scored on them with no hints (no pixel size, no group):
 
 - **`images/`, realistic** (`rs_`): the variety a deployed tool will see, with Gaussian blur.
 - **`images_micro/`, microscopy** (`rm_`): a diffraction-limited objective with Seidel aberrations (defocus,
@@ -184,7 +184,53 @@ four where one of them doesn't.
 [![rm_0130: both readers right](results/images_micro/examples/rm_0130.jpg)](results/images_micro/examples/rm_0130.jpg)
 
 Each reader's own full outputs (JSON, CSV, overlay, scan lines, CTF plot) are in
-`runs/<set>/{reg,mf}/<image>/`.
+`runs/<set>/<model>/<image>/`, the model named as on the command line with `:` as `_` (so `sift:auto`
+writes to `runs/<set>/sift_auto/`).
+
+## The models
+
+Which readers the benchmark scores is `models/`, one adapter per reader. `run_models.py --list` says what
+each needs and whether it can run here:
+
+| Name | Reader | Gives | Hints it takes |
+|---|---|---|---|
+| `reg` | template registration (`USAF_registration_method/`) | limit, contrast per bar set, pixel size | pixel size |
+| `mf` | matched filter (`USAF_matched_filter_reader/`) | limit, contrast per bar set, pixel size | pixel size, coarsest group |
+| `yolo` | OmniTargetReader, from `origin/OmniTargetReader` | limit | – |
+| `sift:auto` | SIFT + YOLO classifier, from `origin/usaf_target`, its own warp choice | limit | – |
+| `sift:sift` | the same, forced onto the SIFT warp | limit | – |
+
+A reader that names only the limit is simply absent from the contrast and pixel-size tables; everything
+else scores it like the rest.
+
+**The two branch readers need exporting first.** They were never merged, so `setup_models.py` pulls the
+few files each needs out of its branch with `git archive`, into `external/`, which is not committed:
+
+```bash
+python3 setup_models.py
+```
+
+Both need `ultralytics` (and so torch). Point `USAF_BENCH_OMNI` / `USAF_BENCH_SIFT` at a checkout of your
+own to use that instead.
+
+**Adding a reader** is a module in `models/` that exposes `MODELS = [Model(...)]` with a `run(image,
+out_dir, hints)` returning the limit (and the contrast curve and pixel size, if it has them), plus its name
+in `_ADAPTERS`. Nothing else changes: the runner takes the name on the command line, and the scorer picks
+the models out of `results.jsonl` and labels them from the registry.
+
+### Hints
+
+The headline runs give every reader no hints, as a deployed tool gets none. `--hint` passes one from the
+image's own truth to the readers that accept it, which measures what knowing it is worth. Those runs are
+kept apart, under `runs/<set>/hints-<name>/`, and are scored with `--runs`:
+
+```bash
+python3 run_models.py --images images_micro --models reg mf --hint pixel-size
+```
+
+```bash
+python3 score.py images_micro --runs runs/images_micro/hints-pixel-size --out results/images_micro/hints-pixel-size
+```
 
 ## Running it
 
@@ -197,11 +243,11 @@ python3 make_microscopy.py --n 500 --workers 8
 ```
 
 ```bash
-python3 run_readers.py --images images --workers 10
+python3 run_models.py --images images --workers 10
 ```
 
 ```bash
-python3 run_readers.py --images images_micro --workers 10
+python3 run_models.py --images images_micro --workers 10
 ```
 
 ```bash
@@ -220,10 +266,13 @@ python3 make_report_images.py images_micro --examples 8
   `images_micro/rm_NNNN.{png,jpg}`, each with a `.json` sidecar holding every parameter and the per-element
   truth. The realistic set takes about 2 minutes, the microscopy set about 10. `make_microscopy.py --retruth`
   recomputes the truth of existing images without rendering them again.
-- `run_readers.py` runs both readers with their plots and writes `runs/<set>/results.jsonl`. It resumes
-  where it stopped. About an hour per set.
+- `run_models.py` runs the chosen models with their plots and writes `runs/<set>/results.jsonl`. It resumes
+  where it stopped. About an hour per set for the two merged readers. `--list` shows which models can run
+  here; `--models all` runs every one of them (see [The models](#the-models)).
 - `score.py <set>` writes `results/<set>/summary.md` and `scores.csv`.
 - `make_report_images.py <set>` writes the per-image pictures, `index.html` and
-  `results/<set>/sample_sheet.jpg`.
+  `results/<set>/sample_sheet.jpg`, with a column per model in the run. `--limit N` does the first N
+  images only, for a quick look, and keeps its sample sheet beside the report rather than overwriting the
+  committed one.
 
 `images/`, `images_micro/` and `runs/` are not committed; the seeds regenerate them exactly.
