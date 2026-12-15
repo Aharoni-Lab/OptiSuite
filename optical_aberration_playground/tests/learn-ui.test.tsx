@@ -245,6 +245,11 @@ describe('glossary schematic figures', () => {
     const { container } = render(<SeidelGallery />);
     expect(container.querySelectorAll('.fig').length).toBe(5);
   });
+  it('every common confusion has an existing schematic figure', async () => {
+    const { CONFUSIONS, CONFUSION_FIGS } = await import('../src/learn/Confusions');
+    const { FIGURES } = await import('../src/learn/figures');
+    for (const c of CONFUSIONS) expect(FIGURES[CONFUSION_FIGS[c.id]], c.id).toBeTypeOf('function');
+  });
   it('chief and marginal ray entries show the ray figure', () => {
     useLearn.getState().openDrawer({ kind: 'term', id: 'chief-ray' });
     const { container } = render(<HelpDrawer />);

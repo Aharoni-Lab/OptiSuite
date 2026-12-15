@@ -15,6 +15,7 @@ import { GeomVsWave } from './chapters/Ch1Wavefronts';
 import { PupilAnatomy, SurfaceVsPupil, NaVsFnum } from './chapters/Ch2Apertures';
 import { Rho4Demo, NumberingTranslator } from './chapters/Ch3Orders';
 import { OrderCounter } from './OrderCounter';
+import { FIGURES } from './figures';
 import { CoefficientExtraction } from './chapters/Ch5Zernike';
 import { DecompositionAnimator, NormalizationChange } from './chapters/Ch6SeidelZernike';
 import { fmt } from '../viz/format';
@@ -105,6 +106,14 @@ export const CONFUSIONS: Confusion[] = [
   { id: 'distortion', q: 'Why can a lens have distortion but still produce sharp images?', a: <>Distortion is a field-dependent tilt of the wavefront. A tilt moves the image point without changing the PSF shape, so each point is sharp, just in the wrong place.</>, demo: () => <DistortionSharp /> },
 ];
 
+/** Schematic figure shown with each answer (keys of FIGURES). */
+export const CONFUSION_FIGS: Record<string, string> = {
+  'third-n3': 'field-pupil', 'third-fourth': 'slope-error', 'sa-n4': 'spherical-rays', 'low-order': 'pupil-powers',
+  higher: 'pupil-powers', 'spherical-only': 'polar-pupil', 'surface-pupil': 'pupils', 'lens-pupil': 'pupils',
+  'coeff-change': 'pupil-rescale', 'larger-lens': 'lens-apertures', 'na-fnum': 'na-fnum', 'diffraction-dominant': 'point-airy',
+  'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion',
+};
+
 export function ConfusionsPage({ focus }: { focus?: string }) {
   const [open, setOpen] = useState<string | null>(focus ?? CONFUSIONS[0].id);
   return (
@@ -118,6 +127,7 @@ export function ConfusionsPage({ focus }: { focus?: string }) {
           {open === c.id && (
             <div className="confusion-body">
               <p className="answer">{c.a}</p>
+              {CONFUSION_FIGS[c.id] && FIGURES[CONFUSION_FIGS[c.id]] && <div className="confusion-fig">{FIGURES[CONFUSION_FIGS[c.id]]()}</div>}
               {c.demo()}
             </div>
           )}

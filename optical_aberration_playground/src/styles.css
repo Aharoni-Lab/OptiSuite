@@ -639,3 +639,12 @@ table.data tr[data-row] { cursor: pointer; }
 .fig-pair { gap: 18px; justify-content: flex-start; }
 .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 22px; margin: 8px 0; }
 .fig-grid .fig { margin: 0; }
+.fig .pw1 { stroke: var(--muted); stroke-width: 1.8; } .fig .pw2 { stroke: var(--cr); stroke-width: 1.8; }
+.fig .pw3 { stroke: var(--t); stroke-width: 1.8; } .fig .pw4 { stroke: var(--mr); stroke-width: 1.8; }
+.confusion-fig { margin: 4px 0 10px; }
+@media (max-width: 700px) {
+  .confusion-body { padding: 0 6px 10px 6px; min-width: 0; }
+  .confusion-body svg[viewBox] { max-width: 100%; height: auto; }
+  .confusion-body .lineplot { min-width: 0; max-width: 100%; }
+}
+.raydiagram { min-width: 0; overflow: hidden; } /* lets the ResizeObserver see the container width, not its own SVG width */

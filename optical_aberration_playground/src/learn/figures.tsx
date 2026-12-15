@@ -570,6 +570,34 @@ export function ApertureTradeoffFig() {
   );
 }
 
+/** Confusions: the pupil power l of each primary term sets its Zernike radial order. */
+export function PupilPowersFig() {
+  const rs = Array.from({ length: 51 }, (_, i) => i / 50);
+  const X = (r: number) => 44 + 170 * r, Y = (w: number) => 140 - 120 * w;
+  const rows: { l: number; cls: string; name: string; n: string }[] = [
+    { l: 1, cls: 'pw1', name: 'distortion (tilt)', n: 'Zernike n = 1' },
+    { l: 2, cls: 'pw2', name: 'astigmatism, field curvature', n: 'n = 2 (like defocus)' },
+    { l: 3, cls: 'pw3', name: 'coma', n: 'n = 3' },
+    { l: 4, cls: 'pw4', name: 'spherical', n: 'n = 4' },
+  ];
+  return (
+    <Fig h={168} label="Pupil powers rho to the l for each primary aberration" caption={<>How fast each primary term grows from the center (ρ = 0) to the rim (ρ = 1) of the pupil. The Zernike radial order n is the highest power of <b>ρ alone</b>, so astigmatism and field curvature (ρ²) are low-order like defocus. The Seidel "third order" instead counts the powers of H <i>and</i> ρ together, minus one.</>}>
+      <line x1={X(0)} y1={Y(0)} x2={X(1) + 6} y2={Y(0)} className="axis2" /><line x1={X(0)} y1={Y(0)} x2={X(0)} y2={Y(1) - 6} className="axis2" />
+      <T x={X(1)} y={Y(0) + 14} a="middle" cls="tiny">ρ = 1 (rim)</T><T x={X(0)} y={Y(0) + 14} a="middle" cls="tiny">0</T>
+      <T x={X(0) - 4} y={Y(1) + 3} a="end" cls="tiny">1</T>
+      {rows.map(({ l, cls }) => <polyline key={l} points={line(rs.map((r) => [X(r), Y(r ** l)]))} className={cls} />)}
+      {rows.map(({ l, cls, name, n }, i) => (
+        <g key={l} transform={`translate(232,${34 + i * 30})`}>
+          <line x1={0} y1={-3} x2={14} y2={-3} className={cls} />
+          <T x={18} y={0} cls="fig-title">ρ{['', '', '²', '³', '⁴'][l]}</T>
+          <T x={40} y={0} cls="tiny">{name}</T>
+          <T x={40} y={11} cls="tiny">{n}</T>
+        </g>
+      ))}
+    </Fig>
+  );
+}
+
 /** Figures available to glossary entries (GlossaryEntry.fig). */
 export const FIGURES: Record<string, () => ReactNode> = {
   'chief-marginal': () => <ChiefMarginalFig />,
@@ -596,4 +624,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'imaging-chain': () => <ImagingChainFig />,
   rayleigh: () => <RayleighFig />,
   'aperture-tradeoff': () => <ApertureTradeoffFig />,
+  'pupil-powers': () => <PupilPowersFig />,
 };
