@@ -4,7 +4,7 @@
  */
 import type { OpticalConfig } from './config';
 import { buildModel, samplePupil, wavefrontStats, defocusOPD } from './wavefront';
-import { complexPupil, psfFFT, psfMFT, refinePeak, otfFromPsf, mtfDiffractionLimited, axialSection, sampleCentred } from './fourier';
+import { complexPupil, psfFFT, psfMFT, refinePeak, otfFromPsf, mtfDiffractionLimited, axialSection, sampleCentered } from './fourier';
 import { fwhm, encircledEnergy, radiusAtFraction, lineProfile, marechal, centroid } from './metrics';
 import { projectZernike } from './quadrature';
 import { sampleZernikes, fitBasis, gather } from './basis';
@@ -104,11 +104,11 @@ export function computeBundle(cfg: OpticalConfig, opts: { throughFocus?: boolean
       const f = fAxis[i];
       const uT = (f * Math.cos(angleT)) / otf.df, vT = (f * Math.sin(angleT)) / otf.df;
       const uS = (f * Math.cos(angleT + Math.PI / 2)) / otf.df, vS = (f * Math.sin(angleT + Math.PI / 2)) / otf.df;
-      otfT.re[i] += weight * sampleCentred(otf.otfRe, otf.m, uT, vT);
-      otfT.im[i] += weight * sampleCentred(otf.otfIm, otf.m, uT, vT);
-      otfS.re[i] += weight * sampleCentred(otf.otfRe, otf.m, uS, vS);
-      otfS.im[i] += weight * sampleCentred(otf.otfIm, otf.m, uS, vS);
-      otfI[i] += weight * sampleCentred(otfIdeal.mtf, otfIdeal.m, uT, vT);
+      otfT.re[i] += weight * sampleCentered(otf.otfRe, otf.m, uT, vT);
+      otfT.im[i] += weight * sampleCentered(otf.otfIm, otf.m, uT, vT);
+      otfS.re[i] += weight * sampleCentered(otf.otfRe, otf.m, uS, vS);
+      otfS.im[i] += weight * sampleCentered(otf.otfIm, otf.m, uS, vS);
+      otfI[i] += weight * sampleCentered(otfIdeal.mtf, otfIdeal.m, uT, vT);
     }
     if (lambda === wls[0].lambda) {
       // 2D MTF map cropped to ± cutoff
@@ -142,8 +142,8 @@ export function computeBundle(cfg: OpticalConfig, opts: { throughFocus?: boolean
 
   // ---- Profiles through the peak of the zoomed PSF
   const nProf = 161, ds = (2 * fovHalf) / (nProf - 1);
-  const zoomCentreShift = 0; // MFT grid is centred on 0
-  const px = lineProfile(zoom, psfN, dxz, peakX + zoomCentreShift, peakY, 0, nProf, ds);
+  const zoomCenterShift = 0; // MFT grid is centered on 0
+  const px = lineProfile(zoom, psfN, dxz, peakX + zoomCenterShift, peakY, 0, nProf, ds);
   const py = lineProfile(zoom, psfN, dxz, peakX, peakY, Math.PI / 2, nProf, ds);
   const pI = lineProfile(zoomIdeal, psfN, dxz, 0, 0, 0, nProf, ds);
   const fwhmX = fwhm(px.v, ds), fwhmY = fwhm(py.v, ds);
@@ -237,14 +237,14 @@ export function computeBundle(cfg: OpticalConfig, opts: { throughFocus?: boolean
   };
   if (cfg.sampling.pad < 2) warnings.push('Padding < 2 aliases the OTF (PSF undersampled).');
   if (st.pv / lambda0 > (N / 8)) warnings.push('Wavefront slope may be under-sampled: increase pupil sampling.');
-  // under-sampling check: max phase step between neighbouring samples
+  // under-sampling check: max phase step between neighboring samples
   let maxStep = 0;
   for (let i = 0; i < N; i++) for (let j = 1; j < N; j++) {
     const a = grid.opd[i * N + j], b = grid.opd[i * N + j - 1];
     if (!isNaN(a) && !isNaN(b)) maxStep = Math.max(maxStep, Math.abs(a - b) / lambda0);
   }
   metrics.maxPhaseStepWaves = maxStep;
-  if (maxStep > 0.5) warnings.push(`Pupil phase aliasing: ${maxStep.toFixed(2)} waves between neighbouring samples (needs < 0.5). Increase pupil sampling or reduce aberration.`);
+  if (maxStep > 0.5) warnings.push(`Pupil phase aliasing: ${maxStep.toFixed(2)} waves between neighboring samples (needs < 0.5). Increase pupil sampling or reduce aberration.`);
   if (Math.hypot(peakX, peakY) > fovHalf * 0.8) warnings.push('PSF peak near the edge of the zoom window: increase the PSF field of view.');
   return {
     lambda: lambda0, na, nImage, sys, pupilN: N, amp: grid.amp, opd: grid.opd,

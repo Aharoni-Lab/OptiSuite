@@ -141,7 +141,7 @@ export function pupilAnalysis(a: PupilAnalysisArgs) {
 
 export interface FieldGridArgs { cfg: OpticalConfig; G: number; n: number; halfAiry: number }
 
-/** Small PSFs on a G×G grid of field points inside the unit field circle (PSF centred on the paraxial image point). */
+/** Small PSFs on a G×G grid of field points inside the unit field circle (PSF centered on the paraxial image point). */
 export function fieldPsfGrid(a: FieldGridArgs) {
   const out: { hx: number; hy: number; psf: Float64Array; strehl: number }[] = [];
   const base = buildModel(a.cfg);

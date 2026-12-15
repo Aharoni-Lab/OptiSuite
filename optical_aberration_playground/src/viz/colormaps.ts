@@ -1,4 +1,4 @@
-/** Colour maps as 256-entry RGB lookup tables. Diverging maps are used for signed wavefront error. */
+/** Color maps as 256-entry RGB lookup tables. Diverging maps are used for signed wavefront error. */
 
 type Stops = [number, [number, number, number]][];
 

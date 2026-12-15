@@ -7,7 +7,7 @@ import { fft2d, nextPow2 } from './fft';
 
 export interface Img { w: number; h: number; data: Float32Array }
 
-/** Convolve img with a centred kernel (k×k, sums to 1). Edges use mirror padding. */
+/** Convolve img with a centered kernel (k×k, sums to 1). Edges use mirror padding. */
 export function convolve(img: Img, kernel: Float64Array, k: number): Img {
   const { w, h } = img;
   const P = nextPow2(Math.max(w, h) + k);

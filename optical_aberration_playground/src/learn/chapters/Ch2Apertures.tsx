@@ -29,7 +29,7 @@ export function PupilAnatomy({ initial }: { initial?: Partial<SystemSpec> }) {
     { id: 'fieldstop', term: 'Field stop', gl: 'field-stop', value: `image height ±${fmt(sol.imageHeight)} mm`, text: 'The opening (often the sensor edge) that limits how much of the object is imaged.' },
     { id: 'fov', term: 'Field of view', gl: 'field-of-view', value: `${fmt(sol.fovDeg)}°`, text: 'The angular (or linear) extent of the object that is imaged, set by the field stop.' },
     { id: 'marginal', term: 'Marginal ray', gl: 'marginal-ray', value: `${fmt(sol.marginalAngleImageDeg)}° at the image`, text: 'From the on-axis object point through the edge of the stop. Its angle sets the NA.' },
-    { id: 'chief', term: 'Chief ray', gl: 'chief-ray', value: `${fmt(sol.chiefAngleObjectDeg)}° at full field`, text: 'From the edge of the field through the centre of the stop. It sets image height and pupil positions.' },
+    { id: 'chief', term: 'Chief ray', gl: 'chief-ray', value: `${fmt(sol.chiefAngleObjectDeg)}° at full field`, text: 'From the edge of the field through the center of the stop. It sets image height and pupil positions.' },
     { id: 'na', term: 'Numerical aperture', gl: 'na', value: `NA′ = ${fmt(sol.naImage)}`, text: 'n·sin(half-angle of the light cone). Sets diffraction-limited resolution.' },
     { id: 'fnum', term: 'f-number', gl: 'f-number', value: `f/${fmt(sol.fNumber)}`, text: 'Focal length ÷ entrance pupil diameter. Defined for an object at infinity.' },
     { id: 'wfnum', term: 'Working f-number', gl: 'working-f-number', value: `N_w = ${fmt(sol.workingFNumber)}`, text: 'The f-number the image actually sees, ≈ 1/(2NA′). Larger than N for finite conjugates.' },
@@ -173,7 +173,7 @@ export default function Ch2() {
           <div className="eq-box"><Tex block>{"NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx (1-m)N\\ (m<0\\text{ for a real image}),\\qquad NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'}"}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>For an aplanatic system (sine condition satisfied) the principal "plane" is a sphere of radius f′ centred on the focus, so a ray at height h leaves at sin α′ = h/f′ exactly, giving NA′ = n′D/(2f′) at any aperture. A flat principal plane gives tan α′ = h/f′ instead. Real well-corrected lenses (microscope objectives) are close to aplanatic. See Smith ch. 2–6 and Born & Wolf §4.5.</p>
+          <p>For an aplanatic system (sine condition satisfied) the principal "plane" is a sphere of radius f′ centered on the focus, so a ray at height h leaves at sin α′ = h/f′ exactly, giving NA′ = n′D/(2f′) at any aperture. A flat principal plane gives tan α′ = h/f′ instead. Real well-corrected lenses (microscope objectives) are close to aplanatic. See Smith ch. 2–6 and Born & Wolf §4.5.</p>
         </AtLevel>
         <MoreAt level="math" what="the defining equations" />
       </LessonBlock>

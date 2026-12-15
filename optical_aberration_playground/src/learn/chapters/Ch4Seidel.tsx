@@ -13,10 +13,10 @@ import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
 
 export const TERM_META: Record<string, { name: string; meaning: string; shape: string; ray: string; field: string; aperture: string; psf: string; image: string }> = {
-  W040: { name: 'spherical aberration', meaning: 'Rays through different zones of the pupil focus at different distances along the axis.', shape: 'A rotationally symmetric bowl that steepens toward the edge (ρ⁴).', ray: 'Transverse error ∝ ρ³, the same in every direction; marginal rays cross the axis before (or after) the paraxial focus.', field: 'Independent of field (k = 0): present everywhere, including the centre of the field.', aperture: 'Grows as D⁴ in wavefront: the fastest-growing primary term.', psf: 'Symmetric: the core loses energy to bright rings and a halo; asymmetric through focus.', image: 'Uniform loss of contrast and a veiling glow over the whole field.' },
+  W040: { name: 'spherical aberration', meaning: 'Rays through different zones of the pupil focus at different distances along the axis.', shape: 'A rotationally symmetric bowl that steepens toward the edge (ρ⁴).', ray: 'Transverse error ∝ ρ³, the same in every direction; marginal rays cross the axis before (or after) the paraxial focus.', field: 'Independent of field (k = 0): present everywhere, including the center of the field.', aperture: 'Grows as D⁴ in wavefront: the fastest-growing primary term.', psf: 'Symmetric: the core loses energy to bright rings and a halo; asymmetric through focus.', image: 'Uniform loss of contrast and a veiling glow over the whole field.' },
   W131: { name: 'coma', meaning: 'Off-axis points: rays through outer zones land progressively farther to one side.', shape: 'A cubic "S"-shaped surface tilted along the field direction (ρ³ cos θ).', ray: 'Comatic circles: every pupil zone images to a ring displaced to the same side; the tangential fan is U-shaped.', field: 'Grows linearly with field position H; zero on axis.', aperture: 'Grows as D³.', psf: 'Asymmetric comet-shaped flare pointing along the field direction.', image: 'Points become small comets aligned radially; edge contrast differs inward vs outward.' },
   W222: { name: 'astigmatism', meaning: 'The tangential and sagittal sections focus at different distances.', shape: 'A cylinder-like saddle (ρ² cos² θ): curved along the field direction only.', ray: 'Linear in ρ but different in the two sections: two perpendicular line foci.', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Elongated cross / ellipse that rotates 90° through focus.', image: 'Radial and tangential lines are sharp at different focus settings.' },
-  W220: { name: 'field curvature', meaning: 'The best-focus surface is curved: sharp images lie on a sphere, not a plane.', shape: 'Pure defocus (ρ²) whose amount depends on field position.', ray: 'Linear in ρ, the same in all directions (a defocus).', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Defocused (symmetric) at the edge of the field when the centre is in focus.', image: 'Centre sharp, edges blurred, or vice versa; refocusing moves the sharp ring.' },
+  W220: { name: 'field curvature', meaning: 'The best-focus surface is curved: sharp images lie on a sphere, not a plane.', shape: 'Pure defocus (ρ²) whose amount depends on field position.', ray: 'Linear in ρ, the same in all directions (a defocus).', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Defocused (symmetric) at the edge of the field when the center is in focus.', image: 'Center sharp, edges blurred, or vice versa; refocusing moves the sharp ring.' },
   W311: { name: 'distortion', meaning: 'The image is displaced: magnification changes with field position.', shape: 'A plane tilt (ρ cos θ) whose amount grows as H³.', ray: 'All rays shifted by the same amount: no blur.', field: 'Grows as H³; strongest at the edge.', aperture: 'Grows as D¹ in wavefront, but the image shift ε ∝ W/NA does not depend on aperture.', psf: 'Unchanged shape (Strehl = 1); only its position moves.', image: 'Straight lines bow (barrel or pincushion), but everything stays sharp.' },
 };
 const KEYS = ['W040', 'W131', 'W222', 'W220', 'W311'] as const;
@@ -42,8 +42,8 @@ export function seidelEquationParts(): EqPart[] {
 export function seidelEquationInfo(): Record<string, EqInfo> {
   const info: Record<string, EqInfo> = {
     W: { kind: 'function', title: 'W: the wavefront aberration (OPD)', body: <p>The optical path difference between the real wavefront and the ideal reference sphere, at a given object point (H) and pupil point (ρ, θ). Measured in µm or in waves λ.</p> },
-    H: { kind: 'variable', title: 'H: normalized field coordinate', body: <p>Where the object point is in the field of view: H = 0 at the centre, H = 1 at the edge (the largest field the system is designed for). It is a vector; θ is measured from its direction.</p> },
-    rho: { kind: 'variable', title: 'ρ: normalized radial pupil coordinate', body: <p>Distance from the centre of the exit pupil divided by the pupil radius: ρ = 0 at the centre, ρ = 1 at the edge. It labels <i>which ray</i> of the beam from the object point we are looking at.</p> },
+    H: { kind: 'variable', title: 'H: normalized field coordinate', body: <p>Where the object point is in the field of view: H = 0 at the center, H = 1 at the edge (the largest field the system is designed for). It is a vector; θ is measured from its direction.</p> },
+    rho: { kind: 'variable', title: 'ρ: normalized radial pupil coordinate', body: <p>Distance from the center of the exit pupil divided by the pupil radius: ρ = 0 at the center, ρ = 1 at the edge. It labels <i>which ray</i> of the beam from the object point we are looking at.</p> },
     theta: { kind: 'variable', title: 'θ: pupil azimuth', body: <p>The angle around the pupil, measured from the direction of the field vector H (the meridional or tangential plane). With the object point on the y-axis, θ = 0 is the tangential (y) direction and θ = 90° the sagittal (x) direction.</p> },
   };
   KEYS.forEach((key) => {
@@ -65,7 +65,7 @@ export function seidelEquationInfo(): Record<string, EqInfo> {
       ),
     };
     info[`c${s}`] = { kind: 'coefficient', title: `W${s.split('').map((d) => String.fromCharCode(0x2080 + Number(d))).join('')}: the amplitude coefficient`, body: <p>How much {meta.name} the system has: the OPD (µm or waves) at the edge of the field (H = 1) and the edge of the pupil (ρ = 1, θ = 0). The subscripts are the three exponents: k = {k} (power of H), l = {l} (power of ρ), m = {m} (power of cos θ). It is a property of the lens design, fixed for a given aperture and field size.</p> };
-    if (k > 0) info[`h${s}`] = { kind: 'exponent', title: `H${k > 1 ? String.fromCharCode([0, 0, 0xb2, 0xb3][k]) : ''}: field dependence of ${meta.name}`, body: <p>The term grows as the {k === 1 ? 'first' : k === 2 ? 'second' : 'third'} power of the object position. It vanishes at the centre of the field (H = 0) and, at half field, is (½)<sup>{k}</sup> = {fmt(0.5 ** k)} of its full-field value.</p> };
+    if (k > 0) info[`h${s}`] = { kind: 'exponent', title: `H${k > 1 ? String.fromCharCode([0, 0, 0xb2, 0xb3][k]) : ''}: field dependence of ${meta.name}`, body: <p>The term grows as the {k === 1 ? 'first' : k === 2 ? 'second' : 'third'} power of the object position. It vanishes at the center of the field (H = 0) and, at half field, is (½)<sup>{k}</sup> = {fmt(0.5 ** k)} of its full-field value.</p> };
     info[`r${s}`] = { kind: 'exponent', title: `ρ${l > 1 ? String.fromCharCode([0, 0, 0xb2, 0xb3, 0x2074][l]) : ''}: radial pupil dependence`, body: <p>The {POWER_WORD[l]} radial dependence means the {meta.name} wavefront contribution {l >= 3 ? 'increases rapidly' : l === 2 ? 'increases quadratically' : 'increases linearly'} toward the edge of the pupil, at a fixed field position and angle. Halfway to the edge (ρ = ½) it is (½)<sup>{l}</sup> = {fmt(0.5 ** l)} of the edge value. With the lens fixed and the aperture enlarged by a factor s, this term scales as s<sup>{l}</sup>.</p> };
     if (m > 0) info[`a${s}`] = { kind: 'function', title: `cos${m > 1 ? '²' : ''}θ: angular dependence`, body: m === 1
       ? <p>One cycle around the pupil: positive on the side toward the field direction, negative on the opposite side. This makes the term <i>odd</i> (it changes sign under ρ⃗ → −ρ⃗), which is why it shifts or skews the image rather than blurring it symmetrically.</p>
@@ -168,7 +168,7 @@ function SymmetryDemo() {
           );
         })}
       </div>
-      <p className="note">All coefficients set to 1 at full field; common colour scale. Move H to 0: only spherical aberration remains. A centred, rotationally symmetric lens images the axial point with a beam that is itself rotationally symmetric, so no term with a preferred direction (cos θ) can exist there. <Kind k="exact" /></p>
+      <p className="note">All coefficients set to 1 at full field; common color scale. Move H to 0: only spherical aberration remains. A centered, rotationally symmetric lens images the axial point with a beam that is itself rotationally symmetric, so no term with a preferred direction (cos θ) can exist there. <Kind k="exact" /></p>
     </div>
   );
 }
@@ -191,11 +191,11 @@ export default function Ch4() {
   return (
     <>
       <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact">
-        <p>For a centred, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
+        <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
         <SeidelEquation />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
       </LessonBlock>
-      <LessonBlock title="Why aberrations disappear at the centre of the field" kind="exact">
+      <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">
         <SymmetryDemo />
       </LessonBlock>
       <AtLevel min="math">
@@ -206,7 +206,7 @@ export default function Ch4() {
       </AtLevel>
       <AtLevel min="advanced">
         <LessonBlock title="Assumptions behind the expansion">
-          <p>The expansion assumes rotational symmetry about the optical axis, so W depends only on H², ρ² and H⃗·ρ⃗. Tilted or decentred elements, freeform surfaces and misalignment break this and add terms such as on-axis coma (nodal aberration theory, Thompson 2005). W<sub>220</sub> here is the sagittal field curvature W<sub>220S</sub> = W<sub>220P</sub> + W<sub>222</sub>/2 so that W<sub>222</sub> alone carries the tangential–sagittal difference (Wyant & Creath; Sasián). The engine evaluates these terms exactly; their link to ray errors uses ε = −∇W/NA′.</p>
+          <p>The expansion assumes rotational symmetry about the optical axis, so W depends only on H², ρ² and H⃗·ρ⃗. Tilted or decentered elements, freeform surfaces and misalignment break this and add terms such as on-axis coma (nodal aberration theory, Thompson 2005). W<sub>220</sub> here is the sagittal field curvature W<sub>220S</sub> = W<sub>220P</sub> + W<sub>222</sub>/2 so that W<sub>222</sub> alone carries the tangential–sagittal difference (Wyant & Creath; Sasián). The engine evaluates these terms exactly; their link to ray errors uses ε = −∇W/NA′.</p>
           <References items={[REFS.hopkins, REFS.welford, REFS.sasian, REFS.wyant, 'K. P. Thompson, "Description of the third-order optical aberrations of near-circular pupil optical systems without symmetry," J. Opt. Soc. Am. A 22, 1389–1401 (2005).']} />
         </LessonBlock>
       </AtLevel>

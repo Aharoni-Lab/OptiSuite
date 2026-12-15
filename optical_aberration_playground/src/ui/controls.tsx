@@ -25,7 +25,7 @@ export interface SliderProps {
   log?: boolean; disabled?: boolean; digits?: number; title?: string;
 }
 
-/** Compact labelled slider with an editable number field. */
+/** Compact labeled slider with an editable number field. */
 export function Slider(p: SliderProps) {
   const step = p.step ?? (p.max - p.min) / 200;
   const [text, setText] = useState<string | null>(null);

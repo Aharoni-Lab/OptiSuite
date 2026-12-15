@@ -88,7 +88,7 @@ export default function Tradeoff() {
         </Panel>
         <Panel title="What the curves show">
           <Explain open title="Explanation">
-            <p>Diffraction blur ∝ λ/NA′ ∝ 1/D: small apertures are diffraction-limited and blurry. Wavefront aberration grows with aperture (spherical ∝ D⁴ in µm, coma ∝ D³, astigmatism ∝ D²): large apertures are aberration-limited. In between there is a best aperture, and it depends on what you ask for: Strehl favours small residual wavefront error, MTF at a given frequency balances contrast and cutoff, FWHM can stay small even when much energy sits in a halo. <Kind k="numerical" /></p>
+            <p>Diffraction blur ∝ λ/NA′ ∝ 1/D: small apertures are diffraction-limited and blurry. Wavefront aberration grows with aperture (spherical ∝ D⁴ in µm, coma ∝ D³, astigmatism ∝ D²): large apertures are aberration-limited. In between there is a best aperture, and it depends on what you ask for: Strehl favors small residual wavefront error, MTF at a given frequency balances contrast and cutoff, FWHM can stay small even when much energy sits in a halo. <Kind k="numerical" /></p>
             <p>The same mechanism explains why a higher NA does not always improve experimental resolution: if aberrations (e.g. from a refractive-index mismatch or a mis-set correction collar) scale up with the aperture, the gain in cutoff frequency is eaten by the loss in contrast.</p>
             <p>Model: physical-aperture mode (fixed prescription), 64² pupil, scalar diffraction, focus held at the paraxial focus plus the configured shift. Refocusing at each aperture would move the optimum; try a focus shift to see it.</p>
           </Explain>

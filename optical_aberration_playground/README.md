@@ -23,7 +23,10 @@ npm install
 npm run dev
 ```
 
-Then open the address Vite prints (by default http://localhost:5173).
+This starts a local server on your own computer and prints its address, usually `http://localhost:5173/`.
+Open that address in a browser on the same computer while the command is still running. It is not a
+public web page: it does not work from GitHub, and it stops working once you stop `npm run dev`
+(Ctrl+C). If port 5173 is busy, Vite picks the next free port, so use the address it prints.
 
 Other commands:
 
@@ -43,7 +46,7 @@ Other commands:
 | **Zernike** | Pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll/OSA/Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and the normalized/unnormalized toggle. |
 | **Seidel & field** | Primary terms plus 6th- and 8th-degree terms; a draggable field map of PSFs; ray fans. |
 | **Aperture · NA · f/#** | Paraxial lab: choose what is held constant; infinite and finite conjugates; stop, entrance pupil and exit pupil; when NA ≈ 1/(2N) holds. |
-| **Aperture scaling** | Fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decentre. |
+| **Aperture scaling** | Fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decenter. |
 | **Pupil shapes** | Circular, annular, rectangular, elliptical, vignetted, segmented, Gaussian and uploaded masks. For each: its PSF and MTF, the Gram matrix of the Zernikes over it, and a Gram–Schmidt orthonormal basis. |
 | **Diffraction vs aberration** | Sweep the pupil diameter of a fixed lens and find the best aperture by MTF, Strehl, FWHM or EE80. |
 | **Image formation** | USAF, Siemens star, points, grid, beads, neurons, a photo, or your own image. Optional detector integration, three-wavelength RGB imaging, and field-dependent PSFs. |
@@ -68,11 +71,11 @@ The app also teaches the physics, for readers new to aberrations. The advanced w
   7. from wavefront to PSF, MTF and image;
   8. aperture, diffraction and aberration trade-offs.
 
-  Each chapter offers three depths (Intuition, Mathematics, Advanced). Every result is labelled as an exact relation, a physical approximation, a numerical result or an illustration. Each chapter gives references and has an **Explore in workspace** button that loads its configuration; the previous configuration can be restored from the banner that appears.
+  Each chapter offers three depths (Intuition, Mathematics, Advanced). Every result is labeled as an exact relation, a physical approximation, a numerical result or an illustration. Each chapter gives references and has an **Explore in workspace** button that loads its configuration; the previous configuration can be restored from the banner that appears.
 - **Equation inspector.** In the equations, any variable, exponent, coefficient or whole term can be hovered or clicked (or selected with the keyboard) for its meaning and a linked visualization. For example, select ρ³ in W₁₃₁Hρ³cosθ.
 - **Common confusions.** Fifteen questions (e.g. "Is third-order Seidel the same as Zernike n = 3?", "Why can two wavefronts give the same PSF?"), each answered with a live demonstration.
 - **Glossary.** About 50 terms, searchable from the top bar on every page. Each entry has a plain explanation, a formal definition, equations, misconceptions, related terms, its chapter and an experiment. Underlined terms in the lessons open it.
-- **Contextual help.** The **?** on each panel opens a drawer describing what the panel shows, how to read its axes and colours, the model, what changes it, misconceptions, limitations, and links to chapters, terms and experiments. Where useful it also shows values from the current configuration. **Learn the physics** in the top bar opens the chapter for the current module.
+- **Contextual help.** The **?** on each panel opens a drawer describing what the panel shows, how to read its axes and colors, the model, what changes it, misconceptions, limitations, and links to chapters, terms and experiments. Where useful it also shows values from the current configuration. **Learn the physics** in the top bar opens the chapter for the current module.
 - **Welcome and guided tour.** On a first visit, a welcome dialog offers a 10-step guided tour of the real workspace, the Fundamentals, or the workspace directly. The tour goes from a perfect pupil to defocus, spherical aberration, its Zernike decomposition, balancing, stopping down and an A/B comparison. Each step highlights the panel or control it concerns, waits for you to make the change (or do it for you, or skip it), and explains the result. On exit it offers to restore your configuration. The choice, tour completion and visited chapters are remembered in `localStorage`.
 
 ## Conventions
@@ -110,7 +113,7 @@ stays responsive.
 - **Zernike polynomials:** index conversions; the radial recurrence against the explicit formula up to n = 20; orthonormality to 1e-12; and the exact Seidel-to-Zernike decompositions.
 - **Diffraction:** the Airy pattern and the analytic diffraction-limited MTF; how FWHM scales with λ and NA; Strehl exact for pure defocus and close to the Maréchal estimate.
 - **Through focus and sampling:** the sinc² axial intensity through focus, and convergence of the PSF as sampling increases.
-- **Scaling and sign conventions:** aperture scaling (R<sup>l</sup>) and decentred subapertures; consistent tilt signs.
+- **Scaling and sign conventions:** aperture scaling (R<sup>l</sup>) and decentered subapertures; consistent tilt signs.
 - **Other:** energy conservation in convolution; paraxial relations; and the Gram matrix of an annulus with its Gram–Schmidt basis.
 
 `tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:

@@ -166,7 +166,7 @@ describe('Aperture normalization', () => {
     }
   });
 
-  it('a decentred sub-aperture of pure spherical aberration acquires coma, astigmatism and tilt', () => {
+  it('a decentered sub-aperture of pure spherical aberration acquires coma, astigmatism and tilt', () => {
     const s = 0.5, d = 0.4;
     const c = projectZernike((r, t) => { const x = d + s * r * Math.cos(t), y = s * r * Math.sin(t); return (x * x + y * y) ** 2; }, 6, 'normalized');
     expect(Math.abs(c[osaIndex(3, 1)])).toBeGreaterThan(1e-3);

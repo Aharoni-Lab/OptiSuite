@@ -56,7 +56,7 @@ function ZThumb({ n, m, size = 34 }: { n: number; m: number; size?: number }) {
 }
 
 const PHYSICAL: Record<number, string> = {
-  0: 'Rotationally symmetric. n = 0 is piston (no effect on the image), n = 2 defocus (refocusing removes it), n ≥ 4 spherical aberrations: rays from different zones focus at different distances, giving a bright core with a halo and an asymmetric through-focus behaviour.',
+  0: 'Rotationally symmetric. n = 0 is piston (no effect on the image), n = 2 defocus (refocusing removes it), n ≥ 4 spherical aberrations: rays from different zones focus at different distances, giving a bright core with a halo and an asymmetric through-focus behavior.',
   1: 'One-fold (m = 1). n = 1 is tilt: the image moves without blurring. n ≥ 3 is coma: the PSF gets a comet-shaped flare toward one side because rays from different pupil zones land at shifted positions.',
   2: 'Two-fold. Astigmatism: different curvature along two perpendicular axes, so line foci form at two focus positions and the best-focus PSF is a cross.',
   3: 'Three-fold (trefoil): triangular PSF; common from three-point mounting stress.',

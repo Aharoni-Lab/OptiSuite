@@ -19,7 +19,7 @@ export const profileW = (p: Profile, A: number) => (y: number) =>
   p === 'none' ? 0 : p === 'defocus' ? A * y * y : p === 'spherical' ? A * y ** 4 : A * y ** 3;
 
 /**
- * Meridional section of a converging wave. The emerging wavefront is the reference sphere (centre F,
+ * Meridional section of a converging wave. The emerging wavefront is the reference sphere (center F,
  * radius R) displaced along its normal by the OPD (exaggerated). Rays are the normals of that curve;
  * later wavefronts are the curves at equal optical path along the rays (Malus–Dupin theorem).
  */
@@ -111,7 +111,7 @@ function PropagationDemo() {
         <span>slope dW/dρ = {fmt((W(cursor + 1e-4) - W(cursor - 1e-4)) / 2e-4)} λ</span>
         <span>ray lands {cr.hit === 0 ? 'at' : cr.hit > 0 ? 'above' : 'below'} the paraxial focus</span>
       </div>
-      <p className="note">The thick curve is the wavefront as it leaves the exit pupil; the dashed curve is the ideal (reference) sphere centred on the paraxial focus. The short red segment along the highlighted ray is the <T id="opd">optical path difference</T> at that pupil point. Rays are drawn as normals of the wavefront, and later wavefronts are the surfaces reached after equal optical path along those rays. <Kind k="illustrative" /> The OPD is exaggerated about 10⁴× so it is visible: real aberrations are a few wavelengths across a pupil of millimetres.</p>
+      <p className="note">The thick curve is the wavefront as it leaves the exit pupil; the dashed curve is the ideal (reference) sphere centered on the paraxial focus. The short red segment along the highlighted ray is the <T id="opd">optical path difference</T> at that pupil point. Rays are drawn as normals of the wavefront, and later wavefronts are the surfaces reached after equal optical path along those rays. <Kind k="illustrative" /> The OPD is exaggerated about 10⁴× so it is visible: real aberrations are a few wavelengths across a pupil of millimeters.</p>
       <div className="row tight">
         <span className="small muted">Same phenomenon, other representations:</span>
         <Segmented small value={rep} onChange={setRep} options={[{ value: 'profile', label: 'OPD profile' }, { value: 'opd', label: 'OPD map' }, { value: 'phase', label: 'phase (wrapped)' }, { value: 'pupil', label: 'pupil amplitude' }]} />
@@ -122,9 +122,9 @@ function PropagationDemo() {
         {rep === 'phase' && <MiniMap f={(r, th) => wrapPhase(2 * Math.PI * W(profile === 'coma' ? r * Math.sin(th) : r))} deps={[profile, A]} cmap="viridis" symmetric={false} colorbar size={190} title="phase 2πW/λ, wrapped to (−π, π]" />}
         {rep === 'pupil' && <MiniMap f={() => 1} cmap="gray" symmetric={false} size={170} title="amplitude A(x, y): uniform, clear circular pupil" />}
         <p className="note">{{
-          profile: 'The OPD along a line through the pupil centre. Its height is how far (in wavelengths of path) the real wave is ahead of or behind the ideal sphere.',
-          opd: 'The same OPD over the whole pupil. A 3D plot of this map is a picture of the OPD, not the literal shape of the travelling wave: the real wavefront is a sphere of radius ≈ the image distance with these tiny deviations on top.',
-          phase: 'Interferometers and the diffraction calculation see the phase 2πW/λ. One fringe (one colour cycle) is one wavelength of OPD.',
+          profile: 'The OPD along a line through the pupil center. Its height is how far (in wavelengths of path) the real wave is ahead of or behind the ideal sphere.',
+          opd: 'The same OPD over the whole pupil. A 3D plot of this map is a picture of the OPD, not the literal shape of the traveling wave: the real wavefront is a sphere of radius ≈ the image distance with these tiny deviations on top.',
+          phase: 'Interferometers and the diffraction calculation see the phase 2πW/λ. One fringe (one color cycle) is one wavelength of OPD.',
           pupil: 'The pupil function is P = A·exp(i2πW/λ): an amplitude (which light gets through) and a phase (the wavefront). Here the amplitude is uniform; Chapter 2 explains which surface sets the edge.',
         }[rep]}</p>
       </div>
@@ -168,13 +168,13 @@ export default function Ch1() {
   return (
     <>
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
-        <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has travelled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
-        <p>A perfect lens turns the incoming wave into a sphere centred on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the pupil. That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
+        <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
+        <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the pupil. That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
         <PropagationDemo />
         <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <i>gradient</i> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'\\text{OPL} = \\int n\\,ds, \\qquad W(\\rho) = \\text{OPL}_{\\text{actual}}(\\rho) - \\text{OPL}_{\\text{reference sphere}}(\\rho), \\qquad \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}'}</Tex></div>
-          <p>Here ρ is the normalized pupil coordinate (0 at the centre, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the wave is ahead of the sphere.</p>
+          <p>Here ρ is the normalized pupil coordinate (0 at the center, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the wave is ahead of the sphere.</p>
         </AtLevel>
         <AtLevel min="advanced">
           <p>The ray–wavefront duality is the eikonal equation |∇S| = n: rays are the orthogonal trajectories of the surfaces S = const (Malus–Dupin theorem). The relation ε = −(R/n′)∂W/∂y with y the physical pupil coordinate and R the reference radius becomes ε = −∂W/∂ρ / NA′ after normalizing y = ρ·R·NA′/n′ (Welford ch. 6; Mahajan Part I). It is a first-order result in W: it assumes the wave is close to the reference sphere and the image plane is near focus.</p>

@@ -146,7 +146,7 @@ export function solveSystem(spec: SystemSpec): SystemSolution {
     fov = 2 * chiefDeg;
   }
   // Vignetting at full field by the lens clear aperture (beam footprint on lens vs clear aperture).
-  // Chief ray height at lens: through EP centre with angle u.
+  // Chief ray height at lens: through EP center with angle u.
   const u = Math.tan((chiefDeg * Math.PI) / 180);
   const chiefAtLens = u * (0 - epPos); // EP at epPos, lens at 0
   // Beam radius at lens: for infinity the beam is collimated with radius D_EP/2 at EP, scaled by distance for finite
@@ -174,7 +174,7 @@ export function solveSystem(spec: SystemSpec): SystemSolution {
   };
 }
 
-/** Fraction of circle A (radius ra, centre 0) overlapped by circle B (radius rb, centre distance d). */
+/** Fraction of circle A (radius ra, center 0) overlapped by circle B (radius rb, center distance d). */
 export function circleOverlapFraction(ra: number, rb: number, d: number): number {
   if (d >= ra + rb) return 0;
   if (d <= Math.abs(rb - ra)) return rb >= ra ? 1 : (rb * rb) / (ra * ra);

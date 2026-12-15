@@ -62,7 +62,7 @@ export function DecompositionAnimator({ initial = 'W040' }: { initial?: string }
         <div className="build-cell"><MiniMap f={sum} deps={[term, shown, JSON.stringify(removed)]} size={120} vmax={1} title="what remains" /></div>
       </div>
       <div className="inline-stats"><span>RMS of the classical term: {fmt(rmsOrig, 4)}</span><span>RMS of what remains: {fmt(rmsSum, 4)}</span><span>ratio {fmt(rmsOrig ? rmsSum / rmsOrig : 0, 3)}</span></div>
-      <p className="note">Common colour scale. Piston changes nothing in the image; tilt only moves it; defocus (Z₂⁰) is removed by refocusing. What remains is the part that actually degrades the image. For spherical aberration it is ⅙Z₄⁰, whose RMS is one quarter of that of ρ⁴: that is the classical "balanced" spherical aberration. <Kind k="exact" /></p>
+      <p className="note">Common color scale. Piston changes nothing in the image; tilt only moves it; defocus (Z₂⁰) is removed by refocusing. What remains is the part that actually degrades the image. For spherical aberration it is ⅙Z₄⁰, whose RMS is one quarter of that of ρ⁴: that is the classical "balanced" spherical aberration. <Kind k="exact" /></p>
     </div>
   );
 }
@@ -102,7 +102,7 @@ export function NormalizationChange() {
     <div className="demo">
       <div className="cols cols-3">
         <Slider label="New pupil radius / original" value={s} min={0.2} max={1} step={0.01} onChange={(v) => { setS(v); setDx(Math.min(dx, 1 - v)); }} />
-        <Slider label="Decentre of the new pupil" value={dx} min={0} max={1 - s} step={0.01} onChange={setDx} />
+        <Slider label="Decenter of the new pupil" value={dx} min={0} max={1 - s} step={0.01} onChange={setDx} />
         <Segmented small value={conv} onChange={setConv} options={[{ value: 'unnormalized', label: 'unnormalized' }, { value: 'normalized', label: 'normalized (RMS)' }]} />
       </div>
       <div className="row" style={{ alignItems: 'flex-start' }}>
@@ -110,7 +110,7 @@ export function NormalizationChange() {
           overlay={{ circles: [{ x: dx, y: 0, r: s, color: '#111', dash: true, label: 'new pupil' }] }} />
         <div style={{ flex: '1 1 300px' }}>
           <BarChart height={170} yLabel={`coefficient (${conv})`} bars={modesUpTo(4).map(({ n, m }) => ({ label: `Z${n}^${m}`, value: coeffs[osaIndex(n, m)], ghost: ref[osaIndex(n, m)], color: m === 0 ? 'var(--accent)' : 'var(--accent2)', title: `${zernikeName(n, m)}: ${fmt(coeffs[osaIndex(n, m)])}` }))} />
-          <div className="inline-stats"><span>Z₄⁰: {fmt(coeffs[osaIndex(4, 0)], 4)} (= ⅙·s⁴ = {fmt((conv === 'normalized' ? 1 / normFactor(4, 0) : 1) * s ** 4 / 6, 4)} when centred)</span></div>
+          <div className="inline-stats"><span>Z₄⁰: {fmt(coeffs[osaIndex(4, 0)], 4)} (= ⅙·s⁴ = {fmt((conv === 'normalized' ? 1 / normFactor(4, 0) : 1) * s ** 4 / 6, 4)} when centered)</span></div>
         </div>
       </div>
       <p className="note">Dashed bars: the coefficients over the original pupil. Nothing about the light changed; only the circle used to define ρ. Shrinking it scales Z₄⁰ as s⁴; decentring it makes coma, astigmatism and tilt appear from pure spherical aberration. <Kind k="exact" /></p>
@@ -154,7 +154,7 @@ export default function Ch6() {
   return (
     <>
       <LessonBlock title="Are Seidel and Zernike describing different aberrations?" kind="exact">
-        <p>No. They are two ways of writing the same wavefront. <T id="seidel">Seidel</T> (classical) terms come from expanding the lens's behaviour in powers of field and pupil coordinates; they describe how aberrations arise and scale. <T id="zernike">Zernike</T> polynomials are an orthogonal basis on the pupil disk; they describe a wavefront at one field point in independent, RMS-additive pieces.</p>
+        <p>No. They are two ways of writing the same wavefront. <T id="seidel">Seidel</T> (classical) terms come from expanding the lens's behavior in powers of field and pupil coordinates; they describe how aberrations arise and scale. <T id="zernike">Zernike</T> polynomials are an orthogonal basis on the pupil disk; they describe a wavefront at one field point in independent, RMS-additive pieces.</p>
         <DecompositionAnimator />
         <Callout kind="key">Primary spherical aberration is third order in ray language (ρ³), fourth degree as a wavefront (ρ⁴), and its highest Zernike radial order is n = 4, together with n = 2 (defocus) and n = 0 (piston) components.</Callout>
       </LessonBlock>

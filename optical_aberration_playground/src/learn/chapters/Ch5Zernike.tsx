@@ -145,7 +145,7 @@ function Orthogonality() {
 }
 
 const TARGETS: Record<string, { label: string; f: PupilFn }> = {
-  bump: { label: 'off-centre bump (e.g. a surface defect)', f: (r, t) => { const x = r * Math.cos(t), y = r * Math.sin(t); return Math.exp(-((x - 0.35) ** 2 + (y - 0.2) ** 2) / 0.12); } },
+  bump: { label: 'off-center bump (e.g. a surface defect)', f: (r, t) => { const x = r * Math.cos(t), y = r * Math.sin(t); return Math.exp(-((x - 0.35) ** 2 + (y - 0.2) ** 2) / 0.12); } },
   mix: { label: 'astigmatism + coma + spherical', f: (r, t) => 0.5 * r * r * Math.cos(2 * t) + 0.3 * r ** 3 * Math.sin(t) + 0.2 * r ** 4 },
   freeform: { label: 'freeform ripple', f: (r, t) => { const x = r * Math.cos(t), y = r * Math.sin(t); return 0.4 * Math.sin(3 * x) * y + 0.2 * Math.cos(2.5 * y); } },
 };
@@ -166,7 +166,7 @@ export function CoefficientExtraction({ initialTarget = 'mix' }: { initialTarget
   return (
     <div className="demo">
       <div className="cols cols-2">
-        <Select label="Wavefront to analyse" value={target} onChange={setTarget} options={Object.entries(TARGETS).map(([v, o]) => ({ value: v, label: o.label }))} />
+        <Select label="Wavefront to analyze" value={target} onChange={setTarget} options={Object.entries(TARGETS).map(([v, o]) => ({ value: v, label: o.label }))} />
         <Slider label="Terms used in the reconstruction (OSA order)" value={K} min={1} max={modes.length} step={1} onChange={setK} />
       </div>
       <div className="build-row">

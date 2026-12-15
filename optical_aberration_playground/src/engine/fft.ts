@@ -83,7 +83,7 @@ export function nextPow2(v: number) {
 /**
  * Matrix Fourier transform of a complex pupil sampled on an N×N grid with pupil-coordinate
  * spacing `du` (normalized pupil units, i.e. the pupil spans u ∈ [-1, 1]) to an output grid of
- * `nOut × nOut` samples with spacing `dx` and centre (cx, cy) in units where the kernel is
+ * `nOut × nOut` samples with spacing `dx` and center (cx, cy) in units where the kernel is
  *   E(x, y) = Σ P(u, v) exp(+i 2π k (u x + v y)),   k = NA/λ  (so x is in length units)
  * Returns intensity |E|² (unnormalized) or the complex field.
  */
