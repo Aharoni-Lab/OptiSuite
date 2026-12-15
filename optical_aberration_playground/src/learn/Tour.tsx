@@ -13,6 +13,9 @@ interface TourState {
   snapshot: { configs: Record<'A' | 'B', OpticalConfig>; module: ModuleId } | null;
   start: () => void; goTo: (i: number) => void; next: () => void; back: () => void;
   requestExit: () => void; finish: () => void; close: (restore: boolean) => void; restart: () => void;
+  /** where the user dragged the card; null = placed automatically next to the highlighted element */
+  cardPos: { left: number; top: number } | null;
+  setCardPos: (p: { left: number; top: number } | null) => void;
 }
 
 const api = (): TourApi => ({
@@ -31,11 +34,13 @@ function enterStep(i: number) {
 }
 
 export const useTour = create<TourState>((set, get) => ({
-  active: false, step: 0, phase: 'running', snapshot: null,
+  active: false, step: 0, phase: 'running', snapshot: null, cardPos: null,
+  setCardPos: (cardPos) => set({ cardPos }),
   start: () => {
     const st = useStore.getState();
-    set({ active: true, step: 0, phase: 'running', snapshot: { configs: structuredClone(st.configs), module: st.module } });
+    set({ active: true, step: 0, phase: 'running', cardPos: null, snapshot: { configs: structuredClone(st.configs), module: st.module } });
     useLearn.getState().openDrawer(null);
+    if (useLearn.getState().welcomeOpen) useLearn.getState().setWelcome(false);
     enterStep(0);
   },
   goTo: (i) => { const cur = get().step; set({ step: i, phase: 'running' }); if (i > cur) enterStep(i); else { const st = useStore.getState(); if (st.module !== TOUR_STEPS[i].module) st.setModule(TOUR_STEPS[i].module); } },
@@ -48,7 +53,7 @@ export const useTour = create<TourState>((set, get) => ({
     if (restore && snap) { const st = useStore.getState(); st.replace(snap.configs.A, 'A'); st.replace(snap.configs.B, 'B'); st.setModule(snap.module); }
     set({ active: false, phase: 'running', snapshot: null });
   },
-  restart: () => { set({ step: 0, phase: 'running' }); enterStep(0); },
+  restart: () => { set({ step: 0, phase: 'running', cardPos: null }); enterStep(0); },
 }));
 
 function useTargetRect(selector: string | null, step: number) {
@@ -94,12 +99,27 @@ export function placeCard(rect: { left: number; top: number; right: number; bott
   return { ...best, W };
 }
 
+/** Keep a dragged card fully inside the window (below the top bar). */
+export function clampCardPos(p: { left: number; top: number }, w: number, h: number, vw = window.innerWidth, vh = window.innerHeight) {
+  return {
+    left: Math.min(Math.max(8, p.left), Math.max(8, vw - w - 8)),
+    top: Math.min(Math.max(44, p.top), Math.max(44, vh - Math.min(h, vh - 52) - 8)),
+  };
+}
+
 export function TourOverlay() {
   const t = useTour();
   const cfgA = useStore((s) => s.configs.A);
   const step = TOUR_STEPS[t.step];
   const rect = useTargetRect(t.active && t.phase === 'running' ? step.target : null, t.step);
   const [cardH, setCardH] = useState(340);
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    // keep a dragged card on screen when the window shrinks
+    const r = () => { const p = useTour.getState().cardPos; if (p) useTour.getState().setCardPos(clampCardPos(p, 360, cardH)); };
+    window.addEventListener('resize', r);
+    return () => window.removeEventListener('resize', r);
+  }, [cardH]);
   const cardRef = (el: HTMLDivElement | null) => { if (el && Math.abs(el.offsetHeight - cardH) > 4) setCardH(el.offsetHeight); };
   useEffect(() => {
     if (!t.active) return;
@@ -130,6 +150,27 @@ export function TourOverlay() {
   const pad = 6;
   let { left, top, W } = placeCard(rect, cardH);
   if (step.cardAt) { left = step.cardAt === 'bottom-left' ? 16 : window.innerWidth - W - 16; top = Math.max(50, window.innerHeight - cardH - 16); }
+  if (t.cardPos) ({ left, top } = clampCardPos(t.cardPos, W, cardH));
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    try { handle.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+    const dx = e.clientX - left, dy = e.clientY - top;
+    setDragging(true);
+    const move = (ev: PointerEvent) => t.setCardPos(clampCardPos({ left: ev.clientX - dx, top: ev.clientY - dy }, W, cardH));
+    const up = () => { setDragging(false); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  };
+  const nudge = (e: React.KeyboardEvent) => {
+    const d = e.shiftKey ? 60 : 20;
+    const v = ({ ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] } as Record<string, number[]>)[e.key];
+    if (!v) return;
+    e.preventDefault();
+    t.setCardPos(clampCardPos({ left: left + v[0], top: top + v[1] }, W, cardH));
+  };
   return (
     <>
       {rect ? (() => {
@@ -144,8 +185,13 @@ export function TourOverlay() {
           </>
         );
       })() : <div className="tour-dim" />}
-      <div className="tour-card" ref={cardRef} style={{ left, top, width: W }} role="dialog" aria-label={`Tour step ${t.step + 1}`} data-tour-step={step.id}>
-        <div className="tour-progress">Step {t.step + 1} of {TOUR_STEPS.length}<span className="bar"><span style={{ width: `${((t.step + 1) / TOUR_STEPS.length) * 100}%` }} /></span></div>
+      <div className={`tour-card ${dragging ? 'dragging' : ''}`} ref={cardRef} style={{ left, top, width: W }} role="dialog" aria-label={`Tour step ${t.step + 1}`} data-tour-step={step.id}>
+        <div className="tour-handle" onPointerDown={startDrag} onKeyDown={nudge} tabIndex={0} role="toolbar"
+          aria-label="Move the tour window: drag, or use the arrow keys" title="Drag to move this window (or focus it and use the arrow keys)">
+          <span className="grip" aria-hidden="true">⠿</span>
+          <div className="tour-progress">Step {t.step + 1} of {TOUR_STEPS.length}<span className="bar"><span style={{ width: `${((t.step + 1) / TOUR_STEPS.length) * 100}%` }} /></span></div>
+          {t.cardPos && <button className="linkbtn small" onClick={() => t.setCardPos(null)} title="Place the window next to the highlighted element again">auto-place</button>}
+        </div>
         <h3>{step.title}</h3>
         <div className="tour-sec"><span className="lbl">What you see</span>{step.what}</div>
         <div className="tour-sec"><span className="lbl">Why it matters</span>{step.why}</div>
