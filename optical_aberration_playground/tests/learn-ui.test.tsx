@@ -142,3 +142,65 @@ describe('tour card placement', () => {
     }
   });
 });
+
+describe('draggable tour window', () => {
+  beforeAll(() => {
+    // jsdom has no PointerEvent: a MouseEvent subclass carries clientX/clientY
+    (globalThis as any).PointerEvent ??= class extends MouseEvent { pointerId: number; constructor(t: string, i: any = {}) { super(t, i); this.pointerId = i.pointerId ?? 1; } };
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+  });
+  afterEach(() => { act(() => useTour.getState().close(false)); });
+
+  const card = () => document.querySelector('.tour-card') as HTMLElement;
+  const pos = () => ({ left: parseFloat(card().style.left), top: parseFloat(card().style.top) });
+
+  it('moves with the pointer, stays put on the next step, and auto-place resets it', async () => {
+    const { TourOverlay } = await import('../src/learn/Tour');
+    act(() => useTour.getState().start());
+    render(<TourOverlay />);
+    const handle = screen.getByRole('toolbar', { name: /move the tour window/i });
+    const p0 = pos();
+    fireEvent.pointerDown(handle, { button: 0, clientX: p0.left + 20, clientY: p0.top + 10, pointerId: 1 });
+    expect(card().classList.contains('dragging')).toBe(true);
+    fireEvent.pointerMove(handle, { clientX: 220, clientY: 410, pointerId: 1 });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    expect(card().classList.contains('dragging')).toBe(false);
+    expect(pos()).toEqual({ left: 200, top: 400 });
+    act(() => useTour.getState().next());
+    expect(pos()).toEqual({ left: 200, top: 400 });
+    fireEvent.click(screen.getByRole('button', { name: /auto-place/i }));
+    expect(useTour.getState().cardPos).toBeNull();
+    expect(screen.queryByRole('button', { name: /auto-place/i })).toBeNull();
+  });
+
+  it('moves with the arrow keys and cannot leave the window', async () => {
+    const { TourOverlay } = await import('../src/learn/Tour');
+    act(() => useTour.getState().start());
+    render(<TourOverlay />);
+    const handle = screen.getByRole('toolbar', { name: /move the tour window/i });
+    act(() => useTour.getState().setCardPos({ left: 300, top: 300 }));
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+    fireEvent.keyDown(handle, { key: 'ArrowDown', shiftKey: true });
+    expect(pos()).toEqual({ left: 280, top: 360 });
+    fireEvent.pointerDown(handle, { button: 0, clientX: 290, clientY: 370, pointerId: 2 });
+    fireEvent.pointerMove(handle, { clientX: -5000, clientY: -5000, pointerId: 2 });
+    fireEvent.pointerUp(handle, { pointerId: 2 });
+    expect(pos().left).toBe(8);
+    expect(pos().top).toBe(44);
+  });
+
+  it('a new tour starts with automatic placement', () => {
+    act(() => { useTour.getState().start(); useTour.getState().setCardPos({ left: 10, top: 100 }); useTour.getState().restart(); });
+    expect(useTour.getState().cardPos).toBeNull();
+  });
+});
+
+describe('tour and welcome', () => {
+  it('starting the tour closes the welcome dialog', () => {
+    act(() => useLearn.setState({ welcomeOpen: true }));
+    act(() => useTour.getState().start());
+    expect(useLearn.getState().welcomeOpen).toBe(false);
+    act(() => useTour.getState().close(true));
+  });
+});
