@@ -12,7 +12,7 @@ export interface Surface3DProps {
   symmetric?: boolean;
 }
 
-/** Rotatable 3D surface of a pupil function (vertical axis exaggerated for visibility, colour = value). */
+/** Rotatable 3D surface of a pupil function (vertical axis exaggerated for visibility, color = value). */
 export function Surface3D({ data, n, height = 280, cmap = 'coolwarm', zScale = 0.45, symmetric = true }: Surface3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctx = useRef<{ renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; mesh?: THREE.Mesh; frame?: number; lines?: THREE.LineSegments } | null>(null);
@@ -106,5 +106,5 @@ export function Surface3D({ data, n, height = 280, cmap = 'coolwarm', zScale = 0
     c.mesh = mesh;
   }, [data, n, cmap, zScale, symmetric]);
 
-  return <div ref={host} className="surface3d" style={{ width: '100%', height }} title="Drag to rotate, scroll to zoom. Height is exaggerated; colour encodes the value." />;
+  return <div ref={host} className="surface3d" style={{ width: '100%', height }} title="Drag to rotate, scroll to zoom. Height is exaggerated; color encodes the value." />;
 }

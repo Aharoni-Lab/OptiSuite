@@ -18,7 +18,7 @@ export function fwhm(profile: ArrayLike<number>, dx: number): number {
   return (xr - xl) * dx;
 }
 
-/** Energy-weighted centroid (µm, relative to the array centre). */
+/** Energy-weighted centroid (µm, relative to the array center). */
 export function centroid(psf: Float64Array, m: number, dx: number) {
   let s = 0, sx = 0, sy = 0;
   for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
@@ -57,7 +57,7 @@ export function radiusAtFraction(ee: { r: Float64Array; ee: Float64Array }, frac
   return NaN;
 }
 
-/** Bilinear line profile through (cx, cy) µm along angle, nPts samples spaced ds µm, on a centred grid. */
+/** Bilinear line profile through (cx, cy) µm along angle, nPts samples spaced ds µm, on a centered grid. */
 export function lineProfile(a: Float64Array, m: number, dx: number, cx: number, cy: number, angle: number, nPts: number, ds: number) {
   const out = new Float64Array(nPts), s = new Float64Array(nPts);
   for (let k = 0; k < nPts; k++) {

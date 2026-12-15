@@ -38,7 +38,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: 'psf', module: 'workspace', target: '[data-panel="psf"]',
     title: 'The diffraction-limited PSF',
-    what: 'The image of a single point through this perfect lens: the Airy pattern, a bright core with faint rings. The dashed circle is the first dark ring, 0.61λ/NA from the centre.',
+    what: 'The image of a single point through this perfect lens: the Airy pattern, a bright core with faint rings. The dashed circle is the first dark ring, 0.61λ/NA from the center.',
     why: 'Even a perfect lens cannot focus light to a point; this spot is the best possible. Aberrations are judged against it (Strehl ratio = 1 here).',
     todo: 'Switch the PSF panel to a logarithmic scale with its “log” checkbox.',
     expect: 'The faint rings around the core become visible.',
@@ -51,8 +51,8 @@ export const TOUR_STEPS: TourStep[] = [
     what: 'The defocus coefficient W₀₂₀ in the sidebar: a wavefront error that grows as ρ² across the pupil.',
     why: 'Defocus is the simplest aberration: the image plane is simply not where the light focuses.',
     todo: 'Drag the W₀₂₀ defocus slider to about 0.5 λ (anything beyond 0.3 λ).',
-    expect: 'The wavefront map becomes a bowl; the PSF core dims to about 40% of its perfect peak (Strehl ≈ 0.4) and light moves into the rings. (Near 1 λ the centre goes dark.)',
-    because: 'A ρ² wavefront tilts rays in proportion to their distance from the centre, so the zones of the pupil no longer meet at the same point; at 0.5 λ the waves from the centre and the edge of the pupil arrive half a cycle apart and partly cancel at the focus.',
+    expect: 'The wavefront map becomes a bowl; the PSF core dims to about 40% of its perfect peak (Strehl ≈ 0.4) and light moves into the rings. (Near 1 λ the center goes dark.)',
+    because: 'A ρ² wavefront tilts rays in proportion to their distance from the center, so the zones of the pupil no longer meet at the same point; at 0.5 λ the waves from the center and the edge of the pupil arrive half a cycle apart and partly cancel at the focus.',
     check: (A) => Math.abs(waves(A, 'W020')) >= 0.3, doIt: (api) => api.update((c) => { c.classical.W020 = 0.5 * c.wavelength; }),
   },
   {
@@ -69,7 +69,7 @@ export const TOUR_STEPS: TourStep[] = [
     why: 'Spherical aberration is the classic aberration of a simple lens: edge rays focus closer than central rays.',
     todo: 'Set W₀₂₀ back to 0, and W₀₄₀ to about 1 λ (at least 0.6 λ).',
     expect: 'The wavefront becomes flat in the middle and steep at the edge; the PSF keeps a core but loses energy into a halo.',
-    because: 'ρ⁴ is nearly flat near the centre, so central rays focus well while the edge zone is strongly aberrated.',
+    because: 'ρ⁴ is nearly flat near the center, so central rays focus well while the edge zone is strongly aberrated.',
     check: (A) => Math.abs(waves(A, 'W020')) < 0.05 && waves(A, 'W040') >= 0.6,
     doIt: (api) => api.update((c) => { c.classical.W020 = 0; c.classical.W040 = c.wavelength; }),
   },
@@ -112,7 +112,7 @@ export const TOUR_STEPS: TourStep[] = [
     title: 'Aberration versus diffraction',
     what: 'The performance numbers: Strehl ratio, RMS wavefront error, Airy radius and FWHM.',
     why: 'Stopping down traded aberration for diffraction: the Strehl ratio is now close to 1 (diffraction-limited) but the Airy radius is twice as large.',
-    todo: null, expect: 'Compare the Strehl ratio and the Airy radius with what you saw before. Most of the remaining error is now the defocus you added to balance spherical aberration at f/4: when you stop down, the best focus moves back towards the paraxial focus. Press Next.', because: '',
+    todo: null, expect: 'Compare the Strehl ratio and the Airy radius with what you saw before. Most of the remaining error is now the defocus you added to balance spherical aberration at f/4: when you stop down, the best focus moves back toward the paraxial focus. Press Next.', because: '',
   },
   {
     id: 'compare', module: 'compare', target: '[data-tour="compare"]', cardAt: 'bottom-left',

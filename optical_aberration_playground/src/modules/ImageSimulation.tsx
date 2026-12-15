@@ -52,7 +52,7 @@ export default function ImageSimulation() {
   const [pitch, setPitch] = useState(() => Number((airy / 2).toPrecision(2)));
   const [img, setImg] = useState<Loaded | null>(null);
   const [zoom, setZoom] = useState(1);
-  const [centre, setCentre] = useState<[number, number]>([0.5, 0.5]);
+  const [center, setCenter] = useState<[number, number]>([0.5, 0.5]);
   const [line, setLine] = useState<[number, number, number, number] | null>(null);
   const [view, setView] = useState<'images' | 'spectrum'>('images');
   const drag = useRef<[number, number] | null>(null);
@@ -83,8 +83,8 @@ export default function ImageSimulation() {
   const crop = (ch: Float32Array[]) => {
     if (!img) return null;
     const W = img.w, cw = Math.round(W / zoom);
-    const x0 = Math.max(0, Math.min(W - cw, Math.round(centre[0] * W - cw / 2)));
-    const y0 = Math.max(0, Math.min(W - cw, Math.round(centre[1] * W - cw / 2)));
+    const x0 = Math.max(0, Math.min(W - cw, Math.round(center[0] * W - cw / 2)));
+    const y0 = Math.max(0, Math.min(W - cw, Math.round(center[1] * W - cw / 2)));
     return { cw, x0, y0, data: ch.map((a) => { const o = new Float32Array(cw * cw); for (let y = 0; y < cw; y++) for (let x = 0; x < cw; x++) o[y * cw + x] = a[(y + y0) * W + x + x0]; return gamma ? toDisplay(o) : o; }) };
   };
   const views = img ? [{ t: 'object', ch: img.channels }, { t: 'diffraction-limited', ch: out?.ideal }, { t: 'aberrated', ch: out?.aberr }] : [];
@@ -139,7 +139,7 @@ export default function ImageSimulation() {
           {res.error && <div className="error">{res.error}</div>}
           <div className="subhead">Inspect</div>
           <Slider label="Zoom" value={zoom} min={1} max={8} step={1} onChange={setZoom} />
-          <p className="note">Click an image to centre the zoom; drag on the object to draw a line profile.</p>
+          <p className="note">Click an image to center the zoom; drag on the object to draw a line profile.</p>
         </Panel>
         <div className="cols" style={{ gap: 10 }}>
           <Panel title="Object · diffraction-limited · aberrated" busy={res.busy} actions={<Segmented small value={view} onChange={setView} options={[{ value: 'images', label: 'images' }, { value: 'spectrum', label: 'frequency content' }]} />} exportName="image_formation">
@@ -161,7 +161,7 @@ export default function ImageSimulation() {
                           if (kind === 'down') drag.current = p;
                           if (kind === 'move' && drag.current && idx === 0) setLine([drag.current[0], drag.current[1], p[0], p[1]]);
                           if (kind === 'up') {
-                            if (drag.current && Math.hypot(p[0] - drag.current[0], p[1] - drag.current[1]) < 0.01) setCentre(p);
+                            if (drag.current && Math.hypot(p[0] - drag.current[0], p[1] - drag.current[1]) < 0.01) setCenter(p);
                             drag.current = null;
                           }
                         }} />
@@ -186,7 +186,7 @@ export default function ImageSimulation() {
         </div>
       </div>
       <Explain title="Model and limitations">
-        <p>Incoherent, linear, shift-invariant imaging: I<sub>img</sub> = I<sub>obj</sub> ⊛ PSF, computed by FFT with mirror padding at the borders. The PSF is computed at exactly the pixel pitch by a matrix Fourier transform (or integrated over the pixel area when detector integration is on). Coherent or partially coherent illumination (e.g. transmitted bright-field with a condenser) is not modelled. <Kind k="approx" /></p>
+        <p>Incoherent, linear, shift-invariant imaging: I<sub>img</sub> = I<sub>obj</sub> ⊛ PSF, computed by FFT with mirror padding at the borders. The PSF is computed at exactly the pixel pitch by a matrix Fourier transform (or integrated over the pixel area when detector integration is on). Coherent or partially coherent illumination (e.g. transmitted bright-field with a condenser) is not modeled. <Kind k="approx" /></p>
         <p>Field-dependent mode interpolates between PSFs at G×G field points; it is a numerical approximation whose accuracy improves with G. <Kind k="numerical" /> Built-in objects are synthetic; the beads and neurons are illustrative, not measured data. <Kind k="illustrative" /></p>
       </Explain>
     </div>

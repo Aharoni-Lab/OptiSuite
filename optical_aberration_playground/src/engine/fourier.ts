@@ -26,7 +26,7 @@ export function complexPupil(g: PupilGrid, lambda: number): ComplexPupil {
 export interface PsfResult {
   m: number;          // grid size
   dx: number;         // µm per sample
-  psf: Float64Array;  // unit energy: Σ psf·dx² = 1 (µm⁻²); centre at (m/2, m/2)
+  psf: Float64Array;  // unit energy: Σ psf·dx² = 1 (µm⁻²); center at (m/2, m/2)
   peakIdeal: number;  // peak value of the W = 0 PSF with the same amplitude (same normalization)
 }
 
@@ -39,7 +39,7 @@ export function psfFFT(p: ComplexPupil, lambda: number, na: number, pad: number)
     re[(i + off) * M + j + off] = p.re[i * n + j];
     im[(i + off) * M + j + off] = p.im[i * n + j];
   }
-  // move the pupil centre to index 0 so the PSF has no extra phase ramp issues
+  // move the pupil center to index 0 so the PSF has no extra phase ramp issues
   ifftshiftComplex(re, im, M);
   fft2d(re, im, M, 1);
   const psf = new Float64Array(M * M);
@@ -58,7 +58,7 @@ function ifftshiftComplex(re: Float64Array, im: Float64Array, n: number) {
 }
 
 /**
- * PSF on an arbitrary grid (nOut×nOut, spacing dx µm, centre cx, cy) by matrix Fourier transform.
+ * PSF on an arbitrary grid (nOut×nOut, spacing dx µm, center cx, cy) by matrix Fourier transform.
  * Same normalization as psfFFT (unit energy density in µm⁻²).
  */
 export function psfMFT(p: ComplexPupil, lambda: number, na: number, nOut: number, dx: number, cx = 0, cy = 0): Float64Array {
@@ -101,7 +101,7 @@ export function refinePeak(p: ComplexPupil, coarse: PsfResult, lambda: number, n
 export interface OtfResult {
   m: number;
   df: number;          // cycles/µm per sample
-  mtf: Float64Array;   // |OTF|, centred, normalized to 1 at 0
+  mtf: Float64Array;   // |OTF|, centered, normalized to 1 at 0
   otfRe: Float64Array; otfIm: Float64Array;
   cutoff: number;
 }
@@ -110,7 +110,7 @@ export interface OtfResult {
 export function otfFromPsf(r: PsfResult, lambda: number, na: number): OtfResult {
   const M = r.m;
   const re = Float64Array.from(r.psf), im = new Float64Array(M * M);
-  fftshift(re, M); // centre → index 0
+  fftshift(re, M); // center → index 0
   fft2d(re, im, M, -1);
   fftshift(re, M); fftshift(im, M);
   const c = (M / 2) * M + M / 2;
@@ -120,8 +120,8 @@ export function otfFromPsf(r: PsfResult, lambda: number, na: number): OtfResult 
   return { m: M, df: 1 / (M * r.dx), mtf, otfRe: re, otfIm: im, cutoff: (2 * na) / lambda };
 }
 
-/** Bilinear sample of a centred M×M array at fractional index offsets (u, v) from the centre. */
-export function sampleCentred(a: Float64Array, M: number, u: number, v: number): number {
+/** Bilinear sample of a centered M×M array at fractional index offsets (u, v) from the center. */
+export function sampleCentered(a: Float64Array, M: number, u: number, v: number): number {
   const x = u + M / 2, y = v + M / 2;
   const x0 = Math.floor(x), y0 = Math.floor(y);
   if (x0 < 0 || y0 < 0 || x0 + 1 >= M || y0 + 1 >= M) return 0;
@@ -136,7 +136,7 @@ export function mtfCut(o: OtfResult, angle: number, nPts = 101, fMax = o.cutoff)
   for (let i = 0; i < nPts; i++) {
     const fr = (fMax * i) / (nPts - 1);
     f[i] = fr;
-    v[i] = sampleCentred(o.mtf, o.m, (fr * Math.cos(angle)) / o.df, (fr * Math.sin(angle)) / o.df);
+    v[i] = sampleCentered(o.mtf, o.m, (fr * Math.cos(angle)) / o.df, (fr * Math.sin(angle)) / o.df);
   }
   return { f, v };
 }

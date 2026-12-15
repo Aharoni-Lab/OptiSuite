@@ -1,6 +1,6 @@
 /**
  * Aperture normalization experiment: the same physical wavefront seen through a smaller (or
- * decentred) aperture is described by different Zernike coefficients once the new aperture is
+ * decentered) aperture is described by different Zernike coefficients once the new aperture is
  * renormalized to ρ = 1.
  */
 import { useMemo, useState } from 'react';
@@ -87,8 +87,8 @@ export default function ApertureScaling() {
       <div className="row" style={{ marginBottom: 8, gap: 16 }}>
         <Segmented value={mode} onChange={setMode} options={[{ value: 'physical', label: 'Fixed physical wavefront, changing aperture' }, { value: 'normalized', label: 'Fixed normalized coefficients, changing aperture' }]} />
         <div style={{ width: 240 }}><Slider label="Aperture ratio R/R₀" value={s} min={0.05} max={1} step={0.01} onChange={setS} /></div>
-        <div style={{ width: 200 }}><Slider label="Decentre x" value={dx} min={-0.9} max={0.9} step={0.01} onChange={(v) => setDx(Math.max(-1 + s, Math.min(1 - s, v)))} /></div>
-        <div style={{ width: 200 }}><Slider label="Decentre y" value={dy} min={-0.9} max={0.9} step={0.01} onChange={(v) => setDy(Math.max(-1 + s, Math.min(1 - s, v)))} /></div>
+        <div style={{ width: 200 }}><Slider label="Decenter x" value={dx} min={-0.9} max={0.9} step={0.01} onChange={(v) => setDx(Math.max(-1 + s, Math.min(1 - s, v)))} /></div>
+        <div style={{ width: 200 }}><Slider label="Decenter y" value={dy} min={-0.9} max={0.9} step={0.01} onChange={(v) => setDy(Math.max(-1 + s, Math.min(1 - s, v)))} /></div>
         <UnitsToggle />
         <button className="btn" onClick={() => update((c) => { for (const k of Object.keys(c.classical)) c.classical[k] = 0; c.zernike = {}; c.classical.W040 = 1 * c.wavelength; c.field = { hx: 0, hy: 0 }; })}>Set pure W040 = 1 λ</button>
       </div>
@@ -109,7 +109,7 @@ export default function ApertureScaling() {
         <Panel title="Zernike decomposition over the new pupil [norm]" info="Solid: coefficients on the new (renormalized) pupil. Dashed: on the original pupil." exportName="scaling_bars">
           <BarChart bars={bars} yLabel={`${uu} [norm]`} height={200} />
           <p className="note">{mode === 'physical'
-            ? 'Fixed physical wavefront: the higher orders shrink fast (spherical ∝ s⁴) and lower orders appear (defocus, tilt, piston), and a decentred aperture adds coma, astigmatism and tilt from pure spherical aberration. Nothing about the lens changed, only the part of the wavefront you look at.'
+            ? 'Fixed physical wavefront: the higher orders shrink fast (spherical ∝ s⁴) and lower orders appear (defocus, tilt, piston), and a decentered aperture adds coma, astigmatism and tilt from pure spherical aberration. Nothing about the lens changed, only the part of the wavefront you look at.'
             : 'Fixed normalized coefficients: by definition the decomposition is unchanged. Physically this is a different lens (its aberrations in µm scale with the new pupil the way a scaled design would), not the same lens stopped down.'}</p>
         </Panel>
         <Panel title="Coefficients versus aperture ratio (fixed physical wavefront)" exportName="scaling_sweep">
@@ -128,7 +128,7 @@ export default function ApertureScaling() {
         <Panel title="Why the two modes differ">
           <Explain open title="Explanation">
             <p>With a fixed lens, stopping down keeps the physical OPD W(r) in µm. Writing it in the new normalized coordinate ρ′ = r/R gives W(Rρ′), so a term W<sub>klm</sub>ρ<sup>l</sup> becomes W<sub>klm</sub>(R/R₀)<sup>l</sup>ρ′<sup>l</sup>: high pupil powers fade fastest. <Kind k="exact" /></p>
-            <p>Zernike polynomials of the new pupil are not the old ones restricted to a smaller circle, so a single old Zernike term is re-expressed as several new ones of equal or lower order (e.g. Z₄⁰ → Z₄⁰, Z₂⁰, Z₀⁰). Decentred apertures also mix in m ≠ 0 terms.</p>
+            <p>Zernike polynomials of the new pupil are not the old ones restricted to a smaller circle, so a single old Zernike term is re-expressed as several new ones of equal or lower order (e.g. Z₄⁰ → Z₄⁰, Z₂⁰, Z₀⁰). Decentered apertures also mix in m ≠ 0 terms.</p>
             <p>Keeping the normalized coefficients fixed instead describes a family of different lenses whose aberrations scale with their own aperture. Changing a lens prescription is therefore not equivalent to resizing the pupil.</p>
             <p>The aperture also changes NA, and with it diffraction. That trade-off is in the "Diffraction vs aberration" module.</p>
           </Explain>

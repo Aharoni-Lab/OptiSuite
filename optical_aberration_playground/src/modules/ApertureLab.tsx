@@ -47,7 +47,7 @@ export default function ApertureLab() {
             <button className="btn" disabled={sol.vignetting < 0.001} onClick={() => update((c) => { c.pupil.shape = 'vignetted'; c.pupil.vigRadius = sol.vigRadius; c.pupil.vigOffset = sol.vigOffset * H; c.pupil.vigAngleDeg = 90; })}>Apply computed vignetting to the pupil</button>
           </div>
         </Panel>
-        <Panel title="Side view" info="Marginal rays (orange, through the stop rim), chief ray (blue dashed, through the stop centre). Rays blocked by the lens clear aperture are grey dashed. EP = entrance pupil, XP = exit pupil." tag="paraxial schematic" exportName="aperture_layout">
+        <Panel title="Side view" info="Marginal rays (orange, through the stop rim), chief ray (blue dashed, through the stop center). Rays blocked by the lens clear aperture are gray dashed. EP = entrance pupil, XP = exit pupil." tag="paraxial schematic" exportName="aperture_layout">
           <RayDiagram spec={sys} sol={sol} field={H} rayError={fan.tangential} height={360} />
           <div className="stats grid2" style={{ marginTop: 6 }}>
             <Stat label="Stop Ø" value={fmt(sol.stopDiameter)} unit="mm" />
@@ -89,7 +89,7 @@ export default function ApertureLab() {
               <tr><td>Aperture stop</td><td>The element that limits the cone of light from an on-axis point. It sets the brightness and the NA.</td></tr>
               <tr><td>Entrance pupil</td><td>Image of the stop seen from object space. Its diameter defines f/# for an object at infinity.</td></tr>
               <tr><td>Exit pupil</td><td>Image of the stop seen from image space. The wavefront W and the pupil function P are defined here.</td></tr>
-              <tr><td>Field of view</td><td>Set by a field stop (often the sensor), not by the aperture stop. The chief ray goes through the stop centre.</td></tr>
+              <tr><td>Field of view</td><td>Set by a field stop (often the sensor), not by the aperture stop. The chief ray goes through the stop center.</td></tr>
               <tr><td>NA</td><td>n sin α of the marginal ray. Diffraction depends on NA′ (image side) and λ: the cutoff frequency is 2NA′/λ.</td></tr>
               <tr><td>f-number</td><td>A first-order, infinity-conjugate quantity; at finite conjugates the working f-number N<sub>w</sub> governs image brightness and diffraction.</td></tr>
             </tbody>

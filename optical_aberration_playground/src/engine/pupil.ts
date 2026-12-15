@@ -10,9 +10,9 @@ export interface PupilSpec {
   obscuration: number;      // annular: inner radius ratio ε
   rectX: number; rectY: number;   // rectangular / elliptical half-widths (normalized)
   vigRadius: number;        // vignetted: radius of the clipping circle
-  vigOffset: number;        // vignetted: centre offset of the clipping circle
+  vigOffset: number;        // vignetted: center offset of the clipping circle
   vigAngleDeg: number;      // direction of the offset (deg); 'auto' uses the field direction in the app
-  segRings: number;         // segmented: hexagonal rings around the centre (1 or 2)
+  segRings: number;         // segmented: hexagonal rings around the center (1 or 2)
   segGap: number;           // gap width (normalized)
   segCentralMissing: boolean;
   segPistonRms: number;     // random segment piston (µm RMS), deterministic seed
@@ -43,8 +43,8 @@ export function encodeMask(bytes: Uint8Array): string {
   return typeof btoa === 'function' ? btoa(s) : (globalThis as any).Buffer.from(bytes).toString("base64");
 }
 
-/** Centres of hexagonal segments (flat-to-flat pitch p) for `rings` rings, scaled so the outer corners touch ρ = 1. */
-function hexCentres(rings: number) {
+/** Centers of hexagonal segments (flat-to-flat pitch p) for `rings` rings, scaled so the outer corners touch ρ = 1. */
+function hexCenters(rings: number) {
   const pts: [number, number][] = [];
   for (let q = -rings; q <= rings; q++) {
     for (let r = Math.max(-rings, -q - rings); r <= Math.min(rings, -q + rings); r++) {
@@ -77,21 +77,21 @@ export interface PupilSampler {
 
 export function makePupil(spec: PupilSpec, fieldAngle = 0): PupilSampler {
   const mask = spec.shape === 'custom' && spec.customMask ? decodeMask(spec.customMask) : null;
-  const centres = spec.shape === 'segmented' ? hexCentres(spec.segRings) : [];
+  const centers = spec.shape === 'segmented' ? hexCenters(spec.segRings) : [];
   // scale so the segment pattern fits inside the unit circle
   // flat-to-flat pitch chosen so the outermost segment corners just touch ρ = 1
   let maxDist = 0;
-  for (const [cx, cy] of centres) maxDist = Math.max(maxDist, Math.hypot(cx, cy));
+  for (const [cx, cy] of centers) maxDist = Math.max(maxDist, Math.hypot(cx, cy));
   const pitch = 1 / (maxDist + 1 / Math.sqrt(3));
   const apothem = pitch / 2 - spec.segGap / 2;
-  const pist = centres.map((_, i) => {
+  const pist = centers.map((_, i) => {
     // Box–Muller with deterministic hash
     const u1 = Math.max(1e-12, hash(2 * i + 1)), u2 = hash(2 * i + 2);
     return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
   });
   const segIndex = (x: number, y: number): number => {
-    for (let i = 0; i < centres.length; i++) {
-      const [cx, cy] = centres[i];
+    for (let i = 0; i < centers.length; i++) {
+      const [cx, cy] = centers[i];
       if (spec.segCentralMissing && cx === 0 && cy === 0) continue;
       if (inHex(x - cx * pitch, y - cy * pitch, apothem)) return i;
     }

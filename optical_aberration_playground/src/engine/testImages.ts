@@ -1,5 +1,5 @@
 /**
- * Procedurally generated test objects (intensity 0..1). All are synthetic and labelled as such in the UI.
+ * Procedurally generated test objects (intensity 0..1). All are synthetic and labeled as such in the UI.
  */
 import type { Img } from './imaging';
 

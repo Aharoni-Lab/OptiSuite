@@ -54,13 +54,13 @@ const EXPERIMENTS: Experiment[] = [
   },
   {
     q: 'What is the difference between defocus and spherical aberration?',
-    options: ['None: both are ρ-symmetric blur.', 'Defocus is removed completely by refocusing; spherical aberration focuses different zones at different depths, so no plane is sharp and the through-focus behaviour is asymmetric.', 'Spherical aberration can be removed by refocusing, defocus cannot.'],
+    options: ['None: both are ρ-symmetric blur.', 'Defocus is removed completely by refocusing; spherical aberration focuses different zones at different depths, so no plane is sharp and the through-focus behavior is asymmetric.', 'Spherical aberration can be removed by refocusing, defocus cannot.'],
     answer: 1,
     setup: (A, B) => { A.classical.W020 = wv(A, 0.75); A.field = { hx: 0, hy: 0 }; B.classical.W040 = wv(B, 0.75); B.field = { hx: 0, hy: 0 }; },
     views: [{ panel: 'focus', cfg: 'A' }, { panel: 'focus', cfg: 'B' }, { special: 'compare' }],
     controls: [focusCtl('both'), W('W020', 'A: W020 defocus', 'A'), W('W040', 'B: W040 spherical', 'B')],
     observe: 'In A the through-focus peak is symmetric and reaches 1 at a shifted plane. In B the peak never reaches 1 and the intensity is distributed differently before and after the best focus.',
-    explain: <p>Defocus W020ρ² is a pure change of reference sphere: moving the image plane by Δz = 2n′W020/NA′² cancels it exactly. Spherical aberration ρ⁴ cannot be cancelled by any ρ² term; the best one can do is balance it (W020 = −W040), leaving <Tex>{'W_{040}(\\rho^4-\\rho^2)'}</Tex> with 1/4 of the RMS-relevant residual. <Kind k="exact" /></p>,
+    explain: <p>Defocus W020ρ² is a pure change of reference sphere: moving the image plane by Δz = 2n′W020/NA′² cancels it exactly. Spherical aberration ρ⁴ cannot be canceled by any ρ² term; the best one can do is balance it (W020 = −W040), leaving <Tex>{'W_{040}(\\rho^4-\\rho^2)'}</Tex> with 1/4 of the RMS-relevant residual. <Kind k="exact" /></p>,
   },
   {
     q: 'Why does coma produce an asymmetric PSF?',
@@ -84,13 +84,13 @@ const EXPERIMENTS: Experiment[] = [
   },
   {
     q: 'Why can distortion exist without any image blur?',
-    options: ['Because distortion is a tilt of the wavefront: it moves the image point but leaves the PSF shape unchanged.', 'Because distortion only affects colour.', 'Distortion always blurs the image.'],
+    options: ['Because distortion is a tilt of the wavefront: it moves the image point but leaves the PSF shape unchanged.', 'Because distortion only affects color.', 'Distortion always blurs the image.'],
     answer: 0,
     setup: (A) => { A.classical.W311 = wv(A, 3); A.field = { hx: 0, hy: 1 }; },
     views: [{ panel: 'psf' }, { panel: 'metrics' }, { panel: 'zernike' }],
     controls: [W('W311', 'W311 distortion', 'A', 6), Hctl],
     observe: 'The Strehl ratio stays at 1 and the PSF keeps its Airy shape, but its peak is displaced (see "PSF peak position" in the metrics). The Zernike fit is pure tilt.',
-    explain: <p><Tex>{'W_{311}H^3\\rho\\cos\\phi'}</Tex> is linear in the pupil coordinate, i.e. a tilt (Zernike n = 1). Tilt changes where the reference sphere is centred, not its shape, so ε = −W311H³/NA′ is the same for every ray. The image is displaced by an amount ∝ H³, which warps a grid (barrel/pincushion) without blurring it. <Kind k="exact" /></p>,
+    explain: <p><Tex>{'W_{311}H^3\\rho\\cos\\phi'}</Tex> is linear in the pupil coordinate, i.e. a tilt (Zernike n = 1). Tilt changes where the reference sphere is centered, not its shape, so ε = −W311H³/NA′ is the same for every ray. The image is displaced by an amount ∝ H³, which warps a grid (barrel/pincushion) without blurring it. <Kind k="exact" /></p>,
   },
   {
     q: 'Why does stopping down a lens sometimes improve image quality?',

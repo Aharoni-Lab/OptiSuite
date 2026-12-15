@@ -52,7 +52,7 @@ describe('panel help', () => {
   });
   it('answers the five required Zernike questions', () => {
     const qs = helpById('zernike')!.questions!.map((q) => q.q.toLowerCase());
-    for (const k of ['coefficient', 'radial order', 'numbering', 'waves or micrometres', 'pupil diameter']) expect(qs.some((q) => q.includes(k)), k).toBe(true);
+    for (const k of ['coefficient', 'radial order', 'numbering', 'waves or micrometers', 'pupil diameter']) expect(qs.some((q) => q.includes(k)), k).toBe(true);
   });
   it('resolves panel titles used across modules', () => {
     const titles = [...panelsSrc.matchAll(/^\s+(\w+): \{ title: '([^']+)'/gm)];

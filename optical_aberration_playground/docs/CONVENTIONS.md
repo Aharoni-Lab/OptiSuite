@@ -18,7 +18,7 @@ Field coordinates and pupil coordinates are separate spaces: `H⃗` says *which*
 ## 2. Wavefront error
 
 `W(ρ⃗; H⃗)` is the optical path difference between the actual wavefront and the reference sphere
-centred on the paraxial (Gaussian) image point, stored internally in **micrometres** of OPD.
+centered on the paraxial (Gaussian) image point, stored internally in **micrometers** of OPD.
 Displays can show waves at the current wavelength: `W_waves = W_µm / λ_µm`.
 
 The complex pupil function is
@@ -125,7 +125,7 @@ quadrature, which is exact (to rounding) for polynomial wavefronts on a circular
   direction ψ, sagittal (S) perpendicular to it.
 * Model: scalar, Fraunhofer/Debye, isoplanatic within a patch, monochromatic per wavelength,
   incoherent sum over wavelengths. Polarization, vectorial focusing (important above NA ≈ 0.6),
-  dispersion and thin-film effects are **not** modelled. The engine's `DiffractionModel` field is
+  dispersion and thin-film effects are **not** modeled. The engine's `DiffractionModel` field is
   the extension point for a vectorial (Richards–Wolf) model.
 
 ## 6. Paraxial optics

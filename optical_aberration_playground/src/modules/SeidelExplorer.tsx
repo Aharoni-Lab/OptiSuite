@@ -94,7 +94,7 @@ export default function SeidelExplorer() {
           <Slider label="slider range" value={range} min={0.25} max={10} log unit={uu} onChange={setRange} />
         </Panel>
         <div className="cols" style={{ gap: 10 }}>
-          <Panel title="Field map: PSFs across the field" info="Each PSF is computed (scalar diffraction, 64² pupil) at its own field point and drawn at that position in the normalized field. Click to move the field point. The PSF windows are centred on the paraxial image point, so distortion and tilt appear as offsets." busy={grid.busy}>
+          <Panel title="Field map: PSFs across the field" info="Each PSF is computed (scalar diffraction, 64² pupil) at its own field point and drawn at that position in the normalized field. Click to move the field point. The PSF windows are centered on the paraxial image point, so distortion and tilt appear as offsets." busy={grid.busy}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
               <FieldMosaic data={grid.data} field={cfg.field} onPick={(f) => update((c) => { c.field = f; })} />
               <div style={{ flex: '1 1 260px' }}>
@@ -124,7 +124,7 @@ export default function SeidelExplorer() {
         </Panel>
       </div>
       <div className="cols cols-2" style={{ marginTop: 10 }}>
-        <Panel title="Each term on its own, at this field point" info="Wavefront maps of each classical term individually (same colour scale) and their sum.">
+        <Panel title="Each term on its own, at this field point" info="Wavefront maps of each classical term individually (same color scale) and their sum.">
           <div className="thumb-grid">
             {grids.map((g) => (
               <div key={g.key}>
@@ -135,7 +135,7 @@ export default function SeidelExplorer() {
             {b && <div><Heatmap data={b.opd} nx={b.pupilN} ny={b.pupilN} cmap="coolwarm" vmin={-lim || -1} vmax={lim || 1} axes={false} colorbar={false} maxWidth={110} /><div className="cap">total (incl. Zernike, focus)</div></div>}
           </div>
         </Panel>
-        <Panel title="Distortion: image of a square object grid" info="Grey dashed: paraxial grid. Blue: image positions including the chief-ray (ρ = 0) aberration ε = −∇W/NA′, magnified so that the largest shift is 8 % of the image height. Distortion moves points without blurring them." tag="exaggerated">
+        <Panel title="Distortion: image of a square object grid" info="Gray dashed: paraxial grid. Blue: image positions including the chief-ray (ρ = 0) aberration ε = −∇W/NA′, magnified so that the largest shift is 8 % of the image height. Distortion moves points without blurring them." tag="exaggerated">
           <Heatmap data={new Float64Array(4).fill(NaN)} nx={2} ny={2} extent={[-dist.hImg * 0.85, dist.hImg * 0.85, -dist.hImg * 0.85, dist.hImg * 0.85]} colorbar={false} xLabel="image x (µm)" yLabel="image y (µm)" overlay={{ lines: dist.lines }} maxWidth={360} nanColor="var(--plot-bg)" />
           <div className="inline-stats"><span>distortion at the grid corner: {fmt(dist.pct)} % of image height</span><span>shift magnified ×{fmt(dist.ex)}</span></div>
         </Panel>

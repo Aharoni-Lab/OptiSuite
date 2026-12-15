@@ -313,7 +313,7 @@ export function MetricsPanel({ b, cfg }: PanelProps) {
       <Stat label="Geometric RMS spot" value={fmt(m.spotRms)} unit="µm" />
       <Stat label="PSF peak position" value={`${fmt(m.peakX)}, ${fmt(m.peakY)}`} unit="µm" info="Relative to the paraxial image point. Tilt and distortion move the image without blurring it." />
       <Stat label="Image height (paraxial)" value={fmt(m.imageHeightUm)} unit="µm" />
-      <Stat label="Max pupil phase step" value={fmt(m.maxPhaseStepWaves)} unit="λ/sample" info="Sampling check: must stay below 0.5 waves between neighbouring pupil samples." />
+      <Stat label="Max pupil phase step" value={fmt(m.maxPhaseStepWaves)} unit="λ/sample" info="Sampling check: must stay below 0.5 waves between neighboring pupil samples." />
       <Stat label="Compute time" value={fmt(b.timeMs)} unit="ms" />
       {b.warnings.length > 0 && <div className="warnings">{b.warnings.map((w, i) => <div key={i}>⚠ {w}</div>)}</div>}
     </div>
@@ -323,8 +323,8 @@ export function MetricsPanel({ b, cfg }: PanelProps) {
 export const PANEL_META: Record<string, { title: string; info: string; comp: (p: PanelProps) => any; wide?: boolean }> = {
   ray: { title: 'Optical system (paraxial schematic)', info: 'Paraxial thin-lens side view with aperture stop, entrance/exit pupils, chief and marginal rays. Aberrated rays land at intercepts computed from the wavefront gradient, exaggerated for visibility. Not a real ray trace.', comp: RayPanel, wide: true },
   pupil: { title: 'Entrance / exit pupil', info: 'Pupil amplitude A(x,y) in normalized pupil coordinates. The dashed circle is the reference pupil ρ = 1.', comp: PupilPanel },
-  wf2d: { title: 'Wavefront W(x, y)', info: 'Optical path difference from the reference sphere, over the exit pupil. Diverging colour map, zero = white.', comp: WavefrontPanel },
-  wf3d: { title: 'Wavefront surface (3D)', info: 'Same wavefront as a rotatable surface. Vertical scale exaggerated; colour encodes W.', comp: Wavefront3DPanel },
+  wf2d: { title: 'Wavefront W(x, y)', info: 'Optical path difference from the reference sphere, over the exit pupil. Diverging color map, zero = white.', comp: WavefrontPanel },
+  wf3d: { title: 'Wavefront surface (3D)', info: 'Same wavefront as a rotatable surface. Vertical scale exaggerated; color encodes W.', comp: Wavefront3DPanel },
   seidel: { title: 'Classical (Seidel) coefficients', info: 'Hopkins coefficients W_klm. Primary Seidel terms in blue, others in orange.', comp: SeidelPanel },
   zernike: { title: 'Zernike decomposition', info: 'Projection of the total wavefront onto Zernike polynomials over the circular reference pupil.', comp: ZernikePanel },
   psf: { title: 'Point spread function', info: 'Incoherent diffraction PSF |F{P}|², normalized to the diffraction-limited peak, beside the diffraction-limited PSF. Also: geometric spot and detector-sampled PSF.', comp: PsfPanel, wide: true },

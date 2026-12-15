@@ -38,7 +38,7 @@ export function numberingOf(n: number, m: number): Numbering | null {
 /** Why a combination (n, m) is or is not a Zernike polynomial. */
 export function validityReason(n: number, m: number): string {
   if (n < 0) return 'The radial order n cannot be negative.';
-  if (Math.abs(m) > n) return `|m| = ${Math.abs(m)} exceeds n = ${n}: the angular pattern cos(mθ) needs at least ρ^|m| to stay smooth at the pupil centre, which is impossible in a polynomial of degree n < |m|.`;
+  if (Math.abs(m) > n) return `|m| = ${Math.abs(m)} exceeds n = ${n}: the angular pattern cos(mθ) needs at least ρ^|m| to stay smooth at the pupil center, which is impossible in a polynomial of degree n < |m|.`;
   if ((n - Math.abs(m)) % 2 !== 0) return `n − |m| = ${n - Math.abs(m)} is odd. R_n^m contains only the powers ρ^n, ρ^(n−2), …, ρ^|m|, so n and |m| must have the same parity; otherwise ρ^k·cos(mθ) is not a polynomial in x and y.`;
   return `Valid: n − |m| = ${n - Math.abs(m)} is even and |m| ≤ n.`;
 }

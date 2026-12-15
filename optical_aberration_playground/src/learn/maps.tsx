@@ -35,7 +35,7 @@ export function MiniMap({ f, n = 72, title, size = 150, cmap = 'coolwarm', symme
   );
 }
 
-/** Max |f| over the disk, for shared colour scales. */
+/** Max |f| over the disk, for shared color scales. */
 export function maxAbs(f: PupilFn, n = 48) {
   let m = 0;
   const g = diskGrid(f, n);

@@ -169,7 +169,7 @@ export default function Ch3() {
         <Rho4Demo />
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
         <AtLevel min="math">
-          <p>In a centred, rotationally symmetric system the wavefront can only depend on the rotation invariants H⃗·H⃗ = H², ρ⃗·ρ⃗ = ρ², and H⃗·ρ⃗ = Hρ cos θ. Every product of these has an even total power in (H, ρ): 2, 4, 6, 8 … Differentiating with respect to ρ removes one power, so the ray aberrations have odd orders 1, 3, 5, 7.</p>
+          <p>In a centered, rotationally symmetric system the wavefront can only depend on the rotation invariants H⃗·H⃗ = H², ρ⃗·ρ⃗ = ρ², and H⃗·ρ⃗ = Hρ cos θ. Every product of these has an even total power in (H, ρ): 2, 4, 6, 8 … Differentiating with respect to ρ removes one power, so the ray aberrations have odd orders 1, 3, 5, 7.</p>
           <div className="eq-box"><Tex block>{'W = \\sum_{a,b,c} W_{klm}\\,(\\vec H\\cdot\\vec H)^a(\\vec\\rho\\cdot\\vec\\rho)^b(\\vec H\\cdot\\vec\\rho)^c,\\quad k=2a+c,\\ l=2b+c,\\ m=c,\\quad \\text{degree} = k+l = 2(a+b+c)'}</Tex></div>
         </AtLevel>
         <MoreAt level="math" what="why only even degrees appear" />
