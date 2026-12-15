@@ -107,9 +107,9 @@ export function OrderCounter({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`order-counter ${compact ? 'compact' : ''}`} data-lens={lens}>
       <div className="oc-legend small">
-        <span><span className="oc-tok oc-h mini">H</span> field: <i>where</i> the object point is (0 = center, 1 = edge of the field)</span>
-        <span><span className="oc-tok oc-r mini">ρ</span> pupil: <i>which ray</i> (0 = center, 1 = edge of the pupil)</span>
-        <span><span className="oc-tok oc-a mini">cos θ</span> direction around the pupil: an angle, never counted as a power</span>
+        <span><span className="oc-tok oc-h mini">H</span><span>field: <i>where</i> the object point is (0 = center, 1 = edge of the field)</span></span>
+        <span><span className="oc-tok oc-r mini">ρ</span><span>pupil: <i>which ray</i> (0 = center, 1 = edge of the pupil)</span></span>
+        <span><span className="oc-tok oc-a mini">cos θ</span><span>direction around the pupil: an angle, never counted as a power</span></span>
       </div>
 
       <div className="oc-lenses" role="tablist" aria-label="What to count">

@@ -141,6 +141,19 @@ describe('tour card placement', () => {
       expect(c.top + 340).toBeLessThanOrEqual(892);
     }
   });
+  it('on phones becomes a full-width sheet on the half of the screen away from the target', async () => {
+    const { placeCard } = await import('../src/learn/Tour');
+    const vw = 375, vh = 812;
+    for (const r of [{ left: 10, top: 60, right: 365, bottom: 100 }, { left: 10, top: 500, right: 365, bottom: 540 }, { left: 10, top: 80, right: 365, bottom: 400 }]) {
+      const c = placeCard(r, 400, vw, vh);
+      expect(c.W).toBe(vw - 16);
+      expect(c.maxH).toBe(Math.round(vh * 0.45));
+      const h = Math.min(400, c.maxH!);
+      const overlapY = Math.min(c.top + h, r.bottom) > Math.max(c.top, r.top);
+      expect(overlapY, JSON.stringify(r)).toBe(false);
+      expect(c.top + h).toBeLessThanOrEqual(vh);
+    }
+  });
 });
 
 describe('draggable tour window', () => {
