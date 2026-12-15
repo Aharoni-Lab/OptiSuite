@@ -23,7 +23,10 @@ npm install
 npm run dev
 ```
 
-Then open the address Vite prints (by default http://localhost:5173).
+This starts a local server on your own computer and prints its address, usually `http://localhost:5173/`.
+Open that address in a browser on the same computer while the command is still running. It is not a
+public web page: it does not work from GitHub, and it stops working once you stop `npm run dev`
+(Ctrl+C). If port 5173 is busy, Vite picks the next free port, so use the address it prints.
 
 Other commands:
 
