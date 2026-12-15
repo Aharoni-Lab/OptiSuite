@@ -6,6 +6,7 @@ import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
+import { OpdFig, PointVsAiryFig, RayWavefrontFig, SlopeErrorFig } from '../figures';
 import { MiniMap, wrapPhase } from '../maps';
 import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
@@ -170,7 +171,9 @@ export default function Ch1() {
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
         <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter 2). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
+        <div className="fig-grid"><RayWavefrontFig /><OpdFig /></div>
         <PropagationDemo />
+        <SlopeErrorFig />
         <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <i>gradient</i> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'\\text{OPL} = \\int n\\,ds, \\qquad W(\\rho) = \\text{OPL}(\\text{chief ray} \\to \\text{ref. sphere}) - \\text{OPL}(\\text{ray at } \\rho \\to \\text{ref. sphere}), \\qquad \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}'}</Tex></div>
@@ -185,6 +188,7 @@ export default function Ch1() {
 
       <LessonBlock title="Geometric optics versus wave optics: when does diffraction matter?" kind="numerical">
         <p>Geometric (ray) optics predicts that a perfect lens focuses to a point. Light is a wave, so even a perfect lens forms a blurred spot, the <T id="airy">Airy pattern</T>, whose size is set by the wavelength and the <T id="na">NA</T>. The PSF below is computed by the wave model (<T id="psf">PSF</T>); the dots are where the rays land.</p>
+        <PointVsAiryFig />
         <GeomVsWave />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)}, \\qquad \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}}\\ (\\text{roughly } W_{\\text{RMS}} \\lesssim \\lambda/8\\text{–}\\lambda/4\\text{, depending on the aberration})'}</Tex></div>

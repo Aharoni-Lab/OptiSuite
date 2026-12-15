@@ -7,6 +7,7 @@ import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { EquationInspector, type EqPart, type EqInfo } from '../EquationInspector';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, T, useLessonConfig } from '../kit';
+import { SeidelGallery } from '../figures';
 import { MiniMap } from '../maps';
 import { FieldPupilFigure } from '../figures';
 import { classicalTerms } from '../../engine/classical';
@@ -196,6 +197,10 @@ export default function Ch4() {
         <SeidelEquation />
         <FieldPupilFigure />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
+      </LessonBlock>
+      <LessonBlock title="What each primary term does to the light" kind="illustrative">
+        <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
+        <SeidelGallery />
       </LessonBlock>
       <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">
         <SymmetryDemo />

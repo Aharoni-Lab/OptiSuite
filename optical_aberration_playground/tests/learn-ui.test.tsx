@@ -232,6 +232,19 @@ describe('glossary schematic figures', () => {
       unmount();
     }
   });
+  it('every figure in the library renders an SVG with a caption', async () => {
+    const { FIGURES, SeidelGallery } = await import('../src/learn/figures');
+    expect(Object.keys(FIGURES).length).toBeGreaterThanOrEqual(24);
+    for (const [k, f] of Object.entries(FIGURES)) {
+      const { container, unmount } = render(<>{f()}</>);
+      expect(container.querySelector('svg'), k).not.toBeNull();
+      expect(container.querySelector('svg')?.innerHTML, k).not.toMatch(/NaN/);
+      expect(container.querySelector('figcaption'), k).not.toBeNull();
+      unmount();
+    }
+    const { container } = render(<SeidelGallery />);
+    expect(container.querySelectorAll('.fig').length).toBe(5);
+  });
   it('chief and marginal ray entries show the ray figure', () => {
     useLearn.getState().openDrawer({ kind: 'term', id: 'chief-ray' });
     const { container } = render(<HelpDrawer />);

@@ -7,6 +7,7 @@ import { LinePlot } from '../../viz/LinePlot';
 import { BarChart } from '../../viz/BarChart';
 import { Surface3D } from '../../viz/Surface3D';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, Stepper, T } from '../kit';
+import { PolarPupilFig } from '../figures';
 import { MiniMap, diskGrid, zfun, type PupilFn } from '../maps';
 import { numberingOf, validityReason, modesInRow } from '../data';
 import { radial, zernike, zernikeName, radialLatex, angularLatex, normLatex, modesUpTo, osaIndex, osaToNM, isValidMode } from '../../engine/zernike';
@@ -196,6 +197,7 @@ export default function Ch5() {
     <>
       <LessonBlock title="Start with simple shapes" kind="exact">
         <p>Any smooth wavefront over the pupil can be built from simple surfaces. In polar pupil coordinates (ρ, θ) they become a power of ρ times a cosine or sine of a multiple of θ.</p>
+        <PolarPupilFig />
         <ShapesStepper />
       </LessonBlock>
       <LessonBlock title="Building a Zernike polynomial: radial × angular" kind="exact">

@@ -14,6 +14,7 @@ import type { Bundle } from '../../engine/compute';
 import type { OpticalConfig } from '../../engine/config';
 import { useBundleFor } from '../../state/useBundle';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, Stepper, T, useLessonConfig } from '../kit';
+import { ImagingChainFig, RayleighFig } from '../figures';
 import { fmt } from '../../viz/format';
 
 type Ab = 'none' | 'defocus' | 'spherical' | 'coma' | 'astigmatism';
@@ -185,6 +186,7 @@ export default function Ch7() {
     <>
       <LessonBlock title="Follow the light: optical system → image" kind="numerical">
         <p>Each step below is computed by the application's diffraction engine for the same optical configuration. Change the aberration and walk through the stages.</p>
+        <ImagingChainFig />
         <Pipeline />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\qquad \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\qquad \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\qquad I_{\\text{img}} = O * \\text{PSF}"}</Tex></div>
@@ -199,6 +201,7 @@ export default function Ch7() {
       </LessonBlock>
       <LessonBlock title="Resolution is not a single number" kind="exact">
         <p>Rayleigh (0.61λ/NA), Sparrow (0.47λ/NA), Abbe (λ/2NA) and FWHM (0.51λ/NA) are all valid "resolutions" of the same perfect lens; they answer different questions. The <T id="mtf">MTF</T> curve contains the full answer: the contrast at every spatial frequency. Two lenses can cross: one better at fine detail, the other at medium detail.</p>
+        <RayleighFig />
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical">
         <PixelSampling />

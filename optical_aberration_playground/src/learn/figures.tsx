@@ -5,6 +5,8 @@
  */
 import { useState, type ReactNode } from 'react';
 import { Slider } from '../ui/controls';
+import { airy, mtfDiffractionLimited } from '../engine/fourier';
+import { DistortionGrid } from './glossary';
 
 type P = [number, number];
 const AX = 80; // optical axis height in the 340 × 160 side views
@@ -332,6 +334,242 @@ export function FieldPupilFigure({ interactive = true, compact = false, H0 = 0.7
   );
 }
 
+const line = (pts: P[]) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
+
+/** Chapter 1: a tilted piece of wavefront sends its ray (the normal) off the ideal image point by ε. */
+export function SlopeErrorFig() {
+  const F: P = [312, AX], R = 210, a = 0.2, d = 0.085;
+  const Q: P = [F[0] - R * Math.cos(a), AX - R * Math.sin(a)];
+  const phi = Math.atan2(F[1] - Q[1], F[0] - Q[0]);
+  const end = (ang: number): P => [F[0], Q[1] + Math.tan(ang) * (F[0] - Q[0])];
+  const hit = end(phi + d);
+  const seg = (ang: number, L: number): [P, P] => [[Q[0] + L * Math.sin(ang), Q[1] - L * Math.cos(ang)], [Q[0] - L * Math.sin(ang), Q[1] + L * Math.cos(ang)]];
+  const [r1, r2] = seg(phi, 26), [w1, w2] = seg(phi + d, 26);
+  const arc = Array.from({ length: 31 }, (_, i) => { const t = -0.36 + (0.72 * i) / 30; return [F[0] - R * Math.cos(t), AX - R * Math.sin(t)] as P; });
+  return (
+    <Fig label="Wavefront slope tilts the ray and moves where it lands" caption={<>Where the real wavefront (solid) is <b>tilted</b> relative to the reference sphere (dashed), its normal, the <b className="c-mr">real ray</b>, is tilted by the same angle and lands a distance <b className="c-mr">ε</b> from the ideal image point. A wavefront that is merely shifted but not tilted moves no ray, which is why ε follows the <i>slope</i> of W, not its height.</>}>
+      <Axis x1={90} />
+      <polyline points={line(arc)} className="refsph" />
+      <line x1={r1[0]} y1={r1[1]} x2={r2[0]} y2={r2[1]} className="refsph" />
+      <line x1={w1[0]} y1={w1[1]} x2={w2[0]} y2={w2[1]} className="wf" />
+      <line x1={F[0]} y1={AX - 46} x2={F[0]} y2={AX + 46} className="plane" />
+      <Ray pts={[Q, F]} cls="gr" />
+      <Ray pts={[Q, hit]} cls="mr" />
+      <line x1={F[0] + 8} y1={F[1]} x2={F[0] + 8} y2={hit[1]} className="opd" />
+      <T x={F[0] + 13} y={(F[1] + hit[1]) / 2 + 4} cls="c-mr">ε</T>
+      <Dot x={F[0]} y={F[1]} />
+      <T x={F[0] - 4} y={AX - 50} a="end">image plane</T>
+      <T x={w1[0] + 6} y={w1[1] + 2}>tilted wavefront</T>
+      <T x={arc[0][0] + 6} y={arc[0][1] - 2} cls="c-xp">reference sphere</T>
+      <T x={150} y={AX - 42} a="middle" cls="c-muted">ideal ray</T>
+      <T x={215} y={hit[1] > AX ? AX + 28 : AX - 36} cls="c-mr">real ray</T>
+    </Fig>
+  );
+}
+
+/** Chapter 1: geometric optics predicts a point; wave optics predicts the Airy pattern. */
+export function PointVsAiryFig() {
+  const vs = Array.from({ length: 161 }, (_, i) => -11 + (22 * i) / 160);
+  const X = (v: number) => 262 + v * 6.2, Y = (I: number) => 128 - 92 * I;
+  return (
+    <Fig label="Ray optics focuses to a point; wave optics gives an Airy pattern" caption={<>Ray optics says a perfect lens focuses to a <b>point</b>. Light is a wave, so the real focus of a perfect lens is the <b>Airy pattern</b>: a bright core whose first dark ring sits at 0.61 λ/NA′, with faint rings around it. Aberrations matter only once they blur the spot more than this.</>}>
+      <line x1={12} y1={AX} x2={160} y2={AX} className="axis" />
+      <Lens x={40} h={42} />
+      {[-34, -17, 17, 34].map((h) => <Ray key={h} pts={[[12, AX + h], [40, AX + h], [140, AX]]} cls="mr faint" />)}
+      <Dot x={140} y={AX} />
+      <T x={86} y={18} a="middle" cls="fig-title">ray optics: a point</T>
+      <T x={262} y={18} a="middle" cls="fig-title">wave optics: the Airy pattern</T>
+      <line x1={X(-11)} y1={128} x2={X(11)} y2={128} className="axis" />
+      <polyline points={line(vs.map((v) => [X(v), Y(airy(v))]))} className="curve" />
+      <line x1={X(0)} y1={138} x2={X(3.8317)} y2={138} className="dim" />
+      <T x={X(1.9)} y={152} a="middle">0.61 λ/NA′</T>
+      <T x={X(7.0)} y={Y(0.0175) - 6} a="middle" cls="tiny">rings</T>
+      <T x={X(0) + 6} y={Y(1) + 8}>core</T>
+    </Fig>
+  );
+}
+
+/** Chapter 4: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
+export function ComaFig() {
+  const C: P = [120, 150], k = 30;
+  const zones = [0.25, 0.45, 0.65, 0.85, 1];
+  return (
+    <Fig h={168} label="Coma: each pupil zone forms a circle; together they form a comet" caption={<>With <b>coma</b>, each ring of the pupil (radius ρ) images to a circle of radius ∝ ρ², displaced from the chief-ray point by twice that radius. The circles stack into a <b>comet</b> with a bright tip and a 60° fan, pointing along the <b className="c-h">field direction</b>. Its size grows linearly with H.</>}>
+      {zones.map((r) => { const rr = k * r * r; return <circle key={r} cx={C[0]} cy={C[1] - 2 * rr} r={rr} className="zone" style={{ opacity: 0.35 + 0.65 * r }} />; })}
+      <line x1={C[0]} y1={C[1]} x2={C[0] - 3 * k * Math.tan(Math.PI / 6)} y2={C[1] - 3 * k} className="ext" />
+      <line x1={C[0]} y1={C[1]} x2={C[0] + 3 * k * Math.tan(Math.PI / 6)} y2={C[1] - 3 * k} className="ext" />
+      <Dot x={C[0]} y={C[1]} cls="c-cr-f" />
+      <T x={C[0] + 10} y={C[1] + 4} cls="c-cr">tip: chief ray, inner zones</T>
+      <line x1={C[0] + k + 3} y1={C[1] - 2 * k} x2={C[0] + k + 22} y2={C[1] - 2 * k} className="leader" />
+      <T x={C[0] + k + 25} y={C[1] - 2 * k + 3} cls="c-mr">rim of the pupil (ρ = 1)</T>
+      <T x={C[0]} y={C[1] - 3 * k - 8} a="middle" cls="tiny">60°</T>
+      <line x1={30} y1={150} x2={30} y2={70} className="vec-h" /><polygon points="26,72 30,62 34,72" className="c-h-f" />
+      <T x={36} y={74} cls="tiny c-h">field</T><T x={36} y={84} cls="tiny c-h">direction</T>
+      <g transform="translate(286,22)">
+        <circle cx={0} cy={36} r={30} className="disk" />
+        {zones.map((r) => <circle key={r} cx={0} cy={36} r={30 * r} className="ring" />)}
+        <T x={0} y={82} a="middle" cls="tiny">pupil zones</T>
+      </g>
+    </Fig>
+  );
+}
+
+/** Chapter 4: barrel and pincushion distortion. */
+export function DistortionFig() {
+  return (
+    <figure className="fig">
+      <div className="row fig-pair">
+        <div><DistortionGrid k={-0.12} size={140} /><div className="small muted center">barrel (W₃₁₁ &lt; 0)</div></div>
+        <div><DistortionGrid k={0.12} size={140} /><div className="small muted center">pincushion (W₃₁₁ &gt; 0)</div></div>
+      </div>
+      <figcaption><b>Distortion</b> moves each image point radially by an amount ∝ H³ without blurring it: the image stays sharp, but straight lines that do not pass through the center bow outward or inward. <span className="fig-kind">Schematic, exaggerated.</span></figcaption>
+    </figure>
+  );
+}
+
+/** Chapter 4: what each primary term does to the image. */
+export function SeidelGallery() {
+  return (
+    <div className="fig-grid">
+      <SphericalRaysFig /><ComaFig /><AstigFociFig /><FieldCurvatureFig /><DistortionFig />
+    </div>
+  );
+}
+
+/** Chapter 5: polar pupil coordinates in the Zernike convention. */
+export function PolarPupilFig() {
+  const c: P = [120, 84], R = 64, rho = 0.75, th = (50 * Math.PI) / 180;
+  const p: P = [c[0] + R * rho * Math.cos(th), c[1] - R * rho * Math.sin(th)];
+  return (
+    <Fig h={168} label="Polar pupil coordinates rho and theta on the unit disk" caption={<>Zernike polynomials live on the <b>unit disk</b>: every point of the pupil is (<b className="c-r">ρ</b>, <b className="c-t">θ</b>), with ρ from 0 at the center to 1 at the rim and θ measured counterclockwise from the +x axis, so x = ρ cos θ and y = ρ sin θ. A Zernike mode is a function of ρ (the radial part) times cos mθ or sin mθ (the angular part).</>}>
+      <circle cx={c[0]} cy={c[1]} r={R} className="disk" />
+      <circle cx={c[0]} cy={c[1]} r={R / 2} className="ring" />
+      <line x1={c[0] - R - 12} y1={c[1]} x2={c[0] + R + 14} y2={c[1]} className="axis2" />
+      <line x1={c[0]} y1={c[1] + R + 10} x2={c[0]} y2={c[1] - R - 12} className="axis2" />
+      <T x={c[0] + R + 16} y={c[1] + 4}>x</T><T x={c[0] + 4} y={c[1] - R - 12}>y</T>
+      <line x1={p[0]} y1={p[1]} x2={p[0]} y2={c[1]} className="ext" />
+      <line x1={p[0]} y1={p[1]} x2={c[0]} y2={p[1]} className="ext" />
+      <line x1={c[0]} y1={c[1]} x2={p[0]} y2={p[1]} className="vec-r" />
+      <path d={`M ${c[0] + 20} ${c[1]} A 20 20 0 0 0 ${c[0] + 20 * Math.cos(th)} ${c[1] - 20 * Math.sin(th)}`} className="arc" />
+      <Dot x={p[0]} y={p[1]} cls="c-r-f" />
+      <T x={(c[0] + p[0]) / 2 - 12} y={(c[1] + p[1]) / 2 - 4} a="end" cls="c-r">ρ</T>
+      <T x={c[0] + 25} y={c[1] - 8} cls="c-t">θ</T>
+      <T x={p[0] + 6} y={p[1] - 4} cls="c-r">(ρ, θ)</T>
+      <T x={(c[0] + p[0]) / 2} y={c[1] + 12} a="middle" cls="tiny">ρ cos θ</T>
+      <T x={c[0] - 4} y={(c[1] + p[1]) / 2 + 3} a="end" cls="tiny">ρ sin θ</T>
+      <T x={c[0] + R * 0.7 + 4} y={c[1] + R * 0.7 + 8} cls="tiny">ρ = 1 (rim)</T>
+      <g className="tiny-block">
+        <T x={226} y={52} cls="fig-title">Z = R(ρ) × cos mθ</T>
+        <T x={226} y={70} cls="tiny">radial part: how W changes</T>
+        <T x={226} y={81} cls="tiny">from the center to the rim</T>
+        <T x={226} y={100} cls="tiny">angular part: how often the</T>
+        <T x={226} y={111} cls="tiny">pattern repeats around (m)</T>
+      </g>
+    </Fig>
+  );
+}
+
+/** Chapter 6: stopping down rescales ρ, so the same wavefront gets new coefficients. */
+export function PupilRescaleFig() {
+  const s = 0.6, X = (r: number) => 170 + 130 * r, Y = (w: number) => 112 - 82 * w;
+  const rs = Array.from({ length: 81 }, (_, i) => -1 + i / 40);
+  const inner = rs.filter((r) => Math.abs(r) <= s + 1e-9);
+  return (
+    <Fig h={176} label="Stopping down the pupil rescales the pupil coordinate" caption={<>The physical wavefront (here W ∝ r⁴) does not change when the iris closes to 60 %. But ρ is always measured to the <i>current</i> rim: the new <b className="c-mr">ρ′ = 1</b> sits where the old ρ was 0.6. Writing the same curve in ρ′ gives W = 0.6⁴ W₀₄₀ ρ′⁴ ≈ 0.13 W₀₄₀ ρ′⁴: <b>same light, different coefficient</b>. With normalized Zernikes the terms also mix.</>}>
+      <rect x={X(-s)} y={18} width={X(s) - X(-s)} height={96} className="band" />
+      <line x1={X(-1)} y1={Y(0)} x2={X(1)} y2={Y(0)} className="axis" />
+      <polyline points={line(rs.map((r) => [X(r), Y(r ** 4)]))} className="wf faint-line" />
+      <polyline points={line(inner.map((r) => [X(r), Y(r ** 4)]))} className="curve" />
+      <T x={X(0.86)} y={Y(0.62)} a="end">W(r)</T>
+      <T x={X(0)} y={28} a="middle" cls="c-mr">new, smaller pupil</T>
+      <g className="tick-row">
+        <line x1={X(-1)} y1={132} x2={X(1)} y2={132} className="dim" />
+        {[-1, 0, 1].map((r) => <g key={r}><line x1={X(r)} y1={128} x2={X(r)} y2={136} className="dim" /><T x={X(r)} y={146} a="middle" cls="tiny">{r}</T></g>)}
+        <T x={X(-1) - 6} y={135} a="end" cls="tiny">old ρ</T>
+        <line x1={X(-s)} y1={160} x2={X(s)} y2={160} className="opd thin" />
+        {[-1, 0, 1].map((r) => <g key={r}><line x1={X(r * s)} y1={156} x2={X(r * s)} y2={164} className="opd thin" /><T x={X(r * s)} y={174} a="middle" cls="tiny c-mr">{r}</T></g>)}
+        <T x={X(-s) - 6} y={163} a="end" cls="tiny c-mr">new ρ′</T>
+      </g>
+    </Fig>
+  );
+}
+
+/** Chapter 7: pupil → PSF → MTF. */
+export function ImagingChainFig() {
+  const nu = Array.from({ length: 41 }, (_, i) => i / 40);
+  return (
+    <Fig h={150} label="From the pupil function to the PSF and the MTF" caption={<>The <b>pupil function</b> (the aperture shape and the wavefront error W) is all the engine needs. The squared magnitude of its Fourier transform is the <b>PSF</b>, the image of a point; the image of any object is the object blurred by the PSF. The Fourier transform of the PSF is the <b>OTF</b>; its magnitude, the <b>MTF</b>, says how much contrast survives at each spatial frequency.</>}>
+      <T x={45} y={16} a="middle" cls="fig-title">pupil function</T>
+      <circle cx={45} cy={70} r={34} className="pupil-face" />
+      {[12, 22, 30].map((r) => <circle key={r} cx={45} cy={70} r={r} className="ring" />)}
+      <T x={45} y={122} a="middle" cls="tiny">aperture × e^(i2πW/λ)</T>
+
+      <line x1={86} y1={70} x2={126} y2={70} className="flow" /><polygon points="126,66 134,70 126,74" className="flow-head" />
+      <T x={110} y={60} a="middle" cls="tiny">|FT|²</T>
+
+      <T x={170} y={16} a="middle" cls="fig-title">PSF</T>
+      <circle cx={170} cy={70} r={28} className="psf-ring2" /><circle cx={170} cy={70} r={18} className="psf-ring" /><circle cx={170} cy={70} r={8} className="psf-core" />
+      <T x={170} y={122} a="middle" cls="tiny">image of a point</T>
+
+      <line x1={206} y1={70} x2={240} y2={70} className="flow" /><polygon points="240,66 248,70 240,74" className="flow-head" />
+      <T x={225} y={60} a="middle" cls="tiny">|FT|</T>
+
+      <T x={296} y={16} a="middle" cls="fig-title">MTF</T>
+      <line x1={258} y1={104} x2={336} y2={104} className="axis2" /><line x1={258} y1={104} x2={258} y2={36} className="axis2" />
+      <polyline points={line(nu.map((v) => [258 + 76 * v, 104 - 64 * mtfDiffractionLimited(v)]))} className="curve" />
+      <T x={297} y={122} a="middle" cls="tiny">contrast vs frequency</T>
+    </Fig>
+  );
+}
+
+/** Chapter 7: Rayleigh criterion with two Airy patterns. */
+export function RayleighFig() {
+  const sep = 3.8317;
+  const vs = Array.from({ length: 201 }, (_, i) => -7 + ((sep + 14) * i) / 200);
+  const X = (v: number) => 30 + ((v + 7) / (sep + 14)) * 290, Y = (I: number) => 132 - 100 * I;
+  const sum = (v: number) => airy(v) + airy(v - sep);
+  const dip = sum(sep / 2);
+  return (
+    <Fig h={168} label="Rayleigh criterion: two points separated by 0.61 lambda over NA" caption={<>Two equally bright points just resolved by the <b>Rayleigh criterion</b>: the peak of one Airy pattern falls on the first dark ring of the other, 0.61 λ/NA′ apart. Their sum (solid) dips to about <b>{Math.round(dip * 100)} %</b> between the peaks. Move them closer and the dip disappears at the Sparrow limit (0.47 λ/NA′).</>}>
+      <line x1={X(-7)} y1={132} x2={X(sep + 7)} y2={132} className="axis" />
+      <polyline points={line(vs.map((v) => [X(v), Y(airy(v))]))} className="pt-a" />
+      <polyline points={line(vs.map((v) => [X(v), Y(airy(v - sep))]))} className="pt-b" />
+      <polyline points={line(vs.map((v) => [X(v), Y(sum(v))]))} className="wf" />
+      <line x1={X(sep / 2) - 14} y1={Y(dip)} x2={X(sep / 2) + 14} y2={Y(dip)} className="dim" />
+      <T x={X(sep / 2)} y={Y(dip) - 5} a="middle" cls="tiny">dip</T>
+      <line x1={X(0)} y1={146} x2={X(sep)} y2={146} className="dim" />
+      <line x1={X(0)} y1={140} x2={X(0)} y2={152} className="dim" /><line x1={X(sep)} y1={140} x2={X(sep)} y2={152} className="dim" />
+      <T x={X(sep / 2)} y={162} a="middle">0.61 λ/NA′</T>
+      <T x={X(-3)} y={Y(0.5)} a="end" cls="c-xp">point 1</T>
+      <T x={X(sep + 3)} y={Y(0.5)} cls="c-mr">point 2</T>
+    </Fig>
+  );
+}
+
+/** Chapter 8: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
+export function ApertureTradeoffFig() {
+  const ds = Array.from({ length: 81 }, (_, i) => -1 + i / 40); // log10 D, relative
+  const diff = (d: number) => 10 ** -d, ab = (d: number) => 0.25 * 10 ** (3 * d), tot = (d: number) => Math.hypot(diff(d), ab(d));
+  const X = (d: number) => 46 + (d + 1) * 135, Y = (b: number) => 128 - (Math.log10(b) + 1.2) * 42;
+  let best = ds[0]; for (const d of ds) if (tot(d) < tot(best)) best = d;
+  const clip = (d: number, f: (d: number) => number) => Y(f(d)) > 12 && Y(f(d)) < 134;
+  return (
+    <Fig h={160} label="Diffraction blur against aberration blur as the aperture changes" caption={<>As the iris opens (D grows), <b className="c-xp">diffraction blur</b> shrinks as 1/D while <b className="c-mr">aberration blur</b> (here spherical, ε ∝ D³) grows fast. The total blur (solid) is smallest at a <b>best aperture</b> in between. Both axes are logarithmic.</>}>
+      <line x1={46} y1={134} x2={330} y2={134} className="axis2" /><line x1={46} y1={134} x2={46} y2={10} className="axis2" />
+      <T x={330} y={148} a="end">aperture D (log) →</T>
+      <T x={50} y={16}>blur (log)</T>
+      <polyline points={line(ds.filter((d) => clip(d, diff)).map((d) => [X(d), Y(diff(d))]))} className="pt-a" />
+      <polyline points={line(ds.filter((d) => clip(d, ab)).map((d) => [X(d), Y(ab(d))]))} className="pt-b" />
+      <polyline points={line(ds.filter((d) => clip(d, tot)).map((d) => [X(d), Y(tot(d))]))} className="wf" />
+      <line x1={X(best)} y1={Y(tot(best)) + 4} x2={X(best)} y2={134} className="ext" />
+      <Dot x={X(best)} y={Y(tot(best))} />
+      <T x={X(best)} y={Y(tot(best)) - 8} a="middle">best aperture</T>
+      <T x={X(-0.95)} y={Y(diff(-0.95)) + 14} cls="c-xp">diffraction ∝ 1/D</T>
+      <T x={X(0.42) + 8} y={Y(ab(0.42)) + 4} cls="c-mr">aberration ∝ D³</T>
+    </Fig>
+  );
+}
+
 /** Figures available to glossary entries (GlossaryEntry.fig). */
 export const FIGURES: Record<string, () => ReactNode> = {
   'chief-marginal': () => <ChiefMarginalFig />,
@@ -349,4 +587,13 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'astig-foci': () => <AstigFociFig />,
   'field-curvature': () => <FieldCurvatureFig />,
   'ray-fan': () => <RayFanFig />,
+  'slope-error': () => <SlopeErrorFig />,
+  'point-airy': () => <PointVsAiryFig />,
+  coma: () => <ComaFig />,
+  distortion: () => <DistortionFig />,
+  'polar-pupil': () => <PolarPupilFig />,
+  'pupil-rescale': () => <PupilRescaleFig />,
+  'imaging-chain': () => <ImagingChainFig />,
+  rayleigh: () => <RayleighFig />,
+  'aperture-tradeoff': () => <ApertureTradeoffFig />,
 };
