@@ -1,0 +1,130 @@
+/** Content integrity of the Fundamentals layer: glossary links, panel help, chapters, tour logic, Seidel table. */
+import { describe, it, expect } from 'vitest';
+import { GLOSSARY, glossaryById, searchGlossary } from '../src/learn/glossary';
+import { PANEL_HELP, helpById, resolveHelpId } from '../src/learn/panelHelp';
+import { CHAPTERS, chapterById, chapterForModule } from '../src/learn/chapters';
+import { TOUR_STEPS, type TourApi } from '../src/learn/tourSteps';
+import { seidelRows, numberingOf, modesInRow } from '../src/learn/data';
+import { PANEL_IDS, type ModuleId } from '../src/state/store';
+import { defaultConfig, type OpticalConfig } from '../src/engine/config';
+
+const learnFiles = import.meta.glob('../src/learn/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const learnSrc = Object.values(learnFiles).join('\n');
+const panelsSrc = Object.values(import.meta.glob('../src/modules/panels.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)[0];
+
+describe('glossary', () => {
+  it('has every required term', () => {
+    const required = ['seidel', 'zernike', 'aberration-order', 'wavefront', 'opd', 'pupil', 'aperture', 'na', 'f-number', 'coma', 'astigmatism', 'spherical-aberration',
+      'distortion', 'field-curvature', 'diffraction', 'psf', 'otf', 'mtf', 'strehl', 'rms-wavefront-error', 'phase', 'paraxial', 'spatial-frequency', 'orthogonality', 'normalization'];
+    for (const id of required) expect(glossaryById(id), id).toBeTruthy();
+  });
+  it('resolves every <T id> used in lessons, and every related link', () => {
+    const ids = new Set([...learnSrc.matchAll(/<T id="([a-z0-9-]+)"/g)].map((m) => m[1]));
+    expect(ids.size).toBeGreaterThan(15);
+    for (const id of ids) expect(glossaryById(id), `T id ${id}`).toBeTruthy();
+    for (const g of GLOSSARY) for (const r of g.related) expect(glossaryById(r), `${g.id} → ${r}`).toBeTruthy();
+  });
+  it('has unique ids, valid chapters and complete definitions', () => {
+    expect(new Set(GLOSSARY.map((g) => g.id)).size).toBe(GLOSSARY.length);
+    for (const g of GLOSSARY) {
+      expect(g.simple.length).toBeGreaterThan(10);
+      expect(g.formal.length).toBeGreaterThan(10);
+      if (g.chapter) expect(chapterById(g.chapter), g.id).toBeTruthy();
+    }
+  });
+  it('searches by term, alias and definition', () => {
+    expect(searchGlossary('strehl')[0].id).toBe('strehl');
+    expect(searchGlossary('modulation').map((g) => g.id)).toContain('mtf');
+    expect(searchGlossary('wavefront aberration').map((g) => g.id)).toContain('opd');
+    expect(searchGlossary('').length).toBe(GLOSSARY.length);
+  });
+});
+
+describe('panel help', () => {
+  it('covers every workspace panel', () => { for (const id of PANEL_IDS) expect(helpById(id), id).toBeTruthy(); });
+  it('links to existing chapters, terms and experiments', () => {
+    for (const h of PANEL_HELP) {
+      for (const c of h.chapters) expect(chapterById(c), `${h.id} → ${c}`).toBeTruthy();
+      for (const t of h.terms) expect(glossaryById(t), `${h.id} → ${t}`).toBeTruthy();
+      for (const n of h.experiments) { expect(n).toBeGreaterThanOrEqual(1); expect(n).toBeLessThanOrEqual(12); }
+      for (const q of h.questions ?? []) expect(q.term ? glossaryById(q.term) : chapterById(q.chapter!)).toBeTruthy();
+    }
+  });
+  it('answers the five required Zernike questions', () => {
+    const qs = helpById('zernike')!.questions!.map((q) => q.q.toLowerCase());
+    for (const k of ['coefficient', 'radial order', 'numbering', 'waves or micrometres', 'pupil diameter']) expect(qs.some((q) => q.includes(k)), k).toBe(true);
+  });
+  it('resolves panel titles used across modules', () => {
+    const titles = [...panelsSrc.matchAll(/^\s+(\w+): \{ title: '([^']+)'/gm)];
+    expect(titles.length).toBe(PANEL_IDS.length);
+    for (const [, id, title] of titles) expect(resolveHelpId(title), title).toBe(id);
+    expect(resolveHelpId('Gram matrix over the pupil')).toBe('gram');
+    expect(resolveHelpId('Controls')).toBeNull();
+  });
+});
+
+describe('chapters', () => {
+  it('are the eight chapters, numbered in order, each linked from at least one module', () => {
+    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    const modules: ModuleId[] = ['workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
+    for (const m of modules) expect(chapterById(chapterForModule(m)), m).toBeTruthy();
+    for (const c of CHAPTERS) expect(modules.some((m) => chapterForModule(m) === c.id) || c.modules.length > 0).toBe(true);
+  });
+  it('every chapter offers Explore in workspace and references', () => {
+    const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/Ch\d/.test(f));
+    expect(chs.length).toBe(8);
+    for (const [f, s] of chs) {
+      expect(s.includes('<ExploreButton'), f).toBe(true);
+      expect(s.includes('<References'), f).toBe(true);
+      expect(s.includes('AtLevel') || s.includes('MoreAt'), `${f} levels`).toBe(true);
+    }
+  });
+});
+
+describe('guided tour', () => {
+  const mk = () => {
+    const st = { A: defaultConfig('A'), B: defaultConfig('B') } as Record<'A' | 'B', OpticalConfig>;
+    st.A.classical.W131 = 0.3; // something the first step must reset
+    const api: TourApi = {
+      get: () => st,
+      update: (fn, id) => { const c = structuredClone(st[id ?? 'A']); fn(c); st[id ?? 'A'] = c; },
+      replace: (cfg, id) => { st[id] = structuredClone(cfg); },
+    };
+    return { st, api };
+  };
+  it('has ten steps, each explaining what, why and what to expect', () => {
+    expect(TOUR_STEPS.length).toBe(10);
+    for (const s of TOUR_STEPS) { expect(s.what.length).toBeGreaterThan(20); expect(s.why.length).toBeGreaterThan(20); expect(s.expect.length).toBeGreaterThan(5); if (s.todo) { expect(s.check).toBeTruthy(); expect(s.doIt).toBeTruthy(); expect(s.because.length).toBeGreaterThan(20); } }
+  });
+  it('requires each interaction and is satisfied by its "do it for me" action', () => {
+    const { st, api } = mk();
+    for (const s of TOUR_STEPS) {
+      s.enter?.(api);
+      if (s.check) {
+        expect(s.check(st.A), `${s.id} already satisfied before interaction`).toBe(false);
+        s.doIt!(api);
+        expect(s.check(st.A), `${s.id} after doIt`).toBe(true);
+      }
+    }
+    // end state: stopped down, physical aperture mode, B holds the f/4 balanced lens
+    expect(st.A.apertureMode).toBe('physical');
+    expect(st.A.system.apertureValue).toBe(8);
+    expect(st.B.classical.W020).toBeCloseTo(-st.B.classical.W040);
+    expect(st.A.classical.W131).toBe(0);
+  });
+});
+
+describe('Seidel table and numbering', () => {
+  it('matches the classical classification', () => {
+    const want: Record<string, number[]> = { W040: [0, 4, 4, 3, 4], W131: [1, 3, 4, 3, 3], W222: [2, 2, 4, 3, 2], W220: [2, 2, 4, 3, 2], W311: [3, 1, 4, 3, 1] };
+    const rows = seidelRows();
+    expect(rows.map((r) => r.key)).toEqual(Object.keys(want));
+    for (const r of rows) expect([r.fieldPower, r.pupilPower, r.degree, r.rayOrder, r.highestZernikeN], r.key).toEqual(want[r.key]);
+  });
+  it('translates between numbering systems', () => {
+    expect(numberingOf(4, 0)).toMatchObject({ osa: 12, noll: 11, fringe: 9 });
+    expect(numberingOf(2, -2)).toMatchObject({ osa: 3, noll: 5 });
+    expect(numberingOf(3, 2)).toBeNull();
+    expect(modesInRow(4)).toEqual([-4, -2, 0, 2, 4]);
+  });
+});

@@ -30,8 +30,10 @@ export function CoeffSlider({ k, label, cfg, update, range = 1, info }: { k: str
   const v = (cfg.classical[k] ?? 0) * s;
   const r = waves ? range : range * lam;
   return (
-    <Slider label={label} value={v} min={-r} max={r} step={r / 200} unit={waves ? 'λ' : 'µm'} color={TERM_COLORS[k]} info={info}
-      onChange={(nv) => update((c) => { c.classical[k] = nv / s; })} />
+    <div data-tour={`coeff-${k}`}>
+      <Slider label={label} value={v} min={-r} max={r} step={r / 200} unit={waves ? 'λ' : 'µm'} color={TERM_COLORS[k]} info={info}
+        onChange={(nv) => update((c) => { c.classical[k] = nv / s; })} />
+    </div>
   );
 }
 
@@ -59,8 +61,8 @@ export function SystemControls({ compact }: { compact?: boolean }) {
         c.system.apertureKind = v;
         c.system.apertureValue = v === 'fnum' ? cur.fNumber : v === 'EPD' ? cur.epDiameter : v === 'NAimg' ? cur.naImage : Math.max(0.005, cur.naObject);
       })} info="Choose which aperture quantity you control. The others are computed from it (dependent quantities never vary independently)." />
-      <Slider label={{ fnum: 'f-number N', EPD: 'Entrance pupil Ø', NAimg: 'Image-side NA′', NAobj: 'Object-side NA' }[sys.apertureKind]} value={sys.apertureValue} min={apRange[0]} max={apRange[1]} log={sys.apertureKind !== 'NAimg' && sys.apertureKind !== 'NAobj'} step={0.001} unit={apRange[2]}
-        onChange={(v) => update((c) => { c.system.apertureValue = v; })} />
+      <div data-tour="aperture"><Slider label={{ fnum: 'f-number N', EPD: 'Entrance pupil Ø', NAimg: 'Image-side NA′', NAobj: 'Object-side NA' }[sys.apertureKind]} value={sys.apertureValue} min={apRange[0]} max={apRange[1]} log={sys.apertureKind !== 'NAimg' && sys.apertureKind !== 'NAobj'} step={0.001} unit={apRange[2]}
+        onChange={(v) => update((c) => { c.system.apertureValue = v; })} /></div>
       {!compact && (
         <>
           <Select label="Principal surface" value={sys.principal} options={[{ value: 'aplanatic', label: 'aplanatic (sine condition)' }, { value: 'thinPlane', label: 'flat thin lens' }]}

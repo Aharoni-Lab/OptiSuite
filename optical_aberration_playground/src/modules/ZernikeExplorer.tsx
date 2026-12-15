@@ -136,7 +136,7 @@ export default function ZernikeExplorer() {
           <div style={{ overflowX: 'auto' }}><div className="pyramid">{rows}</div></div>
           <div className="row tight" style={{ justifyContent: 'center' }}><span className="small muted">← m &lt; 0 (sin) · m = 0 · m &gt; 0 (cos) →</span></div>
         </Panel>
-        <Panel title={<span>Z<sub>{sel.n}</sub><sup>{sel.m}</sup> — {zernikeName(sel.n, sel.m)}</span>} info="Equation, indices and properties of the selected polynomial.">
+        <Panel help="zmodes" title={<span>Z<sub>{sel.n}</sub><sup>{sel.m}</sup> — {zernikeName(sel.n, sel.m)}</span>} info="Equation, indices and properties of the selected polynomial.">
           <div className="eq-box">
             <Tex block>{`Z_{${sel.n}}^{${sel.m}}(\\rho,\\theta) = \\underbrace{${conv === 'normalized' ? normLatex(sel.n, sel.m) : '1'}}_{N_{${sel.n}}^{${sel.m}}\\,${convTag.replace(/[[\]]/g, '')}}\\;\\underbrace{\\left(${radialLatex(sel.n, sel.m)}\\right)}_{R_{${sel.n}}^{${am}}(\\rho)}\\;\\underbrace{${angularLatex(sel.m)}}_{\\text{angular}}`}</Tex>
             <Tex block>{`R_n^{m}(\\rho) = \\sum_{s=0}^{(n-m)/2} \\frac{(-1)^s (n-s)!}{s!\\,(\\tfrac{n+m}{2}-s)!\\,(\\tfrac{n-m}{2}-s)!}\\,\\rho^{n-2s}`}</Tex>

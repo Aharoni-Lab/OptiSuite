@@ -3,6 +3,7 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { useStore, type ModuleId, type ConfigId } from '../state/store';
+import { useLearn } from '../learn/learnStore';
 import { defaultConfig, type OpticalConfig } from '../engine/config';
 import { useBundle } from '../state/useBundle';
 import { PANEL_META, useRayFan } from './panels';
@@ -158,7 +159,7 @@ const EXPERIMENTS: Experiment[] = [
 ];
 
 export default function Experiments() {
-  const [idx, setIdx] = useState(0);
+  const [idx, setIdx] = useState(() => { const p = useLearn.getState().pendingExperiment; useLearn.getState().setPendingExperiment(null); return p !== null && p >= 0 && p < EXPERIMENTS.length ? p : 0; });
   const [choice, setChoice] = useState<number | null>(null);
   const [done, setDone] = useState(false);
   const replace = useStore((s) => s.replace);

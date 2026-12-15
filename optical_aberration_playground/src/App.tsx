@@ -7,6 +7,15 @@ import { runInWorker } from './worker/client';
 import type { Bundle } from './engine/compute';
 import { classicalTerms } from './engine/classical';
 import { osaToNM, nollIndex, fringeIndex, zernikeName, normFactor } from './engine/zernike';
+import { registerHelp } from './ui/controls';
+import { useLearn } from './learn/learnStore';
+import { resolveHelpId } from './learn/panelHelp';
+import { HelpDrawer, useOpenChapter } from './learn/HelpDrawer';
+import { TourOverlay, Welcome, useTour } from './learn/Tour';
+import { chapterForModule, chapterById } from './learn/chapters';
+
+registerHelp({ resolve: resolveHelpId, open: (id) => useLearn.getState().openDrawer({ kind: 'panel', id }) });
+const Learn = lazy(() => import('./learn/Learn'));
 
 const ZernikeExplorer = lazy(() => import('./modules/ZernikeExplorer'));
 const SeidelExplorer = lazy(() => import('./modules/SeidelExplorer'));
@@ -20,6 +29,7 @@ const Experiments = lazy(() => import('./modules/Experiments'));
 const Compare = lazy(() => import('./modules/Compare'));
 
 const MODULES: { id: ModuleId; label: string; title: string }[] = [
+  { id: 'learn', label: 'Learn optics', title: 'Fundamentals: an interactive introduction to rays, wavefronts, Seidel and Zernike aberrations, PSF and MTF' },
   { id: 'workspace', label: 'Workspace', title: 'Synchronized dashboard of every representation' },
   { id: 'svz', label: 'Seidel ↔ Zernike', title: 'Why Seidel and Zernike describe aberrations differently' },
   { id: 'zernike', label: 'Zernike', title: 'Zernike pyramid, combinations, orthogonality and reconstruction' },
@@ -47,10 +57,11 @@ export default function App() {
         <div className="brand" title="OptiSuite · Optical Aberration Playground"><b>OptiSuite</b> <span>Aberration Playground</span></div>
         <nav className="tabs">
           {MODULES.map((m) => (
-            <button key={m.id} className={module === m.id ? 'on' : ''} title={m.title} onClick={() => setModule(m.id)}>{m.label}</button>
+            <button key={m.id} className={`${module === m.id ? 'on' : ''} ${m.id === 'learn' ? 'learn-tab' : ''}`} title={m.title} onClick={() => setModule(m.id)}>{m.label}</button>
           ))}
         </nav>
         <div className="top-right">
+          <LearnButtons module={module} />
           <div className="segmented small" title="Configuration being edited">
             {(['A', 'B'] as const).map((id) => <button key={id} className={active === id ? 'on' : ''} onClick={() => setActive(id)}>Config {id}</button>)}
           </div>
@@ -58,8 +69,10 @@ export default function App() {
           <button className="icon" title="Toggle light/dark theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button>
         </div>
       </header>
+      <RestoreBar />
       <div className="content">
         <Suspense fallback={<div className="placeholder big">Loading module…</div>}>
+          {module === 'learn' && <Learn />}
           {module === 'workspace' && <Workspace />}
           {module === 'zernike' && <ZernikeExplorer />}
           {module === 'seidel' && <SeidelExplorer />}
@@ -73,6 +86,37 @@ export default function App() {
           {module === 'compare' && <Compare />}
         </Suspense>
       </div>
+      <HelpDrawer />
+      <Welcome />
+      <TourOverlay />
+    </div>
+  );
+}
+
+function LearnButtons({ module }: { module: ModuleId }) {
+  const openChapter = useOpenChapter();
+  const openDrawer = useLearn((s) => s.openDrawer);
+  const startTour = useTour((s) => s.start);
+  const ch = chapterById(chapterForModule(module));
+  return (
+    <>
+      {module !== 'learn' && ch && <button className="icon learn-link" title={`Fundamentals, chapter ${ch.num}: ${ch.title}`} onClick={() => openChapter(ch.id)}>Learn the physics</button>}
+      <button className="icon" title="Search the optical glossary" onClick={() => openDrawer({ kind: 'glossary' })}>Glossary</button>
+      <button className="icon" title="Guided tour of the workspace" onClick={() => { startTour(); }}>Tour</button>
+    </>
+  );
+}
+
+function RestoreBar() {
+  const restore = useLearn((s) => s.restore);
+  const setRestore = useLearn((s) => s.setRestore);
+  const replace = useStore((s) => s.replace);
+  if (!restore) return null;
+  return (
+    <div className="restore-bar" role="status">
+      Loaded the {restore.label} into configurations A and B.
+      <button className="linkbtn" onClick={() => { replace(restore.configs.A, 'A'); replace(restore.configs.B, 'B'); setRestore(null); }}>Restore my previous configurations</button>
+      <button className="icon" onClick={() => setRestore(null)} aria-label="Dismiss">✕</button>
     </div>
   );
 }

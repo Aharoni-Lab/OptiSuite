@@ -86,7 +86,7 @@ export default function Compare() {
         <button className="btn" onClick={() => { const a = structuredClone(configs.A), b = structuredClone(configs.B); replace({ ...b, name: 'A' }, 'A'); replace({ ...a, name: 'B' }, 'B'); }}>Swap</button>
         <button className="btn" onClick={() => { setActive('B'); setModule('workspace'); }}>Edit B in the workspace</button>
       </div>
-      <Panel title="A versus B" exportName="compare"><CompareView /></Panel>
+      <div data-tour="compare"><Panel title="A versus B" exportName="compare" help="compare"><CompareView /></Panel></div>
     </div>
   );
 }

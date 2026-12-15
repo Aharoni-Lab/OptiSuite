@@ -60,7 +60,7 @@ export default function Tradeoff() {
             {d ? (
               <>
                 <LinePlot height={230} xLabel="entrance-pupil diameter D (mm)" yLabel="size (µm)" legend="tr"
-                  series={[{ x: d.D, y: d.airy.map((v: number) => v * 2 * 0.843), label: 'diffraction-limited FWHM', color: 'var(--muted)', dash: '4 3' }, { x: d.D, y: d.fwhm, label: 'actual FWHM' }, { x: d.D, y: d.ee80.map((v: number) => 2 * v), label: 'EE80 diameter' }, { x: d.D, y: d.spotRms.map((v: number) => 2 * v), label: 'geometric RMS spot Ø', dash: '2 2' }]}
+                  series={[{ x: d.D, y: d.airy.map((v: number) => v * 0.843), label: 'diffraction-limited FWHM', color: 'var(--muted)', dash: '4 3' }, { x: d.D, y: d.fwhm, label: 'actual FWHM' }, { x: d.D, y: d.ee80.map((v: number) => 2 * v), label: 'EE80 diameter' }, { x: d.D, y: d.spotRms.map((v: number) => 2 * v), label: 'geometric RMS spot Ø', dash: '2 2' }]}
                   vlines={[{ x: bestD!, label: `optimum ${fmt(bestD!)} mm (f/${fmt(fnum(bestD!))})`, color: '#d9532c' }, { x: sol.epDiameter, label: 'current', color: 'var(--muted)' }]} yRange={[0, sizeTop(d)]} />
                 <LinePlot height={200} xLabel="entrance-pupil diameter D (mm)" yLabel="ratio" yRange={[0, 1.02]} legend="tr"
                   series={[{ x: d.D, y: d.strehl, label: 'Strehl ratio' }, { x: d.D, y: d.mtf, label: `MTF at ${fmt(freq)} c/mm` }, { x: d.D, y: d.mtfDL, label: 'MTF, diffraction limit', dash: '4 3', color: 'var(--muted)' }]}
