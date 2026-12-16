@@ -958,3 +958,15 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .mm-name:hover { color: var(--accent); }
 .mm-here { color: var(--accent); font-size: 11px; }
 .mm-text { font-size: 12px; color: var(--muted); padding: 0 0 6px; line-height: 1.45; }
+/* Köhler, deconvolution, adaptive optics */
+.kohler-fig svg { max-width: 560px !important; }
+.fig .k-ray { stroke-width: .8; opacity: .75; }
+.fig .k-field line, .fig .k-ap line { stroke: var(--fg); stroke-width: 2.6; }
+.fig .k-ap line { stroke: #7b5cc4; }
+.fig .k-sample { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+.fig .k-lit { fill: #f0b400; opacity: .8; }
+.sh-fig { margin: 0; }
+.micro .sh-fig svg { max-width: 200px; }
+.fig .sh-pupil { fill: none; stroke: #555; }
+.fig .sh-cell { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .5; }
+.fig .sh-spot { fill: #5dff9a; }

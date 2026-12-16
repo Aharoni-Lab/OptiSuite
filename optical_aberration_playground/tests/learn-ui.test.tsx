@@ -308,7 +308,7 @@ describe('Chapter 9: microscopy', () => {
     expect(container.querySelectorAll('svg').length).toBeGreaterThan(15);
     expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
     // switch every modality and super-resolution method, and every objective
-    for (const l of ['Confocal', 'Two-photon', 'Light sheet', 'TIRF', 'STED', 'SIM', 'Expansion', 'Two-photon', 'BRET (a reaction excites the donor)', 'Follow the light ▸', 'Transmitted brightfield', 'Aliasing', 'Point on the face', 'Arrow (image relay)', '0.5 pitch', 'Darkfield', 'Phase contrast', 'DIC']) {
+    for (const l of ['Confocal', 'Two-photon', 'Light sheet', 'TIRF', 'STED', 'SIM', 'Expansion', 'Two-photon', 'BRET (a reaction excites the donor)', 'Follow the light ▸', 'Transmitted brightfield', 'Aliasing', 'Point on the face', 'Arrow (image relay)', '0.5 pitch', 'Darkfield', 'Phase contrast', 'DIC', 'Critical illumination', 'Wiener', 'Naive inverse', 'Correct with a wavefront sensor', 'Correct sensorless (from images)']) {
       for (const b of screen.getAllByRole('button', { name: l }).concat(screen.queryAllByRole('radio', { name: l }))) act(() => { fireEvent.click(b); });
     }
     for (const b of screen.getAllByRole('button').filter((x) => /^\d+×\//.test(x.textContent ?? ''))) act(() => { fireEvent.click(b); });
@@ -316,6 +316,7 @@ describe('Chapter 9: microscopy', () => {
     expect(container.textContent).toContain('gradient-index rod');
     expect(container.querySelector('#epi')).toBeTruthy();
     expect(container.querySelector('#nyquist')).toBeTruthy();
+    for (const id of ['kohler', 'deconvolution', 'adaptive']) expect(container.querySelector('#' + id)).toBeTruthy();
     expect(container.textContent).toContain('Half pitch');
     expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
     useLearn.setState({ level: 'intuition' });

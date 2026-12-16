@@ -18,6 +18,9 @@ import { EpiFluorescence } from '../micro/epi';
 import { BrightnessBudget, EquationSheet } from '../micro/equations';
 import { NyquistLab } from '../micro/nyquist';
 import { LabelFreeLab, MicroscopyMap } from '../micro/labelfree';
+import { CondenserAperture, KohlerDiagram } from '../micro/kohler';
+import { DeconvolutionLab } from '../micro/deconvolution';
+import { AdaptiveOpticsLab } from '../micro/adaptive';
 
 export default function Ch9() {
   return (
@@ -37,6 +40,15 @@ export default function Ch9() {
         <p>Most fluorescence microscopes are <T id="epi-fluorescence">epi-fluorescence</T> microscopes: the excitation light comes down <i>through the objective</i>, and the fluorescence goes back up through the same objective. A <T id="dichroic">dichroic mirror</T> separates the two by color. Press <b>Follow the light</b> to trace a photon, click any part, and try removing the emission filter. Compare with transmitted brightfield, where light shines through the sample from below.</p>
         <EpiFluorescence />
         <Callout kind="key">Epi-illumination has two big advantages: most of the bright excitation light passes on through the sample, away from the detector, and the objective acts as its own condenser, so illumination and collection are always aligned.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Köhler illumination: even light, controlled angles" kind="approx" id="kohler">
+        <p>A lamp filament or LED die is anything but uniform, yet a good microscope lights its field perfectly evenly. The trick, due to August Köhler (1893), is to <i>never</i> image the source onto the sample. Instead the source is imaged onto the condenser's aperture diaphragm, so each point of the source becomes a parallel beam crossing the whole field, while a separate field diaphragm is imaged onto the sample. Compare with critical illumination, and open and close the two diaphragms.</p>
+        <KohlerDiagram />
+        <h4>The condenser aperture: contrast versus resolution</h4>
+        <p>The aperture diaphragm sets the range of angles that light the sample. That changes how the image is formed, from coherent (one direction of light, narrow aperture) to nearly incoherent (all directions). The image below is computed for a bar target and a transparent cell.</p>
+        <CondenserAperture />
+        <Callout kind="key">Setting up Köhler: focus the sample; close the field diaphragm and focus its edges with the condenser height; center it; open it just past the field of view; then set the aperture diaphragm to about 70–80% of the objective's NA. In epi-fluorescence the same idea applies, with the objective as condenser: the field diaphragm limits the lit area to what you image, sparing the rest from bleaching.</Callout>
       </LessonBlock>
 
       <LessonBlock title="NA: how much light an objective collects" kind="exact" id="na-collection">
@@ -128,6 +140,21 @@ export default function Ch9() {
         <DetectorTable />
       </LessonBlock>
 
+      <LessonBlock title="Deconvolution: undoing the blur" kind="numerical" id="deconvolution">
+        <p>Every image is the sample convolved with the PSF, plus noise. If the <T id="psf">PSF</T> is known, the blur can be partly undone in software: <T id="deconvolution">deconvolution</T>. In Fourier space blurring is a multiplication by the <T id="otf">OTF</T>, so undoing it is a division, and that is where the difficulty lies. Change the blur, the light level and the method.</p>
+        <DeconvolutionLab />
+        <Callout kind="misconception" title="Deconvolution beats the diffraction limit">It cannot restore frequencies the objective did not pass at all (above 2NA/λ). It restores the contrast of frequencies the OTF passed weakly, which sharpens the image and improves the measurable resolution, but only as far as the noise allows.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Adaptive optics: correcting the sample's aberrations" kind="numerical" id="adaptive">
+        <p>An objective is corrected for a perfect sample: the right coverslip, the right medium, no structure. Real tissue has a different refractive index and is full of structure, so the deeper you image, the more the wavefront is distorted, the focus spreads, and signal and resolution collapse. <T id="adaptive-optics">Adaptive optics</T> measures the distortion and puts the opposite shape on a deformable mirror in the pupil: the <T id="zernike">Zernike</T> modes of earlier chapters, now in the microscope. Increase the depth, then correct.</p>
+        <AdaptiveOpticsLab />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"W_{\text{residual}}=W_{\text{sample}}+W_{\text{mirror}},\qquad S\approx e^{-(2\pi\sigma_W)^2},\qquad \sigma_W^2=\sum_j c_j^2"}</Tex></div>
+          <p>With orthonormal Zernike modes the RMS error is the root-sum-square of the coefficients, so each mode can be corrected independently: the basis of modal sensorless AO. A Shack–Hartmann sensor measures the local slope ∂W/∂x, ∂W/∂y in each lenslet; in deep tissue a "guide star" (a bright bead or a two-photon spot) provides the light to measure.</p>
+        </AtLevel>
+      </LessonBlock>
+
       <LessonBlock title="The miniscope: a microscope on a mouse's head" kind="illustrative" id="miniscope">
         <p>A <T id="miniscope">miniscope</T> packs the whole epi-fluorescence microscope (LED, filters, dichroic, objective, tube lens and CMOS sensor) into a few grams, so that neural activity can be imaged in a freely moving animal. A <T id="grin-lens">GRIN lens</T> often serves as the objective, or as an implanted relay to reach deep structures. Click through the parts.</p>
         <MiniscopeAnatomy />
@@ -145,7 +172,7 @@ export default function Ch9() {
         <p>This chapter followed the fluorescence photon. Optical microscopy is much larger: open any entry for a one-line summary, or jump to the section that covers it.</p>
         <MicroscopyMap />
         <AtLevel min="advanced">
-          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree]} />
+          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree, REFS.kohler, REFS.decon, REFS.ao]} />
         </AtLevel>
         <MoreAt level="advanced" what="limitations and references" />
         <ExploreButton module="aperture" label="Explore NA and diffraction in the workspace" what="a high-NA objective-like configuration" preset={(A) => { A.system.apertureKind = 'NAimg'; A.system.apertureValue = 0.5; }} />
