@@ -74,7 +74,7 @@ export function LinePlot(p: LinePlotProps) {
       const pts: ReactElement[] = [];
       for (let i = 0; i < s.x.length; i++) {
         if (!isFinite(s.x[i]) || !isFinite(s.y[i])) continue;
-        pts.push(<circle key={i} cx={X(s.x[i])} cy={Y(s.y[i])} r={1.6} fill={color} />);
+        pts.push(<circle key={i} cx={X(s.x[i])} cy={Y(s.y[i])} r={s.width ?? 1.6} fill={color} />);
       }
       return <g key={si}>{pts}</g>;
     }
