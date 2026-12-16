@@ -599,6 +599,155 @@ export function PupilPowersFig() {
 }
 
 /** Figures available to glossary entries (GlossaryEntry.fig). */
+
+/* ───────────── The families of optics: one scene (a point imaged by a lens) seen by each model ───────────── */
+
+/** Seeded pseudo-random numbers so drawings do not change between renders. */
+function seeded(seed: number) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+export function RayModelFig() {
+  const src: P = [28, AX], L = 170, img: P = [306, AX];
+  return (
+    <Fig label="Ray optics: a point imaged by a lens, drawn with rays" caption={<><b>Ray optics</b>: light is drawn as lines. A ray goes straight until it meets a surface, where it bends by Snell's law. A perfect lens sends every ray from one point to one point. The wavelength never appears, so in this model nothing limits how sharp the image can be.</>}>
+      <Axis />
+      <Lens x={L} h={50} />
+      {[-40, -20, 0, 20, 40].map((y) => <Ray key={y} pts={[src, [L, AX + y], img]} cls="mr" />)}
+      <Dot x={src[0]} y={src[1]} /><Dot x={img[0]} y={img[1]} />
+      <T x={src[0]} y={AX + 18} a="middle">point</T>
+      <T x={img[0]} y={AX + 18} a="middle">point</T>
+      <T x={L} y={AX - 58} a="middle">lens</T>
+      <T x={L} y={150} a="middle" cls="tiny">n₁ sin θ₁ = n₂ sin θ₂ at each surface</T>
+    </Fig>
+  );
+}
+
+export function WaveModelFig() {
+  const L = 170, fx = 296, half = 40;
+  const ang = Math.atan2(half, fx - L);
+  const arcs = [24, 44, 64, 84, 104];
+  const arc = (cx: number, r: number, dir: 1 | -1) => {
+    const a0 = Math.PI * (dir > 0 ? 0 : 1);
+    const p0 = [cx + r * Math.cos(a0 - dir * ang), AX - r * Math.sin(a0 - dir * ang)], p1 = [cx + r * Math.cos(a0 + dir * ang), AX - r * Math.sin(a0 + dir * ang)];
+    return `M${p0[0]},${p0[1]} A${r},${r} 0 0 ${dir > 0 ? 0 : 1} ${p1[0]},${p1[1]}`;
+  };
+  const prof = Array.from({ length: 61 }, (_, i) => { const y = -15 + i * 0.5; return [fx + 4 + 26 * airy(y * 0.9), AX + y] as P; });
+  return (
+    <Fig label="Wave optics: wavefronts converging to a blurred spot" caption={<><b>Wave optics</b>: light is a wave, drawn here as its crests (wavefronts). The lens turns them into spheres shrinking toward the focus, but a wave cannot shrink to a point: the focus is a spot about λ/NA wide (the Airy pattern, right). Interference and diffraction come from this model.</>}>
+      <Axis />
+      <Lens x={L} h={50} />
+      {[[30, AX, L, AX - half], [30, AX, L, AX + half], [L, AX - half, fx, AX], [L, AX + half, fx, AX]].map(([x1, y1, x2, y2], i) => <line key={`c${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className="ext" />)}
+      {[30, 52, 74, 96, 118].map((r) => <path key={`l${r}`} d={arc(30, r, 1)} className="wf" />)}
+      {arcs.map((r) => <path key={`r${r}`} d={arc(fx, r, -1)} className="wf" />)}
+      <polyline points={prof.map((q) => q.join(',')).join(' ')} className="curve" />
+      <Dot x={30} y={AX} />
+      <T x={30} y={AX + 18} a="middle">point</T>
+      <T x={L} y={AX - 58} a="middle">lens</T>
+      <T x={fx + 10} y={AX - 22} a="start">spot ≈ λ/NA</T>
+      <T x={232} y={AX + 52} a="middle" cls="tiny">crests (wavefronts)</T>
+    </Fig>
+  );
+}
+
+export function FourierModelFig() {
+  const L = 150, F = 290, f = F - L;
+  const tilts = [{ u: -0.2, c: 'cr' }, { u: 0, c: 'mr' }, { u: 0.2, c: 'cr2b' }];
+  return (
+    <Fig label="Fourier optics: a lens sends each direction to one point of its focal plane" caption={<><b>Fourier optics</b>: a lens sorts light by direction. Every plane wave arriving at a tilt θ (one spatial frequency of the object) lands at a single point x = f·sin θ of the focal plane. So the focal plane shows the Fourier transform of the field in front of the lens; imaging becomes filtering of spatial frequencies.</>}>
+      <Axis />
+      <Lens x={L} h={50} />
+      <line x1={F} y1={AX - 50} x2={F} y2={AX + 50} className="plane" />
+      {tilts.map(({ u, c }) => {
+        const yF = AX - u * f;
+        return [-26, 0, 26].map((h) => {
+          const yL = AX + h, y0 = yL + u * (L - 22);
+          return <Ray key={`${u}${h}`} pts={[[22, y0], [L, yL], [F, yF]]} cls={c} />;
+        });
+      })}
+      {tilts.map(({ u, c }) => <circle key={u} cx={F} cy={AX - u * f} r={3.4} className={`dot c-${c === 'mr' ? 'mr' : c === 'cr' ? 'cr' : 'r'}-f`} />)}
+      <T x={L} y={AX - 58} a="middle">lens</T>
+      <T x={F} y={AX - 56} a="middle">focal plane</T>
+      <T x={F + 6} y={AX + 3}>0</T>
+      <T x={F + 6} y={AX - u2(f)}>+f sin θ</T>
+      <T x={F + 6} y={AX + u2(f) + 6}>−f sin θ</T>
+      <line x1={L} y1={AX + 62} x2={F} y2={AX + 62} className="dim" /><T x={(L + F) / 2} y={AX + 74} a="middle">f</T>
+      <T x={22} y={AX + 76} cls="tiny">three tilts (spatial frequencies)</T>
+    </Fig>
+  );
+}
+const u2 = (f: number) => 0.2 * f + 3;
+
+export function EmModelFig() {
+  const y0 = 82, A = 34, k = (2 * Math.PI) / 120;
+  const xs = Array.from({ length: 25 }, (_, i) => 30 + i * 11.5);
+  const bx = -0.55, by = 0.32; // oblique projection of the out-of-plane direction
+  return (
+    <Fig label="Electromagnetic optics: electric and magnetic fields oscillating at right angles" caption={<><b>Electromagnetic optics</b>: light is two linked vector fields, the electric field <b className="c-mr">E</b> and the magnetic field <b className="c-r">B</b>, at right angles to each other and to the direction of travel, governed by Maxwell's equations. The direction of E is the <i>polarization</i>; it matters for reflections, thin films, gratings, structures about as small as λ, and tight (high-NA) focusing.</>}>
+      <line x1={20} y1={y0} x2={330} y2={y0} className="axis" />
+      {xs.map((x) => { const e = A * Math.sin(k * (x - 30)); return <line key={`e${x}`} x1={x} y1={y0} x2={x} y2={y0 - e} className="c-mr-s" strokeWidth={1.3} />; })}
+      <polyline points={xs.map((x) => `${x},${y0 - A * Math.sin(k * (x - 30))}`).join(' ')} className="c-mr-s" strokeWidth={2} />
+      {xs.map((x) => { const b = A * 0.9 * Math.sin(k * (x - 30)); return <line key={`b${x}`} x1={x} y1={y0} x2={x + b * bx} y2={y0 + b * by} className="vec-r" strokeWidth={1.1} />; })}
+      <polyline points={xs.map((x) => { const b = A * 0.9 * Math.sin(k * (x - 30)); return `${x + b * bx},${y0 + b * by}`; }).join(' ')} className="vec-r" />
+      <Ray pts={[[262, 140], [326, 140]]} cls="gr" />
+      <T x={262} y={134} cls="c-muted">direction of travel</T>
+      <T x={52} y={y0 - A - 6} cls="c-mr">E (polarization)</T>
+      <T x={22} y={y0 + 34} cls="c-r">B</T>
+      <T x={330} y={y0 - 44} a="end" cls="tiny">E ⊥ B ⊥ travel</T>
+    </Fig>
+  );
+}
+
+export function QuantumModelFig() {
+  const L = 150, det = 262;
+  const r = seeded(5);
+  const hits: P[] = [];
+  for (let i = 0; i < 70; i++) {
+    // sample the Airy-like spot by rejection
+    for (;;) { const y = (r() - 0.5) * 60, z = (r() - 0.5) * 60; if (r() < airy(Math.hypot(y, z) * 0.22)) { hits.push([det + 30 + z * 0.55, AX + y]); break; } }
+  }
+  const photon = (x: number, y: number, a: number) => {
+    const pts = Array.from({ length: 13 }, (_, i) => { const t = (i - 6) * 1.6; return `${x + t * Math.cos(a) - 3 * Math.sin(i * 1.2) * Math.exp(-(t * t) / 40) * Math.sin(a)},${y + t * Math.sin(a) + 3 * Math.sin(i * 1.2) * Math.exp(-(t * t) / 40) * Math.cos(a)}`; });
+    return <polyline points={pts.join(' ')} className="c-t-s" strokeWidth={1.5} />;
+  };
+  return (
+    <Fig label="Quantum optics: an image built from individual photon detections" caption={<><b>Quantum optics</b>: light is detected in lumps, photons of energy hν, one at a time. The wave decides only the <i>probability</i> of where each photon lands; with few photons the image is grainy (shot noise, √N). Needed for photon counting, very low light, lasers and quantum light sources.</>}>
+      <Axis x2={det - 4} />
+      <Lens x={L} h={50} />
+      <Dot x={28} y={AX} />
+      <g className="photons">{photon(70, AX - 14, -0.18)}{photon(105, AX + 10, 0.12)}{photon(205, AX - 12, 0.22)}{photon(228, AX + 9, -0.2)}</g>
+      <rect x={det} y={AX - 42} width={60} height={84} className="detector" />
+      {hits.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6} className="dot c-t-f" />)}
+      <T x={L} y={AX - 58} a="middle">lens</T>
+      <T x={det + 30} y={AX - 48} a="middle">detector: 70 photons</T>
+      <T x={150} y={AX + 66} a="middle" cls="tiny">photons: packets of energy hν</T>
+    </Fig>
+  );
+}
+
+export function MaxwellLoopFig() {
+  const n = 5, x0 = 52, dx = 56, y0 = 78;
+  return (
+    <Fig h={150} label="Light as a chain of electric and magnetic loops that create each other" caption={<>Why light exists: a <b className="c-mr">changing E</b> makes <b className="c-r">B</b> curl around it (Ampère–Maxwell), and a <b className="c-r">changing B</b> makes <b className="c-mr">E</b> curl around it (Faraday). Each link creates the next, so the disturbance runs away from its source on its own, at c = 1/√(μ₀ε₀) ≈ 3.00 × 10⁸ m/s: the speed of light.</>}>
+      <line x1={14} y1={y0} x2={330} y2={y0} className="axis" />
+      {Array.from({ length: n }, (_, i) => {
+        const x = x0 + i * dx;
+        return i % 2 === 0
+          ? <ellipse key={i} cx={x} cy={y0} rx={14} ry={36} className="c-mr-s" strokeWidth={2.2} fill="none" />
+          : <ellipse key={i} cx={x} cy={y0} rx={34} ry={13} className="vec-r" fill="none" />;
+      })}
+      <T x={x0} y={y0 - 44} a="middle" cls="c-mr">E</T>
+      <T x={x0 + dx} y={y0 - 20} a="middle" cls="c-r">B</T>
+      <T x={x0 + 2 * dx} y={y0 - 44} a="middle" cls="c-mr">E</T>
+      <T x={x0 + 3 * dx} y={y0 - 20} a="middle" cls="c-r">B</T>
+      <T x={x0 + 4 * dx} y={y0 - 44} a="middle" cls="c-mr">E</T>
+      <Ray pts={[[290, 136], [330, 136]]} cls="gr" />
+      <T x={286} y={140} a="end" cls="tiny">each loop creates the next: travels at c</T>
+    </Fig>
+  );
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
   'chief-marginal': () => <ChiefMarginalFig />,
   pupils: () => <PupilsFig />,
@@ -625,4 +774,10 @@ export const FIGURES: Record<string, () => ReactNode> = {
   rayleigh: () => <RayleighFig />,
   'aperture-tradeoff': () => <ApertureTradeoffFig />,
   'pupil-powers': () => <PupilPowersFig />,
+  'model-ray': () => <RayModelFig />,
+  'model-wave': () => <WaveModelFig />,
+  'model-fourier': () => <FourierModelFig />,
+  'model-em': () => <EmModelFig />,
+  'model-quantum': () => <QuantumModelFig />,
+  'maxwell-loop': () => <MaxwellLoopFig />,
 };

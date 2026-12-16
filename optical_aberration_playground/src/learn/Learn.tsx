@@ -7,6 +7,7 @@ import { CHAPTERS, chapterById } from './chapters';
 import { ConfusionsPage, CONFUSIONS } from './Confusions';
 import { GlossarySearch, TermView } from './HelpDrawer';
 import { glossaryById } from './glossary';
+import { OpticsOverview } from './OpticsOverview';
 import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
 import { FieldPupilFigure } from './figures';
@@ -145,6 +146,11 @@ function GlossaryPage({ id }: { id?: string }) {
   return (
     <div className="glossary-page">
       <h1 className="learn-title">Glossary</h1>
+      <details className="overview-details" open={!e} key={e ? 'term' : 'none'}>
+        <summary>Overview: the families of optics and Maxwell's equations</summary>
+        <OpticsOverview />
+      </details>
+      <h2 className="glossary-h">All terms</h2>
       <div className="glossary-layout">
         <GlossarySearch onPick={(x) => go({ kind: 'glossary', id: x })} />
         <div>{e ? <TermView e={e} inDrawer={false} /> : <p className="muted">Pick a term. The glossary is also available from every page with the “Glossary” button in the top bar.</p>}</div>

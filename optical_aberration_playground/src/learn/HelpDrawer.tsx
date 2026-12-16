@@ -24,6 +24,14 @@ export function useOpenChapter() {
   const close = useLearn((s) => s.openDrawer);
   return (id: string) => { go({ kind: 'chapter', id }); setModule('learn'); close(null); };
 }
+/** Opens the glossary page, whose top is the overview of the families of optics. */
+export function useOpenOverview() {
+  const go = useLearn((s) => s.go);
+  const setModule = useStore((s) => s.setModule);
+  const close = useLearn((s) => s.openDrawer);
+  return () => { go({ kind: 'glossary' }); setModule('learn'); close(null); requestAnimationFrame(() => window.scrollTo({ top: 0 })); };
+}
+const OVERVIEW_TERMS = new Set(['ray-optics', 'wave-optics', 'fourier-optics', 'electromagnetic-optics', 'quantum-optics', 'maxwell-equations', 'paraxial', 'polarization', 'photon']);
 export function useOpenExperiment() {
   const setPending = useLearn((s) => s.setPendingExperiment);
   const setModule = useStore((s) => s.setModule);
@@ -36,6 +44,11 @@ function ChapterLink({ id }: { id: string }) {
   const c = chapterById(id);
   if (!c) return null;
   return <button className="chip on" onClick={() => open(id)}>Ch. {c.num}: {c.title}</button>;
+}
+
+function OverviewLink() {
+  const open = useOpenOverview();
+  return <button className="chip on" onClick={open}>Overview: families of optics</button>;
 }
 
 export function TermView({ e, inDrawer = true }: { e: GlossaryEntry; inDrawer?: boolean }) {
@@ -56,6 +69,7 @@ export function TermView({ e, inDrawer = true }: { e: GlossaryEntry; inDrawer?: 
       <div className="related"><span className="lbl">Related</span> {e.related.map((r) => glossaryById(r) ? <T key={r} id={r}>{glossaryById(r)!.term}</T> : null)}</div>
       <div className="row tight">
         {e.chapter && <ChapterLink id={e.chapter} />}
+        {OVERVIEW_TERMS.has(e.id) && <OverviewLink />}
         {e.experiment && <button className="btn explore" onClick={() => { explore(e.experiment!.preset, e.experiment!.module, `glossary: ${e.term}`); if (inDrawer) close(null); }}>{e.experiment.label} ↗</button>}
       </div>
     </div>
@@ -106,6 +120,16 @@ export function GlossarySearch({ onPick, autoFocus }: { onPick: (id: string) => 
   );
 }
 
+function OverviewStart() {
+  const open = useOpenOverview();
+  return (
+    <button className="overview-start" onClick={open}>
+      <b>Start here: the families of optics →</b>
+      <span>Ray, wave, Fourier, electromagnetic and quantum optics: how they nest, which one you need, and Maxwell's equations to play with.</span>
+    </button>
+  );
+}
+
 export function HelpDrawer() {
   const drawer = useLearn((s) => s.drawer);
   const open = useLearn((s) => s.openDrawer);
@@ -120,7 +144,7 @@ export function HelpDrawer() {
   let body = null;
   if (drawer.kind === 'panel') { const h = helpById(drawer.id); body = h ? <PanelHelpView h={h} /> : <p>No help for this panel yet.</p>; }
   else if (drawer.kind === 'term') { const e = glossaryById(drawer.id); body = e ? <TermView e={e} /> : <p>Unknown term “{drawer.id}”.</p>; }
-  else body = <GlossarySearch autoFocus onPick={(id) => open({ kind: 'term', id })} />;
+  else body = <><OverviewStart /><GlossarySearch autoFocus onPick={(id) => open({ kind: 'term', id })} /></>;
   return (
     <aside className="help-drawer" role="dialog" aria-label="Help">
       <header>
