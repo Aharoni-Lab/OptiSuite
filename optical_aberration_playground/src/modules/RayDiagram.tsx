@@ -54,8 +54,12 @@ export function RayDiagram({ spec, sol, field, rayError, height = 300, showLabel
   // horizontal extent
   const zLeft = inf ? Math.min(-0.45 * f, zs - 0.15 * f, sol.epPosition - 0.1 * f) : Math.min(-s, sol.epPosition, zs) - 0.05 * s;
   const zRight = Math.max(sp * 1.12, sol.xpPosition + 0.1 * f);
-  const pad = { l: 14, r: 14, t: 18, b: compact ? 10 : 26 };
-  const pw = W - pad.l - pad.r, ph = height - pad.t - pad.b;
+  // On narrow screens the status line is split into three short lines below the drawing.
+  const narrow = showLabels && !compact && W < 520;
+  const extra = narrow ? 24 : 0;
+  const svgH = height + extra;
+  const pad = { l: 14, r: 14, t: 18, b: (compact ? 10 : 26) + extra };
+  const pw = W - pad.l - pad.r, ph = svgH - pad.t - pad.b;
   const sx = pw / (zRight - zLeft);
   const yMax = Math.max(lensR, hStop, Math.abs(yImg), Math.abs(yObj), sol.epDiameter / 2, sol.xpDiameter / 2) * 1.15;
   // vertical exaggeration so the lens fills a useful fraction of the height
@@ -105,7 +109,7 @@ export function RayDiagram({ spec, sol, field, rayError, height = 300, showLabel
 
   return (
     <div ref={wrap} className="raydiagram" style={{ width: '100%' }}>
-      <svg width={W} height={height} className="plot-svg ray-svg">
+      <svg width={W} height={svgH} className="plot-svg ray-svg">
         <style>{`.ray-svg text{font:10px ui-sans-serif,system-ui,sans-serif;fill:var(--muted)}`}</style>
         <line x1={pad.l} x2={W - pad.r} y1={Y(0)} y2={Y(0)} className="axis-line" />
         {/* light cone at the image */}
@@ -130,10 +134,20 @@ export function RayDiagram({ spec, sol, field, rayError, height = 300, showLabel
           <g>
             {Math.abs(X(zs) - X(0)) < 34 ? <text x={X(0) + 9} y={Y(lensR) + 4} textAnchor="start">lens</text> : <text x={X(0)} y={Y(lensR) - 5} textAnchor="middle">lens</text>}
             <text x={X(sp)} y={Y(-yMax * 0.95) + 11} textAnchor="middle">image</text>
-            <text x={W - pad.r} y={height - 4} textAnchor="end">
-              {`${inf ? 'object at ∞' : `s = ${fmt(s)} mm`} · s′ = ${fmt(sp)} mm · vertical ×${fmt(vEx)}${ex > 1.01 ? ` · ray errors ×${fmt(ex)}` : ''} · paraxial schematic`}
-            </text>
-            <text x={pad.l} y={height - 4}>{`NA′ ${fmt(sol.naImage)} · f/${fmt(sol.fNumber)} · N_w ${fmt(sol.workingFNumber)}`}</text>
+            {narrow ? (
+              <>
+                <text x={pad.l} y={svgH - 28}>{`NA′ ${fmt(sol.naImage)} · f/${fmt(sol.fNumber)} · N_w ${fmt(sol.workingFNumber)}`}</text>
+                <text x={pad.l} y={svgH - 16}>{`${inf ? 'object at ∞' : `s = ${fmt(s)} mm`} · s′ = ${fmt(sp)} mm`}</text>
+                <text x={pad.l} y={svgH - 4}>{`vertical ×${fmt(vEx)}${ex > 1.01 ? ` · ray errors ×${fmt(ex)}` : ''} · paraxial schematic`}</text>
+              </>
+            ) : (
+              <>
+                <text x={W - pad.r} y={svgH - 4} textAnchor="end">
+                  {`${inf ? 'object at ∞' : `s = ${fmt(s)} mm`} · s′ = ${fmt(sp)} mm · vertical ×${fmt(vEx)}${ex > 1.01 ? ` · ray errors ×${fmt(ex)}` : ''} · paraxial schematic`}
+                </text>
+                <text x={pad.l} y={svgH - 4}>{`NA′ ${fmt(sol.naImage)} · f/${fmt(sol.fNumber)} · N_w ${fmt(sol.workingFNumber)}`}</text>
+              </>
+            )}
           </g>
         )}
       </svg>

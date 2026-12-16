@@ -14,6 +14,7 @@ import type { Bundle } from '../../engine/compute';
 import type { OpticalConfig } from '../../engine/config';
 import { useBundleFor } from '../../state/useBundle';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, Stepper, T, useLessonConfig } from '../kit';
+import { ImagingChainFig, RayleighFig } from '../figures';
 import { fmt } from '../../viz/format';
 
 type Ab = 'none' | 'defocus' | 'spherical' | 'coma' | 'astigmatism';
@@ -39,13 +40,14 @@ function Stage({ i, b, cfg }: { i: number; b: Bundle; cfg: OpticalConfig }) {
     ['Pupil amplitude', 'Which part of the beam gets through: 1 inside the clear pupil, 0 outside. (Apodized or obscured pupils have other values.)'],
     ['Wavefront phase', 'The OPD W(x, y) from the reference sphere, in waves. The phase of the light is 2πW/λ.'],
     ['Complex pupil function', 'Amplitude and phase combined: P = A·exp(i2πW/λ). Shown as its real and imaginary parts: this is what diffraction acts on.'],
-    ['Diffraction → PSF', 'Far from the pupil, the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
+    ['Diffraction → PSF', 'In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
     ['OTF and MTF', 'The Fourier transform of the PSF is the optical transfer function; its magnitude, the MTF, says how much contrast survives at each spatial frequency.'],
-    ['Image', 'For incoherent light the image is the object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
+    ['Image', 'For incoherent light, and within a region where the PSF does not change (isoplanatic patch), the image is the (magnified) object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
   ];
   return (
     <div>
       <p className="stage-text"><b>{text[i][0]}.</b> {text[i][1]}</p>
+      {i === 0 && <p className="note">Paraxial thin-lens schematic, not a ray trace. <Kind k="illustrative" /></p>}
       {i === 0 && <RayDiagram spec={cfg.system} sol={solveSystem(cfg.system)} field={0} height={220} />}
       {i === 1 && <Heatmap data={amp} nx={N} ny={N} cmap="gray" vmin={0} vmax={1} extent={pupilExt(b)} xLabel="x (mm, exit pupil)" yLabel="y (mm)" maxWidth={300} colorbar={false} />}
       {i === 2 && <Heatmap data={wv} nx={N} ny={N} cmap="coolwarm" symmetric extent={pupilExt(b)} xLabel="x (mm, exit pupil)" yLabel="y (mm)" cLabel="W (waves)" maxWidth={340} />}
@@ -150,7 +152,7 @@ function SameRms() {
             { x: Array.from(b.mtf.f, (v) => v * 1000), y: Array.from(b.mtf.T, (v, i) => 0.5 * (v + b.mtf.S[i])), label: 'Z₈⁰' },
             { x: Array.from(a.mtf.f, (v) => v * 1000), y: Array.from(a.mtf.dlAnalytic), label: 'diffraction limit', dash: '4 3', color: 'var(--muted)' },
           ]} legend="tr" />
-          <p className="note">Same RMS, nearly the same <T id="strehl">Strehl ratio</T> (Maréchal: S ≈ exp[−(2πσ)²] = {fmt(Math.exp(-((2 * Math.PI * rms) ** 2)))}), but the light goes to different places: low-order error broadens the core and lowers mid frequencies; high-order error keeps the core and scatters light far out, lowering contrast at low frequencies. <Kind k="numerical" /></p>
+          <p className="note">Same RMS, so nearly the same <T id="strehl">Strehl ratio</T> while σ ≲ 0.1 λ (Maréchal: S ≈ exp[−(2πσ)²] = {fmt(Math.exp(-((2 * Math.PI * rms) ** 2)))}; beyond that compare the computed values), but the light goes to different places: low-order error broadens the core and lowers mid frequencies; high-order error keeps the core and scatters light far out, lowering contrast at low frequencies. <Kind k="numerical" /></p>
         </>
       ) : <div className="placeholder">computing…</div>}
     </div>
@@ -184,6 +186,7 @@ export default function Ch7() {
     <>
       <LessonBlock title="Follow the light: optical system → image" kind="numerical">
         <p>Each step below is computed by the application's diffraction engine for the same optical configuration. Change the aberration and walk through the stages.</p>
+        <ImagingChainFig />
         <Pipeline />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\qquad \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\qquad \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\qquad I_{\\text{img}} = O * \\text{PSF}"}</Tex></div>
@@ -198,6 +201,7 @@ export default function Ch7() {
       </LessonBlock>
       <LessonBlock title="Resolution is not a single number" kind="exact">
         <p>Rayleigh (0.61λ/NA), Sparrow (0.47λ/NA), Abbe (λ/2NA) and FWHM (0.51λ/NA) are all valid "resolutions" of the same perfect lens; they answer different questions. The <T id="mtf">MTF</T> curve contains the full answer: the contrast at every spatial frequency. Two lenses can cross: one better at fine detail, the other at medium detail.</p>
+        <RayleighFig />
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical">
         <PixelSampling />

@@ -8,6 +8,7 @@ import { LinePlot } from '../../viz/LinePlot';
 import { useWorker } from '../../worker/client';
 import { useBundleFor } from '../../state/useBundle';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, T, useLessonConfig } from '../kit';
+import { ApertureTradeoffFig } from '../figures';
 import type { OpticalConfig } from '../../engine/config';
 import { fmt } from '../../viz/format';
 
@@ -92,8 +93,9 @@ export default function Ch8() {
     <>
       <LessonBlock title="One iris, two competing effects" kind="numerical">
         <p>Opening the aperture collects more light and raises the <T id="na">NA</T>, which shrinks the diffraction blur (∝ 1/D). But for a given lens the wavefront aberrations grow quickly with aperture: <T id="spherical-aberration">spherical aberration</T> as D⁴. So a lens can be <i>diffraction-limited</i> when stopped down and <i>aberration-limited</i> when wide open. Somewhere between lies the sharpest aperture.</p>
+        <ApertureTradeoffFig />
         <ApertureChallenge />
-        <Callout kind="key">Stopping down an aberrated lens improves its image because the aberration falls faster (D⁴ for spherical) than the diffraction blur grows (1/D). Stopping down a perfect lens only makes it worse.</Callout>
+        <Callout kind="key">Stopping down an aberrated lens improves its image because the aberration blur shrinks quickly (spherical: wavefront ∝ D⁴, ray blur ∝ D³) while the diffraction blur grows only as 1/D. Stopping down a perfect lens only makes it worse.</Callout>
       </LessonBlock>
       <LessonBlock title="How each primary term scales with aperture" kind="exact">
         <table className="data">

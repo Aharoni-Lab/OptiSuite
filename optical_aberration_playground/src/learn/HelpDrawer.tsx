@@ -10,6 +10,7 @@ import { helpById, type PanelHelp } from './panelHelp';
 import { GLOSSARY, glossaryById, searchGlossary, GlossaryViz, type GlossaryEntry } from './glossary';
 import { chapterById } from './chapters';
 import { useExplore, T } from './kit';
+import { FIGURES } from './figures';
 
 export const EXPERIMENT_TITLES = [
   'Seidel “third order” vs Zernike n = 4', 'Aperture size and Zernike coefficients', 'Defocus vs spherical aberration', 'Why coma is asymmetric',
@@ -47,6 +48,7 @@ export function TermView({ e, inDrawer = true }: { e: GlossaryEntry; inDrawer?: 
       <p className="simple">{e.simple}</p>
       <div className="formal"><span className="lbl">Definition</span> {e.formal}</div>
       {e.eq?.map((q, i) => <div key={i} className="eq-box"><Tex block>{q}</Tex></div>)}
+      {e.fig && [e.fig].flat().map((f) => FIGURES[f] ? <div key={f} className="term-fig">{FIGURES[f]()}</div> : null)}
       {e.viz && <div className="term-viz"><GlossaryViz kind={e.viz} /></div>}
       {e.misconceptions && e.misconceptions.length > 0 && (
         <div className="callout callout-misconception"><div className="callout-title">Common misconceptions</div><ul>{e.misconceptions.map((m, i) => <li key={i}>{m}</li>)}</ul></div>

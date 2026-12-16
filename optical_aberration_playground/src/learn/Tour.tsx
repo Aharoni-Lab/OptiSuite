@@ -60,19 +60,30 @@ function useTargetRect(selector: string | null, step: number) {
   const [rect, setRect] = useState<DOMRect | null>(null);
   useLayoutEffect(() => {
     if (!selector) { setRect(null); return; }
-    let raf = 0, scrolled = false, last = '';
+    let raf = 0, scrolls = 0, lastScroll = 0, last = '';
     const tick = () => {
       const el = document.querySelector(selector);
       if (el) {
-        if (!scrolled) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); scrolled = true; }
-        const r = el.getBoundingClientRect();
+        let r = el.getBoundingClientRect();
+        // Panels above the target can change height while the step's configuration is computed,
+        // which stops a smooth scroll short: scroll again while the target is still mostly hidden.
+        const phone = window.innerWidth < 600;
+        const visible = Math.min(r.bottom, phone ? window.innerHeight * 0.55 : window.innerHeight) - Math.max(r.top, 44);
+        const now = performance.now();
+        if (visible < Math.min(r.height, 160) && scrolls < 6 && now - lastScroll > (scrolls ? 700 : 0)) {
+          el.scrollIntoView({ block: phone || r.height > window.innerHeight - 120 ? 'start' : 'center', behavior: scrolls ? 'auto' : 'smooth' });
+          scrolls++; lastScroll = now; r = el.getBoundingClientRect();
+        }
         const k = `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)}`;
         if (k !== last) { last = k; setRect(r); }
       } else if (last !== 'none') { last = 'none'; setRect(null); }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const userScrolled = () => { scrolls = 99; }; // never fight a user who scrolls on purpose
+    window.addEventListener('wheel', userScrolled, { passive: true });
+    window.addEventListener('touchmove', userScrolled, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('wheel', userScrolled); window.removeEventListener('touchmove', userScrolled); };
   }, [selector, step]);
   return rect;
 }
@@ -83,9 +94,15 @@ function useTargetRect(selector: string | null, step: number) {
  */
 export function placeCard(rect: { left: number; top: number; right: number; bottom: number } | null, h: number, vw = window.innerWidth, vh = window.innerHeight) {
   const W = Math.min(360, vw - 16), m = 12, minTop = 50;
+  if (vw < 600) {
+    // phones: a full-width sheet at most 45 % of the height, on the half of the screen away from the target
+    const maxH = Math.round(vh * 0.45), H = Math.min(h, maxH);
+    const targetLow = rect ? (Math.max(rect.top, 0) + Math.min(rect.bottom, vh)) / 2 > vh / 2 : false;
+    return { left: 8, top: targetLow ? minTop : vh - H - 8, W: vw - 16, maxH };
+  }
   const clampX = (x: number) => Math.min(Math.max(8, x), vw - W - 8);
   const clampY = (y: number) => Math.min(Math.max(minTop, y), Math.max(minTop, vh - h - 8));
-  if (!rect) return { left: vw - W - 16, top: 60, W };
+  if (!rect) return { left: vw - W - 16, top: 60, W, maxH: undefined as number | undefined };
   const cands = [
     { left: rect.right + m, top: rect.top }, { left: rect.left - W - m, top: rect.top },
     { left: rect.left, top: rect.bottom + m }, { left: rect.left, top: rect.top - h - m },
@@ -96,7 +113,7 @@ export function placeCard(rect: { left: number; top: number; right: number; bott
   const header = { ...rect, bottom: Math.min(rect.bottom, rect.top + 44) };
   let best = cands[0], bestCost = Infinity;
   for (const c of cands) { const cost = overlap(c, rect) + 50 * overlap(c, header); if (cost < bestCost - 1) { best = c; bestCost = cost; } }
-  return { ...best, W };
+  return { ...best, W, maxH: undefined as number | undefined };
 }
 
 /** Keep a dragged card fully inside the window (below the top bar). */
@@ -148,8 +165,10 @@ export function TourOverlay() {
   }
   const ok = step.check ? step.check(cfgA) : true;
   const pad = 6;
-  let { left, top, W } = placeCard(rect, cardH);
-  if (step.cardAt) { left = step.cardAt === 'bottom-left' ? 16 : window.innerWidth - W - 16; top = Math.max(50, window.innerHeight - cardH - 16); }
+  const placed = placeCard(rect, cardH);
+  let { left, top } = placed;
+  const { W, maxH } = placed;
+  if (step.cardAt && window.innerWidth >= 600) { left = step.cardAt === 'bottom-left' ? 16 : window.innerWidth - W - 16; top = Math.max(50, window.innerHeight - cardH - 16); }
   if (t.cardPos) ({ left, top } = clampCardPos(t.cardPos, W, cardH));
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
@@ -185,7 +204,7 @@ export function TourOverlay() {
           </>
         );
       })() : <div className="tour-dim" />}
-      <div className={`tour-card ${dragging ? 'dragging' : ''}`} ref={cardRef} style={{ left, top, width: W }} role="dialog" aria-label={`Tour step ${t.step + 1}`} data-tour-step={step.id}>
+      <div className={`tour-card ${dragging ? 'dragging' : ''}`} ref={cardRef} style={{ left, top, width: W, ...(maxH ? { maxHeight: maxH } : {}) }} role="dialog" aria-label={`Tour step ${t.step + 1}`} data-tour-step={step.id}>
         <div className="tour-handle" onPointerDown={startDrag} onKeyDown={nudge} tabIndex={0} role="toolbar"
           aria-label="Move the tour window: drag, or use the arrow keys" title="Drag to move this window (or focus it and use the arrow keys)">
           <span className="grip" aria-hidden="true">⠿</span>

@@ -13,7 +13,9 @@ import { T, useLessonConfig, ExploreButton } from './kit';
 import { DistortionGrid } from './glossary';
 import { GeomVsWave } from './chapters/Ch1Wavefronts';
 import { PupilAnatomy, SurfaceVsPupil, NaVsFnum } from './chapters/Ch2Apertures';
-import { Rho4Demo, SeidelTable, NumberingTranslator } from './chapters/Ch3Orders';
+import { Rho4Demo, NumberingTranslator } from './chapters/Ch3Orders';
+import { OrderCounter } from './OrderCounter';
+import { FIGURES } from './figures';
 import { CoefficientExtraction } from './chapters/Ch5Zernike';
 import { DecompositionAnimator, NormalizationChange } from './chapters/Ch6SeidelZernike';
 import { fmt } from '../viz/format';
@@ -33,7 +35,7 @@ function TwinPsf() {
   return (
     <div className="demo">
       <div className="cols cols-2">
-        <Slider label="Aberration (astigmatism + spherical)" value={amp} min={0.02} max={0.3} step={0.01} unit="λ RMS" onChange={setAmp} />
+        <Slider label="Astigmatism Z₂² coefficient (spherical Z₄⁰ = 0.6×)" value={amp} min={0.02} max={0.3} step={0.01} unit="λ" onChange={setAmp} />
         <Toggle label="Add a known 12 µm defocus to both (phase diversity)" value={dz} onChange={setDz} />
       </div>
       {a && b ? (
@@ -87,7 +89,7 @@ function DistortionSharp() {
 export interface Confusion { id: string; q: string; a: ReactNode; demo: () => ReactNode }
 
 export const CONFUSIONS: Confusion[] = [
-  { id: 'third-n3', q: 'Is third-order Seidel aberration the same as Zernike n = 3?', a: <>No. "Third order" refers to the ray error (power 3 in field and pupil combined). Zernike n counts only the pupil power of the wavefront. The five third-order aberrations have highest Zernike orders 4, 3, 2, 2 and 1.</>, demo: () => <SeidelTable /> },
+  { id: 'third-n3', q: 'Is third-order Seidel aberration the same as Zernike n = 3?', a: <>No. "Third order" refers to the ray error (power 3 in field and pupil combined). Zernike n counts only the pupil power of the wavefront. The five third-order aberrations have highest Zernike orders 4, 3, 2, 2 and 1.</>, demo: () => <OrderCounter compact /> },
   { id: 'third-fourth', q: 'Why is third-order ray aberration associated with fourth-degree wavefront terms?', a: <>The ray error is the slope of the wavefront: d(ρ⁴)/dρ = 4ρ³. One power is lost in differentiating.</>, demo: () => <Rho4Demo /> },
   { id: 'sa-n4', q: 'Why is spherical aberration Zernike n = 4?', a: <>Its wavefront is ρ⁴, a fourth-degree polynomial in the pupil. Expanding it in Zernikes gives ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰: the highest order present is n = 4.</>, demo: () => <DecompositionAnimator initial="W040" /> },
   { id: 'low-order', q: 'Why are some third-order Seidel aberrations considered low-order Zernike aberrations?', a: <>Astigmatism and field curvature are only quadratic in the pupil (their other two powers belong to the field H), so they are Zernike n = 2 terms; distortion is n = 1 (tilt).</>, demo: () => <DecompositionAnimator initial="W222" /> },
@@ -97,12 +99,20 @@ export const CONFUSIONS: Confusion[] = [
   { id: 'lens-pupil', q: 'Does changing a lens change the pupil?', a: <>It can. The pupils are images of the stop through the lens elements in front of (entrance) or behind (exit) it. With the stop behind the lens, changing its focal length moves and resizes the entrance pupil. The normalized pupil coordinates stay the same.</>, demo: () => <PupilAnatomy initial={{ stopPosition: 20 }} /> },
   { id: 'coeff-change', q: 'Can Zernike coefficients change without changing the underlying physical wavefront?', a: <>Yes. Coefficients are defined relative to a circle. Describe the same wavefront over a smaller or decentered circle and they change: the light is the same, the coordinate system is not.</>, demo: () => <NormalizationChange /> },
   { id: 'larger-lens', q: 'Is a larger lens always associated with higher NA?', a: <>No. NA is set by the aperture stop and the focal length (the marginal-ray angle). A larger lens with the same stop has the same NA; it only reduces vignetting off axis.</>, demo: () => <PupilAnatomy /> },
-  { id: 'na-fnum', q: 'When is NA approximately equal to 1/(2 f-number)?', a: <>For an object at infinity, in air, and for an aplanatic lens or a small aperture. For close objects use the working f-number; for fast flat lenses sin(atan) ≠ tan.</>, demo: () => <NaVsFnum /> },
+  { id: 'na-fnum', q: 'When is NA approximately equal to 1/(2 f-number)?', a: <>For an object at infinity, in air, and for an aplanatic lens or a small aperture. For close objects use the working f-number; for fast lenses with a flat principal plane, NA′ = sin(atan(1/2N)), which is smaller than 1/(2N).</>, demo: () => <NaVsFnum /> },
   { id: 'diffraction-dominant', q: 'Why does diffraction matter when aberrations dominate?', a: <>Even with large aberrations the image is formed by interference of the waves from the whole pupil. The blur size follows the ray picture, but the fine structure, the true peak and the MTF at high frequencies all come from diffraction.</>, demo: () => <GeomVsWave initialA={3} /> },
   { id: 'same-psf', q: 'Why can two different wavefronts produce the same intensity PSF?', a: <>The camera records intensity |field|², which loses the phase. For an even wavefront W, the wavefronts W and −W give the same intensity everywhere at focus.</>, demo: () => <TwinPsf /> },
   { id: 'zero-error', q: 'Does zero wavefront error mean infinitely good resolution?', a: <>No. A perfect lens is diffraction-limited: its PSF is the Airy pattern and its MTF vanishes at 2NA/λ.</>, demo: () => <ZeroErrorResolution /> },
   { id: 'distortion', q: 'Why can a lens have distortion but still produce sharp images?', a: <>Distortion is a field-dependent tilt of the wavefront. A tilt moves the image point without changing the PSF shape, so each point is sharp, just in the wrong place.</>, demo: () => <DistortionSharp /> },
 ];
+
+/** Schematic figure shown with each answer (keys of FIGURES). */
+export const CONFUSION_FIGS: Record<string, string> = {
+  'third-n3': 'field-pupil', 'third-fourth': 'slope-error', 'sa-n4': 'spherical-rays', 'low-order': 'pupil-powers',
+  higher: 'pupil-powers', 'spherical-only': 'polar-pupil', 'surface-pupil': 'pupils', 'lens-pupil': 'pupils',
+  'coeff-change': 'pupil-rescale', 'larger-lens': 'lens-apertures', 'na-fnum': 'na-fnum', 'diffraction-dominant': 'point-airy',
+  'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion',
+};
 
 export function ConfusionsPage({ focus }: { focus?: string }) {
   const [open, setOpen] = useState<string | null>(focus ?? CONFUSIONS[0].id);
@@ -117,6 +127,7 @@ export function ConfusionsPage({ focus }: { focus?: string }) {
           {open === c.id && (
             <div className="confusion-body">
               <p className="answer">{c.a}</p>
+              {CONFUSION_FIGS[c.id] && FIGURES[CONFUSION_FIGS[c.id]] && <div className="confusion-fig">{FIGURES[CONFUSION_FIGS[c.id]]()}</div>}
               {c.demo()}
             </div>
           )}

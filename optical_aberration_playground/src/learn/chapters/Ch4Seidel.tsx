@@ -7,7 +7,9 @@ import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { EquationInspector, type EqPart, type EqInfo } from '../EquationInspector';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, T, useLessonConfig } from '../kit';
+import { SeidelGallery } from '../figures';
 import { MiniMap } from '../maps';
+import { FieldPupilFigure } from '../figures';
 import { classicalTerms } from '../../engine/classical';
 import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
@@ -15,8 +17,8 @@ import { fmt } from '../../viz/format';
 export const TERM_META: Record<string, { name: string; meaning: string; shape: string; ray: string; field: string; aperture: string; psf: string; image: string }> = {
   W040: { name: 'spherical aberration', meaning: 'Rays through different zones of the pupil focus at different distances along the axis.', shape: 'A rotationally symmetric bowl that steepens toward the edge (ρ⁴).', ray: 'Transverse error ∝ ρ³, the same in every direction; marginal rays cross the axis before (or after) the paraxial focus.', field: 'Independent of field (k = 0): present everywhere, including the center of the field.', aperture: 'Grows as D⁴ in wavefront: the fastest-growing primary term.', psf: 'Symmetric: the core loses energy to bright rings and a halo; asymmetric through focus.', image: 'Uniform loss of contrast and a veiling glow over the whole field.' },
   W131: { name: 'coma', meaning: 'Off-axis points: rays through outer zones land progressively farther to one side.', shape: 'A cubic "S"-shaped surface tilted along the field direction (ρ³ cos θ).', ray: 'Comatic circles: every pupil zone images to a ring displaced to the same side; the tangential fan is U-shaped.', field: 'Grows linearly with field position H; zero on axis.', aperture: 'Grows as D³.', psf: 'Asymmetric comet-shaped flare pointing along the field direction.', image: 'Points become small comets aligned radially; edge contrast differs inward vs outward.' },
-  W222: { name: 'astigmatism', meaning: 'The tangential and sagittal sections focus at different distances.', shape: 'A cylinder-like saddle (ρ² cos² θ): curved along the field direction only.', ray: 'Linear in ρ but different in the two sections: two perpendicular line foci.', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Elongated cross / ellipse that rotates 90° through focus.', image: 'Radial and tangential lines are sharp at different focus settings.' },
-  W220: { name: 'field curvature', meaning: 'The best-focus surface is curved: sharp images lie on a sphere, not a plane.', shape: 'Pure defocus (ρ²) whose amount depends on field position.', ray: 'Linear in ρ, the same in all directions (a defocus).', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Defocused (symmetric) at the edge of the field when the center is in focus.', image: 'Center sharp, edges blurred, or vice versa; refocusing moves the sharp ring.' },
+  W222: { name: 'astigmatism', meaning: 'The tangential and sagittal sections focus at different distances.', shape: 'A cylinder (ρ² cos² θ = y² for a field along y): curved along the field direction only. Removing its defocus part leaves the saddle ρ² cos 2θ (the Zernike astigmatism).', ray: 'Linear in ρ but different in the two sections: two perpendicular line foci.', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Elongated cross / ellipse that rotates 90° through focus.', image: 'Radial and tangential lines are sharp at different focus settings.' },
+  W220: { name: 'field curvature', meaning: 'The focus surface is curved, not flat. Without astigmatism, sharp images lie on one curved (Petzval) surface; with astigmatism, W₂₂₀ gives the sagittal image surface and W₂₂₀ + W₂₂₂ the tangential one.', shape: 'Pure defocus (ρ²) whose amount depends on field position.', ray: 'Linear in ρ, the same in all directions (a defocus).', field: 'Grows as H²; zero on axis.', aperture: 'Grows as D².', psf: 'Defocused (symmetric) at the edge of the field when the center is in focus.', image: 'Center sharp, edges blurred, or vice versa; refocusing moves the sharp ring.' },
   W311: { name: 'distortion', meaning: 'The image is displaced: magnification changes with field position.', shape: 'A plane tilt (ρ cos θ) whose amount grows as H³.', ray: 'All rays shifted by the same amount: no blur.', field: 'Grows as H³; strongest at the edge.', aperture: 'Grows as D¹ in wavefront, but the image shift ε ∝ W/NA does not depend on aperture.', psf: 'Unchanged shape (Strehl = 1); only its position moves.', image: 'Straight lines bow (barrel or pincushion), but everything stays sharp.' },
 };
 const KEYS = ['W040', 'W131', 'W222', 'W220', 'W311'] as const;
@@ -44,7 +46,7 @@ export function seidelEquationInfo(): Record<string, EqInfo> {
     W: { kind: 'function', title: 'W: the wavefront aberration (OPD)', body: <p>The optical path difference between the real wavefront and the ideal reference sphere, at a given object point (H) and pupil point (ρ, θ). Measured in µm or in waves λ.</p> },
     H: { kind: 'variable', title: 'H: normalized field coordinate', body: <p>Where the object point is in the field of view: H = 0 at the center, H = 1 at the edge (the largest field the system is designed for). It is a vector; θ is measured from its direction.</p> },
     rho: { kind: 'variable', title: 'ρ: normalized radial pupil coordinate', body: <p>Distance from the center of the exit pupil divided by the pupil radius: ρ = 0 at the center, ρ = 1 at the edge. It labels <i>which ray</i> of the beam from the object point we are looking at.</p> },
-    theta: { kind: 'variable', title: 'θ: pupil azimuth', body: <p>The angle around the pupil, measured from the direction of the field vector H (the meridional or tangential plane). With the object point on the y-axis, θ = 0 is the tangential (y) direction and θ = 90° the sagittal (x) direction.</p> },
+    theta: { kind: 'variable', title: 'θ: pupil azimuth', body: <p>The angle around the pupil, measured from the direction of the field vector H (the meridional or tangential plane). With the object point on the y-axis, θ = 0 is the tangential (y) direction and θ = 90° the sagittal (x) direction. Note: elsewhere in the app (Zernike maps, exports) θ is measured from +x; the field-relative angle is then φ = θ − ψ, with ψ the direction of H.</p> },
   };
   KEYS.forEach((key) => {
     const [k, l, m] = KLM[key];
@@ -193,14 +195,19 @@ export default function Ch4() {
       <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact">
         <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
         <SeidelEquation />
+        <FieldPupilFigure />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
+      </LessonBlock>
+      <LessonBlock title="What each primary term does to the light" kind="illustrative">
+        <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
+        <SeidelGallery />
       </LessonBlock>
       <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">
         <SymmetryDemo />
       </LessonBlock>
       <AtLevel min="math">
         <LessonBlock title="Higher-order classical terms (wavefront degree 6, ray order 5)" kind="exact">
-          <p>The next order of the expansion adds nine field-dependent terms (plus a field-dependent piston). Their pupil powers go up to 6 (fifth-order spherical W₀₆₀); terms such as W₃₃₁ are still cubic in the pupil. See <T id="seidel">Seidel</T> and <T id="aberration-order">aberration order</T>.</p>
+          <p>The next order of the expansion adds nine new terms (W₀₆₀, which does not depend on field, and eight field-dependent ones), plus a field-dependent piston W₆₀₀ (a constant over the pupil that does not affect the image). Their pupil powers go up to 6 (fifth-order spherical W₀₆₀); terms such as W₃₃₁ are still cubic in the pupil. See <T id="seidel">Seidel</T> and <T id="aberration-order">aberration order</T>.</p>
           <HigherOrder />
         </LessonBlock>
       </AtLevel>

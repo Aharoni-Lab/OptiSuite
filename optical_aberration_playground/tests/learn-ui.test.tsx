@@ -141,6 +141,19 @@ describe('tour card placement', () => {
       expect(c.top + 340).toBeLessThanOrEqual(892);
     }
   });
+  it('on phones becomes a full-width sheet on the half of the screen away from the target', async () => {
+    const { placeCard } = await import('../src/learn/Tour');
+    const vw = 375, vh = 812;
+    for (const r of [{ left: 10, top: 60, right: 365, bottom: 100 }, { left: 10, top: 500, right: 365, bottom: 540 }, { left: 10, top: 80, right: 365, bottom: 400 }]) {
+      const c = placeCard(r, 400, vw, vh);
+      expect(c.W).toBe(vw - 16);
+      expect(c.maxH).toBe(Math.round(vh * 0.45));
+      const h = Math.min(400, c.maxH!);
+      const overlapY = Math.min(c.top + h, r.bottom) > Math.max(c.top, r.top);
+      expect(overlapY, JSON.stringify(r)).toBe(false);
+      expect(c.top + h).toBeLessThanOrEqual(vh);
+    }
+  });
 });
 
 describe('draggable tour window', () => {
@@ -202,5 +215,44 @@ describe('tour and welcome', () => {
     act(() => useTour.getState().start());
     expect(useLearn.getState().welcomeOpen).toBe(false);
     act(() => useTour.getState().close(true));
+  });
+});
+
+describe('glossary schematic figures', () => {
+  it('every figure a glossary entry names exists and renders an SVG with a caption', async () => {
+    const { GLOSSARY } = await import('../src/learn/glossary');
+    const { FIGURES } = await import('../src/learn/figures');
+    const named = new Set(GLOSSARY.flatMap((g) => (g.fig ? [g.fig].flat() : [])));
+    expect(named.size).toBeGreaterThan(10);
+    for (const k of named) {
+      expect(FIGURES[k], k).toBeTypeOf('function');
+      const { container, unmount } = render(<>{FIGURES[k]()}</>);
+      expect(container.querySelector('svg'), k).not.toBeNull();
+      expect(container.querySelector('figcaption')?.textContent, k).toMatch(/\w{20,}|\w+ \w+ \w+/);
+      unmount();
+    }
+  });
+  it('every figure in the library renders an SVG with a caption', async () => {
+    const { FIGURES, SeidelGallery } = await import('../src/learn/figures');
+    expect(Object.keys(FIGURES).length).toBeGreaterThanOrEqual(24);
+    for (const [k, f] of Object.entries(FIGURES)) {
+      const { container, unmount } = render(<>{f()}</>);
+      expect(container.querySelector('svg'), k).not.toBeNull();
+      expect(container.querySelector('svg')?.innerHTML, k).not.toMatch(/NaN/);
+      expect(container.querySelector('figcaption'), k).not.toBeNull();
+      unmount();
+    }
+    const { container } = render(<SeidelGallery />);
+    expect(container.querySelectorAll('.fig').length).toBe(5);
+  });
+  it('every common confusion has an existing schematic figure', async () => {
+    const { CONFUSIONS, CONFUSION_FIGS } = await import('../src/learn/Confusions');
+    const { FIGURES } = await import('../src/learn/figures');
+    for (const c of CONFUSIONS) expect(FIGURES[CONFUSION_FIGS[c.id]], c.id).toBeTypeOf('function');
+  });
+  it('chief and marginal ray entries show the ray figure', () => {
+    useLearn.getState().openDrawer({ kind: 'term', id: 'chief-ray' });
+    const { container } = render(<HelpDrawer />);
+    expect(container.querySelector('.term-fig figcaption')?.textContent).toMatch(/Chief ray/);
   });
 });

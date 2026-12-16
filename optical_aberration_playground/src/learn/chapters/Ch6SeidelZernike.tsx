@@ -7,6 +7,7 @@ import { BarChart } from '../../viz/BarChart';
 import { LinePlot } from '../../viz/LinePlot';
 import { Heatmap } from '../../viz/Heatmap';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, T } from '../kit';
+import { PupilRescaleFig } from '../figures';
 import { MiniMap, diskGrid, zfun } from '../maps';
 import { EXACT_DECOMPOSITION } from '../../engine/classical';
 import { projectZernike, diskStats } from '../../engine/quadrature';
@@ -162,6 +163,7 @@ export default function Ch6() {
         <EquivalenceTable />
       </LessonBlock>
       <LessonBlock title="Same physical wavefront, different coefficients" kind="exact">
+        <PupilRescaleFig />
         <NormalizationChange />
         <ExploreButton module="scaling" label="Open aperture scaling" preset={(A) => { A.classical.W040 = A.wavelength; A.apertureMode = 'physical'; A.system.apertureKind = 'EPD'; A.system.apertureValue = 8; A.referenceEPD = 12.5; }} />
       </LessonBlock>

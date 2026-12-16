@@ -8,6 +8,7 @@ import { solveSystem, defaultSystem, type SystemSpec } from '../../engine/paraxi
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig } from '../figures';
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 
@@ -144,9 +145,9 @@ export function NaVsFnum() {
       ]} vlines={[{ x: N, color: '#d9532c' }]} yRange={[0, 1.05]} legend="tr" />
       <div className="inline-stats">
         <span>1/(2N) = {fmt(1 / (2 * N))}</span><span>flat-lens NA′ = {fmt(thin(N))} ({fmt(100 * (1 / (2 * N) / thin(N) - 1))}% difference)</span>
-        <span>working f-number N_w = (1 + |m|)N = {fmt(nw)} → NA′ ≈ {fmt(1 / (2 * nw))}</span>
+        <span>working f-number N_w = (1 + |m|)N (stop at the lens) = {fmt(nw)} → NA′ ≈ {fmt(1 / (2 * nw))}</span>
       </div>
-      <p className="note">NA ≈ 1/(2N) holds when (1) the object is at infinity (otherwise use the working f-number), (2) the image space is air (n′ = 1), and (3) the lens obeys the sine condition, or the aperture is small (N ≳ 3, where the two curves meet within 1–2%). <Kind k="exact" /></p>
+      <p className="note">NA ≈ 1/(2N) holds when (1) the object is at infinity (otherwise use the working f-number), (2) the image space is air (n′ = 1), and (3) the lens obeys the <T id="aplanatic">sine condition</T>, or the aperture is small (N ≳ 3, where the two curves meet within 1–2%). <Kind k="exact" /></p>
     </div>
   );
 }
@@ -161,6 +162,13 @@ export default function Ch2() {
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
       </LessonBlock>
 
+      <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact">
+        <p>Two rays are enough to describe the size of a beam and the size of the image. The <T id="marginal-ray">marginal ray</T> sets how wide the cone of light is (the NA); the <T id="chief-ray">chief ray</T> sets where an off-axis point lands and how big the field is.</p>
+        <ChiefMarginalFig />
+        <p>Aberration formulas use two matching normalized coordinates: <T id="field-coordinate">H</T> says which object point (how far along the chief-ray direction you are in the field) and <T id="pupil-coordinates">(ρ, θ)</T> say which ray of that point's beam (where it crosses the pupil, the marginal ray being ρ = 1).</p>
+        <FieldPupilFigure />
+      </LessonBlock>
+
       <LessonBlock title="The pupil is a flat disk, not the lens surface" kind="illustrative">
         <SurfaceVsPupil />
         <p>Because the pupil is a disk with normalized coordinates, the same <T id="zernike">Zernike</T> functions can describe the wavefront of a 4 mm microscope objective and a 25 mm camera lens:</p>
@@ -168,9 +176,11 @@ export default function Ch2() {
       </LessonBlock>
 
       <LessonBlock title="Numerical aperture and f-number" kind="exact">
+        <NaFnumFig />
         <NaVsFnum />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx (1-m)N\\ (m<0\\text{ for a real image}),\\qquad NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx \\Big(1-\\frac{m}{m_p}\\Big)N\\ (m<0\\text{ for a real image}),\\qquad NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'},\\qquad NA = |m|\\,NA'\\ (\\text{sine condition})"}</Tex></div>
+          <p className="small">m<sub>p</sub> = D<sub>XP</sub>/D<sub>EP</sub> is the pupil magnification; for a stop at a thin lens m<sub>p</sub> = 1 and N<sub>w</sub> ≈ (1 − m)N. The object-side NA follows from the image-side one through the magnification.</p>
         </AtLevel>
         <AtLevel min="advanced">
           <p>For an aplanatic system (sine condition satisfied) the principal "plane" is a sphere of radius f′ centered on the focus, so a ray at height h leaves at sin α′ = h/f′ exactly, giving NA′ = n′D/(2f′) at any aperture. A flat principal plane gives tan α′ = h/f′ instead. Real well-corrected lenses (microscope objectives) are close to aplanatic. See Smith ch. 2–6 and Born & Wolf §4.5.</p>
