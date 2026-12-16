@@ -2,7 +2,7 @@
  * Chapter 4 — Understanding Seidel aberrations (interactive equation).
  */
 import { useState, type ReactNode } from 'react';
-import { Slider, Kind } from '../../ui/controls';
+import { Slider, Kind, Tex } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { EquationInspector, type EqPart, type EqInfo } from '../EquationInspector';
@@ -195,15 +195,26 @@ export default function Ch4() {
       <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact">
         <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
         <SeidelEquation />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"W_{040}=\\tfrac18 S_I,\\quad W_{131}=\\tfrac12 S_{II},\\quad W_{222}=\\tfrac12 S_{III},\\quad W_{220}=\\tfrac14\\,(S_{III}+S_{IV}),\\quad W_{311}=\\tfrac12 S_V"}</Tex></div>
+          <p>S<sub>I</sub>…S<sub>V</sub> are the Seidel sums: totals of one contribution per surface, computed from two paraxial rays. W<sub>220</sub> here is the sagittal curvature (the focus of rays along θ = 90°, where cos²θ = 0); the tangential focus has W<sub>220</sub> + W<sub>222</sub> ∝ 3S<sub>III</sub> + S<sub>IV</sub>. S<sub>IV</sub> is the Petzval sum: for thin lenses in air the Petzval surface has curvature −Σφ<sub>i</sub>/n<sub>i</sub>, independent of the lens shapes and of the stop.</p>
+        </AtLevel>
         <FieldPupilFigure />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
       </LessonBlock>
       <LessonBlock title="What each primary term does to the light" kind="illustrative">
         <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
         <SeidelGallery />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\begin{gathered}\\varepsilon=-\\frac{1}{NA'}\\nabla_{\\!\\rho}W:\\quad \\text{spherical } \\varepsilon\\propto\\rho^3;\\\\ \\text{coma } \\varepsilon_y\\propto H\\rho^2(2+\\cos2\\theta),\\ \\varepsilon_x\\propto H\\rho^2\\sin2\\theta;\\\\ \\text{astigmatism } \\varepsilon_y\\propto H^2\\rho\\cos\\theta;\\\\ \\text{distortion } \\varepsilon\\propto H^3\\end{gathered}"}</Tex></div>
+          <p>The coma formula is why its spot is a comet: each ring of the pupil (fixed ρ) maps to a circle of radius ρ² whose center is shifted by 2ρ², and θ goes around that circle twice. The circles fill a 60° wedge three units long and two wide.</p>
+        </AtLevel>
       </LessonBlock>
       <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">
         <SymmetryDemo />
+        <AtLevel min="advanced">
+          <p>Stop-shift equations (Welford): moving the stop changes the chief ray, measured by the eccentricity E = Ā/A. The new sums are S<sub>I</sub>* = S<sub>I</sub>, S<sub>II</sub>* = S<sub>II</sub> + E S<sub>I</sub>, S<sub>III</sub>* = S<sub>III</sub> + 2E S<sub>II</sub> + E² S<sub>I</sub>, S<sub>IV</sub>* = S<sub>IV</sub>, S<sub>V</sub>* = S<sub>V</sub> + E(3S<sub>III</sub> + S<sub>IV</sub>) + 3E²S<sub>II</sub> + E³S<sub>I</sub>. Spherical aberration and the Petzval sum never depend on the stop; coma does only if there is spherical aberration. That is how a landscape lens corrects coma with a stop in front of it.</p>
+        </AtLevel>
       </LessonBlock>
       <AtLevel min="math">
         <LessonBlock title="Higher-order classical terms (wavefront degree 6, ray order 5)" kind="exact">

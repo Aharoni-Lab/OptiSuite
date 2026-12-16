@@ -161,6 +161,10 @@ export default function Ch6() {
       </LessonBlock>
       <LessonBlock title="All five primary terms" kind="exact">
         <EquivalenceTable />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\rho^4=\\tfrac16R_4^0+\\tfrac12R_2^0+\\tfrac13,\\qquad \\rho^3\\cos\\theta=\\tfrac13R_3^1\\cos\\theta+\\tfrac23\\rho\\cos\\theta,\\qquad \\rho^2\\cos^2\\theta=\\tfrac12\\rho^2\\cos2\\theta+\\tfrac14R_2^0+\\tfrac14"}</Tex></div>
+          <p>with R₄⁰ = 6ρ⁴ − 6ρ² + 1, R₃¹ = 3ρ³ − 2ρ, R₂⁰ = 2ρ² − 1. Each Seidel term splits into its own Zernike mode plus lower-order modes (defocus, tilt, piston) that a change of focus or image position removes.</p>
+        </AtLevel>
       </LessonBlock>
       <LessonBlock title="Same physical wavefront, different coefficients" kind="exact">
         <PupilRescaleFig />
@@ -169,6 +173,17 @@ export default function Ch6() {
       </LessonBlock>
       <LessonBlock title="Power series, unnormalized and normalized Zernikes" kind="exact">
         <ThreeRepresentations />
+        <AtLevel min="math">
+          <table className="calc-table">
+            <thead><tr><th>Term</th><th>RMS as written</th><th>RMS at best focus / position</th><th>what is balanced out</th></tr></thead>
+            <tbody>
+              <tr><td>spherical W₀₄₀ρ⁴</td><td>0.298 W₀₄₀</td><td>0.0745 W₀₄₀ = W₀₄₀/√180</td><td>defocus W₀₂₀ = −W₀₄₀</td></tr>
+              <tr><td>coma W₁₃₁Hρ³cos θ</td><td>0.354 W₁₃₁H</td><td>0.118 W₁₃₁H = W₁₃₁H/√72</td><td>tilt −⅔W₁₃₁H</td></tr>
+              <tr><td>astigmatism W₂₂₂H²ρ²cos²θ</td><td>0.250 W₂₂₂H²</td><td>0.204 W₂₂₂H² = W₂₂₂H²/√24</td><td>defocus −½W₂₂₂H²</td></tr>
+            </tbody>
+          </table>
+          <p className="small">These follow from the expansions above: drop the lower-order Zernike terms and take the normalized coefficient of what remains (Z₄⁰ = √5R₄⁰, Z₃¹ = √8R₃¹cos θ, Z₂² = √6ρ²cos 2θ).</p>
+        </AtLevel>
       </LessonBlock>
       <AtLevel min="advanced">
         <LessonBlock title="When to use which">

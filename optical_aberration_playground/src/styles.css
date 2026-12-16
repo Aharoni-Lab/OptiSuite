@@ -991,3 +991,40 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .fig .cf-pinhole { stroke: var(--fg); stroke-width: 3; }
 .fig .cf-det { fill: var(--muted); }
 .cf-out-key { color: #d9532c; }
+/* telecentricity */
+.tele-fig svg { max-width: 600px !important; }
+.fig .tele-chief { fill: none; stroke-width: 1.8; }
+.fig .tele-edge { fill: none; stroke-width: .7; opacity: .55; }
+.fig .tele-blur { stroke-width: 3; opacity: .55; }
+.fig .tele-obj { stroke-width: 2; }
+.fig .tele-stop line { stroke: var(--fg); stroke-width: 3; }
+.fig .tele-sensor { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 2; }
+.fig .tele-focal { fill: var(--muted); }
+.fig .tele-ep { fill: none; stroke: #7b5cc4; stroke-width: 1.5; }
+.tele-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 700px) { .tele-out { grid-template-columns: 1fr; } }
+.tele-cam svg { max-width: 300px; }
+.fig .tele-cam-bg { fill: #101418; }
+.fig .tele-wall { fill: #5b6470; }
+.fig .tele-hole { fill: #000; }
+.fig .tele-wall-line { stroke: #8994a1; stroke-width: .4; }
+.fig .tele-rim { fill: none; stroke-width: 1.2; }
+.fig .tele-rim.near { stroke: #6aa0ff; }
+.fig .tele-rim.far { stroke: #ff8a65; }
+.fig .cam-label { fill: #c9d1d9; }
+.tele-kind { font-weight: 600; margin: 4px 0 6px; }
+.tele-kind.ok { color: #2e9e5b; }
+.tele-kind.warn { color: #c77700; }
+.tele svg { overflow: hidden; }
+/* nonlinear optics overview */
+.nlo-plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
+@media (max-width: 900px) { .nlo-plots { grid-template-columns: 1fr; } }
+.nlo-bar-title { margin-bottom: 2px; }
+.nlo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 8px 0; }
+.nlo-card { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--panel, transparent); }
+.nlo-name { font-weight: 600; font-size: 13px; }
+.nlo-order { font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 4px; }
+.nlo-fig { width: 90px; height: 82px; }
+.nlo-fig .nlo-level { stroke: var(--fg); stroke-width: 1.2; }
+.nlo-fig .nlo-virtual { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 2; }
+.nlo-fig .nlo-t { fill: var(--fg); }

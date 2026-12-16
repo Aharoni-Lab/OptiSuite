@@ -95,6 +95,13 @@ export default function Ch8() {
         <p>Opening the aperture collects more light and raises the <T id="na">NA</T>, which shrinks the diffraction blur (∝ 1/D). But for a given lens the wavefront aberrations grow quickly with aperture: <T id="spherical-aberration">spherical aberration</T> as D⁴. So a lens can be <i>diffraction-limited</i> when stopped down and <i>aberration-limited</i> when wide open. Somewhere between lies the sharpest aperture.</p>
         <ApertureTradeoffFig />
         <ApertureChallenge />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\sigma_W=0.0745\\,W_{040}(D_0)\\Big(\\frac{D}{D_0}\\Big)^4\\le\\frac{\\lambda}{14}\\ \\Rightarrow\\ D_{\\max}=D_0\\left(\\frac{0.96\\,\\lambda}{W_{040}(D_0)}\\right)^{1/4}"}</Tex></div>
+          <p>With refocusing, a lens with spherical aberration stays diffraction-limited (Strehl ≥ 0.8) until its W₀₄₀ reaches about one wave. Because of the fourth root, halving the aberration buys only 19% more aperture.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>The iris changes more than resolution: collected light ∝ D², depth of focus ∝ λ/NA² ∝ 1/D², and off-axis vignetting. The best aperture for a real task therefore depends on the field (off-axis terms grow differently: coma as D³, astigmatism and field curvature as D²) and on the noise: in low light a larger, slightly aberrated aperture can give a better signal-to-noise ratio than a sharper, smaller one.</p>
+        </AtLevel>
         <Callout kind="key">Stopping down an aberrated lens improves its image because the aberration blur shrinks quickly (spherical: wavefront ∝ D⁴, ray blur ∝ D³) while the diffraction blur grows only as 1/D. Stopping down a perfect lens only makes it worse.</Callout>
       </LessonBlock>
       <LessonBlock title="How each primary term scales with aperture" kind="exact">

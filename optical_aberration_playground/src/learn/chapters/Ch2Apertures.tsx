@@ -11,6 +11,7 @@ import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS,
 import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig, ParaxialFig } from '../figures';
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
+import { TelecentricLab } from '../telecentric';
 
 type Hl = 'lens' | 'clear' | 'stop' | 'ep' | 'xp' | 'fieldstop' | 'fov' | 'marginal' | 'chief' | 'na' | 'fnum' | 'wfnum' | 'focal' | 'mag' | 'wd' | null;
 
@@ -161,6 +162,13 @@ export default function Ch2() {
         <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
         <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter 3 on, are exactly how real rays depart from it.</p>
         <ParaxialFig />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\frac{1}{s'}-\\frac{1}{s}=\\frac{1}{f'},\\qquad m=\\frac{s'}{s},\\qquad \\text{entrance pupil}=\\text{stop imaged by the elements in front of it}"}</Tex></div>
+          <p>The pupils follow from the same imaging equation applied to the stop instead of the object: the entrance pupil is the stop as seen through the lenses in front of it, the exit pupil as seen through the lenses behind it. For a stop at a single thin lens both pupils coincide with the lens.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>The field stop (often the sensor edge) limits the field the way the aperture stop limits the cone. Off axis, the lens rims can clip part of a beam that the stop would pass: vignetting, which darkens the corners and makes the effective pupil non-circular (a cat's-eye shape), so the Zernike description of off-axis wavefronts needs care. Real lenses also have pupil aberrations: the pupil seen from an off-axis point is shifted and distorted, which lens-design programs handle by ray aiming.</p>
+        </AtLevel>
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
       </LessonBlock>
 
@@ -169,6 +177,13 @@ export default function Ch2() {
         <ChiefMarginalFig />
         <p>Aberration formulas use two matching normalized coordinates: <T id="field-coordinate">H</T> says which object point (how far along the chief-ray direction you are in the field) and <T id="pupil-coordinates">(ρ, θ)</T> say which ray of that point's beam (where it crosses the pupil, the marginal ray being ρ = 1).</p>
         <FieldPupilFigure />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\mathcal H = n\\,\\bar u\\,y - n\\,u\\,\\bar y = \\text{const through the system},\\qquad h' = -\\frac{\\mathcal H}{n'u'}\\ \\ \\text{(image height, where } y=0)"}</Tex></div>
+          <p>y, u: height and angle of the marginal ray; ȳ, ū: of the chief ray. The Lagrange invariant is the same at every surface, so the product of image size and NA is fixed: a system cannot enlarge the image and keep the same cone angle. Its square is proportional to the étendue, the throughput of the system.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>All five Seidel sums follow from the marginal and chief rays alone, through their heights y and the refraction invariants A = n(u + yc), Ā = n(ū + ȳc) at each surface of curvature c: S<sub>I</sub> = −ΣA²yΔ(u/n), S<sub>II</sub> = −ΣAĀyΔ(u/n), S<sub>III</sub> = −ΣĀ²yΔ(u/n), S<sub>IV</sub> = −Σ𝓗²cΔ(1/n), S<sub>V</sub> = Σ(Ā/A)(S<sub>III</sub> + S<sub>IV</sub>) surface by surface (Welford's notation). Two paraxial ray traces give the primary aberrations of a whole design: that is why these are "the two rays that describe every system".</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="The pupil is a flat disk, not the lens surface" kind="illustrative">
@@ -181,13 +196,37 @@ export default function Ch2() {
         <NaFnumFig />
         <NaVsFnum />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx \\Big(1-\\frac{m}{m_p}\\Big)N\\ (m<0\\text{ for a real image}),\\qquad NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'},\\qquad NA = |m|\\,NA'\\ (\\text{sine condition})"}</Tex></div>
+          <div className="eq-box"><Tex block>{"\\begin{gathered}NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx \\Big(1-\\frac{m}{m_p}\\Big)N\\ (m<0\\text{ for a real image}),\\\\ NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'},\\\\ NA = |m|\\,NA'\\ (\\text{sine condition})\\end{gathered}"}</Tex></div>
           <p className="small">m<sub>p</sub> = D<sub>XP</sub>/D<sub>EP</sub> is the pupil magnification; for a stop at a thin lens m<sub>p</sub> = 1 and N<sub>w</sub> ≈ (1 − m)N. The object-side NA follows from the image-side one through the magnification.</p>
         </AtLevel>
         <AtLevel min="advanced">
           <p>For an aplanatic system (sine condition satisfied) the principal "plane" is a sphere of radius f′ centered on the focus, so a ray at height h leaves at sin α′ = h/f′ exactly, giving NA′ = n′D/(2f′) at any aperture. A flat principal plane gives tan α′ = h/f′ instead. Real well-corrected lenses (microscope objectives) are close to aplanatic. See Smith ch. 2–6 and Born & Wolf §4.5.</p>
         </AtLevel>
         <MoreAt level="math" what="the defining equations" />
+      </LessonBlock>
+
+      <LessonBlock title="Telecentricity: where the stop sits decides the perspective" kind="exact" id="telecentric">
+        <p>The <T id="chief-ray">chief ray</T> from every object point passes through the center of the stop, and in object space it points at the center of the <T id="entrance-pupil">entrance pupil</T>. So the entrance pupil is the camera's center of perspective: objects shrink with their distance from it. Put the stop at the lens's back focal point and the entrance pupil goes to infinity: every chief ray comes in parallel to the axis, and size no longer depends on distance. That is a <T id="telecentric">telecentric</T> lens. Try the four settings, then slide the stop through them.</p>
+        <TelecentricLab />
+        <Callout kind="key" title="One sentence to remember">Telecentric means "the pupil is at infinity" on that side: the chief rays are parallel to the axis there, so moving the object (object-side) or the sensor (image-side) along the axis blurs the image but does not change its size or position.</Callout>
+        <table className="calc-table">
+          <thead><tr><th>Type</th><th>Stop</th><th>Chief rays</th><th>Used for</th></tr></thead>
+          <tbody>
+            <tr><td>Entocentric (ordinary)</td><td>near the lens</td><td>converge toward the entrance pupil</td><td>photography, the eye: natural perspective</td></tr>
+            <tr><td>Object-side telecentric</td><td>back focal plane</td><td>parallel in object space</td><td>machine-vision gauging; microscope objectives (stop in the back focal plane)</td></tr>
+            <tr><td>Image-side telecentric</td><td>front focal plane</td><td>parallel in image space</td><td>digital-camera and projector lenses: light hits sensor pixels and filters at normal incidence</td></tr>
+            <tr><td>Bi-telecentric</td><td>shared focus of two groups (4f)</td><td>parallel on both sides</td><td>metrology: magnification independent of both object and sensor position</td></tr>
+            <tr><td>Hypercentric</td><td>beyond the back focal plane</td><td>diverge from a point in front of the object</td><td>inspecting the sides and top of a part in one view</td></tr>
+          </tbody>
+        </table>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"x_{EP}=-\\frac{p\\,f}{p-f}\\ \\xrightarrow{\;p\\to f\;}\\ \\infty,\\qquad m(z)=\\frac{h'}{h}=\\frac{f}{f-z}\\ \\text{(stop at lens)},\\qquad \\frac{\\partial m}{\\partial z}=0\\ \\text{(stop at } F'\\text{)}"}</Tex></div>
+          <p>p is the stop's distance behind the thin lens; the entrance pupil is its image through the lens. With the stop at F′, a chief ray entering parallel at height h is bent through F′, so its height at any plane behind the lens depends only on h, not on where the object was. The same argument with the stop at F gives parallel chief rays in image space (exit pupil at infinity).</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Telecentricity is specified as the residual chief-ray angle across the field (for example &lt; 0.1°). The front element of an object-side telecentric lens must be at least as large as the field, so such lenses are big and heavy for large parts. In a microscope, putting the stop in the objective's back focal plane makes the objective object-side telecentric, which is why focusing through a sample does not change the magnification, and why the back focal plane is where Köhler illumination images the source and where phase rings and DIC prisms go. Image-side telecentricity relaxes on modern sensors with shifted microlenses, but stays important for color filters, interference filters and 3D measurement by focus.</p>
+        </AtLevel>
+        <MoreAt level="math" what="where the entrance pupil goes" />
       </LessonBlock>
       <AtLevel min="advanced"><References items={[REFS.smith, REFS.born, REFS.welford]} /></AtLevel>
     </>
