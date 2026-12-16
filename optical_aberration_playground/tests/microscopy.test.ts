@@ -105,3 +105,47 @@ describe('label-free contrast of a phase object', async () => {
     expect(Math.max(...df)).toBeGreaterThan(1e-3);
   });
 });
+
+describe('deconvolution, adaptive optics, Köhler illumination', async () => {
+  const R = await import('../src/learn/micro/restore');
+  it('Richardson–Lucy and a regularized Wiener filter beat the raw image; the naive inverse amplifies noise', () => {
+    const truth = R.deconScene(), otf = R.gaussianOTF(2.2);
+    const img = R.acquire(truth, otf, 200);
+    const raw = R.restorationError(img, truth);
+    const rl = R.restorationError(R.richardsonLucy(img, otf, 30), truth);
+    const wi = R.restorationError(R.wiener(img, otf, 0.02), truth);
+    const naive = R.restorationError(R.wiener(img, otf, 0), truth);
+    expect(rl).toBeLessThan(raw);
+    expect(wi).toBeLessThan(raw);
+    expect(naive).toBeGreaterThan(raw);
+  });
+  it('a perfect pupil has Strehl 1; the sample aberration lowers it; correction restores it', () => {
+    expect(R.aoPSF([0, 0, 0, 0]).strehl).toBeCloseTo(1, 6);
+    const ab = R.sampleAberration(200);
+    const s0 = R.aoPSF(ab).strehl;
+    expect(s0).toBeLessThan(0.5);
+    expect(R.aoPSF(ab.map((a) => a - a)).strehl).toBeCloseTo(1, 6);
+    let dm = [0, 0, 0, 0];
+    for (let k = 0; k < 3; k++) dm = R.sensorlessPass(ab, dm).dm;
+    expect(R.aoPSF(ab.map((a, i) => a + dm[i])).strehl).toBeGreaterThan(0.9);
+    // Maréchal: S ≈ exp(−(2πσ)²) for small RMS σ (orthonormal modes → σ² = Σc²)
+    const small = [0.03, 0, 0, 0.03], sig = Math.hypot(...small);
+    expect(R.aoPSF(small).strehl).toBeCloseTo(Math.exp(-((2 * Math.PI * sig) ** 2)), 1);
+  });
+  it('Shack–Hartmann spots do not move for a flat wavefront', () => {
+    for (const s of R.shackHartmann([0, 0, 0, 0])) { expect(s.sx).toBeCloseTo(0, 9); expect(s.sy).toBeCloseTo(0, 9); }
+    expect(R.shackHartmann([0.2, 0, 0, 0]).some((s) => Math.abs(s.sx) > 0.1)).toBe(true);
+  });
+  it('a wider condenser aperture resolves finer bars but lowers phase contrast', () => {
+    const dx = 0.05, mod = (img: Float64Array, a: number, b: number) => {
+      const s = img.slice(Math.round(a / dx + R.KN / 2), Math.round(b / dx + R.KN / 2));
+      return (Math.max(...s) - Math.min(...s)) / (Math.max(...s) + Math.min(...s));
+    };
+    const narrow = R.kohlerImage(0.5, 0.05, 0.55, dx, 15, 1.5).image, wide = R.kohlerImage(0.5, 0.9, 0.55, dx, 15, 1.5).image;
+    const narrowFocus = R.kohlerImage(0.5, 0.05, 0.55, dx).image, wideFocus = R.kohlerImage(0.5, 0.9, 0.55, dx).image;
+    // 0.8 µm bars: coherent cutoff period λ/NA = 1.1 µm (not resolved), incoherent-like limit λ/(NA(1+σ)) ≈ 0.58 µm
+    expect(mod(wideFocus, -6.6, -5)).toBeGreaterThan(mod(narrowFocus, -6.6, -5) + 0.1);
+    expect(mod(narrow, 4.5, 9.5)).toBeGreaterThan(2 * mod(wide, 4.5, 9.5)); // slightly defocused transparent cell
+    expect(R.illuminationProfile('kohler', 0.3, 3)).toBe(1);
+  });
+});

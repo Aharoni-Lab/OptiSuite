@@ -88,13 +88,13 @@ const MAP: { group: string; items: Item[] }[] = [
     { name: 'Autofluorescence (NADH, FAD)', text: 'Intrinsic fluorophores report metabolism.' },
   ] },
   { group: 'Computation and correction', items: [
-    { name: 'Deconvolution', text: 'Undo the known PSF blur computationally, especially in widefield 3D stacks.' },
-    { name: 'Adaptive optics', text: 'Measure and cancel sample-induced aberrations with a deformable mirror (the Zernike modes of this course).' },
+    { name: 'Deconvolution', text: 'Undo the known PSF blur computationally, especially in widefield 3D stacks.', link: 'deconvolution' },
+    { name: 'Adaptive optics', text: 'Measure and cancel sample-induced aberrations with a deformable mirror (the Zernike modes of this course).', link: 'adaptive' },
     { name: 'Light-field, Fourier ptychography', text: 'Record more than one image’s worth of information and reconstruct 3D or high resolution.' },
     { name: 'OCT', text: 'Low-coherence interferometry gives depth sections in tissue such as the retina.' },
   ] },
   { group: 'Practicalities', items: [
-    { name: 'Köhler illumination', text: 'Image the source into the back aperture and the field stop onto the sample: even illumination, adjustable contrast.', link: 'epi' },
+    { name: 'Köhler illumination', text: 'Image the source into the back aperture and the field stop onto the sample: even illumination, adjustable contrast.', link: 'kohler' },
     { name: 'Photobleaching and phototoxicity', text: 'Every excitation photon can destroy a dye or harm a cell: the photon budget is finite.' },
     { name: 'Refractive-index mismatch, clearing', text: 'Imaging aqueous tissue with oil lenses adds depth-dependent spherical aberration; clearing makes tissue transparent and matched.' },
     { name: 'Sampling and noise', text: 'Nyquist pixels and the right detector keep what the optics deliver.', link: 'nyquist' },
