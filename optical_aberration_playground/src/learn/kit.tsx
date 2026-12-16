@@ -128,5 +128,7 @@ export const REFS = {
   sim: 'M. G. L. Gustafsson, "Surpassing the lateral resolution limit by a factor of two using structured illumination microscopy," J. Microsc. 198, 82–87 (2000).',
   exm: 'F. Chen, P. W. Tillberg and E. S. Boyden, "Expansion microscopy," Science 347, 543–548 (2015).',
   miniscope: 'K. K. Ghosh et al., "Miniaturized integration of a fluorescence microscope," Nat. Methods 8, 871–878 (2011); D. Aharoni and T. M. Hoogland, "Circuit investigations with open-source miniaturized microscopes: past, present and future," Front. Cell. Neurosci. 13, 141 (2019).',
+  grin: 'C. Gómez-Reino, M. V. Pérez and C. Bao, Gradient-Index Optics: Fundamentals and Applications, Springer (2002); E. W. Marchand, Gradient Index Optics, Academic Press (1978).',
+  labelfree: 'F. Zernike, "Phase contrast, a new method for the microscopic observation of transparent objects," Physica 9, 686–698 (1942); G. Nomarski, "Microinterféromètre différentiel à ondes polarisées," J. Phys. Radium 16, 9S (1955); D. B. Murphy and M. W. Davidson, Fundamentals of Light Microscopy and Electronic Imaging, 2nd ed., Wiley-Blackwell (2012).',
   janesick: 'J. R. Janesick, Photon Transfer, SPIE Press (2007); Hamamatsu Photonics, Photomultiplier Tubes: Basics and Applications, 4th ed. (2017).',
 };

@@ -13,6 +13,11 @@ import { FretRuler } from '../micro/fret';
 import { SuperResolution, SuperResTable } from '../micro/superres';
 import { DetectorLab, DetectorTable } from '../micro/detectors';
 import { MiniscopeAnatomy, MiniscopeDesigner } from '../micro/miniscope';
+import { GrinExplorer } from '../micro/grin';
+import { EpiFluorescence } from '../micro/epi';
+import { BrightnessBudget, EquationSheet } from '../micro/equations';
+import { NyquistLab } from '../micro/nyquist';
+import { LabelFreeLab, MicroscopyMap } from '../micro/labelfree';
 
 export default function Ch9() {
   return (
@@ -28,6 +33,12 @@ export default function Ch9() {
         </ol>
       </LessonBlock>
 
+      <LessonBlock title="The epi-fluorescence microscope" kind="illustrative" id="epi">
+        <p>Most fluorescence microscopes are <T id="epi-fluorescence">epi-fluorescence</T> microscopes: the excitation light comes down <i>through the objective</i>, and the fluorescence goes back up through the same objective. A <T id="dichroic">dichroic mirror</T> separates the two by color. Press <b>Follow the light</b> to trace a photon, click any part, and try removing the emission filter. Compare with transmitted brightfield, where light shines through the sample from below.</p>
+        <EpiFluorescence />
+        <Callout kind="key">Epi-illumination has two big advantages: most of the bright excitation light passes on through the sample, away from the detector, and the objective acts as its own condenser, so illumination and collection are always aligned.</Callout>
+      </LessonBlock>
+
       <LessonBlock title="NA: how much light an objective collects" kind="exact" id="na-collection">
         <p>A fluorescent molecule emits in all directions. The objective catches only the photons heading into its cone, of half-angle α. The <T id="na">numerical aperture</T> NA = n sin α measures that cone, including the refractive index n of the medium in front of the lens. Watch the photons: at low NA almost all of them are lost.</p>
         <NaCollection />
@@ -37,7 +48,15 @@ export default function Ch9() {
           <div className="eq-box"><Tex block>{"\\eta=\\frac{\\Omega}{4\\pi}=\\frac{1-\\cos\\alpha}{2},\\quad \\sin\\alpha=\\frac{NA}{n},\\qquad d_{xy}\\approx\\frac{0.61\\lambda}{NA},\\quad d_z\\approx\\frac{2n\\lambda}{NA^2},\\qquad B\\propto\\frac{NA^4}{M^2}"}</Tex></div>
           <p>The axial resolution falls as 1/NA², faster than the lateral one, so high NA matters even more for thin optical sections. These are paraxial estimates; at NA &gt; 0.7 vector effects and the exact definitions change the numbers by tens of percent. <Kind k="approx" /></p>
         </AtLevel>
-        <MoreAt level="math" what="the formulas for collection, resolution and brightness" />
+      </LessonBlock>
+
+      <LessonBlock title="The equations: NA, resolution and brightness" kind="approx" id="equations">
+        <p>All the key numbers of a microscope follow from three quantities: the numerical aperture, the refractive index of the immersion medium and the wavelength. Change them and watch every formula update.</p>
+        <EquationSheet />
+        <h4>Why light collection goes as NA², and brightness as NA⁴</h4>
+        <p>Three things set how bright a fluorescence image is: how strongly the sample is excited, what fraction of the emitted light the objective catches, and over how large an area of the camera that light is spread. Change NA and magnification and see each factor.</p>
+        <BrightnessBudget />
+        <Callout kind="misconception" title="A 100× objective gives a brighter image than a 60×">For the same NA, the higher magnification spreads the same light over (100/60)² ≈ 2.8× more camera area: each pixel gets less. A 60×/1.4 is brighter than a 100×/1.4, and a 40×/1.3 is brighter still.</Callout>
       </LessonBlock>
 
       <LessonBlock title="Reading an objective" kind="exact" id="objective">
@@ -46,11 +65,25 @@ export default function Ch9() {
         <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter 4). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
       </LessonBlock>
 
+      <LessonBlock title="Nyquist: how small should a pixel be?" kind="numerical" id="nyquist">
+        <p>An objective delivers detail down to a certain size; a camera then chops the image into pixels. If the pixels (projected back onto the sample) are too large, they throw away detail the optics worked hard to deliver, or invent false patterns. The <T id="nyquist">Nyquist</T> criterion says how small is small enough: at least two pixels per period of the finest detail the objective passes.</p>
+        <NyquistLab />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"f_c=\frac{2NA}{\lambda}\ \Rightarrow\ \Delta x_{\text{sample}}=\frac{p_{\text{camera}}}{M}\le\frac{1}{2f_c}=\frac{\lambda}{4NA}"}</Tex></div>
+          <p>The incoherent transfer function (OTF) of the objective is exactly zero above f<sub>c</sub>, so the image is band-limited and the sampling theorem applies. Example: λ = 520 nm, NA 1.4 needs ≤ 93 nm at the sample, i.e. ≤ 5.6 µm camera pixels at 60×.</p>
+        </AtLevel>
+      </LessonBlock>
+
       <LessonBlock title="Types of microscopes: where does the light come from?" kind="approx" id="sectioning">
         <p>A widefield microscope sees every fluorescent molecule in the cone, in focus or not. In a thick sample the out-of-focus ones add a haze that can swamp the in-focus signal. Each other type of microscope is a different trick for keeping only light from one plane: a pinhole (<T id="confocal">confocal</T>), nonlinear excitation (<T id="two-photon">two-photon</T>), side illumination (<T id="light-sheet">light sheet</T>) or an evanescent wave (<T id="tirf">TIRF</T>). Switch between them on the same sample and move the focus.</p>
         <SectioningLab />
         <ModalityTable />
         <p className="muted">Depths and damage are typical orders of magnitude in scattering tissue such as the mouse brain. <Kind k="illustrative" /></p>
+      </LessonBlock>
+
+      <LessonBlock title="Seeing transparent cells without labels" kind="numerical" id="labelfree">
+        <p>Living cells are nearly transparent: they barely absorb light, they only delay it a little (a phase shift), and cameras cannot see phase. <T id="phase-contrast">Phase contrast</T>, <T id="dic">DIC</T> and darkfield are optical tricks, done in the objective's back focal plane, that turn phase into brightness. Each image below is computed from the same cell by Fourier optics.</p>
+        <LabelFreeLab />
       </LessonBlock>
 
       <LessonBlock title="Fluorescence: one photon or two" kind="exact" id="photons">
@@ -98,11 +131,21 @@ export default function Ch9() {
       <LessonBlock title="The miniscope: a microscope on a mouse's head" kind="illustrative" id="miniscope">
         <p>A <T id="miniscope">miniscope</T> packs the whole epi-fluorescence microscope (LED, filters, dichroic, objective, tube lens and CMOS sensor) into a few grams, so that neural activity can be imaged in a freely moving animal. A <T id="grin-lens">GRIN lens</T> often serves as the objective, or as an implanted relay to reach deep structures. Click through the parts.</p>
         <MiniscopeAnatomy />
+        <h4>How a GRIN lens works</h4>
+        <p>A <T id="grin-lens">GRIN (gradient-index) lens</T> is a glass rod with flat ends that focuses because its refractive index changes inside it: highest on the axis, falling toward the edge. Choose the light going in and the length of the rod, and watch the rays and the wavefronts.</p>
+        <GrinExplorer />
         <p>Then design one: choose the sensor, magnification and NA, and see whether the field of view, pixel size and optics are balanced.</p>
         <MiniscopeDesigner />
         <AtLevel min="advanced">
           <Callout kind="caution" title="What the simple model leaves out">GRIN optics have strong field-dependent aberrations and chromatic focal shift; tissue scattering, not diffraction, usually sets the useful resolution in one-photon miniscopes; and motion, brain pulsation and background fluorescence need computational correction (for example motion registration and source extraction such as CNMF-E).</Callout>
-          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope]} />
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="The wider world of optical microscopy" kind="illustrative" id="map">
+        <p>This chapter followed the fluorescence photon. Optical microscopy is much larger: open any entry for a one-line summary, or jump to the section that covers it.</p>
+        <MicroscopyMap />
+        <AtLevel min="advanced">
+          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree]} />
         </AtLevel>
         <MoreAt level="advanced" what="limitations and references" />
         <ExploreButton module="aperture" label="Explore NA and diffraction in the workspace" what="a high-NA objective-like configuration" preset={(A) => { A.system.apertureKind = 'NAimg'; A.system.apertureValue = 0.5; }} />

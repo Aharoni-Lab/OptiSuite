@@ -129,3 +129,56 @@ export function emGain(r: () => number, n: number, g: number) {
   for (let i = 0; i < n; i++) s += -Math.log(Math.max(1e-12, r())); // sum of n exponentials
   return s * g;
 }
+
+/* ───── GRIN lens (paraxial parabolic profile) ───── */
+/** Index of a parabolic GRIN rod at radius r (mm): n(r) = n0 (1 − g² r² / 2). */
+export const grinIndex = (r: number, n0: number, g: number) => n0 * (1 - (g * g * r * r) / 2);
+/** Paraxial meridional ray inside the rod: height r(z) and slope r′(z) for entry height r0 and internal slope u0. */
+export function grinRay(z: number, r0: number, u0: number, g: number) {
+  return { r: r0 * Math.cos(g * z) + (u0 / g) * Math.sin(g * z), slope: -r0 * g * Math.sin(g * z) + u0 * Math.cos(g * z) };
+}
+/** Pitch: the length over which a ray completes one full sinusoid. */
+export const grinPitch = (g: number) => (2 * Math.PI) / g;
+/** Numerical aperture of a GRIN rod of radius a: √(n0² − n(a)²). */
+export const grinNA = (n0: number, g: number, a: number) => Math.sqrt(Math.max(0, n0 * n0 - grinIndex(a, n0, g) ** 2));
+
+/* ───── light collection: small-angle form and the brightness budget ───── */
+/** Small-angle approximation of the collected fraction: Ω/4π ≈ NA²/(4n²). */
+export const collectionSmallAngle = (na: number, n = 1) => (na * na) / (4 * n * n);
+/** Factors of epi-fluorescence image brightness: excitation irradiance ∝ NA², collection ∝ NA², spread over M². */
+export function brightnessBudget(na: number, mag: number) {
+  return { excitation: na * na, collection: na * na, spread: 1 / (mag * mag), total: na ** 4 / (mag * mag) };
+}
+
+/* ───── sampling ───── */
+/** Intensity of two incoherent Gaussian-approximated PSFs separated by d (all in nm). */
+export function twoPointImage(x: number, d: number, sigma: number) {
+  return Math.exp(-((x - d / 2) ** 2) / (2 * sigma * sigma)) + Math.exp(-((x + d / 2) ** 2) / (2 * sigma * sigma));
+}
+/** Pixel values: the image integrated over pixels of width p, with the grid shifted by `phase` (0..1 of a pixel). */
+export function samplePixels(f: (x: number) => number, x0: number, x1: number, p: number, phase = 0) {
+  const out: { c: number; v: number }[] = [];
+  const start = Math.floor((x0 - phase * p) / p) * p + phase * p;
+  for (let a = start; a < x1; a += p) {
+    let s = 0; const m = 12;
+    for (let k = 0; k < m; k++) s += f(a + ((k + 0.5) / m) * p);
+    out.push({ c: a + p / 2, v: s / m });
+  }
+  return out;
+}
+/** True when the sampled profile shows a dip between two maxima (the points look like two). */
+export function showsDip(vals: number[]) {
+  let i = vals.indexOf(Math.max(...vals));
+  // search both sides for another local max separated by a lower value
+  for (let j = 0; j < vals.length; j++) {
+    if (Math.abs(j - i) < 2) continue;
+    const isMax = (j === 0 || vals[j] >= vals[j - 1]) && (j === vals.length - 1 || vals[j] >= vals[j + 1]);
+    if (!isMax || vals[j] < 0.5 * vals[i]) continue;
+    const lo = Math.min(i, j), hi = Math.max(i, j);
+    const minBetween = Math.min(...vals.slice(lo + 1, hi));
+    if (minBetween < 0.95 * Math.min(vals[i], vals[j])) return true;
+  }
+  return false;
+}
+/** Apparent frequency (cycles per pixel, 0..0.5) of a pattern with f cycles per pixel after sampling. */
+export const aliasFrequency = (f: number) => Math.abs(f - Math.round(f));

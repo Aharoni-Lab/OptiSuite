@@ -64,3 +64,44 @@ describe('microscopy relations', () => {
     expect(e / 20000 / 20).toBeCloseTo(1, 1);
   });
 });
+
+describe('GRIN lens, sampling, brightness', () => {
+  it('a quarter-pitch GRIN rod focuses a collimated beam; a half pitch inverts an image', () => {
+    const g = 0.5, P = M.grinPitch(g);
+    expect(M.grinRay(P / 4, 0.3, 0, g).r).toBeCloseTo(0, 9);
+    expect(M.grinRay(P / 2, 0.3, 0, g).r).toBeCloseTo(-0.3, 9);
+    expect(M.grinRay(P, 0.3, 0.02, g).r).toBeCloseTo(0.3, 9);
+    expect(M.grinIndex(0, 1.6, g)).toBe(1.6);
+    expect(M.grinNA(1.6, g, 0.5)).toBeGreaterThan(0.3);
+  });
+  it('collection ≈ NA²/4n² at small NA; brightness = NA⁴/M²', () => {
+    expect(M.collectionSmallAngle(0.1) / M.collectionFraction(0.1, 1)).toBeCloseTo(1, 2);
+    expect(M.collectionSmallAngle(1.3, 1.518) / M.collectionFraction(1.3, 1.518)).toBeLessThan(0.9);
+    const b = M.brightnessBudget(1.4, 60);
+    expect(b.total).toBeCloseTo(M.epiBrightness(1.4, 60), 12);
+    expect(b.excitation * b.collection * b.spread).toBeCloseTo(b.total, 12);
+  });
+  it('pixels finer than Nyquist keep two resolved points resolved; coarse pixels lose them', () => {
+    const sigma = M.psfSigma(520, 1.4), d = 300;
+    const f = (x: number) => M.twoPointImage(x, d, sigma);
+    expect(M.showsDip(M.samplePixels(f, -800, 800, 90, 0.3).map((p) => p.v))).toBe(true);
+    expect(M.showsDip(M.samplePixels(f, -800, 800, 300, 0).map((p) => p.v))).toBe(false);
+    expect(M.aliasFrequency(0.8)).toBeCloseTo(0.2, 9);
+    expect(M.aliasFrequency(0.3)).toBeCloseTo(0.3, 9);
+  });
+});
+
+describe('label-free contrast of a phase object', async () => {
+  const C = await import('../src/learn/micro/contrast');
+  it('brightfield barely shows a weak phase object; phase contrast, darkfield and DIC do', () => {
+    const o = { phaseMax: 0.4, cutoff: 40 };
+    const bf = C.imageContrast(C.contrastImage({ ...o, mode: 'brightfield' })).rms;
+    const zc = C.imageContrast(C.contrastImage({ ...o, mode: 'zernike' })).rms;
+    const dic = C.imageContrast(C.contrastImage({ ...o, mode: 'dic' })).rms;
+    expect(zc).toBeGreaterThan(3 * bf);
+    expect(dic).toBeGreaterThan(3 * bf);
+    const df = C.contrastImage({ ...o, mode: 'darkfield' });
+    expect(df[0]).toBeLessThan(1e-3); // empty background is dark
+    expect(Math.max(...df)).toBeGreaterThan(1e-3);
+  });
+});
