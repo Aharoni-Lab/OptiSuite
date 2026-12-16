@@ -152,3 +152,26 @@ describe('telecentricity', () => {
     for (const p of [0, 30, T.TF, -T.TF]) expect(T.heightAt(110, 20, p, 7, x)).toBeCloseTo(T.heightAt(110, 20, p, -7, x), 6);
   });
 });
+
+describe('which f, which D; Zernike gallery', () => {
+  it('EFL comes from the rear principal plane, not the glass', async () => {
+    const F = await import('../src/learn/fnumber');
+    const thin = F.traceLayout(F.LAYOUTS.thin, 9);
+    expect(thin.efl).toBeCloseTo(100, 9); expect(thin.bfd).toBeCloseTo(100, 9); expect(thin.N).toBeCloseTo(100 / 18, 9);
+    const tele = F.traceLayout(F.LAYOUTS.telephoto, 9);
+    expect(tele.efl).toBeCloseTo(160, 6); expect(tele.xP).toBeLessThan(0); expect(tele.bfd).toBeLessThan(tele.efl);
+    const retro = F.traceLayout(F.LAYOUTS.retrofocus, 9);
+    expect(retro.efl).toBeCloseTo(60, 6); expect(retro.bfd).toBeGreaterThan(retro.efl);
+    // two-lens formula
+    const { f1, f2, d } = F.LAYOUTS.telephoto;
+    expect(1 / tele.efl).toBeCloseTo(1 / f1 + 1 / f2 - d / (f1 * f2), 9);
+    // the entrance pupil, not the stop, sets N
+    expect(tele.dEP).toBeGreaterThan(18); expect(retro.dEP).toBeLessThan(18);
+  });
+  it('every gallery mode follows Maréchal at small amplitude; tilt does not blur', async () => {
+    const G = await import('../src/learn/zernikeGallery');
+    for (const md of G.MODES.filter((q) => q.n > 1)) expect(G.modePSF(md.n, md.m, 0.05).strehl).toBeCloseTo(Math.exp(-((2 * Math.PI * 0.05) ** 2)), 1);
+    expect(G.modePSF(1, 1, 0.3).strehl).toBeGreaterThan(0.9);
+    expect(G.modePSF(4, 0, 0).strehl).toBeCloseTo(1, 6);
+  });
+});

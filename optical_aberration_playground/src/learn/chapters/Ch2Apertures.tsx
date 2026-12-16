@@ -12,6 +12,7 @@ import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig, ParaxialFig } from '../f
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 import { TelecentricLab } from '../telecentric';
+import { WhichFocalLength } from '../fnumber';
 
 type Hl = 'lens' | 'clear' | 'stop' | 'ep' | 'xp' | 'fieldstop' | 'fov' | 'marginal' | 'chief' | 'na' | 'fnum' | 'wfnum' | 'focal' | 'mag' | 'wd' | null;
 
@@ -205,7 +206,21 @@ export default function Ch2() {
         <MoreAt level="math" what="the defining equations" />
       </LessonBlock>
 
-      <LessonBlock title="Telecentricity: where the stop sits decides the perspective" kind="exact" id="telecentric">
+      <LessonBlock title="N = f/D: which f, and which D?" kind="exact" id="which-f">
+        <p>The f-number is N = f/D, but a real lens has several lengths and several diameters. The <b>f</b> is the <T id="effective-focal-length">effective focal length</T> (EFL): measured from the rear principal plane P′, an imaginary plane where the lens "seems" to bend the light, not from any piece of glass. The <b>D</b> is the diameter of the <T id="entrance-pupil">entrance pupil</T>: the iris as seen through the front of the lens, not the iris itself and not the front glass. Switch between the layouts.</p>
+        <WhichFocalLength />
+        <Callout kind="misconception" title="The focal length is the distance from the lens to the sensor">Only for a single thin lens focused at infinity. A telephoto lens is shorter than its focal length; a wide-angle (retrofocus) lens has its focus farther from the glass than its focal length. The number printed on the lens (50 mm, 200 mm) is always the EFL.</Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\begin{gathered}\\frac1{f}=\\frac1{f_1}+\\frac1{f_2}-\\frac{d}{f_1f_2},\\qquad \\text{BFD}=f\\Big(1-\\frac{d}{f_1}\\Big),\\\\ N=\\frac{f}{D_{EP}},\\qquad D_{EP}=D_{\\text{stop}}\\cdot\\frac{f_1}{f_1-s}\\ \\ (\\text{stop a distance } s \\text{ behind lens 1})\\end{gathered}"}</Tex></div>
+          <p>The EFL is −h/u′: the height of a ray entering parallel to the axis divided by the angle at which it reaches the focus. That is why it sets the image scale (an object at angle θ is imaged at height f·tan θ) and, with D<sub>EP</sub>, the cone angle: NA′ ≈ D<sub>EP</sub>/(2f) = 1/(2N).</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>A thick lens or a lens group has two principal planes, P (front) and P′ (rear), and two focal lengths: the front f measured from P to F and the rear f′ from P′ to F′, with f′/f = n′/n (equal in air). The flange or back focal distance is set by the mechanical design (room for a mirror, a filter, a camera mount); the EFL is set by the required image scale; the entrance-pupil diameter by the required brightness. For a well-corrected lens the "principal plane" is really a sphere (the sine condition), so at large apertures NA′ = 1/(2N) holds exactly while D/(2f) as a tangent would not.</p>
+        </AtLevel>
+        <MoreAt level="math" what="the two-lens formulas" />
+      </LessonBlock>
+
+      <LessonBlock title="Telecentricity: where the stop sits decides the perspective\" kind="exact" id="telecentric">
         <p>The <T id="chief-ray">chief ray</T> from every object point passes through the center of the stop, and in object space it points at the center of the <T id="entrance-pupil">entrance pupil</T>. So the entrance pupil is the camera's center of perspective: objects shrink with their distance from it. Put the stop at the lens's back focal point and the entrance pupil goes to infinity: every chief ray comes in parallel to the axis, and size no longer depends on distance. That is a <T id="telecentric">telecentric</T> lens. Try the four settings, then slide the stop through them.</p>
         <TelecentricLab />
         <Callout kind="key" title="One sentence to remember">Telecentric means "the pupil is at infinity" on that side: the chief rays are parallel to the axis there, so moving the object (object-side) or the sensor (image-side) along the axis blurs the image but does not change its size or position.</Callout>
