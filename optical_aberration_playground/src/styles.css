@@ -628,6 +628,9 @@ table.data tr[data-row] { cursor: pointer; }
 .fig .c-ep { fill: var(--ep); color: var(--ep); } .fig .c-xp { fill: var(--xp); color: var(--xp); } .fig .c-muted { fill: var(--muted); }
 .fig .c-wf { fill: var(--fg); }
 .fig .c-h-f { fill: var(--h); } .fig .c-r-f { fill: var(--r); }
+.fig .c-mr-f { fill: var(--mr); } .fig .c-cr-f { fill: var(--cr); } .fig .c-t-f { fill: var(--t); }
+.fig .c-r-s { stroke: var(--r); } .fig .c-t-s { stroke: var(--t); fill: none; }
+.fig .detector { fill: rgba(127,127,127,.10); stroke: var(--muted); stroke-width: 1; }
 .fig figcaption b.c-mr, .fig figcaption b.c-cr, .fig figcaption b.c-h, .fig figcaption b.c-r, .fig figcaption b.c-t, .fig figcaption b.c-ep, .fig figcaption b.c-xp { fill: none; }
 .fig-hp .fig-ctl { max-width: 520px; margin-top: 4px; }
 .fig-hp.compact { margin: 0; }
@@ -655,3 +658,106 @@ table.data tr[data-row] { cursor: pointer; }
   .confusion-body .lineplot { min-width: 0; max-width: 100%; }
 }
 .raydiagram { min-width: 0; overflow: hidden; } /* lets the ResizeObserver see the container width, not its own SVG width */
+
+/* ───────── Glossary overview: families of optics, Maxwell's equations ───────── */
+.optics-overview { --q: #7b5cc4; --em: #2f6fdb; --wv: #1a9e77; --fo: #c9741f; --ry: #d9532c; --px: #a3402a; }
+[data-theme="dark"] .optics-overview { --q: #b79cff; --em: #7fb0ff; --wv: #4fd1a5; --fo: #f0a050; --ry: #ff8a65; --px: #ffb199; }
+.optics-overview h2 { font-size: 20px; margin: 4px 0 4px; }
+.optics-overview h3 { font-size: 16px; margin: 22px 0 6px; }
+.optics-overview .lede { font-size: 14px; max-width: 760px; }
+.overview-details { margin: 6px 0 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 6px 14px 10px; }
+.overview-details > summary { cursor: pointer; font-weight: 600; padding: 6px 0; color: var(--accent); }
+.overview-details[open] > summary { margin-bottom: 4px; }
+.glossary-h { font-size: 16px; margin: 10px 0 8px; }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1250px) { .overview-grid { grid-template-columns: minmax(0, 1fr); } }
+.optics-map svg { max-width: 560px; }
+.optics-map figcaption { max-width: 560px; }
+.om-box { cursor: pointer; outline: none; }
+.om-box rect { fill: var(--c); fill-opacity: .07; stroke: var(--c); stroke-width: 1.2; transition: fill-opacity .15s; }
+.om-box:hover rect, .om-box:focus-visible rect { fill-opacity: .16; }
+.om-box.sel rect { fill-opacity: .2; stroke-width: 2.6; }
+.om-box.hint rect { stroke-dasharray: 5 3; stroke-width: 2.4; }
+.om-label { font-weight: 700; font-size: 10.5px; fill: var(--c) !important; }
+.om-sub { font-size: 8.5px; fill: var(--muted) !important; }
+.om-quantum { --c: var(--q); } .om-em { --c: var(--em); } .om-wave { --c: var(--wv); } .om-fourier { --c: var(--fo); } .om-ray { --c: var(--ry); } .om-paraxial { --c: var(--px); }
+.om-door rect { fill: var(--panel); stroke: var(--muted); stroke-width: .7; }
+.om-door text { font-size: 7.5px; fill: var(--muted) !important; font-style: italic; }
+.om-glyph polyline, .om-glyph ellipse { fill: none; stroke: var(--muted); stroke-width: 1; }
+.om-glyph text { font-size: 7.5px; fill: var(--muted) !important; }
+.om-app circle { fill: var(--fg); }
+.om-app text { font-size: 7.5px; fill: var(--fg) !important; }
+.om-app-key { color: var(--fg); }
+.family-card { border-left: 4px solid var(--c); padding: 2px 0 2px 12px; min-width: 0; }
+.family-card h3 { margin: 4px 0 6px; font-size: 17px; }
+.fam-quantum { --c: var(--q); } .fam-em { --c: var(--em); } .fam-wave { --c: var(--wv); } .fam-fourier { --c: var(--fo); } .fam-ray { --c: var(--ry); } .fam-paraxial { --c: var(--px); }
+.fam-dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12.5px; margin: 8px 0; }
+.fam-dl dt { font-weight: 600; color: var(--muted); }
+.fam-dl dd { margin: 0; }
+.which-optics .chips, .optics-overview .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.ctl.check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; cursor: pointer; }
+.which-answer { border-left: 4px solid var(--c); background: var(--hl); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 8px 0; }
+.which-answer p { margin: 4px 0 0; font-size: 13px; }
+.linklike { background: none; border: none; padding: 0; font: inherit; color: var(--c); text-decoration: underline; cursor: pointer; font-weight: 700; }
+.slit-exp .slit-l { align-self: center; }
+.slit-fig svg, .slit-plot svg { max-width: 560px; }
+.slit-fig .wall { fill: var(--fg); }
+.slit-fig .screen-cell { fill: var(--fg); }
+.slit-fig .screen-frame { fill: none; stroke: var(--muted); stroke-width: .8; }
+.slit-fig .mr polyline { stroke: var(--mr); stroke-width: 1.2; fill: none; }
+.slit-fig .gr polyline { stroke: var(--muted); stroke-width: 1; fill: none; opacity: .6; }
+.slit-fig .cr polyline { stroke: var(--cr); stroke-width: 1.1; fill: none; }
+.fig .axis-solid { stroke: var(--muted); stroke-width: .8; }
+.fig .faint-axis { opacity: .5; }
+.slit-plot .exact-ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.slit-plot .model-curve { fill: none; stroke-width: 2; stroke: var(--wv); }
+.slit-plot .m-ray { stroke: var(--ry); } .slit-plot .m-fourier { stroke: var(--fo); } .slit-plot .m-em { stroke: var(--em); }
+.slit-plot .hist-bar { fill: var(--q); opacity: .75; }
+.verdict { font-size: 13px; background: var(--hl); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+/* Maxwell */
+.maxwell { --e: #d9532c; --b: #2f6fdb; }
+[data-theme="dark"] .maxwell { --e: #ff8a65; --b: #7fb0ff; }
+.mx-laws { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 8px 0; }
+.mx-law { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel2); color: var(--fg); cursor: pointer; min-width: 0; }
+.mx-law:hover { border-color: var(--accent); }
+.mx-law.on { border-color: var(--accent); background: var(--hl); box-shadow: inset 0 0 0 1px var(--accent); }
+.mx-law .tex { max-width: 100%; overflow: visible; font-size: 1.05em; }
+.mx-num { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+.mx-name { font-weight: 600; font-size: 12.5px; }
+.mx-fig svg { max-width: 520px; }
+.mx-fig .mx-eline { stroke: var(--e); stroke-width: 1; opacity: .7; }
+.mx-fig .mx-e-f { fill: var(--e); }
+.mx-fig .mx-bline { stroke: var(--b); stroke-width: 1.1; fill: none; opacity: .8; }
+.mx-fig .mx-b-f { fill: var(--b); }
+.mx-fig .mx-loop { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.mx-fig .mx-out { fill: #1a9e77; } .mx-fig .mx-in { fill: #c0392b; }
+.mx-out-k { color: #1a9e77; } .mx-in-k { color: #c0392b; }
+[data-theme="dark"] .mx-fig .mx-out { fill: #4fd1a5; } [data-theme="dark"] .mx-fig .mx-in { fill: #ff7a6b; }
+[data-theme="dark"] .mx-out-k { color: #4fd1a5; } [data-theme="dark"] .mx-in-k { color: #ff7a6b; }
+.mx-fig .mx-pos { fill: var(--e); } .mx-fig .mx-neg { fill: var(--b); } .mx-fig .mx-zero { fill: var(--muted); }
+.mx-fig .mx-sign { fill: #fff !important; font-weight: 700; font-size: 11px; }
+.mx-fig .mx-mag-n { fill: var(--e); } .mx-fig .mx-mag-s { fill: var(--b); }
+.mx-fig .mx-bmark { fill: none; stroke: var(--b); stroke-width: 1.2; }
+.mx-fig .mx-bmark-x line { stroke: var(--b); stroke-width: 1.2; }
+.mx-fig .mx-trace-b { fill: none; stroke: var(--b); stroke-width: 1.8; }
+.mx-fig .mx-trace-e { fill: none; stroke: var(--e); stroke-width: 1.8; }
+.mx-fig .c-r { fill: var(--b) !important; } .mx-fig .c-mr { fill: var(--e) !important; }
+.mx-fig .mx-wire { stroke: var(--fg); stroke-width: 2.4; }
+.mx-fig .mx-plate { stroke: var(--fg); stroke-width: 4; }
+.mx-fig .mx-cur-f { fill: var(--fg); }
+.mx-fig .mx-warn { fill: #c0392b !important; font-size: 9px; font-weight: 600; }
+[data-theme="dark"] .mx-fig .mx-warn { fill: #ff7a6b !important; }
+.mx-fig .mx-slab { fill: rgba(127,127,127,.14); stroke: var(--muted); stroke-width: .6; }
+.mx-sim-eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 8px 0 2px; }
+.mx-eq { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); opacity: .5; font-size: 12px; transition: opacity .15s, background .15s; min-width: 0; }
+.mx-eq.on { opacity: 1; background: var(--hl); border-color: var(--accent); }
+.mx-eq.off { opacity: .35; text-decoration: line-through; }
+.mx-eq span { color: var(--muted); }
+.overview-start { display: flex; flex-direction: column; gap: 3px; text-align: left; width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--accent); border-radius: 10px; background: var(--hl); color: var(--fg); cursor: pointer; }
+.overview-start b { color: var(--accent); }
+.overview-start span { font-size: 12px; color: var(--muted); }
+@media (max-width: 700px) {
+  .overview-details { padding: 4px 8px 8px; }
+  .fam-dl { grid-template-columns: 1fr; }
+  .fam-dl dd { margin-bottom: 4px; }
+}

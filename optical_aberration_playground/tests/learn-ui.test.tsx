@@ -256,3 +256,27 @@ describe('glossary schematic figures', () => {
     expect(container.querySelector('.term-fig figcaption')?.textContent).toMatch(/Chief ray/);
   });
 });
+
+describe('glossary overview: families of optics', () => {
+  it('renders the nested map, and clicking a family shows its card and model figure', async () => {
+    (globalThis as any).requestAnimationFrame ??= (f: FrameRequestCallback) => setTimeout(() => f(performance.now()), 16) as unknown as number;
+    (globalThis as any).cancelAnimationFrame ??= (id: number) => clearTimeout(id);
+    const { OpticsOverview, FAMILIES } = await import('../src/learn/OpticsOverview');
+    const { container } = render(<OpticsOverview />);
+    expect(container.querySelectorAll('.om-box').length).toBe(FAMILIES.length);
+    fireEvent.click(container.querySelector('.om-ray')!);
+    const card = container.querySelector('.family-card')!;
+    expect(card.getAttribute('data-family')).toBe('ray');
+    expect(card.querySelector('figcaption')?.textContent).toMatch(/Ray optics/);
+    expect(container.innerHTML).not.toMatch(/NaN/);
+    // the Maxwell laws switch
+    fireEvent.click(screen.getByRole('tab', { name: /Faraday/ }));
+    expect(container.querySelector('.maxwell [aria-label*="changing magnetic field"]')).toBeTruthy();
+  });
+
+  it('the drawer glossary search starts with a link to the overview', () => {
+    useLearn.getState().openDrawer({ kind: 'glossary' });
+    const { container } = render(<HelpDrawer />);
+    expect(container.querySelector('.overview-start')?.textContent).toMatch(/families of optics/);
+  });
+});
