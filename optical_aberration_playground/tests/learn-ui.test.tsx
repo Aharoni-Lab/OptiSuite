@@ -274,6 +274,18 @@ describe('glossary overview: families of optics', () => {
     expect(container.querySelector('.maxwell [aria-label*="changing magnetic field"]')).toBeTruthy();
   });
 
+  it('the chapter version of the map shows each model and where the course uses it', async () => {
+    const { CourseModels, FAMILIES } = await import('../src/learn/OpticsOverview');
+    const { container } = render(<CourseModels />);
+    for (const f of FAMILIES) {
+      fireEvent.click(container.querySelector(`.om-${f.id}`)!);
+      const card = container.querySelector('.family-card')!;
+      expect(card.getAttribute('data-family')).toBe(f.id);
+      expect(card.textContent).toMatch(/In this course/);
+      expect(card.querySelector('figure svg')).toBeTruthy();
+    }
+  });
+
   it('the drawer glossary search starts with a link to the overview', () => {
     useLearn.getState().openDrawer({ kind: 'glossary' });
     const { container } = render(<HelpDrawer />);

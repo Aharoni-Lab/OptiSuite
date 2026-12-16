@@ -8,6 +8,7 @@ import { Kind, Segmented, Slider, Tex } from '../ui/controls';
 import { FIGURES } from './figures';
 import { T } from './kit';
 import { MaxwellSection } from './Maxwell';
+import { useOpenOverview } from './HelpDrawer';
 
 export type FamilyId = 'quantum' | 'em' | 'wave' | 'fourier' | 'ray' | 'paraxial';
 
@@ -322,6 +323,39 @@ function SlitExperiment({ model, setModel }: { model: Model; setModel: (m: Model
       </figure>
       <p className="verdict">{verdict}</p>
       <p className="note">Plane light of wavelength λ through a slit of width a onto a screen L = 1000 λ away. Wave curve: exact Fresnel integral; Fourier: Fraunhofer sinc²; Ray: geometric shadow; Quantum: photons drawn at random from the wave intensity. <Kind k="numerical" /> Drawing schematic. <Kind k="illustrative" /></p>
+    </div>
+  );
+}
+
+/* ─────────────────────── compact version for the chapters ─────────────────────── */
+
+/** Where each model is used in this course. */
+const IN_COURSE: Record<FamilyId, string> = {
+  quantum: 'Not used for computing here; it explains the photon (shot) noise of real detectors (Chapter 7).',
+  em: 'Not computed here: the PSF ignores polarization, which is accurate below NA ≈ 0.6 (Chapter 7).',
+  wave: 'The wavefront W, OPD and Zernike polynomials (Chapters 1, 5 and 6).',
+  fourier: 'The PSF, MTF and simulated images (Chapters 7 and 8).',
+  ray: 'Ray errors, ray fans and spot diagrams, and the Seidel aberrations (Chapters 3 and 4).',
+  paraxial: 'Focal length, stop, pupils, NA and f-number (Chapter 2).',
+};
+
+/** The nested map with the selected model's figure: the opening of Chapter 1. */
+export function CourseModels() {
+  const [sel, setSel] = useState<FamilyId>('wave');
+  const openOverview = useOpenOverview();
+  const f = famById(sel), fig = FIGURES[f.fig];
+  return (
+    <div className="course-models">
+      <div className="overview-grid">
+        <OpticsMap sel={sel} onSel={setSel} />
+        <div className={`family-card fam-${sel}`} data-family={sel}>
+          <h3><T id={f.gl}>{f.name}</T></h3>
+          <p className="simple">{f.idea}</p>
+          <p className="small"><b>In this course:</b> {IN_COURSE[sel]}</p>
+          {fig && <div className="term-fig">{fig()}</div>}
+        </div>
+      </div>
+      <button className="btn" onClick={openOverview}>Full overview: which model to use, one experiment in five models, Maxwell's equations ↗</button>
     </div>
   );
 }

@@ -660,8 +660,8 @@ table.data tr[data-row] { cursor: pointer; }
 .raydiagram { min-width: 0; overflow: hidden; } /* lets the ResizeObserver see the container width, not its own SVG width */
 
 /* ───────── Glossary overview: families of optics, Maxwell's equations ───────── */
-.optics-overview { --q: #7b5cc4; --em: #2f6fdb; --wv: #1a9e77; --fo: #c9741f; --ry: #d9532c; --px: #a3402a; }
-[data-theme="dark"] .optics-overview { --q: #b79cff; --em: #7fb0ff; --wv: #4fd1a5; --fo: #f0a050; --ry: #ff8a65; --px: #ffb199; }
+.optics-overview, .course-models { --q: #7b5cc4; --em: #2f6fdb; --wv: #1a9e77; --fo: #c9741f; --ry: #d9532c; --px: #a3402a; }
+[data-theme="dark"] .optics-overview, [data-theme="dark"] .course-models { --q: #b79cff; --em: #7fb0ff; --wv: #4fd1a5; --fo: #f0a050; --ry: #ff8a65; --px: #ffb199; }
 .optics-overview h2 { font-size: 20px; margin: 4px 0 4px; }
 .optics-overview h3 { font-size: 16px; margin: 22px 0 6px; }
 .optics-overview .lede { font-size: 14px; max-width: 760px; }
@@ -753,6 +753,8 @@ table.data tr[data-row] { cursor: pointer; }
 .mx-eq.on { opacity: 1; background: var(--hl); border-color: var(--accent); }
 .mx-eq.off { opacity: .35; text-decoration: line-through; }
 .mx-eq span { color: var(--muted); }
+.course-models > .btn { margin-top: 8px; }
+.course-models .family-card h3 { font-size: 16px; }
 .overview-start { display: flex; flex-direction: column; gap: 3px; text-align: left; width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--accent); border-radius: 10px; background: var(--hl); color: var(--fg); cursor: pointer; }
 .overview-start b { color: var(--accent); }
 .overview-start span { font-size: 12px; color: var(--muted); }

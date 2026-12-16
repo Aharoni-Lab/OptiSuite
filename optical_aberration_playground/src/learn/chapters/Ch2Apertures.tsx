@@ -8,7 +8,7 @@ import { solveSystem, defaultSystem, type SystemSpec } from '../../engine/paraxi
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
-import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig } from '../figures';
+import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig, ParaxialFig } from '../figures';
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 
@@ -159,6 +159,8 @@ export default function Ch2() {
         <p>Light from an object point fills a cone. The opening that limits that cone is the <T id="aperture-stop">aperture stop</T>, which need not be the lens rim. What you see of the stop from the front is the <T id="entrance-pupil">entrance pupil</T>; from the back, the <T id="exit-pupil">exit pupil</T>. Aberrations are described on the exit pupil.</p>
         <PupilAnatomy />
         <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
+        <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter 3 on, are exactly how real rays depart from it.</p>
+        <ParaxialFig />
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
       </LessonBlock>
 
