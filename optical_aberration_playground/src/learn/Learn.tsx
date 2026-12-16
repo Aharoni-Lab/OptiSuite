@@ -1,7 +1,7 @@
 /**
  * Fundamentals ("Learn optics"): an interactive textbook built on the computation engine.
  */
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useLearn, LEVELS } from './learnStore';
 import { CHAPTERS, chapterById } from './chapters';
 import { ConfusionsPage, CONFUSIONS } from './Confusions';
@@ -50,10 +50,44 @@ export default function Learn() {
 function LevelSwitch() {
   const level = useLearn((s) => s.level);
   const setLevel = useLearn((s) => s.setLevel);
+  const box = useRef<HTMLDivElement>(null);
+  const [count, setCount] = useState({ shown: 0, hidden: 0, math: 0, advanced: 0 });
+  const changed = useRef(false);
+  // count the depth-gated blocks in this chapter after each change, and flash the ones just revealed
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const root = box.current?.closest('.chapter');
+      if (!root) return;
+      const shown = [...root.querySelectorAll<HTMLElement>('.at-level')];
+      const hidden = root.querySelectorAll('.at-level-stub').length;
+      const all = [...root.querySelectorAll<HTMLElement>('[data-level]')];
+      setCount({ shown: shown.length, hidden, math: all.filter((e) => e.dataset.level === 'math').length, advanced: all.filter((e) => e.dataset.level === 'advanced').length });
+      if (changed.current) shown.forEach((e) => { e.classList.remove('at-flash'); void e.offsetWidth; e.classList.add('at-flash'); });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [level]);
+  const jump = () => {
+    const root = box.current?.closest('.chapter');
+    const main = box.current?.closest('.learn-main');
+    if (!root || !main) return;
+    const top = main.getBoundingClientRect().top + 60;
+    const blocks = [...root.querySelectorAll<HTMLElement>('.at-level')];
+    const next = blocks.find((e) => e.getBoundingClientRect().top > top + 4) ?? blocks[0];
+    next?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    next?.classList.remove('at-flash'); void next?.offsetWidth; next?.classList.add('at-flash');
+  };
+  const choose = (l: typeof level) => { changed.current = true; setLevel(l); };
   return (
-    <div className="level-switch" title="How much mathematical detail to show">
+    <div className="level-switch" ref={box} title="How much mathematical detail to show">
       <span className="small muted">Depth</span>
-      <Segmented value={level} onChange={setLevel} options={LEVELS.map((l) => ({ value: l.value, label: l.label, title: l.title }))} />
+      <Segmented value={level} onChange={choose} options={LEVELS.map((l) => ({ value: l.value, label: l.label, title: l.title }))} />
+      {count.math + count.advanced > 0 && (
+        <div className="level-count small">
+          {level === 'intuition'
+            ? <>{count.hidden} deeper {count.hidden === 1 ? 'block' : 'blocks'} hidden in this chapter</>
+            : <>{count.shown} {count.shown === 1 ? 'block' : 'blocks'} shown{count.hidden ? `, ${count.hidden} more at Advanced` : ''} <button className="link-btn" onClick={jump}>next ↓</button></>}
+        </div>
+      )}
     </div>
   );
 }

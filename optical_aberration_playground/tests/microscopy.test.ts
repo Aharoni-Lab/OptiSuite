@@ -149,3 +149,39 @@ describe('deconvolution, adaptive optics, Köhler illumination', async () => {
     expect(R.illuminationProfile('kohler', 0.3, 3)).toBe(1);
   });
 });
+
+describe('confocal pinhole and light sheet', () => {
+  it('a small pinhole narrows the lateral PSF by up to about √2 but loses most of the light', async () => {
+    const C = await import('../src/learn/micro/confocal');
+    const wf = C.lateralFWHM(Infinity);
+    expect(C.lateralFWHM(0.1) / wf).toBeGreaterThan(0.68);
+    expect(C.lateralFWHM(0.1) / wf).toBeLessThan(0.78);
+    expect(C.lateralFWHM(1) / wf).toBeGreaterThan(0.9);
+    expect(C.inFocusSignal(0.25)).toBeLessThan(0.15);
+    expect(C.inFocusSignal(1)).toBeGreaterThan(0.5);
+    expect(C.inFocusSignal(3)).toBeGreaterThan(C.inFocusSignal(1));
+  });
+  it('the pinhole gives optical sectioning; widefield does not', async () => {
+    const C = await import('../src/learn/micro/confocal');
+    expect(C.layerSignal(C.defocusWaves(2), 1e3)).toBeCloseTo(1, 3);
+    expect(C.layerSignal(C.defocusWaves(2), 1)).toBeLessThan(0.2 * C.layerSignal(0, 1));
+    expect(C.sectionFWHM(1)).toBeLessThan(C.sectionFWHM(2.5));
+    expect(C.sectionFWHM(0.25)).toBeGreaterThan(0.5);
+  });
+  it('light-sheet field of view grows as the square of the waist', async () => {
+    const L = await import('../src/learn/micro/lightsheet');
+    expect(L.rayleighRange(2) / L.rayleighRange(1)).toBeCloseTo(4, 6);
+    expect(L.sheetFWHM(L.rayleighRange(3), 3) / L.sheetFWHM(0, 3)).toBeCloseTo(Math.SQRT2, 6);
+    expect(L.besselJ0(2.4048)).toBeCloseTo(0, 3);
+    expect(L.besselJ0(10)).toBeCloseTo(-0.2459, 3);
+  });
+  it('a thin sheet puts most light in focus at its waist; epi does not; Bessel side lobes spread it', async () => {
+    const L = await import('../src/learn/micro/lightsheet');
+    const thin = (x: number, z: number) => L.gaussianSheet(x, z, 1);
+    expect(L.inFocusFraction(thin, 0)).toBeGreaterThan(0.8);
+    expect(L.inFocusFraction(thin, 90)).toBeLessThan(0.3);
+    expect(L.inFocusFraction(() => 1, 0)).toBeLessThan(0.06);
+    const zs = Array.from({ length: 401 }, (_, i) => -20 + i * 0.1);
+    expect(L.energyWithin(zs, L.besselSheetProfile(zs), 1)).toBeLessThan(0.3);
+  });
+});

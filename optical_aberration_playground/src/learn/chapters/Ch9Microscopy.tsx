@@ -21,6 +21,8 @@ import { LabelFreeLab, MicroscopyMap } from '../micro/labelfree';
 import { CondenserAperture, KohlerDiagram } from '../micro/kohler';
 import { DeconvolutionLab } from '../micro/deconvolution';
 import { AdaptiveOpticsLab } from '../micro/adaptive';
+import { ConfocalPinhole } from '../micro/pinhole';
+import { LightSheetLab } from '../micro/sheet';
 
 export default function Ch9() {
   return (
@@ -48,6 +50,13 @@ export default function Ch9() {
         <h4>The condenser aperture: contrast versus resolution</h4>
         <p>The aperture diaphragm sets the range of angles that light the sample. That changes how the image is formed, from coherent (one direction of light, narrow aperture) to nearly incoherent (all directions). The image below is computed for a bar target and a transparent cell.</p>
         <CondenserAperture />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"I(x)=\\sum_{s}\\,\\Big|\\,h\\otimes\\big(o(x)\\,e^{i2\\pi f_s x}\\big)\\Big|^2,\\qquad |f_s|\\le\\frac{\\sigma\\,\\mathrm{NA}}{\\lambda},\\qquad f_{\\max}=\\frac{\\mathrm{NA}(1+\\sigma)}{\\lambda}"}</Tex></div>
+          <p>Each point s of the condenser aperture is an incoherent source that lights the sample with a tilted plane wave (spatial frequency f<sub>s</sub>). Each gives a coherent image; the image you see is the sum of their intensities (Abbe's method, used for the plot above). A tilt shifts the object spectrum, so diffraction orders up to NA(1+σ)/λ still enter the objective.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Summing over source points is equivalent to Hopkins' transmission cross-coefficient (TCC): I = ∬ TCC(f₁, f₂) Õ(f₁) Õ*(f₂) e<sup>i2π(f₁−f₂)x</sup> df₁ df₂, with TCC the overlap of the shifted pupil with the source. It is the basis of partially coherent imaging in lithography. For a weak phase object in focus the image contrast is odd in the defocus, which is why the transparent cell appears only out of focus.</p>
+        </AtLevel>
         <Callout kind="key">Setting up Köhler: focus the sample; close the field diaphragm and focus its edges with the condenser height; center it; open it just past the field of view; then set the aperture diaphragm to about 70–80% of the objective's NA. In epi-fluorescence the same idea applies, with the objective as condenser: the field diaphragm limits the lit area to what you image, sparing the rest from bleaching.</Callout>
       </LessonBlock>
 
@@ -81,7 +90,7 @@ export default function Ch9() {
         <p>An objective delivers detail down to a certain size; a camera then chops the image into pixels. If the pixels (projected back onto the sample) are too large, they throw away detail the optics worked hard to deliver, or invent false patterns. The <T id="nyquist">Nyquist</T> criterion says how small is small enough: at least two pixels per period of the finest detail the objective passes.</p>
         <NyquistLab />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"f_c=\frac{2NA}{\lambda}\ \Rightarrow\ \Delta x_{\text{sample}}=\frac{p_{\text{camera}}}{M}\le\frac{1}{2f_c}=\frac{\lambda}{4NA}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"f_c=\\frac{2NA}{\\lambda}\\ \\Rightarrow\\ \\Delta x_{\\text{sample}}=\\frac{p_{\\text{camera}}}{M}\\le\\frac{1}{2f_c}=\\frac{\\lambda}{4NA}"}</Tex></div>
           <p>The incoherent transfer function (OTF) of the objective is exactly zero above f<sub>c</sub>, so the image is band-limited and the sampling theorem applies. Example: λ = 520 nm, NA 1.4 needs ≤ 93 nm at the sample, i.e. ≤ 5.6 µm camera pixels at 60×.</p>
         </AtLevel>
       </LessonBlock>
@@ -91,6 +100,30 @@ export default function Ch9() {
         <SectioningLab />
         <ModalityTable />
         <p className="muted">Depths and damage are typical orders of magnitude in scattering tissue such as the mouse brain. <Kind k="illustrative" /></p>
+      </LessonBlock>
+
+      <LessonBlock title="The confocal pinhole: how big should it be?" kind="numerical" id="confocal-pinhole">
+        <p>In a <T id="confocal">confocal</T> microscope a laser spot scans the sample, and the fluorescence is focused back onto a pinhole in front of the detector. Light from the focal plane converges onto the pinhole; light from above or below arrives spread out and is mostly blocked. Pinhole size is measured in <T id="airy-unit">Airy units</T>: 1 AU is the diameter of the Airy disk, projected back to the sample. Change it and watch three things at once: resolution, sectioning and signal.</p>
+        <ConfocalPinhole />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"h_{\\text{conf}}(\\mathbf r)=h_{\\text{ill}}(\\mathbf r)\\cdot\\big(h_{\\text{det}}\\otimes P\\big)(\\mathbf r),\\qquad 1\\ \\mathrm{AU}=\\frac{1.22\\,\\lambda}{\\mathrm{NA}},\\qquad \\text{FWHM}_{xy}\\approx\\frac{0.51\\lambda}{\\mathrm{NA}}\\to\\frac{0.37\\lambda}{\\mathrm{NA}}\\ (P\\to 0)"}</Tex></div>
+          <p>The effective PSF is the product of where the light goes (illumination PSF) and where the detector looks (detection PSF blurred by the pinhole P). With a tiny pinhole it is the square of a PSF, √2 narrower. The thin-layer signal is the energy of h<sub>ill</sub> ⊗ h<sub>det</sub> inside the pinhole, which falls off as 1/z² away from focus.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Image scanning microscopy (Sheppard 1988; Zeiss Airyscan, Müller and Enderlein 2010) replaces the pinhole with a small detector array: each element is a tiny pinhole displaced from the axis, its image is shifted back by half the displacement and all are summed, keeping the √2 resolution gain and nearly all the light. Spinning-disk confocals use thousands of pinholes at once (with crosstalk between neighbors in thick samples). Model limits: scalar and paraxial (a vector high-NA model gives a thinner section), no Stokes shift, no scattering.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Light-sheet: light only the plane you image" kind="numerical" id="light-sheet">
+        <p>A confocal still lights the whole cone above and below the focus; the pinhole only discards that light, and the dye there bleaches anyway. A <T id="light-sheet">light-sheet</T> microscope avoids lighting it at all: a thin sheet enters from the side, and a second objective at 90° images the lit plane onto a camera. The catch is that a focused beam stays thin only over a short distance. Change the sheet and look at both the side view and the camera image.</p>
+        <LightSheetLab />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"w(x)=w_0\\sqrt{1+\\Big(\\frac{x}{x_R}\\Big)^2},\\qquad x_R=\\frac{\\pi w_0^2 n}{\\lambda},\\qquad \\text{FOV}\\approx 2x_R\\propto w_0^2,\\qquad \\text{DOF}_{\\text{det}}\\approx\\frac{\\lambda n}{\\mathrm{NA}_{\\text{det}}^2}"}</Tex></div>
+          <p>The sheet is a Gaussian beam focused in one direction only. Sectioning needs a sheet no thicker than the detection depth of field over the whole field of view; for a 200 µm field at 488 nm that means w₀ ≈ 5 µm, so high-resolution light-sheets image smaller fields or tile them.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Ways around the trade-off: scanned Bessel beams (Planchon 2011, with two-photon or structured illumination to suppress the side lobes), lattice light sheets (Chen 2014: an optical lattice whose interference cancels most of the side lobes), axially swept light sheets (the waist moves across the field synchronized with the camera's rolling shutter), and tiling. Practical artifacts: absorbing or scattering objects cast stripes along the sheet (fixed by pivoting the sheet or illuminating from both sides), and the sample must be reachable from the side (open-top and single-objective oblique designs such as OPM/SCAPE relax this).</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Seeing transparent cells without labels" kind="numerical" id="labelfree">
@@ -103,6 +136,10 @@ export default function Ch9() {
         <Jablonski />
         <p>Because two photons must arrive within about a femtosecond of each other, the rate of two-photon excitation goes as the <b>square</b> of the intensity. That single fact explains its strengths: excitation only at the focus, and none from scattered light.</p>
         <PowerLaw />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"E=\\frac{hc}{\\lambda},\\qquad S_{1p}\\propto\\sigma_1 I,\\qquad S_{2p}\\propto\\sigma_2 I^2\;\\Rightarrow\;\\int S_{2p}\\,dA\\propto\\frac{P^2}{A(z)}\\propto\\frac{1}{z^2}"}</Tex></div>
+          <p>For one-photon excitation the total fluorescence from each plane is the same (∫I dA = P), so every plane glows. For two-photon it scales as P²/A, and the beam area A(z) grows as z² away from focus, so planes far from focus barely contribute.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Lasers and pulses" kind="approx" id="lasers">
@@ -111,6 +148,10 @@ export default function Ch9() {
         <LaserTable />
         <p>The other reason to use infrared is scattering: tissue scatters red and infrared light much less than blue. Compare how much light still reaches the focus unscattered at depth.</p>
         <DepthInTissue />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"P_{\\text{peak}}\\approx\\frac{\\bar P}{f\\,\\tau},\\qquad \\langle I^2\\rangle=\\frac{\\bar I^2}{f\\,\\tau}\\ \\ (\\text{two-photon gain}),\\qquad I_{\\text{ballistic}}(z)=I_0\\,e^{-z/\\ell_s}"}</Tex></div>
+          <p>At 80 MHz and 100 fs the duty cycle fτ is 8×10⁻⁶: the two-photon signal is 125 000 times what the same average power would give as continuous light. ℓ<sub>s</sub> is the scattering length, about 50–100 µm in brain at 500 nm and 150–200 µm at 900 nm.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Separating the colors: the filter cube" kind="illustrative" id="filters">
@@ -131,6 +172,10 @@ export default function Ch9() {
         <p>The PSF cannot be made much smaller than λ/(2NA), about 200–250 nm. Super-resolution methods all play the same trick: use the molecules themselves, switching them on and off so that neighbors inside one PSF are not seen at the same time (STED, PALM/STORM), or code fine detail into coarse patterns (SIM). Or make the sample bigger (expansion). Try each.</p>
         <SuperResolution />
         <SuperResTable />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"d_{\\text{STED}}\\approx\\frac{\\lambda}{2\\,\\mathrm{NA}\\sqrt{1+I/I_s}},\\qquad \\sigma_{\\text{loc}}\\approx\\frac{\\sigma_{\\text{PSF}}}{\\sqrt{N}},\\qquad k_{\\text{SIM}}\\le\\frac{2\\,\\mathrm{NA}}{\\lambda}+k_{\\text{pattern}}"}</Tex></div>
+          <p>STED improves as the depletion intensity rises above the saturation intensity I<sub>s</sub>; localization improves with the number of detected photons N (plus background and pixel terms in the full Thompson–Mortensen formula); SIM at most doubles the frequency support, because the pattern itself must pass the optics.</p>
+        </AtLevel>
         <Callout kind="misconception" title="Super-resolution beats physics">None of these break the diffraction limit of the optics: they add information the optics never had to carry, from switching, known illumination patterns, or the sample. They pay in photons, time, special dyes or sample preparation.</Callout>
       </LessonBlock>
 
@@ -138,11 +183,22 @@ export default function Ch9() {
         <p>The last step decides how many of the hard-won photons become useful signal. A scanning microscope uses a single, very sensitive point detector (a <T id="pmt">PMT</T>); a widefield microscope uses a camera with millions of pixels (<T id="scmos">sCMOS</T>, EMCCD). Even a perfect detector shows <T id="shot-noise">shot noise</T>; real ones add <T id="read-noise">read noise</T>, gain noise and dark counts, and miss some photons (<T id="quantum-efficiency">quantum efficiency</T>). Drag the light level down and watch which detector survives.</p>
         <DetectorLab />
         <DetectorTable />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\mathrm{SNR}=\\frac{\\eta N}{\\sqrt{F^2\\,(\\eta N + D\\,t)+\\sigma_r^2/G^2}}"}</Tex></div>
+          <p>η: quantum efficiency; N: photons; D·t: dark counts; σ<sub>r</sub>: read noise (electrons); G: gain before readout; F: excess noise factor (√2 for EMCCD, about 1.1–1.3 for PMTs, 1 for sCMOS). Gain divides away the read noise at the cost of F; at high light every detector approaches the shot-noise limit √(ηN).</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Deconvolution: undoing the blur" kind="numerical" id="deconvolution">
         <p>Every image is the sample convolved with the PSF, plus noise. If the <T id="psf">PSF</T> is known, the blur can be partly undone in software: <T id="deconvolution">deconvolution</T>. In Fourier space blurring is a multiplication by the <T id="otf">OTF</T>, so undoing it is a division, and that is where the difficulty lies. Change the blur, the light level and the method.</p>
         <DeconvolutionLab />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"g=h\\otimes f+n,\\qquad \\hat F_{\\text{Wiener}}=\\frac{H^{*}\\,G}{|H|^2+K},\\qquad f^{(k+1)}=f^{(k)}\\cdot\\Big[h^{\\dagger}\\otimes\\frac{g}{h\\otimes f^{(k)}}\\Big]"}</Tex></div>
+          <p>K ≈ noise power / signal power: where |H|² ≪ K the filter gives up instead of amplifying noise. Richardson–Lucy (h<sup>†</sup>: the PSF mirrored) multiplies the estimate by the back-projected ratio of data to prediction; it keeps the image positive and maximizes the Poisson likelihood.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>In 3D the missing cone of the widefield OTF (no axial frequencies at low lateral frequency) is where deconvolution struggles most. Practical tools add regularization (total variation, Tikhonov), stop early, or use a measured PSF from sub-resolution beads; a wrong PSF (spherical aberration from index mismatch) causes ringing and false structure.</p>
+        </AtLevel>
         <Callout kind="misconception" title="Deconvolution beats the diffraction limit">It cannot restore frequencies the objective did not pass at all (above 2NA/λ). It restores the contrast of frequencies the OTF passed weakly, which sharpens the image and improves the measurable resolution, but only as far as the noise allows.</Callout>
       </LessonBlock>
 
@@ -150,7 +206,7 @@ export default function Ch9() {
         <p>An objective is corrected for a perfect sample: the right coverslip, the right medium, no structure. Real tissue has a different refractive index and is full of structure, so the deeper you image, the more the wavefront is distorted, the focus spreads, and signal and resolution collapse. <T id="adaptive-optics">Adaptive optics</T> measures the distortion and puts the opposite shape on a deformable mirror in the pupil: the <T id="zernike">Zernike</T> modes of earlier chapters, now in the microscope. Increase the depth, then correct.</p>
         <AdaptiveOpticsLab />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"W_{\text{residual}}=W_{\text{sample}}+W_{\text{mirror}},\qquad S\approx e^{-(2\pi\sigma_W)^2},\qquad \sigma_W^2=\sum_j c_j^2"}</Tex></div>
+          <div className="eq-box"><Tex block>{"W_{\\text{residual}}=W_{\\text{sample}}+W_{\\text{mirror}},\\qquad S\\approx e^{-(2\\pi\\sigma_W)^2},\\qquad \\sigma_W^2=\\sum_j c_j^2"}</Tex></div>
           <p>With orthonormal Zernike modes the RMS error is the root-sum-square of the coefficients, so each mode can be corrected independently: the basis of modal sensorless AO. A Shack–Hartmann sensor measures the local slope ∂W/∂x, ∂W/∂y in each lenslet; in deep tissue a "guide star" (a bright bead or a two-photon spot) provides the light to measure.</p>
         </AtLevel>
       </LessonBlock>
@@ -172,7 +228,7 @@ export default function Ch9() {
         <p>This chapter followed the fluorescence photon. Optical microscopy is much larger: open any entry for a one-line summary, or jump to the section that covers it.</p>
         <MicroscopyMap />
         <AtLevel min="advanced">
-          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree, REFS.kohler, REFS.decon, REFS.ao]} />
+          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree, REFS.kohler, REFS.decon, REFS.ao, REFS.confocal, REFS.ism, REFS.lightsheetAdv]} />
         </AtLevel>
         <MoreAt level="advanced" what="limitations and references" />
         <ExploreButton module="aperture" label="Explore NA and diffraction in the workspace" what="a high-NA objective-like configuration" preset={(A) => { A.system.apertureKind = 'NAimg'; A.system.apertureValue = 0.5; }} />

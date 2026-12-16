@@ -164,6 +164,10 @@ export default function Ch3() {
         <p>A polynomial is a sum of powers: 3 + 2x − x³. Its <T id="polynomial-degree">degree</T> is the highest power (here 3). A Taylor expansion writes a smooth function as such a sum; keeping only the first terms is an approximation that is good for small arguments.</p>
         <p>Optics needs one because refraction involves sin θ. Keeping only the first term is <T id="paraxial">paraxial optics</T>; the next terms are the aberrations.</p>
         <TaylorDemo />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\sin\\theta=\\theta-\\frac{\\theta^3}{3!}+\\frac{\\theta^5}{5!}-\\dots\\qquad n\\sin\\theta=n'\\sin\\theta'\\ \\Rightarrow\\ \\underbrace{n\\theta=n'\\theta'}_{\\text{first order: paraxial}}\\ +\\ \\underbrace{O(\\theta^3)}_{\\text{third order: Seidel}}\\ +\\ \\underbrace{O(\\theta^5)}_{\\text{fifth order}}"}</Tex></div>
+          <p>Only odd powers appear because sin is odd: that is why ray aberrations come in orders 1, 3, 5, 7…, and the "first-order" optics of focal lengths and pupils is exactly the paraxial model.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Third-order rays, fourth-degree wavefronts" kind="exact">
@@ -172,7 +176,7 @@ export default function Ch3() {
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
         <AtLevel min="math">
           <p>With H the normalized field coordinate (0 = center, 1 = edge of the field): in a centered, rotationally symmetric system the wavefront can only depend on the rotation invariants H⃗·H⃗ = H², ρ⃗·ρ⃗ = ρ², and H⃗·ρ⃗ = Hρ cos θ. Every product of these has an even total power in (H, ρ): 2, 4, 6, 8 … Differentiating with respect to ρ removes one power, so the ray aberrations have odd orders 1, 3, 5, 7.</p>
-          <div className="eq-box"><Tex block>{'W = \\sum_{a,b,c} W_{klm}\\,(\\vec H\\cdot\\vec H)^a(\\vec\\rho\\cdot\\vec\\rho)^b(\\vec H\\cdot\\vec\\rho)^c,\\quad k=2a+c,\\ l=2b+c,\\ m=c,\\quad \\text{degree} = k+l = 2(a+b+c)'}</Tex></div>
+          <div className="eq-box"><Tex block>{'\\begin{gathered}W = \\sum_{a,b,c} W_{klm}\\,(\\vec H\\cdot\\vec H)^a(\\vec\\rho\\cdot\\vec\\rho)^b(\\vec H\\cdot\\vec\\rho)^c,\\\\ k=2a+c,\\ l=2b+c,\\ m=c,\\\\ \\text{degree} = k+l = 2(a+b+c)\\end{gathered}'}</Tex></div>
         </AtLevel>
         <MoreAt level="math" what="why only even degrees appear" />
       </LessonBlock>
@@ -182,6 +186,10 @@ export default function Ch3() {
         <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter 4, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
         <FieldPupilFigure />
         <OrderCounter />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\begin{gathered}W_{klm}H^k\\rho^l\\cos^m\\theta:\\qquad \\text{wavefront degree}=k+l,\\\\ \\text{ray order}=k+l-1,\\\\ \\text{highest Zernike order } n=l,\\quad |m_{\\text{Zernike}}|\\le m\\end{gathered}"}</Tex></div>
+          <p>The Zernike order ignores the field power k, because a Zernike expansion describes the wavefront at one field point, where H is just a number.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="The five primary aberrations in every numbering system" kind="exact">

@@ -68,9 +68,9 @@ const MAP: { group: string; items: Item[] }[] = [
   ] },
   { group: 'Fluorescence imaging', items: [
     { name: 'Widefield epi-fluorescence', text: 'Whole field lit through the objective, imaged on a camera.', link: 'epi' },
-    { name: 'Confocal, spinning disk', text: 'Pinholes reject out-of-focus light; spinning disks use thousands at once for speed.', link: 'sectioning' },
+    { name: 'Confocal, spinning disk', text: 'Pinholes reject out-of-focus light; spinning disks use thousands at once for speed.', link: 'confocal-pinhole' },
     { name: 'Two- and three-photon', text: 'Nonlinear excitation only at the focus, deep in scattering tissue.', link: 'photons' },
-    { name: 'Light sheet, TIRF', text: 'Light only the plane (or the 200 nm layer) you image.', link: 'sectioning' },
+    { name: 'Light sheet, TIRF', text: 'Light only the plane (or the 200 nm layer) you image.', link: 'light-sheet' },
     { name: 'Miniscopes, endoscopes', text: 'Microscopes small enough to wear or to insert, often with GRIN optics.', link: 'miniscope' },
   ] },
   { group: 'Beyond the diffraction limit', items: [

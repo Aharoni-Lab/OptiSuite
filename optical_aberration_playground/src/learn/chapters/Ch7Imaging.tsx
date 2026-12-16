@@ -191,7 +191,7 @@ export default function Ch7() {
         <FourierModelFig />
         <Pipeline />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\qquad \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\qquad \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\qquad I_{\\text{img}} = O * \\text{PSF}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"\\begin{gathered}P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\\\ \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\\\ \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\\\ I_{\\text{img}} = O * \\text{PSF}\\end{gathered}"}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
           <p>The engine samples P on an N×N grid, zero-pads it by a factor ≥ 2 and uses an FFT (or a matrix Fourier transform to zoom on the PSF). The PSF is normalized to unit energy, and the Strehl ratio is the peak relative to the same pupil without aberration. The OTF is the autocorrelation of P, computed here as the FFT of the PSF. Scalar Debye theory: polarization and vector effects (significant above NA ≈ 0.6) are ignored (Richards & Wolf 1959).</p>
@@ -200,19 +200,37 @@ export default function Ch7() {
       </LessonBlock>
       <LessonBlock title="Same RMS error, different image quality" kind="numerical">
         <SameRms />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"S\\approx e^{-(2\\pi\\sigma_W/\\lambda)^2}\\ \\ (\\text{Maréchal}),\\qquad S\\ge0.8\\iff\\sigma_W\\lesssim\\frac{\\lambda}{14}"}</Tex></div>
+          <p>For small aberrations the Strehl ratio depends only on the RMS, so equal RMS means equal peak. The rest of the image does not: where the lost energy goes (a halo for high-order terms, a smear for coma) depends on the shape.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>The Maréchal formula is the second-order expansion of |⟨e<sup>iφ</sup>⟩|² ≈ 1 − ⟨(φ − ⟨φ⟩)²⟩ (with the exponential form a better fit up to σ ≈ λ/5). It fails for large aberrations, and for random high-order errors it still predicts the peak while the MTF suffers at mid frequencies, which is why polishing specifications give both RMS and a slope or PSD limit.</p>
+        </AtLevel>
       </LessonBlock>
       <LessonBlock title="Resolution is not a single number" kind="exact">
         <p>Rayleigh (0.61λ/NA), Sparrow (0.47λ/NA), Abbe (λ/2NA) and FWHM (0.51λ/NA) are all valid "resolutions" of the same perfect lens; they answer different questions. The <T id="mtf">MTF</T> curve contains the full answer: the contrast at every spatial frequency. Two lenses can cross: one better at fine detail, the other at medium detail.</p>
         <RayleighFig />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\text{MTF}_0(\\nu)=\\frac2\\pi\\Big[\\arccos\\hat\\nu-\\hat\\nu\\sqrt{1-\\hat\\nu^2}\\Big],\\quad \\hat\\nu=\\frac{\\nu}{\\nu_c},\\quad \\nu_c=\\frac{2NA'}{\\lambda}\\ \\ (\\text{incoherent});\\qquad \\nu_c^{\\text{coh}}=\\frac{NA'}{\\lambda}"}</Tex></div>
+          <p>The diffraction-limited MTF is the overlap area of two pupil disks shifted by λν/NA′. No aberration can raise an MTF above this curve; aberrations only lower it.</p>
+        </AtLevel>
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical">
         <PixelSampling />
         <p>A detector does not record a smooth intensity: it counts <T id="photon">photons</T>. The PSF computed here is the probability of where each one lands; with N photons per pixel the count fluctuates by √N (shot noise), which matters in low light. That is the territory of <T id="quantum-optics">quantum optics</T>.</p>
         <QuantumModelFig />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"p\\le\\frac{1}{2\\nu_c}=\\frac{\\lambda}{4NA'}=\\frac{\\lambda N}{2}\\ \\ (\\text{Nyquist}),\\qquad \\text{MTF}_{\\text{pixel}}=|\\mathrm{sinc}(p\\,\\nu)|,\\qquad \\mathrm{SNR}_{\\text{shot}}=\\sqrt{N_{\\text{photons}}}"}</Tex></div>
+          <p>Coarser pixels alias detail above 1/(2p) into false low frequencies; the pixel's own area adds a sinc to the system MTF. At f/4 and 550 nm, Nyquist sampling of a perfect lens needs 1.1 µm pixels.</p>
+        </AtLevel>
       </LessonBlock>
       <LessonBlock title="Where the scalar model stops" kind="approx">
         <p>The PSF in this application treats light as a single scalar wave and ignores <T id="polarization">polarization</T>. That is accurate for most lenses, but light is really two linked vector fields, E and B, described by <T id="maxwell-equations">Maxwell's equations</T>. Above about NA 0.6, rays converge so steeply that the field directions add up differently across the cone: the focus becomes elongated along the polarization and the scalar PSF is no longer exact (<T id="electromagnetic-optics">electromagnetic optics</T>; Richards & Wolf).</p>
         <div className="fig-grid"><EmModelFig /><MaxwellLoopFig /></div>
+        <AtLevel min="advanced">
+          <p>At high NA the focus is computed with the vector Debye integral (Richards and Wolf 1959): each plane wave in the converging cone keeps its polarization perpendicular to its own direction, so the focus acquires a longitudinal (z) field component of relative size ~sin θ. For linear polarization the spot becomes elongated along the polarization direction; radially polarized light instead gives a tighter spot dominated by E<sub>z</sub>. An apodization factor √cos θ (for an aplanatic lens) also enters.</p>
+        </AtLevel>
       </LessonBlock>
       <AtLevel min="advanced"><References items={[REFS.goodman, REFS.born, REFS.boreman, REFS.marechal, REFS.richards]} /></AtLevel>
       <ExploreButton label="Explore the PSF and MTF in the workspace" preset={(A) => { A.classical.W040 = 0.5 * A.wavelength; }} />

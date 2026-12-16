@@ -8,6 +8,7 @@ import { Kind, Segmented, Slider, Tex } from '../ui/controls';
 import { FIGURES } from './figures';
 import { T } from './kit';
 import { MaxwellSection } from './Maxwell';
+import { NonlinearOverview } from './Nonlinear';
 import { useOpenOverview } from './HelpDrawer';
 
 export type FamilyId = 'quantum' | 'em' | 'wave' | 'fourier' | 'ray' | 'paraxial';
@@ -383,6 +384,9 @@ export function OpticsOverview() {
       <SlitExperiment model={model} setModel={setModel} />
 
       <MaxwellSection />
+
+      <h3>Beyond linear optics: a brief look at nonlinear optics</h3>
+      <NonlinearOverview />
     </section>
   );
 }

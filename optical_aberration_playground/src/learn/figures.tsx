@@ -66,6 +66,35 @@ export function ChiefMarginalFig() {
   );
 }
 
+export function TelecentricFig() {
+  // two panels, same lens (x = 200, f = 60): stop at the lens (top) and at the back focal point F′ (bottom)
+  const L = 200, F = 60, sensor = 305, h = 22, objs = [{ x: 60, c: 'far' }, { x: 130, c: 'near' }];
+  const panel = (y0: number, stopX: number) => objs.map((o) => {
+    const tip: P = [o.x, y0 - h];
+    if (stopX === L) { const end = atX(tip, [L, y0], sensor); return { o, pts: [tip, end] as P[], end }; }
+    const atLens: P = [L, y0 - h], end = atX(atLens, [stopX, y0], sensor);
+    return { o, pts: [tip, atLens, end] as P[], end };
+  });
+  const rows = [{ y0: 52, stopX: L, title: 'Ordinary lens: stop at the lens', note: 'far object imaged smaller' }, { y0: 152, stopX: L + F, title: 'Object-side telecentric: stop at F′', note: 'same size at any distance' }];
+  return (
+    <Fig h={200} label="Chief rays of an ordinary lens and of an object-side telecentric lens" caption={<>Top: chief rays aim at the lens center, so a farther object makes a smaller image (perspective). Bottom: with the stop at the back focal point F′, chief rays enter parallel to the axis, so both objects make the same image. <b className="c-cr">Chief rays</b> drawn.</>}>
+      {rows.map((r) => <g key={r.y0}>
+        <line x1={8} y1={r.y0} x2={332} y2={r.y0} className="axis" />
+        <ellipse cx={L} cy={r.y0} rx={5} ry={34} className="lens" />
+        <g className="stop"><line x1={r.stopX} y1={r.y0 - 40} x2={r.stopX} y2={r.y0 - 5} /><line x1={r.stopX} y1={r.y0 + 5} x2={r.stopX} y2={r.y0 + 40} /></g>
+        {panel(r.y0, r.stopX).map(({ o, pts, end }) => <g key={o.c}>
+          <line x1={o.x} y1={r.y0} x2={o.x} y2={r.y0 - h} className="obj" />
+          <Ray pts={pts} cls="cr" />
+          <line x1={sensor} y1={r.y0} x2={sensor} y2={end[1]} className="obj" />
+          <T x={o.x} y={r.y0 + 12} a="middle">{o.c}</T>
+        </g>)}
+        <T x={8} y={r.y0 - 36}>{r.title}</T>
+        <T x={sensor + 4} y={r.y0 + 30} a="end">{r.note}</T>
+      </g>)}
+    </Fig>
+  );
+}
+
 export function PupilsFig() {
   // Thin lenses f = 150 at x = 110 and 230, stop of radius 22 at x = 170. Imaged back through lens 1 the
   // stop appears at x = 210 (entrance pupil); imaged through lens 2 it appears at x = 130 (exit pupil),
@@ -750,6 +779,7 @@ export function MaxwellLoopFig() {
 
 export const FIGURES: Record<string, () => ReactNode> = {
   'chief-marginal': () => <ChiefMarginalFig />,
+  telecentric: () => <TelecentricFig />,
   pupils: () => <PupilsFig />,
   'na-fnum': () => <NaFnumFig />,
   field: () => <FieldFig />,

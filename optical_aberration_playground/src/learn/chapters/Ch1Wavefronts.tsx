@@ -172,6 +172,13 @@ export default function Ch1() {
       <LessonBlock title="Which model of light does this course use?" kind="illustrative">
         <p>There is one physics of light and several models of it, each simpler than the one around it and valid in a narrower range. Aberration theory needs four of them: <T id="paraxial">paraxial optics</T> to lay out the system, <T id="ray-optics">ray optics</T> for ray errors, <T id="wave-optics">wave optics</T> for the wavefront W, and <T id="fourier-optics">Fourier optics</T> for the PSF and MTF. Click a box to see what each model pictures.</p>
         <CourseModels />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{'\\underbrace{\\nabla\\times\\nabla\\times\\mathbf E=-\\tfrac{n^2}{c^2}\\partial_t^2\\mathbf E}_{\\text{Maxwell}}\\ \\to\\ \\underbrace{\\nabla^2u+k^2u=0}_{\\text{scalar wave}}\\ \\xrightarrow{\\ u=Ae^{ik_0S},\\ \\lambda\\to0\\ }\\ \\underbrace{|\\nabla S|=n}_{\\text{rays}}\\ \\xrightarrow{\\ \\sin\\theta\\approx\\theta\\ }\\ \\text{paraxial}'}</Tex></div>
+          <p>Each arrow is an approximation: drop the coupling between field components (homogeneous media, moderate angles), let the wavelength go to zero (details ≫ λ), then keep only first order in the angles. The wavefront W of this course is the phase S of the scalar wave, measured against a sphere.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Substituting u = A e<sup>ik₀S</sup> into the Helmholtz equation and collecting powers of k₀ gives the eikonal equation |∇S|² = n² at order k₀² and the transport equation ∇·(A²∇S) = 0 (energy conservation along ray tubes) at order k₀; the neglected term ∇²A/k₀² is what diffraction restores. Geometric optics fails where A changes over a wavelength: at shadow edges and at foci and caustics.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
@@ -182,7 +189,7 @@ export default function Ch1() {
         <SlopeErrorFig />
         <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <i>gradient</i> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{'\\text{OPL} = \\int n\\,ds, \\qquad W(\\rho) = \\text{OPL}(\\text{chief ray} \\to \\text{ref. sphere}) - \\text{OPL}(\\text{ray at } \\rho \\to \\text{ref. sphere}), \\qquad \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}'}</Tex></div>
+          <div className="eq-box"><Tex block>{'\\begin{gathered}\\text{OPL} = \\int n\\,ds,\\\\ W(\\rho) = \\text{OPL}(\\text{chief ray} \\to \\text{ref. sphere}) - \\text{OPL}(\\text{ray at } \\rho \\to \\text{ref. sphere}),\\\\ \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}\\end{gathered}'}</Tex></div>
           <p>Here ρ is the normalized pupil coordinate (0 at the center, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the real wave is ahead of the reference sphere (closer to the image) at that pupil point.</p>
         </AtLevel>
         <AtLevel min="advanced">
@@ -198,7 +205,7 @@ export default function Ch1() {
         <PointVsAiryFig />
         <GeomVsWave />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{'r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)}, \\qquad \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}}\\ (\\text{roughly } W_{\\text{RMS}} \\lesssim \\lambda/8\\text{–}\\lambda/4\\text{, depending on the aberration})'}</Tex></div>
+          <div className="eq-box"><Tex block>{'\\begin{gathered}r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)},\\\\ \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}}\\ (\\text{roughly } W_{\\text{RMS}} \\lesssim \\lambda/8\\text{–}\\lambda/4\\text{, depending on the aberration})\\end{gathered}'}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
           <p>The ray spot is computed from the same wavefront by ε = −∇W/NA′ on a grid of pupil points; the PSF is |FT{'{'}A·e<sup>i2πW/λ</sup>{'}'}|² with the scalar Debye model. The two converge in the limit of large aberration (stationary-phase approximation of the diffraction integral) — a geometric-optics regime that is never reached for W of a fraction of a wave.</p>

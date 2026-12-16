@@ -128,3 +128,27 @@ describe('Seidel table and numbering', () => {
     expect(modesInRow(4)).toEqual([-4, -2, 0, 2, 4]);
   });
 });
+
+describe('telecentricity', () => {
+  it('a stop at the back focal point makes size independent of object distance', async () => {
+    const T = await import('../src/learn/telecentric');
+    const s = T.imageDist(110);
+    expect(T.sizeRatio(T.TF, s)).toBeCloseTo(1, 9);
+    expect(T.sizeRatio(0, s)).toBeLessThan(0.8);
+    expect(T.sizeRatio(1.18 * T.TF, s)).toBeGreaterThan(1);
+    expect(T.entrancePupil(T.TF)).toBe(Infinity);
+    expect(T.entrancePupil(1.18 * T.TF)).toBeLessThan(-170); // in front of the far object
+  });
+  it('a stop at the front focal point makes size independent of sensor position', async () => {
+    const T = await import('../src/learn/telecentric');
+    const a = T.heightAt(110, 20, -T.TF, 0, 120), b = T.heightAt(110, 20, -T.TF, 0, 160);
+    expect(a).toBeCloseTo(b, 9);
+    expect(T.exitPupil(-T.TF)).toBe(Infinity);
+    expect(T.heightAt(110, 20, 0, 0, 120)).not.toBeCloseTo(T.heightAt(110, 20, 0, 0, 160), 3);
+  });
+  it('rays through the stop edge focus at the paraxial image', async () => {
+    const T = await import('../src/learn/telecentric');
+    const x = T.imageDist(110);
+    for (const p of [0, 30, T.TF, -T.TF]) expect(T.heightAt(110, 20, p, 7, x)).toBeCloseTo(T.heightAt(110, 20, p, -7, x), 6);
+  });
+});
