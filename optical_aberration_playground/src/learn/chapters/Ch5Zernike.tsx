@@ -13,6 +13,7 @@ import { numberingOf, validityReason, modesInRow } from '../data';
 import { radial, zernike, zernikeName, radialLatex, angularLatex, normLatex, modesUpTo, osaIndex, osaToNM, isValidMode } from '../../engine/zernike';
 import { projectZernike, diskStats } from '../../engine/quadrature';
 import { fmt } from '../../viz/format';
+import { ZernikeGallery } from '../zernikeGallery';
 
 const SHAPES: { title: string; f: PupilFn; xy: string; polar: string; text: string }[] = [
   { title: 'Constant', f: () => 0.5, xy: 'W = c', polar: 'W = c', text: 'A uniform delay of the whole wavefront (piston). It changes nothing in the image: only differences in path matter.' },
@@ -213,6 +214,19 @@ export default function Ch5() {
         </AtLevel>
         <MoreAt level="math" what="the general formula" />
       </LessonBlock>
+      <LessonBlock title="What each aberration does to the image" kind="numerical" id="zernike-gallery">
+        <p>A Zernike mode is a shape of the wavefront. What you actually see is its effect on the focused spot. For every mode up to n = 4, here is the wavefront, where the rays land (each ray is deflected by the local slope of the wavefront), and the diffraction image of a point (<T id="psf">PSF</T>), all with the same RMS error and on the same scale. Increase the amount and compare.</p>
+        <ZernikeGallery />
+        <Callout kind="key">Same RMS, same Strehl, different blur: at small amounts the peak of the PSF depends only on the RMS (Maréchal), but the shape of the blur is the signature of the mode: a line for astigmatism, a comet for coma, a three- or four-pointed star for trefoil and quadrafoil, rings and a halo for spherical aberration.</Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{'\\begin{gathered}\\text{PSF}(u,v)\\propto\\Big|\\mathcal F\\big\\{P(\\rho,\\theta)\\,e^{\\,i2\\pi c\\,Z_n^m(\\rho,\\theta)}\\big\\}\\Big|^2,\\\\ \\boldsymbol\\varepsilon=-\\frac{1}{NA\'}\\nabla_{\\!\\rho}W,\\qquad S\\approx e^{-(2\\pi c)^2}\\end{gathered}'}</Tex></div>
+          <p>c is the normalized coefficient in waves, which equals the RMS of that mode. The ray view is the geometric limit of the PSF: it is accurate when the aberration is many waves, and misleading below about a quarter wave, where all rays fall inside the Airy disk but the PSF still changes.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Which modes a system shows depends on its symmetry. A centered lens on axis has only m = 0 terms (defocus, spherical); off axis, the field direction breaks the symmetry and adds m = ±1 (coma, tilt) and m = ±2 (astigmatism). Trefoil and quadrafoil (|m| = 3, 4) have no Seidel counterpart: they come from mounting stress, gravity, or manufacturing, and from the eye's optics. In adaptive optics, modes are usually corrected in this order of n, because atmospheric and tissue aberrations fall off with n.</p>
+        </AtLevel>
+      </LessonBlock>
+
       <LessonBlock title="Why the pyramid has its shape" kind="exact">
         <MiniPyramid />
         <AtLevel min="math">

@@ -20,6 +20,7 @@ import { CoefficientExtraction } from './chapters/Ch5Zernike';
 import { DecompositionAnimator, NormalizationChange } from './chapters/Ch6SeidelZernike';
 import { fmt } from '../viz/format';
 import { TelecentricLab } from './telecentric';
+import { WhichFocalLength } from './fnumber';
 
 const psfExt = (b: Bundle): [number, number, number, number] => { const h = (b.psf.n * b.psf.dx) / 2; return [-h, h, -h, h]; };
 
@@ -106,6 +107,7 @@ export const CONFUSIONS: Confusion[] = [
   { id: 'zero-error', q: 'Does zero wavefront error mean infinitely good resolution?', a: <>No. A perfect lens is diffraction-limited: its PSF is the Airy pattern and its MTF vanishes at 2NA/λ.</>, demo: () => <ZeroErrorResolution /> },
   { id: 'distortion', q: 'Why can a lens have distortion but still produce sharp images?', a: <>Distortion is a field-dependent tilt of the wavefront. A tilt moves the image point without changing the PSF shape, so each point is sharp, just in the wrong place.</>, demo: () => <DistortionSharp /> },
   { id: 'telecentric', q: 'What does telecentric actually mean, and which side is which?', a: <>It is about where the pupil is, not how big the lens is. If the chief rays are parallel to the axis in object space (entrance pupil at infinity, stop at the back focal point), the lens is object-side telecentric: objects keep their size when they move closer or farther, and you see no perspective. If they are parallel in image space (exit pupil at infinity, stop at the front focal point), it is image-side telecentric: moving the sensor blurs the image but does not change its size. Both at once is bi-telecentric. Slide the stop and watch the far object and the tube.</>, demo: () => <TelecentricLab compact /> },
+  { id: 'which-f', q: 'N = f/D: which f is it, and which D? Is it the effective focal length?', a: <>Yes: f is the effective focal length (EFL), measured from the rear principal plane P′ to the focus, which is the number printed on the lens. It is not the back focal distance from the last glass, nor the length of the lens. D is the entrance-pupil diameter: the iris as seen through the front of the lens, which can be larger or smaller than the iris itself and is unrelated to the size of the front glass. For a near object, use the working f-number.</>, demo: () => <WhichFocalLength /> },
 ];
 
 /** Schematic figure shown with each answer (keys of FIGURES). */
@@ -113,7 +115,7 @@ export const CONFUSION_FIGS: Record<string, string> = {
   'third-n3': 'field-pupil', 'third-fourth': 'slope-error', 'sa-n4': 'spherical-rays', 'low-order': 'pupil-powers',
   higher: 'pupil-powers', 'spherical-only': 'polar-pupil', 'surface-pupil': 'pupils', 'lens-pupil': 'pupils',
   'coeff-change': 'pupil-rescale', 'larger-lens': 'lens-apertures', 'na-fnum': 'na-fnum', 'diffraction-dominant': 'point-airy',
-  'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion', telecentric: 'telecentric',
+  'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion', telecentric: 'telecentric', 'which-f': 'na-fnum',
 };
 
 export function ConfusionsPage({ focus }: { focus?: string }) {
