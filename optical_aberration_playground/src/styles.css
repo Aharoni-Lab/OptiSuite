@@ -763,3 +763,141 @@ table.data tr[data-row] { cursor: pointer; }
   .fam-dl { grid-template-columns: 1fr; }
   .fam-dl dd { margin-bottom: 4px; }
 }
+
+/* ───── Chapter 9: microscopy ───── */
+.micro { --blue: #2b7bd6; --green: #22a35a; --ir: #b0303a; --ink: var(--fg); }
+[data-theme="dark"] .micro { --blue: #6fb0ff; --green: #4fd18a; --ir: #ff7a85; }
+.micro .row.tight { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.micro-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; align-items: start; margin: 6px 0; }
+.micro .fig svg { max-width: 460px; }
+.micro .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.micro .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+ol.journey { margin: 6px 0 0 0; padding-left: 20px; line-height: 1.6; }
+/* NA collection */
+.fig .medium { fill: rgba(47,111,219,.04); }
+.fig .medium.m-water { fill: rgba(47,111,219,.10); } .fig .medium.m-glycerol { fill: rgba(47,111,219,.15); } .fig .medium.m-oil { fill: rgba(201,160,40,.16); }
+.fig .na-cone { fill: rgba(34,163,90,.13); stroke: var(--green, #22a35a); stroke-width: 1; stroke-dasharray: 4 3; }
+.fig .obj-front { fill: var(--panel2); stroke: var(--fg); stroke-width: 1; }
+.fig .ph-hit { fill: var(--green, #22a35a); }
+.fig .ph-miss { fill: var(--muted); opacity: .45; }
+.fig .emitter { fill: #f0b400; stroke: var(--fg); stroke-width: .8; }
+.fig .angle-arc { stroke: var(--fg); stroke-width: .8; }
+.fig .psf-ell { fill: rgba(34,163,90,.3); stroke: var(--green, #22a35a); stroke-width: 1; }
+.fig .dim { stroke: var(--fg); stroke-width: .8; }
+.fig .scalebar { stroke: var(--fg); stroke-width: 2.4; }
+/* objective */
+.engraving { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-radius: 8px; background: linear-gradient(180deg, #2b2f36, #3b4049); width: fit-content; margin: 4px 0 6px; }
+.engraving .eng { border: 1px solid transparent; background: none; color: #e9ecf1; font: 600 14px var(--font-num); padding: 2px 6px; border-radius: 4px; cursor: pointer; }
+.engraving .eng:hover { border-color: #889; }
+.engraving .eng.on { background: #f0b400; color: #111; }
+.eng-text { min-height: 3.2em; font-size: 13px; line-height: 1.5; }
+.fig .plane { stroke: var(--fg); stroke-width: 1.6; }
+.fig .sensor-line { stroke: var(--fg); stroke-width: 3; }
+.fig .beam { fill: rgba(34,163,90,.16); stroke: none; }
+.fig .beam-l { stroke: var(--green, #22a35a); stroke-width: 1.2; }
+.fig .filter-box { fill: rgba(240,180,0,.35); stroke: #c99a00; stroke-width: .6; }
+table.calc-table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
+table.calc-table td, table.calc-table th { padding: 4px 6px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+table.calc-table th { color: var(--muted); font-weight: 500; }
+table.calc-table td.num { font-family: var(--font-num); white-space: nowrap; text-align: right; }
+table.calc-table td:last-child { color: var(--muted); }
+table.modality-table td:last-child { color: var(--fg); }
+.micro .ctl > .lbl { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+/* sectioning */
+.fig .exc-row { fill: var(--blue, #2b7bd6); }
+.fig .sample-box { fill: none; stroke: var(--muted); stroke-width: .8; }
+.fig .coverslip { stroke: var(--fg); stroke-width: 2.4; }
+.fig .focal-line { stroke: #d9532c; stroke-width: 1; stroke-dasharray: 5 3; }
+.fig .exc-cone { fill: rgba(43,123,214,.10); stroke: var(--blue, #2b7bd6); stroke-width: .8; }
+.fig .ir-cone { fill: rgba(176,48,58,.08); stroke: var(--ir, #b0303a); stroke-width: .8; }
+.fig .tp-spot { fill: rgba(34,163,90,.7); }
+.fig .sheet-in { fill: var(--blue, #2b7bd6); opacity: .7; }
+.fig .tirf-beam { stroke: var(--blue, #2b7bd6); stroke-width: 2; }
+.fig .bead.on { fill: var(--green, #22a35a); }
+.fig .bead.lit { fill: none; stroke: var(--green, #22a35a); stroke-width: 1; }
+.fig .bead.off { fill: var(--muted); opacity: .35; }
+.k-on { color: #22a35a; } .k-lit { color: #22a35a; } .k-off { color: var(--muted); }
+.fig .img-bg { fill: #05070a; }
+.fig .img-bead { fill: #5dff9a; }
+.mode-card { border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; font-size: 13px; line-height: 1.5; background: var(--panel2); border-radius: 4px; }
+.mode-card .good { color: #1a8a4a; } .mode-card .bad { color: #b94a2a; }
+[data-theme="dark"] .mode-card .good { color: #5fd08f; } [data-theme="dark"] .mode-card .bad { color: #ff8a65; }
+/* photons */
+.fig .lvl { stroke: var(--fg); stroke-width: 1.6; }
+.fig .lvl.sub { stroke: var(--muted); stroke-width: .7; }
+.fig .virtual { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.fig .relax { stroke: var(--muted); stroke-width: 1.2; }
+.fig .axis-solid { stroke: var(--muted); stroke-width: 1; }
+.fig .cw-line { stroke: #2b7bd6; stroke-width: 1.4; }
+.fig .pulse { fill: #b0303a; }
+/* FRET */
+.fig .substrate { fill: #f0b400; stroke: var(--fg); stroke-width: .6; }
+.fig .react { stroke: var(--fg); stroke-width: 1; }
+.fig .mol-l { fill: #fff !important; font-weight: 700; font-size: 10px; }
+/* super-resolution */
+.fig .otf { fill: rgba(43,123,214,.25); stroke: var(--blue, #2b7bd6); stroke-width: 1.2; }
+.fig .otf-shift { fill: rgba(34,163,90,.12); stroke: var(--green, #22a35a); stroke-width: .8; }
+.fig .otf-ext { fill: none; stroke: var(--fg); stroke-width: .8; stroke-dasharray: 4 3; }
+.fig .grating-o { stroke: var(--fg); stroke-width: 1.4; }
+.fig .grating-i { stroke: #d9532c; stroke-width: 1.4; opacity: .6; }
+.fig .moire { fill: var(--fg); }
+.fig .exp-blur { fill: rgba(93,255,154,.35); }
+.fig .exp-dot { fill: #fff; }
+.fig .filament { stroke: #5dff9a; stroke-width: 3; }
+.fig .blink { fill: #5dff9a; }
+.fig .fit-cross line { stroke: #ff5a5a; stroke-width: 1; }
+.fig .loc { fill: #5dff9a; opacity: .7; }
+.smlm-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
+.smlm-panels svg { width: 100%; height: auto; display: block; font: 10px var(--font-ui); }
+.smlm-panels text { fill: var(--muted); font-size: 9px; }
+.smlm-panels .img-bg { fill: #05070a; }
+.smlm-panels .filament { stroke: #5dff9a; fill: none; }
+.smlm-panels .blink, .smlm-panels .loc { fill: #5dff9a; }
+.smlm-panels .loc { opacity: .7; }
+.smlm-panels .fit-cross line { stroke: #ff5a5a; stroke-width: 1; }
+/* detectors */
+.det-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 8px 0; }
+.det-tile { border: 1px solid var(--border); background: var(--panel); border-radius: 6px; padding: 4px; cursor: pointer; color: var(--fg); font: 11px var(--font-ui); text-align: center; display: flex; flex-direction: column; gap: 3px; align-items: center; }
+.det-tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.det-tile canvas { width: 100% !important; height: auto !important; image-rendering: pixelated; }
+.fig .det-body { fill: var(--panel2); stroke: var(--muted); stroke-width: 1; }
+.fig .cathode { stroke: #c99a00; stroke-width: 3; }
+.fig .photon-w { stroke: #2b7bd6; stroke-width: 1.6; }
+.fig .dynode { fill: var(--muted); }
+.fig .electron { fill: #2f6fdb; }
+.fig .pix-frame { fill: none; stroke: var(--muted); stroke-width: .8; }
+.fig .spad-diode { fill: rgba(240,180,0,.45); stroke: #c99a00; stroke-width: .6; }
+.fig .pulse-trace { stroke: var(--fg); stroke-width: 1.2; }
+.fig .gain-cell { fill: #2f6fdb; }
+.fig .well { stroke: var(--fg); stroke-width: 1.4; }
+.fig .amp { fill: rgba(240,180,0,.4); stroke: var(--fg); stroke-width: .8; }
+.eq-box.small { font-size: 12px; }
+/* miniscope */
+.fig .ms-housing { fill: var(--panel2); stroke: var(--muted); stroke-width: 1; }
+.fig .ms-part { cursor: pointer; outline: none; }
+.fig .ms-part rect, .fig .ms-part ellipse, .fig .ms-part path { fill: rgba(120,130,150,.35); stroke: var(--fg); stroke-width: 1; }
+.fig .ms-part line { stroke: #c99a00; }
+.fig .ms-part:hover rect, .fig .ms-part:hover ellipse, .fig .ms-part:hover path, .fig .ms-part:focus-visible rect { stroke: var(--accent); stroke-width: 1.8; }
+.fig .ms-part.on rect, .fig .ms-part.on ellipse, .fig .ms-part.on path { fill: rgba(240,180,0,.45); stroke: #c99a00; stroke-width: 1.8; }
+.fig .ms-part.on line { stroke: #f0b400; }
+.fig .ms-part text { fill: var(--muted); }
+.fig .ms-part.on text { fill: var(--fg); font-weight: 600; }
+.fig .ms-neuron { fill: #22a35a; }
+.fig .blue-ray { stroke: #2b7bd6; stroke-width: 2.4; opacity: .8; }
+.fig .green-ray { stroke: #22a35a; stroke-width: 1.6; opacity: .85; }
+.ms-info { border-left: 3px solid #f0b400; padding: 4px 12px; font-size: 13px; line-height: 1.55; }
+.ms-info h4 { margin: 2px 0 4px; }
+.fig .ms-cell { fill: rgba(93,255,154,.55); }
+.fig .zoom-box { fill: #05070a; stroke: #f0b400; stroke-width: 1; }
+.fig .pix-grid { stroke: rgba(255,255,255,.25); stroke-width: .5; }
+@media (max-width: 520px) {
+  .smlm-panels { grid-template-columns: 1fr 1fr; }
+  .engraving .eng { font-size: 12.5px; padding: 2px 4px; }
+}
+.micro .fig.sq svg { max-width: 260px; }
+.micro .fig.tall svg { max-width: 300px; }
+@media (max-width: 520px) {
+  table.calc-table { font-size: 10.5px; table-layout: fixed; }
+  table.calc-table td, table.calc-table th { padding: 3px 3px; overflow-wrap: anywhere; }
+  table.calc-table td.num { white-space: normal; }
+}

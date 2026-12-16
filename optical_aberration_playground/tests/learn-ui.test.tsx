@@ -292,3 +292,30 @@ describe('glossary overview: families of optics', () => {
     expect(container.querySelector('.overview-start')?.textContent).toMatch(/families of optics/);
   });
 });
+
+describe('Chapter 9: microscopy', () => {
+  it('renders every section with figures, no NaN, and responds to its controls', async () => {
+    (globalThis as any).requestAnimationFrame ??= (f: FrameRequestCallback) => setTimeout(() => f(performance.now()), 16) as unknown as number;
+    (globalThis as any).cancelAnimationFrame ??= (id: number) => clearTimeout(id);
+    const img = (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) });
+    const ctx2d = new Proxy({}, { get: (_t, k) => (k === 'createImageData' || k === 'getImageData' ? (a: number, b: number, c?: number, d?: number) => img(c ?? a, d ?? b) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
+    const orig = HTMLCanvasElement.prototype.getContext;
+    (HTMLCanvasElement.prototype as any).getContext = () => ctx2d;
+    const { default: Ch9 } = await import('../src/learn/chapters/Ch9Microscopy');
+    useLearn.setState({ level: 'advanced' });
+    const { container } = render(<Ch9 />);
+    expect(container.querySelectorAll('.lesson-block, section').length).toBeGreaterThan(5);
+    expect(container.querySelectorAll('svg').length).toBeGreaterThan(15);
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
+    // switch every modality and super-resolution method, and every objective
+    for (const l of ['Confocal', 'Two-photon', 'Light sheet', 'TIRF', 'STED', 'SIM', 'Expansion', 'Two-photon', 'BRET (a reaction excites the donor)']) {
+      for (const b of screen.getAllByRole('button', { name: l }).concat(screen.queryAllByRole('radio', { name: l }))) act(() => { fireEvent.click(b); });
+    }
+    for (const b of screen.getAllByRole('button').filter((x) => /^\d+×\//.test(x.textContent ?? ''))) act(() => { fireEvent.click(b); });
+    act(() => { fireEvent.click(screen.getByRole('button', { name: 'GRIN objective' })); });
+    expect(container.textContent).toContain('gradient-index rod');
+    expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
+    useLearn.setState({ level: 'intuition' });
+    HTMLCanvasElement.prototype.getContext = orig;
+  });
+});

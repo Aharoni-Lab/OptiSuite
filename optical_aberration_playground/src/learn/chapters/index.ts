@@ -19,6 +19,7 @@ export const CHAPTERS: Chapter[] = [
   { id: 'seidel-zernike', num: 6, title: 'Seidel versus Zernike', summary: 'One wavefront, two descriptions; exact decompositions and pupil normalization.', component: lazy(() => import('./Ch6SeidelZernike')), modules: ['svz', 'scaling'] },
   { id: 'imaging', num: 7, title: 'From wavefront to PSF, MTF and image', summary: 'The complete imaging chain, the Airy disk, MTF, Strehl ratio and detector sampling.', component: lazy(() => import('./Ch7Imaging')), modules: ['imaging', 'compare'] },
   { id: 'tradeoffs', num: 8, title: 'Aperture, diffraction and aberration trade-offs', summary: 'Why stopping down can sharpen an image, and how to find the best aperture.', component: lazy(() => import('./Ch8Tradeoffs')), modules: ['tradeoff'] },
+  { id: 'microscopy', num: 9, title: 'Microscopy: from photons to pixels', summary: 'NA and light collection, objectives, types of microscopes, one- and two-photon excitation, FRET, super-resolution, detectors and miniscopes.', component: lazy(() => import('./Ch9Microscopy')), modules: ['aperture', 'imaging'] },
 ];
 
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);
