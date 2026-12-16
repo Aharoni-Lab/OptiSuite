@@ -10,7 +10,14 @@ import { Kind } from '../ui/controls';
 /** Content shown only at or above a depth level. */
 export function AtLevel({ min, children }: { min: Level; children: ReactNode }) {
   const level = useLearn((s) => s.level);
-  return levelRank(level) >= levelRank(min) ? <>{children}</> : null;
+  // a hidden marker keeps count of what this depth hides, so the level switch can report it
+  if (levelRank(level) < levelRank(min)) return <span className="at-level-stub" data-level={min} hidden />;
+  return (
+    <div className={`at-level at-${min}`} data-level={min}>
+      <span className="at-level-tag">{min === 'math' ? 'Mathematics' : 'Advanced'}</span>
+      {children}
+    </div>
+  );
 }
 
 /** Hint that more is available at a deeper level. */
@@ -133,5 +140,8 @@ export const REFS = {
   kohler: 'A. Köhler, "Ein neues Beleuchtungsverfahren für mikrophotographische Zwecke," Z. wiss. Mikrosk. 10, 433–440 (1893); H. H. Hopkins and P. M. Barham, "The influence of the condenser on microscopic resolution," Proc. Phys. Soc. B 63, 737 (1950).',
   decon: 'W. H. Richardson, "Bayesian-based iterative method of image restoration," J. Opt. Soc. Am. 62, 55–59 (1972); L. B. Lucy, Astron. J. 79, 745 (1974); P. Sarder and A. Nehorai, "Deconvolution methods for 3-D fluorescence microscopy images," IEEE Signal Process. Mag. 23, 32–45 (2006).',
   ao: 'M. J. Booth, "Adaptive optical microscopy: the ongoing quest for a perfect image," Light Sci. Appl. 3, e165 (2014); N. Ji, "Adaptive optical fluorescence microscopy," Nat. Methods 14, 374–380 (2017).',
+  confocal: 'M. Minsky, "Memoir on inventing the confocal scanning microscope," Scanning 10, 128–138 (1988); T. Wilson and C. J. R. Sheppard, Theory and Practice of Scanning Optical Microscopy, Academic Press (1984).',
+  ism: 'C. J. R. Sheppard, "Super-resolution in confocal imaging," Optik 80, 53–54 (1988); C. B. Müller and J. Enderlein, "Image scanning microscopy," Phys. Rev. Lett. 104, 198101 (2010).',
+  lightsheetAdv: 'T. A. Planchon et al., "Rapid three-dimensional isotropic imaging of living cells using Bessel beam plane illumination," Nat. Methods 8, 417–423 (2011); B.-C. Chen et al., "Lattice light-sheet microscopy," Science 346, 1257998 (2014).',
   janesick: 'J. R. Janesick, Photon Transfer, SPIE Press (2007); Hamamatsu Photonics, Photomultiplier Tubes: Basics and Applications, 4th ed. (2017).',
 };

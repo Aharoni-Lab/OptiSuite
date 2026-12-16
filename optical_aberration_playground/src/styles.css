@@ -970,3 +970,24 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .fig .sh-pupil { fill: none; stroke: #555; }
 .fig .sh-cell { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .5; }
 .fig .sh-spot { fill: #5dff9a; }
+/* depth-gated blocks */
+.at-level { border-left: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); padding: 2px 0 2px 12px; margin: 12px 0; border-radius: 2px; }
+.at-level.at-advanced { border-left-color: color-mix(in srgb, #7b5cc4 55%, transparent); }
+.at-level-tag { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.at-level.at-advanced > .at-level-tag { color: #7b5cc4; }
+.at-level.at-flash { animation: at-flash 1.6s ease-out; }
+@keyframes at-flash { 0% { background: color-mix(in srgb, var(--accent) 18%, transparent); } 100% { background: transparent; } }
+.level-count { color: var(--muted); text-align: right; }
+.link-btn { background: none; border: none; padding: 0 2px; color: var(--accent); cursor: pointer; font: inherit; }
+.link-btn:hover { text-decoration: underline; }
+/* confocal pinhole sketch */
+.confocal-fig svg { max-width: 560px !important; }
+.fig .cf-sample { fill: color-mix(in srgb, #2e9e5b 10%, transparent); stroke: var(--border); }
+.fig .cf-plane { stroke: #2e9e5b; stroke-dasharray: 2 2; stroke-width: .8; }
+.fig .cf-in { stroke: #2e9e5b; stroke-width: 1.3; }
+.fig .cf-out { stroke: #d9532c; stroke-width: 1.1; stroke-dasharray: 4 2; }
+.fig .cf-in-dot { fill: #2e9e5b; }
+.fig .cf-out-dot { fill: #d9532c; }
+.fig .cf-pinhole { stroke: var(--fg); stroke-width: 3; }
+.fig .cf-det { fill: var(--muted); }
+.cf-out-key { color: #d9532c; }
