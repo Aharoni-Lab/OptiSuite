@@ -266,7 +266,7 @@ export function MtfPanel({ b, cfg }: PanelProps) {
 }
 
 export function ImagePanel({ cfg, b }: PanelProps) {
-  const [target, setTarget] = useState<'siemens' | 'usaf' | 'beads'>('siemens');
+  const [target, setTarget] = useState<'siemens' | 'usaf1951' | 'usaf' | 'beads'>('siemens');
   const img = useMemo(() => makeTestImage(target, 256), [target]);
   // pixel pitch: 1/3 of the Airy radius so the PSF is resolved
   const pitch = Number((b.metrics.airyRadius / 3).toPrecision(3));
@@ -275,7 +275,7 @@ export function ImagePanel({ cfg, b }: PanelProps) {
   return (
     <div>
       <div className="row tight">
-        <Segmented small value={target} onChange={setTarget} options={[{ value: 'siemens', label: 'Siemens' }, { value: 'usaf', label: 'Bars' }, { value: 'beads', label: 'Beads' }]} />
+        <Segmented small value={target} onChange={setTarget} options={[{ value: 'siemens', label: 'Siemens' }, { value: 'usaf1951', label: 'USAF' }, { value: 'usaf', label: 'Bars' }, { value: 'beads', label: 'Beads' }]} />
         {res.busy && <span className="spinner" />}
       </div>
       <div className="row">

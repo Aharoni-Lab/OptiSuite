@@ -3,10 +3,11 @@
  */
 import type { Img } from './imaging';
 
-export type TestImageId = 'usaf' | 'siemens' | 'points' | 'grid' | 'beads' | 'neurons' | 'edge';
+export type TestImageId = 'usaf1951' | 'usaf' | 'siemens' | 'points' | 'grid' | 'beads' | 'neurons' | 'edge';
 
 export const TEST_IMAGES: { id: TestImageId; label: string }[] = [
-  { id: 'usaf', label: 'USAF 1951-style bar target (synthetic layout)' },
+  { id: 'usaf1951', label: 'USAF 1951 resolution target (nested groups)' },
+  { id: 'usaf', label: 'Progressive bar target (USAF-style elements)' },
   { id: 'siemens', label: 'Siemens star (36 cycles)' },
   { id: 'points', label: 'Point-source array' },
   { id: 'grid', label: 'Grid pattern' },
@@ -47,6 +48,60 @@ function splat(out: Float32Array, w: number, h: number, cx: number, cy: number, 
   }
 }
 
+/** Anti-aliased rectangles: exact area coverage of each pixel. Adds `amp × coverage` to `data`. */
+function fillRects(data: Float32Array, w: number, h: number, rects: [number, number, number, number][], amp: number) {
+  for (const [rx, ry, rw, rh] of rects) {
+    for (let y = Math.max(0, Math.floor(ry)); y < Math.min(h, Math.ceil(ry + rh)); y++) {
+      const cy = Math.min(y + 1, ry + rh) - Math.max(y, ry);
+      for (let x = Math.max(0, Math.floor(rx)); x < Math.min(w, Math.ceil(rx + rw)); x++) {
+        const cx = Math.min(x + 1, rx + rw) - Math.max(x, rx);
+        data[y * w + x] += amp * cx * cy;
+      }
+    }
+  }
+}
+
+/** 5 × 7 bitmaps of the element numbers 1–6 (rows top to bottom, bit 4 = leftmost column). */
+const DIGITS: Record<number, number[]> = {
+  1: [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
+  2: [0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b11111],
+  3: [0b11110, 0b00001, 0b00001, 0b01110, 0b00001, 0b00001, 0b11110],
+  4: [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
+  5: [0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110],
+  6: [0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110],
+};
+
+/**
+ * Rectangles of a USAF 1951 target in its standard layout. One group pair (g, g + 1) at element-1 bar
+ * width B: group g element 1 top right, its elements 2–6 down the left column, group g + 1 elements
+ * 1–6 down the right column, and the next pair nested in the middle at B/4. Within a group the bar
+ * width shrinks by 2^(−1/6) per element (frequency 2^(g + (e − 1)/6)). Each element is three
+ * horizontal and three vertical bars, 5b long with spaces b. The pair spans 33B × 24B.
+ */
+function usaf1951Rects(x0: number, y0: number, B: number, out: [number, number, number, number][]) {
+  if (B * Math.pow(2, -5 / 6) / 2 < 0.3) return; // finer than a third of a pixel: stop nesting
+  const element = (x: number, y: number, b: number, e: number, labelLeft: boolean) => {
+    const lx = labelLeft ? x : x + 12 * b + b;
+    const ex = labelLeft ? x + 4.6 * b : x;
+    for (let k = 0; k < 3; k++) out.push([ex, y + 2 * k * b, 5 * b, b]); // horizontal bars
+    for (let k = 0; k < 3; k++) out.push([ex + 7 * b + 2 * k * b, y, b, 5 * b]); // vertical bars
+    const fp = (5 * b) / 7; // label font pixel
+    if (fp < 0.6) return; // unreadable: skip the number as a real target's would blur
+    DIGITS[e].forEach((row, r) => { for (let c = 0; c < 5; c++) if (row & (1 << (4 - c))) out.push([lx + c * fp, y + r * fp, fp, fp]); });
+  };
+  const bw = (g: number, e: number) => B * Math.pow(2, -g - (e - 1) / 6);
+  // group g: element 1 at the top right, label on its left
+  element(x0 + 33 * B - 16.6 * B, y0, B, 1, true);
+  // group g: elements 2–6 down the left column
+  let y = y0;
+  for (let e = 2; e <= 6; e++) { const b = bw(0, e); element(x0, y, b, e, true); y += 7 * b; }
+  // group g + 1: elements 1–6 down the right column, labels on the right
+  y = y0 + 7 * B;
+  for (let e = 1; e <= 6; e++) { const b = bw(1, e); element(x0 + 33 * B - 8.3 * B, y, b, e, false); y += 7 * b; }
+  // next pair, a quarter of the size, in the middle
+  usaf1951Rects(x0 + 15.6 * B, y0 + 8 * B, B / 4, out);
+}
+
 export function makeTestImage(id: TestImageId, size = 512): Img {
   const w = size, h = size;
   let data: Float32Array;
@@ -59,6 +114,16 @@ export function makeTestImage(id: TestImageId, size = 512): Img {
         const a = Math.atan2(dy, dx);
         return Math.sin(spokes * a) > 0 ? 1 : 0.0;
       }, 4);
+      break;
+    }
+    case 'usaf1951': {
+      // dark chrome bars on a bright field, as in a transmitted-light image of the target
+      data = new Float32Array(w * h).fill(1);
+      const B = (0.92 * w) / 33;
+      const rects: [number, number, number, number][] = [];
+      usaf1951Rects((w - 33 * B) / 2, (h - 24 * B) / 2, B, rects);
+      fillRects(data, w, h, rects, -0.96);
+      for (let i = 0; i < data.length; i++) data[i] = Math.max(0.04, data[i]);
       break;
     }
     case 'points': {
@@ -131,16 +196,8 @@ export function makeTestImage(id: TestImageId, size = 512): Img {
         bw *= Math.pow(2, -1 / 6);
         if (bw < 0.35) break;
       }
-      // exact area coverage of each rectangle (anti-aliased)
-      for (const [rx, ry, rw, rh] of rects) {
-        for (let y = Math.floor(ry); y < Math.ceil(ry + rh); y++) {
-          const cy = Math.min(y + 1, ry + rh) - Math.max(y, ry);
-          for (let x = Math.floor(rx); x < Math.ceil(rx + rw); x++) {
-            const cx = Math.min(x + 1, rx + rw) - Math.max(x, rx);
-            if (x >= 0 && y >= 0 && x < w && y < h) data[y * w + x] = Math.min(1, data[y * w + x] + 0.94 * cx * cy);
-          }
-        }
-      }
+      fillRects(data, w, h, rects, 0.94);
+      for (let i = 0; i < data.length; i++) data[i] = Math.min(1, data[i]);
       break;
     }
   }
