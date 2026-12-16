@@ -1,0 +1,112 @@
+/**
+ * Chapter 9 — Microscopy: from photons to pixels. NA and light collection, reading an objective, the
+ * types of microscope as answers to out-of-focus light, one- and two-photon excitation and lasers,
+ * FRET and BRET, super-resolution, detectors, and the miniscope.
+ */
+import { Tex, Kind } from '../../ui/controls';
+import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { NaCollection } from '../micro/collection';
+import { ObjectiveCalculator } from '../micro/anatomy';
+import { ModalityTable, SectioningLab } from '../micro/sectioning';
+import { DepthInTissue, FilterCube, Jablonski, LaserTable, PowerLaw, PulseCalculator } from '../micro/photons';
+import { FretRuler } from '../micro/fret';
+import { SuperResolution, SuperResTable } from '../micro/superres';
+import { DetectorLab, DetectorTable } from '../micro/detectors';
+import { MiniscopeAnatomy, MiniscopeDesigner } from '../micro/miniscope';
+
+export default function Ch9() {
+  return (
+    <>
+      <LessonBlock title="The journey of a fluorescence photon" kind="illustrative" id="journey">
+        <p>Almost every modern biological microscope does the same five things: <b>excite</b> molecules with light, <b>collect</b> the light they emit, <b>separate</b> it from the excitation light, <b>form an image</b>, and <b>count</b> the photons. Each section of this chapter follows one step. Along the way, two questions decide almost every design choice: <i>how many photons can I get?</i> and <i>where did each photon come from?</i></p>
+        <ol className="journey">
+          <li><b>Light source</b>: LED, continuous laser or pulsed laser (one- or two-photon).</li>
+          <li><b>Objective</b>: its <T id="na">NA</T> sets both resolution and how much light is collected.</li>
+          <li><b>Filters</b>: the <T id="dichroic">dichroic</T> and emission filter use the <T id="stokes-shift">Stokes shift</T> to keep only the fluorescence.</li>
+          <li><b>Sectioning</b>: confocal, two-photon, light-sheet or TIRF reject light from other depths.</li>
+          <li><b>Detector</b>: <T id="pmt">PMT</T>, <T id="scmos">sCMOS</T>, EMCCD or <T id="spad">SPAD</T> turns photons into numbers, adding its own noise.</li>
+        </ol>
+      </LessonBlock>
+
+      <LessonBlock title="NA: how much light an objective collects" kind="exact" id="na-collection">
+        <p>A fluorescent molecule emits in all directions. The objective catches only the photons heading into its cone, of half-angle α. The <T id="na">numerical aperture</T> NA = n sin α measures that cone, including the refractive index n of the medium in front of the lens. Watch the photons: at low NA almost all of them are lost.</p>
+        <NaCollection />
+        <Callout kind="key">Collection grows much faster than NA: a 1.4 oil objective gathers about 30% of all emitted photons, a 0.3 dry lens under 3%. In epi-fluorescence the NA works twice, concentrating the excitation and collecting the emission, so image brightness scales as NA⁴/M².</Callout>
+        <Callout kind="misconception" title="Higher magnification means more detail">Detail is set by NA, not magnification. Magnification only spreads the image over more camera pixels; beyond what is needed to sample the PSF it adds nothing ("empty magnification") and dims the image as 1/M².</Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\eta=\\frac{\\Omega}{4\\pi}=\\frac{1-\\cos\\alpha}{2},\\quad \\sin\\alpha=\\frac{NA}{n},\\qquad d_{xy}\\approx\\frac{0.61\\lambda}{NA},\\quad d_z\\approx\\frac{2n\\lambda}{NA^2},\\qquad B\\propto\\frac{NA^4}{M^2}"}</Tex></div>
+          <p>The axial resolution falls as 1/NA², faster than the lateral one, so high NA matters even more for thin optical sections. These are paraxial estimates; at NA &gt; 0.7 vector effects and the exact definitions change the numbers by tens of percent. <Kind k="approx" /></p>
+        </AtLevel>
+        <MoreAt level="math" what="the formulas for collection, resolution and brightness" />
+      </LessonBlock>
+
+      <LessonBlock title="Reading an objective" kind="exact" id="objective">
+        <p>Everything engraved on an objective matters. Pick a lens, then click each part of its engraving. The calculator derives the rest, using the tube lens: focal length, beam size at the back aperture, field of view, resolution, brightness and the camera pixel needed to sample it (<T id="nyquist">Nyquist</T>).</p>
+        <ObjectiveCalculator />
+        <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter 4). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Types of microscopes: where does the light come from?" kind="approx" id="sectioning">
+        <p>A widefield microscope sees every fluorescent molecule in the cone, in focus or not. In a thick sample the out-of-focus ones add a haze that can swamp the in-focus signal. Each other type of microscope is a different trick for keeping only light from one plane: a pinhole (<T id="confocal">confocal</T>), nonlinear excitation (<T id="two-photon">two-photon</T>), side illumination (<T id="light-sheet">light sheet</T>) or an evanescent wave (<T id="tirf">TIRF</T>). Switch between them on the same sample and move the focus.</p>
+        <SectioningLab />
+        <ModalityTable />
+        <p className="muted">Depths and damage are typical orders of magnitude in scattering tissue such as the mouse brain. <Kind k="illustrative" /></p>
+      </LessonBlock>
+
+      <LessonBlock title="Fluorescence: one photon or two" kind="exact" id="photons">
+        <p>A dye absorbs a photon, loses a little energy, and emits a redder photon a few nanoseconds later. In two-photon excitation, two infrared photons arriving together do the job of one visible photon. Change the wavelength and compare the energies.</p>
+        <Jablonski />
+        <p>Because two photons must arrive within about a femtosecond of each other, the rate of two-photon excitation goes as the <b>square</b> of the intensity. That single fact explains its strengths: excitation only at the focus, and none from scattered light.</p>
+        <PowerLaw />
+      </LessonBlock>
+
+      <LessonBlock title="Lasers and pulses" kind="approx" id="lasers">
+        <p>To make two-photon excitation efficient without cooking the tissue, the light is squeezed into femtosecond pulses: the same average power (and heating), but enormous peak power. Change the pulse train and watch the gain.</p>
+        <PulseCalculator />
+        <LaserTable />
+        <p>The other reason to use infrared is scattering: tissue scatters red and infrared light much less than blue. Compare how much light still reaches the focus unscattered at depth.</p>
+        <DepthInTissue />
+      </LessonBlock>
+
+      <LessonBlock title="Separating the colors: the filter cube" kind="illustrative" id="filters">
+        <p>Fluorescence is typically 10⁴ to 10⁶ times weaker than the excitation light, so it can only be seen because it has a different color. A <T id="dichroic">dichroic mirror</T> and filters split the two. Move the filter edges and see how much signal you keep, and when excitation light starts to leak through.</p>
+        <FilterCube />
+      </LessonBlock>
+
+      <LessonBlock title="FRET and BRET: a ruler for molecules" kind="exact" id="fret">
+        <p>Two dyes a few nanometers apart can pass energy directly from one (the donor) to the other (the acceptor), without a photon, by <T id="fret">Förster resonance energy transfer</T>. The efficiency falls with the sixth power of the distance, so the color of the light reports distances far below the diffraction limit (but not images). In <T id="bret">BRET</T> the donor is an enzyme that makes its own light.</p>
+        <FretRuler />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"E=\\frac{1}{1+(r/R_0)^6},\\qquad R_0^6\\propto\\frac{\\kappa^2\\,Q_D\\,J}{n^4}"}</Tex></div>
+          <p>R₀ depends on the donor quantum yield Q<sub>D</sub>, the overlap J between donor emission and acceptor absorption spectra, the relative orientation κ² (2/3 for freely rotating dyes) and the index n.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Beyond the diffraction limit" kind="approx" id="superres">
+        <p>The PSF cannot be made much smaller than λ/(2NA), about 200–250 nm. Super-resolution methods all play the same trick: use the molecules themselves, switching them on and off so that neighbors inside one PSF are not seen at the same time (STED, PALM/STORM), or code fine detail into coarse patterns (SIM). Or make the sample bigger (expansion). Try each.</p>
+        <SuperResolution />
+        <SuperResTable />
+        <Callout kind="misconception" title="Super-resolution beats physics">None of these break the diffraction limit of the optics: they add information the optics never had to carry, from switching, known illumination patterns, or the sample. They pay in photons, time, special dyes or sample preparation.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Detectors: turning photons into numbers" kind="numerical" id="detectors">
+        <p>The last step decides how many of the hard-won photons become useful signal. A scanning microscope uses a single, very sensitive point detector (a <T id="pmt">PMT</T>); a widefield microscope uses a camera with millions of pixels (<T id="scmos">sCMOS</T>, EMCCD). Even a perfect detector shows <T id="shot-noise">shot noise</T>; real ones add <T id="read-noise">read noise</T>, gain noise and dark counts, and miss some photons (<T id="quantum-efficiency">quantum efficiency</T>). Drag the light level down and watch which detector survives.</p>
+        <DetectorLab />
+        <DetectorTable />
+      </LessonBlock>
+
+      <LessonBlock title="The miniscope: a microscope on a mouse's head" kind="illustrative" id="miniscope">
+        <p>A <T id="miniscope">miniscope</T> packs the whole epi-fluorescence microscope (LED, filters, dichroic, objective, tube lens and CMOS sensor) into a few grams, so that neural activity can be imaged in a freely moving animal. A <T id="grin-lens">GRIN lens</T> often serves as the objective, or as an implanted relay to reach deep structures. Click through the parts.</p>
+        <MiniscopeAnatomy />
+        <p>Then design one: choose the sensor, magnification and NA, and see whether the field of view, pixel size and optics are balanced.</p>
+        <MiniscopeDesigner />
+        <AtLevel min="advanced">
+          <Callout kind="caution" title="What the simple model leaves out">GRIN optics have strong field-dependent aberrations and chromatic focal shift; tissue scattering, not diffraction, usually sets the useful resolution in one-photon miniscopes; and motion, brain pulsation and background fluorescence need computational correction (for example motion registration and source extraction such as CNMF-E).</Callout>
+          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope]} />
+        </AtLevel>
+        <MoreAt level="advanced" what="limitations and references" />
+        <ExploreButton module="aperture" label="Explore NA and diffraction in the workspace" what="a high-NA objective-like configuration" preset={(A) => { A.system.apertureKind = 'NAimg'; A.system.apertureValue = 0.5; }} />
+      </LessonBlock>
+    </>
+  );
+}

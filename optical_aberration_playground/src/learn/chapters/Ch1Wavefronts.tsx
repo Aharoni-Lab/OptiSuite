@@ -6,7 +6,8 @@ import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
-import { OpdFig, PointVsAiryFig, RayWavefrontFig, SlopeErrorFig } from '../figures';
+import { OpdFig, PointVsAiryFig, RayModelFig, RayWavefrontFig, SlopeErrorFig, WaveModelFig } from '../figures';
+import { CourseModels } from '../OpticsOverview';
 import { MiniMap, wrapPhase } from '../maps';
 import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
@@ -168,6 +169,11 @@ export function GeomVsWave({ initialA = 0.5 }: { initialA?: number }) {
 export default function Ch1() {
   return (
     <>
+      <LessonBlock title="Which model of light does this course use?" kind="illustrative">
+        <p>There is one physics of light and several models of it, each simpler than the one around it and valid in a narrower range. Aberration theory needs four of them: <T id="paraxial">paraxial optics</T> to lay out the system, <T id="ray-optics">ray optics</T> for ray errors, <T id="wave-optics">wave optics</T> for the wavefront W, and <T id="fourier-optics">Fourier optics</T> for the PSF and MTF. Click a box to see what each model pictures.</p>
+        <CourseModels />
+      </LessonBlock>
+
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
         <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter 2). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
@@ -188,6 +194,7 @@ export default function Ch1() {
 
       <LessonBlock title="Geometric optics versus wave optics: when does diffraction matter?" kind="numerical">
         <p>Geometric (ray) optics predicts that a perfect lens focuses to a point. Light is a wave, so even a perfect lens forms a blurred spot, the <T id="airy">Airy pattern</T>, whose size is set by the wavelength and the <T id="na">NA</T>. The PSF below is computed by the wave model (<T id="psf">PSF</T>); the dots are where the rays land.</p>
+        <div className="fig-grid"><RayModelFig /><WaveModelFig /></div>
         <PointVsAiryFig />
         <GeomVsWave />
         <AtLevel min="math">

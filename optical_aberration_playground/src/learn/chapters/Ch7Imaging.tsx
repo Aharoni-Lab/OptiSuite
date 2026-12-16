@@ -14,7 +14,7 @@ import type { Bundle } from '../../engine/compute';
 import type { OpticalConfig } from '../../engine/config';
 import { useBundleFor } from '../../state/useBundle';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, Stepper, T, useLessonConfig } from '../kit';
-import { ImagingChainFig, RayleighFig } from '../figures';
+import { EmModelFig, FourierModelFig, ImagingChainFig, MaxwellLoopFig, QuantumModelFig, RayleighFig } from '../figures';
 import { fmt } from '../../viz/format';
 
 type Ab = 'none' | 'defocus' | 'spherical' | 'coma' | 'astigmatism';
@@ -187,6 +187,8 @@ export default function Ch7() {
       <LessonBlock title="Follow the light: optical system → image" kind="numerical">
         <p>Each step below is computed by the application's diffraction engine for the same optical configuration. Change the aberration and walk through the stages.</p>
         <ImagingChainFig />
+        <p>Why a Fourier transform? This chapter uses <T id="fourier-optics">Fourier optics</T>: a lens sends every direction of light to one point of its focal plane, so the field at focus is the Fourier transform of the field across the pupil.</p>
+        <FourierModelFig />
         <Pipeline />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\qquad \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\qquad \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\qquad I_{\\text{img}} = O * \\text{PSF}"}</Tex></div>
@@ -205,6 +207,12 @@ export default function Ch7() {
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical">
         <PixelSampling />
+        <p>A detector does not record a smooth intensity: it counts <T id="photon">photons</T>. The PSF computed here is the probability of where each one lands; with N photons per pixel the count fluctuates by √N (shot noise), which matters in low light. That is the territory of <T id="quantum-optics">quantum optics</T>.</p>
+        <QuantumModelFig />
+      </LessonBlock>
+      <LessonBlock title="Where the scalar model stops" kind="approx">
+        <p>The PSF in this application treats light as a single scalar wave and ignores <T id="polarization">polarization</T>. That is accurate for most lenses, but light is really two linked vector fields, E and B, described by <T id="maxwell-equations">Maxwell's equations</T>. Above about NA 0.6, rays converge so steeply that the field directions add up differently across the cone: the focus becomes elongated along the polarization and the scalar PSF is no longer exact (<T id="electromagnetic-optics">electromagnetic optics</T>; Richards & Wolf).</p>
+        <div className="fig-grid"><EmModelFig /><MaxwellLoopFig /></div>
       </LessonBlock>
       <AtLevel min="advanced"><References items={[REFS.goodman, REFS.born, REFS.boreman, REFS.marechal, REFS.richards]} /></AtLevel>
       <ExploreButton label="Explore the PSF and MTF in the workspace" preset={(A) => { A.classical.W040 = 0.5 * A.wavelength; }} />
