@@ -1080,3 +1080,7 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .tpl-bar-ref { position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1.5px dashed var(--fg); z-index: 1; opacity: .6; }
 .tpl-bar-scale { margin-top: 0; }
 .tpl-scale-row { display: flex; justify-content: space-between; }
+/* pulse animations */
+.panim-bar { flex-wrap: wrap; gap: 6px; }
+.panim-canvas { width: 100%; margin: 6px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.panim-canvas canvas { display: block; }

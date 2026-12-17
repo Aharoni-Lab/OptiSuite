@@ -199,3 +199,17 @@ describe('two-photon laser lab', () => {
     expect(T.simulate({ ...base, precomp: false }).signal).toBeLessThan(a.signal);
   });
 });
+
+describe('pulse animation physics', () => {
+  it('chirped Gaussian: width matches the broadening formula, energy is conserved, red leads for positive GDD', async () => {
+    const A = await import('../src/learn/micro/pulseanim');
+    const T = await import('../src/learn/micro/twophoton');
+    const energy = (phi2: number) => { let s = 0; for (let t = -4000; t <= 4000; t += 0.5) s += A.chirpedField(t, 50, phi2).amp ** 2 * 0.5; return s; };
+    expect(energy(8000) / energy(0)).toBeCloseTo(1, 3);
+    const f = A.chirpedField(0, 50, 8000);
+    expect(f.T * 2 * Math.sqrt(Math.LN2)).toBeCloseTo(T.broadenedFs(50, 8000), 6);
+    expect(f.amp ** 2).toBeCloseTo(50 / T.broadenedFs(50, 8000), 6); // peak power ∝ 1/τ
+    expect(A.chirpedField(-100, 50, 8000).dOmega).toBeLessThan(0); // leading edge (t < 0) is red
+    expect(A.chirpedField(-100, 50, -8000).dOmega).toBeGreaterThan(0);
+  });
+});

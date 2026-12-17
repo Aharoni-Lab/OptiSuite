@@ -24,6 +24,7 @@ import { AdaptiveOpticsLab } from '../micro/adaptive';
 import { ConfocalPinhole } from '../micro/pinhole';
 import { LightSheetLab } from '../micro/sheet';
 import { TwoPhotonLaserLab } from '../micro/tplaser';
+import { PulseAnimations } from '../micro/pulseanim';
 
 export default function Ch9() {
   return (
@@ -138,7 +139,7 @@ export default function Ch9() {
         <p>Because two photons must arrive within about a femtosecond of each other, the rate of two-photon excitation goes as the <b>square</b> of the intensity. That single fact explains its strengths: excitation only at the focus, and none from scattered light.</p>
         <PowerLaw />
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"E=\\frac{hc}{\\lambda},\\qquad S_{1p}\\propto\\sigma_1 I,\\qquad S_{2p}\\propto\\sigma_2 I^2\;\\Rightarrow\;\\int S_{2p}\\,dA\\propto\\frac{P^2}{A(z)}\\propto\\frac{1}{z^2}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"E=\\frac{hc}{\\lambda},\\qquad S_{1p}\\propto\\sigma_1 I,\\qquad S_{2p}\\propto\\sigma_2 I^2\\;\\Rightarrow\\;\\int S_{2p}\\,dA\\propto\\frac{P^2}{A(z)}\\propto\\frac{1}{z^2}"}</Tex></div>
           <p>For one-photon excitation the total fluorescence from each plane is the same (∫I dA = P), so every plane glows. For two-photon it scales as P²/A, and the beam area A(z) grows as z² away from focus, so planes far from focus barely contribute.</p>
         </AtLevel>
       </LessonBlock>
@@ -147,6 +148,8 @@ export default function Ch9() {
         <p>To make two-photon excitation efficient without cooking the tissue, the light is squeezed into femtosecond pulses: the same average power (and heating), but enormous peak power. Change the pulse train and watch the gain.</p>
         <PulseCalculator />
         <h4 id="two-photon-laser">Femtosecond pulses in a two-photon microscope</h4>
+        <p>First, watch the ideas in slow motion: a pulse stretching in glass, the same energy delivered as a steady beam or as bursts, and pulses arriving while the beam scans across pixels.</p>
+        <PulseAnimations />
         <p>What do "80 MHz, 100 fs, 30 mW" actually do to an image? Follow the light at three time scales: one pulse lasts about 100 femtoseconds; pulses arrive every 12.5 nanoseconds; and one pixel collects light for about a microsecond, about 80 pulses. Change the settings, try the presets, and watch the photons per pixel, the image and the cost to the sample.</p>
         <TwoPhotonLaserLab />
         <Callout kind="key">Average power sets the heating; peak power sets the signal. Two-photon signal grows as P̄²/(fτ), so shorter pulses and lower repetition rates give more signal for the same heat, until each pulse excites every molecule (saturation) or the peak intensity starts to damage the tissue (∝ intensity<sup>2.5</sup>).</Callout>
@@ -157,7 +160,7 @@ export default function Ch9() {
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P_{\\text{peak}}\\approx\\frac{\\bar P}{f\\,\\tau},\\qquad \\langle I^2\\rangle=\\frac{\\bar I^2}{f\\,\\tau}\\ \\ (\\text{two-photon gain}),\\qquad I_{\\text{ballistic}}(z)=I_0\\,e^{-z/\\ell_s}"}</Tex></div>
           <p>At 80 MHz and 100 fs the duty cycle fτ is 8×10⁻⁶: the two-photon signal is 125 000 times what the same average power would give as continuous light. ℓ<sub>s</sub> is the scattering length, about 50–100 µm in brain at 500 nm and 150–200 µm at 900 nm.</p>
-          <div className="eq-box"><Tex block>{"\\begin{gathered}n_a\\approx\\frac{\\delta\\,\\bar P^2}{\\tau f^2}\\left(\\frac{\\pi\\,NA^2}{h c\\lambda}\\right)^2\\ \\text{(excitations per molecule per pulse)},\\\\ F\\propto f\\,\\big(1-e^{-n_a}\\big),\\qquad \\tau_{\\text{out}}=\\tau\\sqrt{1+\\Big(\\frac{4\\ln 2\;\\text{GDD}}{\\tau^2}\\Big)^2},\\qquad \\Delta\\nu\\,\\tau=0.441\\end{gathered}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"\\begin{gathered}n_a\\approx\\frac{\\delta\\,\\bar P^2}{\\tau f^2}\\left(\\frac{\\pi\\,NA^2}{h c\\lambda}\\right)^2\\ \\text{(excitations per molecule per pulse)},\\\\ F\\propto f\\,\\big(1-e^{-n_a}\\big),\\qquad \\tau_{\\text{out}}=\\tau\\sqrt{1+\\Big(\\frac{4\\ln 2\\;\\text{GDD}}{\\tau^2}\\Big)^2},\\qquad \\Delta\\nu\\,\\tau=0.441\\end{gathered}"}</Tex></div>
           <p>The first formula (Denk, Strickler and Webb) says the excitations per pulse scale as P̄²/(τf²): halving the repetition rate at the same average power quadruples the excitation per pulse and doubles the signal per second. It saturates when n<sub>a</sub> approaches 1, since a molecule can only be excited once per pulse, which also blurs the focus because the dim edges catch up with the saturated center. The pulse period should also be several fluorescence lifetimes long (12.5 ns against 2–4 ns at 80 MHz).</p>
         </AtLevel>
         <AtLevel min="advanced">
