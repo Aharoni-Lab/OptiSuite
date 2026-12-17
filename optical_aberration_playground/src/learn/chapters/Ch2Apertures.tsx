@@ -235,7 +235,7 @@ export default function Ch2() {
           </tbody>
         </table>
         <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"x_{EP}=-\\frac{p\\,f}{p-f}\\ \\xrightarrow{\;p\\to f\;}\\ \\infty,\\qquad m(z)=\\frac{h'}{h}=\\frac{f}{f-z}\\ \\text{(stop at lens)},\\qquad \\frac{\\partial m}{\\partial z}=0\\ \\text{(stop at } F'\\text{)}"}</Tex></div>
+          <div className="eq-box"><Tex block>{"x_{EP}=-\\frac{p\\,f}{p-f}\\ \\xrightarrow{\\;p\\to f\\;}\\ \\infty,\\qquad m(z)=\\frac{h'}{h}=\\frac{f}{f-z}\\ \\text{(stop at lens)},\\qquad \\frac{\\partial m}{\\partial z}=0\\ \\text{(stop at } F'\\text{)}"}</Tex></div>
           <p>p is the stop's distance behind the thin lens; the entrance pupil is its image through the lens. With the stop at F′, a chief ray entering parallel at height h is bent through F′, so its height at any plane behind the lens depends only on h, not on where the object was. The same argument with the stop at F gives parallel chief rays in image space (exit pupil at infinity).</p>
         </AtLevel>
         <AtLevel min="advanced">

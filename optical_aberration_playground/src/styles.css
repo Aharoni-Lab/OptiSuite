@@ -1064,3 +1064,23 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .zg-tiles { flex-wrap: nowrap; }
 .zg-tile { overflow: hidden; }
 .zg-tile > * { max-width: 100%; margin: 0 !important; }
+/* two-photon laser lab */
+.tpl-preset { margin: 2px 0 8px; }
+.tpl-plots { margin-top: 6px; }
+.tpl-h { font-weight: 600; font-size: 13px; margin: 6px 0 2px; }
+.tpl-pixel { width: 100%; max-width: 520px; display: block; }
+.tpl-px { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--border); }
+.tpl-tick { stroke: #b0303a; stroke-width: .7; }
+.tpl-img { max-width: 250px; }
+.tpl-bars { margin: 4px 0 6px; }
+.tpl-bar { display: grid; grid-template-columns: 88px 1fr 56px; gap: 8px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+.tpl-bar .num { text-align: right; }
+.tpl-bar-track { position: relative; height: 12px; background: color-mix(in srgb, var(--muted) 14%, transparent); border-radius: 3px; overflow: hidden; }
+.tpl-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.tpl-bar-ref { position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1.5px dashed var(--fg); z-index: 1; opacity: .6; }
+.tpl-bar-scale { margin-top: 0; }
+.tpl-scale-row { display: flex; justify-content: space-between; }
+/* pulse animations */
+.panim-bar { flex-wrap: wrap; gap: 6px; }
+.panim-canvas { width: 100%; margin: 6px 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.panim-canvas canvas { display: block; }

@@ -175,3 +175,41 @@ describe('which f, which D; Zernike gallery', () => {
     expect(G.modePSF(4, 0, 0).strehl).toBeCloseTo(1, 6);
   });
 });
+
+describe('two-photon laser lab', () => {
+  it('excitation scales as P²/(τ f²), saturates, and dispersion broadens short pulses most', async () => {
+    const T = await import('../src/learn/micro/twophoton');
+    const p1 = T.pPerPulse(0.01, 80e6, 100e-15);
+    expect(T.pPerPulse(0.02, 80e6, 100e-15) / p1).toBeCloseTo(4, 9);
+    expect(T.pPerPulse(0.01, 40e6, 100e-15) / p1).toBeCloseTo(4, 9);
+    expect(T.pPerPulse(0.01, 80e6, 50e-15) / p1).toBeCloseTo(2, 9);
+    expect(p1).toBeGreaterThan(0.03); expect(p1).toBeLessThan(0.3); // ~10 mW at 80 MHz is near saturation
+    expect(T.steadyState(100, 1000).excited).toBeCloseTo(1, 6);
+    expect(T.broadenedFs(50, 8000)).toBeGreaterThan(T.broadenedFs(200, 8000));
+    expect(T.broadenedFs(100, 0)).toBe(100);
+    expect(T.bandwidthNm(100)).toBeCloseTo(12.4, 0);
+  });
+  it('signal per pixel: linear in dwell, lower rep rate helps until saturation', async () => {
+    const T = await import('../src/learn/micro/twophoton');
+    const base = { powerMw: 30, repMHz: 80, tauFs: 100, gddFs2: 8000, precomp: true, dwellUs: 1, depthUm: 200 };
+    const a = T.simulate(base), b = T.simulate({ ...base, dwellUs: 2 });
+    expect(b.signal / a.signal).toBeCloseTo(2, 9);
+    expect(T.simulate({ ...base, repMHz: 40 }).signal).toBeGreaterThan(a.signal);
+    expect(T.simulate({ ...base, repMHz: 4 }).excited).toBeGreaterThan(0.99);
+    expect(T.simulate({ ...base, precomp: false }).signal).toBeLessThan(a.signal);
+  });
+});
+
+describe('pulse animation physics', () => {
+  it('chirped Gaussian: width matches the broadening formula, energy is conserved, red leads for positive GDD', async () => {
+    const A = await import('../src/learn/micro/pulseanim');
+    const T = await import('../src/learn/micro/twophoton');
+    const energy = (phi2: number) => { let s = 0; for (let t = -4000; t <= 4000; t += 0.5) s += A.chirpedField(t, 50, phi2).amp ** 2 * 0.5; return s; };
+    expect(energy(8000) / energy(0)).toBeCloseTo(1, 3);
+    const f = A.chirpedField(0, 50, 8000);
+    expect(f.T * 2 * Math.sqrt(Math.LN2)).toBeCloseTo(T.broadenedFs(50, 8000), 6);
+    expect(f.amp ** 2).toBeCloseTo(50 / T.broadenedFs(50, 8000), 6); // peak power ∝ 1/τ
+    expect(A.chirpedField(-100, 50, 8000).dOmega).toBeLessThan(0); // leading edge (t < 0) is red
+    expect(A.chirpedField(-100, 50, -8000).dOmega).toBeGreaterThan(0);
+  });
+});
