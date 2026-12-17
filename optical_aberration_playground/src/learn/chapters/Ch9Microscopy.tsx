@@ -23,6 +23,7 @@ import { DeconvolutionLab } from '../micro/deconvolution';
 import { AdaptiveOpticsLab } from '../micro/adaptive';
 import { ConfocalPinhole } from '../micro/pinhole';
 import { LightSheetLab } from '../micro/sheet';
+import { TwoPhotonLaserLab } from '../micro/tplaser';
 
 export default function Ch9() {
   return (
@@ -145,12 +146,22 @@ export default function Ch9() {
       <LessonBlock title="Lasers and pulses" kind="approx" id="lasers">
         <p>To make two-photon excitation efficient without cooking the tissue, the light is squeezed into femtosecond pulses: the same average power (and heating), but enormous peak power. Change the pulse train and watch the gain.</p>
         <PulseCalculator />
+        <h4 id="two-photon-laser">Femtosecond pulses in a two-photon microscope</h4>
+        <p>What do "80 MHz, 100 fs, 30 mW" actually do to an image? Follow the light at three time scales: one pulse lasts about 100 femtoseconds; pulses arrive every 12.5 nanoseconds; and one pixel collects light for about a microsecond, about 80 pulses. Change the settings, try the presets, and watch the photons per pixel, the image and the cost to the sample.</p>
+        <TwoPhotonLaserLab />
+        <Callout kind="key">Average power sets the heating; peak power sets the signal. Two-photon signal grows as P̄²/(fτ), so shorter pulses and lower repetition rates give more signal for the same heat, until each pulse excites every molecule (saturation) or the peak intensity starts to damage the tissue (∝ intensity<sup>2.5</sup>).</Callout>
+        <Callout kind="misconception" title="Shorter pulses are always better">Only if they arrive short. A 50 fs pulse has a 25 nm wide spectrum, and the several centimeters of glass in an objective and scan optics (5 000–20 000 fs² of dispersion) stretch it to several hundred femtoseconds, longer than a 200 fs pulse would be after the same glass. Lasers for very short pulses come with a pre-compressor.</Callout>
         <LaserTable />
         <p>The other reason to use infrared is scattering: tissue scatters red and infrared light much less than blue. Compare how much light still reaches the focus unscattered at depth.</p>
         <DepthInTissue />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P_{\\text{peak}}\\approx\\frac{\\bar P}{f\\,\\tau},\\qquad \\langle I^2\\rangle=\\frac{\\bar I^2}{f\\,\\tau}\\ \\ (\\text{two-photon gain}),\\qquad I_{\\text{ballistic}}(z)=I_0\\,e^{-z/\\ell_s}"}</Tex></div>
           <p>At 80 MHz and 100 fs the duty cycle fτ is 8×10⁻⁶: the two-photon signal is 125 000 times what the same average power would give as continuous light. ℓ<sub>s</sub> is the scattering length, about 50–100 µm in brain at 500 nm and 150–200 µm at 900 nm.</p>
+          <div className="eq-box"><Tex block>{"\\begin{gathered}n_a\\approx\\frac{\\delta\\,\\bar P^2}{\\tau f^2}\\left(\\frac{\\pi\\,NA^2}{h c\\lambda}\\right)^2\\ \\text{(excitations per molecule per pulse)},\\\\ F\\propto f\\,\\big(1-e^{-n_a}\\big),\\qquad \\tau_{\\text{out}}=\\tau\\sqrt{1+\\Big(\\frac{4\\ln 2\;\\text{GDD}}{\\tau^2}\\Big)^2},\\qquad \\Delta\\nu\\,\\tau=0.441\\end{gathered}"}</Tex></div>
+          <p>The first formula (Denk, Strickler and Webb) says the excitations per pulse scale as P̄²/(τf²): halving the repetition rate at the same average power quadruples the excitation per pulse and doubles the signal per second. It saturates when n<sub>a</sub> approaches 1, since a molecule can only be excited once per pulse, which also blurs the focus because the dim edges catch up with the saturated center. The pulse period should also be several fluorescence lifetimes long (12.5 ns against 2–4 ns at 80 MHz).</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Practical numbers: a Ti:sapphire laser gives 2–4 W at 80 MHz (25–50 nJ per pulse); fixed-wavelength fiber lasers at 920 or 1040 nm give 1–5 W; low-repetition-rate amplified sources (1–4 MHz, µJ pulses) are used for deep two-photon and for three-photon imaging at 1300 and 1700 nm, where the signal goes as 1/(fτ)². Dispersion is measured as GDD (fs²); a 100 fs pulse at 920 nm doubles in length after about 6 000 fs², so most commercial systems pre-chirp with prisms, gratings or chirped mirrors. Pulse width is checked with an autocorrelator at the sample plane. Pixel dwell time sets the photons per pixel, but resonant scanners (dwell ~0.1 µs, ~8 pulses per pixel) trade photons for frame rate, which is why fast imaging needs more power or more pulses (higher repetition rate) per pixel. Photodamage at the focus rises roughly as intensity<sup>2–2.5</sup> (Koester 1999; Hopt and Neher 2001); heating from water absorption at 920 nm limits average power to roughly 100–200 mW at the surface for long sessions in mouse cortex (Podgorski and Ranganathan 2016).</p>
         </AtLevel>
       </LessonBlock>
 
