@@ -1,12 +1,12 @@
-# UCLA OptiSuite
+# OptiSuite
 
 **An open-source platform for characterizing optical microscopes.**
 
-OptiSuite measures how well a microscope performs (resolution, point-spread function, spectrum and
-light power) using one 3D-printed characterization plate and software that moves the plate under
-the microscope, takes the images and analyzes them. Instead of swapping test slides and instruments
-by hand, every test target sits in a fixed position on the plate, so a whole characterization can
-run as one routine.
+OptiSuite measures how well a microscope performs (resolution, point-spread function, spectrum,
+light power, and the illumination at the sample plane) using one 3D-printed characterization plate
+and software that moves the plate under the microscope, takes the images and analyzes them. Instead
+of swapping test slides and instruments by hand, every test target sits in a fixed position on the
+plate, so a whole characterization can run as one routine.
 
 <p align="center">
   <img src="Images/OptiSuite_CharactrizationPlate.jpg" width="600" alt="Two 3D-printed OptiSuite characterization plates">
@@ -27,6 +27,7 @@ from one test to the next.
 | **PSF slide** | Point-spread function: the image of a sub-resolution point, showing blur and aberrations |
 | **Spectrometer** | Spectrum of the illumination or the projected light |
 | **Power meter** | Light power at the sample plane |
+| **Image sensor** (at the sample plane) | The illumination itself, imaged directly: its intensity and uniformity across the field, the excitation PSF (the focused spot), and the shape of patterned illumination (e.g. structured or projected patterns) |
 
 The plate designs are in [`Images/`](Images). Several holder versions are included (`SlidesHolder v24`–`v26`).
 
@@ -53,15 +54,140 @@ The plate designs are in [`Images/`](Images). Several holder versions are includ
    with soft travel limits, and can pause and resume between steps.
 3. **Autofocus.** Focus is found by scoring image sharpness (Laplacian variance, Tenengrad or
    Brenner) through a Z sweep.
-4. **Analysis.** Images are analyzed automatically. For the resolution target, the
-   [USAF matched-filter reader](USAF_matched_filter_reader) identifies every group and element and
-   reports the finest one that still reaches the required contrast (20 % by default).
+4. **Analysis.** Images are analyzed automatically. For the resolution target, a USAF reader
+   identifies every group and element and reports the finest one that still reaches the required
+   contrast (20 % by default). There are two readers: the
+   [template-registration reader](USAF_registration_method) and the
+   [matched-filter reader](USAF_matched_filter_reader). See [USAF resolution analysis](#usaf-resolution-analysis).
+
+## USAF resolution analysis
+
+Give the reader one image of the USAF 1951 target. It needs no pixel size and no hint of which groups
+are in view:
+
+```bash
+cd USAF_registration_method
+pip install -r requirements.txt
+python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
+python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, if known
+python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # also the lens's aberrations
+```
+
+**What you need to give.** Only the image. Everything else is optional:
+
+| Input | Needed for | If you leave it out |
+|---|---|---|
+| Pixel size at the sample (`--pixel-size`, µm/px = camera pixel ÷ magnification) | Nothing. A rough value (within ×/÷2) narrows the search; the registration reader then uses it for the MTF and aberrations in lp/mm, so give it only if it's accurate | It's measured from the target itself (`pixel_size_um_from_fit` in the JSON) and used for every µm and lp/mm |
+| Camera pixel + magnification | Only the matched-filter reader takes them as such (`--camera-pixel`, `--magnification`) | For the registration reader, divide them and give `--pixel-size` |
+| NA of the objective (`--na`) | The aberrations (`--aberrations`) only | The Airy radius is fitted, and the aberration terms are less certain. Resolution, PSF, MTF and the field map don't use it |
+| Wavelengths (`--wavelengths`) | The aberrations only | White light (0.47, 0.55, 0.63 µm) is assumed |
+| Contrast threshold (`--contrast`) | The resolution limit | 20 % |
+
+The resolution limit, the contrast per element, the PSF, the MTF (both kinds) and the field map need no
+optical parameters at all. The registration reader always finds which groups are in view; the matched-filter
+reader may stop and ask for a rough `--pixel-size` (or `--coarsest-group`) when the target's nested groups
+leave it ambiguous.
+
+The [registration reader](USAF_registration_method) fits the ideal slide to the image, so it knows where every
+bar set is, and reads the printed group numbers to tell apart nested groups that look alike. From that it
+reports:
+
+- **The resolution limit**: the finest element that still reaches the contrast threshold, in lp/mm and µm.
+- **Contrast per element**: of the horizontal and the vertical lines (Michelson, and a lock-in
+  modulation), checked by a single raw scan line through each bar set.
+- **The pixel size at the sample** the fit implies, and the slide's rotation and mirroring.
+- **The MTF** (modulation transfer function): two independent measurements.
+  - **From the PSF.** The system's point-spread function is estimated from the registered bars near
+    the limit, and the MTF is its Fourier transform, across the horizontal and the vertical lines.
+  - **Slanted edge.** ISO 12233 style, from the long edges of the largest bar sets. A figure shows which edges
+    were used, which were left out and why (clipped, misplaced, dim), and each step from the edge profile to
+    the MTF.
+
+  Both give MTF50, MTF20, MTF10 and the MTF at Nyquist, in cycles/px and lp/mm. When they agree, both are
+  probably right. When they differ, the usual reasons are a PSF that changes across the field, or clipping.
+  `--no-mtf` skips both.
+- **The aberrations** (`--aberrations`, a few minutes): the PSF measured all over the field, and the classic
+  (Seidel) wavefront fitted to it: defocus, spherical, coma, astigmatism and field curvature in waves, the RMS
+  wavefront error and Strehl ratio across the field. Give the objective's NA (`--na`) when it's known.
+- **A field map** (`usaf_field_map.py`): blur along x and y per bar set and across the field, the distortion,
+  and the slanted-edge MTF, pooled and for each large bar set on its own (a sharpness map across the field).
+
+The field map is a separate command:
+
+```bash
+python usaf_field_map.py my_image.png   # field_map_results/: <stem>_field.json/.csv, _field_map.png, _field_slanted_edge.png
+```
+
+**What the output looks like.** An image taken with one of the microscopes (`Image0001`), read with the defaults:
+
+<p align="center">
+  <img src="Images/usaf_example_output.png" width="900" alt="Reader output on a microscope image: the registered target with every matched bar set outlined, the contrast per element against frequency, and the MTF">
+</p>
+
+(a) The ideal slide fitted to the image: 72 bar sets matched (green passes, red fails, orange the limit) and
+a pixel size of 1.99 µm at the sample. The limit at 20 % contrast is **group 5 element 5, 50.8 lp/mm** (9.8 µm
+lines). (b) The contrast of every element, horizontal and vertical lines, falling through 20 % at the limit.
+(c) The MTF from the PSF (solid) and from the slanted edge (dash-dot), with the bar contrasts on it: MTF50
+36–40 lp/mm from the PSF, 45–46 from the edges. With `--aberrations` (NA 0.3) the same image gives
+[this figure](USAF_registration_method/aberration_examples/na0.3/Image0001%20%281%29_aberrations.png).
+
+**PSF and aberrations.** The same image, with `--aberrations --na 0.3` and the field map (`usaf_field_map.py`):
+
+<p align="center">
+  <img src="Images/usaf_psf_aberrations.png" width="900" alt="PSF and aberrations of a microscope image: the measured PSF, its profiles, the blur of every bar set across the field, and the RMS wavefront error across the field">
+</p>
+
+(a) The PSF measured from the registered bars near the limit, at the sample's scale. (b) Its profiles across
+both line directions: a sharper core than a Gaussian of the same width, and wider tails. (c) The field map: the
+blur of each bar set where it sits in the field (σ about 5 µm, larger on the big bars towards the edges; part of
+that trend is bar size, as the field map's notes say). (d) The aberration fit: the RMS wavefront error grows
+from near diffraction-limited at the centre (Strehl 0.98) to about 0.9 waves at the last measured bar set,
+mostly as astigmatism and a focus tilt (the slide or sensor slightly tilted). At NA 0.3 the Airy disc is
+smaller than a pixel here, so these coefficients describe the blur rather than the lens alone; see
+[Aberrations](USAF_registration_method/README.md#aberrations).
+
+<details>
+<summary>The full aberration figure: the data against the fitted model at each field point, and the wavefront maps</summary>
+
+<p align="center">
+  <img src="USAF_registration_method/aberration_examples/na0.3/Image0001%20(1)_aberrations.png" width="900" alt="Aberration fit of a microscope image: field points, data and model patches, wavefront maps and RMS wavefront across the field">
+</p>
+</details>
+
+Output files of the reader (in `registration_results/` next to the image, or `--out`):
+
+| File | What it shows |
+|---|---|
+| `<stem>_registration.json` / `.csv` | Every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results (and `aberrations`, with `--aberrations`) |
+| `<stem>_registration_overlay.png` | Every fitted bar set outlined (green passes, red fails, orange the limit), with the scan lines |
+| `<stem>_registration_check.png` | The capture (green) against the fitted model (magenta): the quickest check that the fit worked |
+| `<stem>_registration_scan_zoom.png` | Close-up of the elements around the limit, pixel by pixel |
+| `<stem>_registration_ctf.png` | Contrast against frequency, both line directions |
+| `<stem>_registration_mtf.png` / `.csv` | The MTF from the PSF (solid) and the slanted edge (dash-dot), against lp/mm and cycles/px, with MTF50 and the bar contrasts marked |
+| `<stem>_registration_slanted_edge.png` | The slanted-edge MTF: the edges used (and left out, and why) on the image, the edge and line spread, the MTF, and the steps |
+| `<stem>_registration_aberrations.png` | With `--aberrations`: the field points, data against the fitted model at each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field |
+| `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
+
+**Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
+
+- **Resolution limit:** exact on 90 % of the realistic images and within one element on 97 %.
+- **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
+- **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
+  unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
+- **Aberrations** (60 microscopy images, NA given): the RMS wavefront error within 5 % where the optics
+  don't vignette (8 % where they do); coma within 0.03 waves and spherical within 0.04 (median), defocus 0.04,
+  astigmatism 0.07 and field curvature 0.21. Vignetting makes coma and astigmatism much less reliable.
+
+The details are in each folder's README.
 
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
+| [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
+| [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
+| [`optical_aberration_playground/`](optical_aberration_playground) | Interactive web app for learning optical aberrations: Seidel and Zernike wavefronts, ray fans, diffraction PSF and MTF, aperture effects and simulated imaging, with guided experiments. Separate from the USAF readers. See its [README](optical_aberration_playground/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |
 | [`Python versions/SC3U_Headless_C++_Library_093025/`](Python%20versions/SC3U_Headless_C++_Library_093025) | Headless C++ stage-control library (no GUI) with build instructions. |
@@ -73,7 +199,8 @@ The plate designs are in [`Images/`](Images). Several holder versions are includ
 - Motorized XYZ stage with an SC3U controller
 - DaHeng industrial cameras (`gxipy` SDK)
 - Or any camera and stage that Micro-Manager supports, through the Pycro-Manager backend
-- 3D-printed characterization plate with a USAF 1951 target, a PSF slide, a spectrometer and a power meter
+- 3D-printed characterization plate with a USAF 1951 target, a PSF slide, a spectrometer, a power meter and an
+  image sensor at the sample plane
 
 ## Status
 

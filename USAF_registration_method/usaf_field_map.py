@@ -18,7 +18,10 @@ From the 72 local measurements it reports:
   around the image centre (k1: +ve pincushion, -ve barrel);
 - edge profiles: the edge spread function (ESF), line spread function (LSF) and MTF along x and y, from the
   edges of the largest bar sets, sampled finer than a pixel when the target is rotated against the pixel
-  grid.
+  grid;
+- the slanted-edge MTF (ISO 12233 style, usaf_mtf.slanted_edge_mtf): pooled over the largest suitable bar
+  sets along x and y, and for each suitable bar set on its own (its MTF50), as a map across the field. It
+  needs no blur model, so it is a check on the Gaussian fits above.
 
 Positions of the bar sets are not used for distortion: real slides lay the elements out differently from the
 template, but the bars themselves are exact.
@@ -41,6 +44,7 @@ from scipy.special import erf
 from scipy.ndimage import map_coordinates
 
 import usaf_registration_reader as R
+import usaf_mtf
 
 HERE = Path(__file__).resolve().parent
 
@@ -306,10 +310,11 @@ def edge_profiles(img, fits, rows, clip, polarity, pixel_um, axis):
 def field_map(image_path, tpl, pixel_size=None, out_dir=None, plots=True, verbose=True):
     image_path = Path(image_path)
     res, pf, raw = R.read_usaf(image_path, tpl, 0.2, pixel_size, out_dir=None, plots=False, verbose=False,
-                               return_fit=True)
+                               return_fit=True, mtf=True)
     pol = pf.pose.polarity
     sigma0, clip = getattr(pf, "psf", (1.0, 1.0))
-    px_um = tpl.pixel_um / pf.s_size                   # µm at the sample per capture px
+    # µm at the sample per capture px (the printed group numbers can move the nesting level, as in the reader)
+    px_um = tpl.pixel_um / pf.s_size / 2 ** getattr(pf, "goff", 0)
     img = raw.astype(np.float32)
     rows = []
     for key, sf in pf.fits.items():
@@ -368,6 +373,33 @@ def field_map(image_path, tpl, pixel_size=None, out_dir=None, plots=True, verbos
                                                         for k, v in e.items() if k in (
                                                             "bar_sets", "samples", "clipped", "bin_px", "mtf50_lp_per_mm",
                                                             "mtf20_lp_per_mm", "lsf_sd_px", "lsf_sd_um")}
+    # slanted edge: pooled, and per bar set across the field (x: across the vertical bars, y: the horizontal)
+    top = float(raw.max())
+    sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
+    goff = getattr(pf, "goff", 0)
+    with np.errstate(all="ignore"):
+        # the same window as the reader's: from the PSF fit's core width when there is one
+        sig_se = res["mtf"]["core_sigma_px"] if res.get("mtf") else sigma0
+        se = usaf_mtf.slanted_edge_mtf(raw, pf, res["elements"], sig_se, px_um, pol, sat_level=sat_level)
+        h_req = max(4.0, 4.0 * max(sig_se, 0.25))
+        for r in rows:
+            r["se_mtf50_lp_per_mm"] = r["se_mtf50_cyc_per_px"] = r["se_edges"] = None
+            if r["w_px"] < 2 * h_req:
+                continue
+            name = f"G{r['group'] + goff}E{r['element']}{r['key'][-1]}"
+            one = usaf_mtf.slanted_edge_mtf(raw, pf, res["elements"], sig_se, px_um, pol, sat_level=sat_level,
+                                            sets=[name])
+            tag = r["key"][-1]
+            if one.get(f"mtf_{tag}") is not None:
+                r["se_mtf50_cyc_per_px"] = one[f"mtf50_{tag}_cyc_per_px"]
+                r["se_mtf50_lp_per_mm"] = one[f"mtf50_{tag}_lp_per_mm"]
+                r["se_edges"] = one[f"edges_used_{tag}"]
+    summary["slanted_edge"] = {k: v for k, v in se.items() if not k.startswith("_") and not k.startswith("esf_")
+                               and not k.startswith("freq") and not k.startswith("mtf_")}
+    for tag, ax_ in (("V", "x"), ("H", "y")):
+        summary["slanted_edge"][f"along_{ax_}"] = f"mtf50_{tag}: across the {'vertical' if tag == 'V' else 'horizontal'} bars"
+    per = [r for r in rows if r["se_mtf50_lp_per_mm"]]
+    summary["slanted_edge_per_bar_set"] = len(per)
     notes = []
     if clip < 0.999:
         notes.append(f"the camera clips at {clip:.2f} of the bar level: the fit models it, but the edge profiles "
@@ -393,16 +425,21 @@ def field_map(image_path, tpl, pixel_size=None, out_dir=None, plots=True, verbos
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         stem = image_path.stem
-        full = dict(summary, bar_sets=rows, edge_profiles=esf)
+        full = dict(summary, bar_sets=rows, edge_profiles=esf,
+                    slanted_edge={k: v for k, v in se.items() if not k.startswith("_")})
         (out_dir / f"{stem}_field.json").write_text(json.dumps(full, indent=1, default=float))
         cols = ["key", "group", "element", "bars", "axis", "x_px", "y_px", "dir_deg", "w_px", "sigma_px",
-                "sigma_err_px", "sigma_um", "sigma_optics_um", "mag", "mag_err", "shift_px", "r2", "snr", "ok"]
+                "sigma_err_px", "sigma_um", "sigma_optics_um", "mag", "mag_err", "shift_px", "r2", "snr", "ok",
+                "se_mtf50_lp_per_mm", "se_mtf50_cyc_per_px", "se_edges"]
         with open(out_dir / f"{stem}_field.csv", "w", newline="") as fh:
             wr = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
             wr.writeheader()
             wr.writerows(rows)
         if plots:
-            draw_field(img, rows, summary, esf, px_um, out_dir / f"{stem}_field_map.png")
+            draw_field(img, rows, summary, esf, px_um, out_dir / f"{stem}_field_map.png", se)
+            if se.get("freq_cyc_per_px") and (se.get("mtf_H") is not None or se.get("mtf_V") is not None
+                                              or se.get("edges_H") or se.get("edges_V")):
+                usaf_mtf.draw_slanted_edge(raw, se, image_path.name, out_dir / f"{stem}_field_slanted_edge.png")
     if verbose:
         print_summary(summary)
     return summary, rows, esf
@@ -420,6 +457,15 @@ def print_summary(s):
         if e:
             print(f"  edge along {ax}: LSF sd {e['lsf_sd_um']} µm, MTF50 {e['mtf50_lp_per_mm']} lp/mm, "
                   f"MTF20 {e['mtf20_lp_per_mm']} lp/mm ({e['samples']} px samples)")
+    se = s.get("slanted_edge") or {}
+    for tag, ax in (("V", "x"), ("H", "y")):
+        if se.get(f"mtf50_{tag}_lp_per_mm"):
+            print(f"  slanted edge along {ax}: MTF50 {se[f'mtf50_{tag}_lp_per_mm']} lp/mm "
+                  f"({se[f'edges_used_{tag}']} edges of {', '.join(b[:-1] for b in se[f'bar_sets_{tag}'])})")
+        elif se.get(f"why_not_{tag}"):
+            print(f"  slanted edge along {ax}: none ({se[f'why_not_{tag}']})")
+    if s.get("slanted_edge_per_bar_set"):
+        print(f"  slanted-edge MTF50 for {s['slanted_edge_per_bar_set']} bar sets on their own (in the CSV and the map)")
     if s["astigmatism_x_minus_y_um"]:
         print(f"  x minus y blur (same element): median {s['astigmatism_x_minus_y_um']['median']} µm")
     d = s["distortion"]
@@ -433,13 +479,14 @@ def print_summary(s):
         print("note:", n)
 
 
-def draw_field(img, rows, s, esf, px_um, path):
+def draw_field(img, rows, s, esf, px_um, path, se=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.collections import LineCollection
 
-    fig, ax = plt.subplots(2, 2, figsize=(14, 11))
+    se = se or {}
+    fig, ax = plt.subplots(2, 3, figsize=(20, 11))
     H, W = img.shape
     lo, hi = np.percentile(img, [0.5, 99.5])
     a = ax[0, 0]
@@ -505,14 +552,68 @@ def draw_field(img, rows, s, esf, px_um, path):
                    label=f"along {axis}: MTF50 {e['mtf50_lp_per_mm'] or float('nan'):.0f} lp/mm")
     a.axhline(0.2, color="gray", lw=0.8, ls=":")
     a.set_xlabel("spatial frequency (lp/mm at the sample)"); a.set_ylabel("MTF")
-    a.set_ylim(0, 1.05); a.set_xlim(0, None); a.grid(alpha=0.3); a.legend()
-    a.set_title("MTF from the edges of the largest bar sets (up to the pixel Nyquist)")
-    ins = a.inset_axes([0.6, 0.45, 0.37, 0.3])
+    for tag, axis, col in (("V", "x", "navy"), ("H", "y", "saddlebrown")):
+        if se.get(f"mtf_{tag}") is not None and se.get("freq_lp_per_mm"):
+            fl = np.array(se["freq_lp_per_mm"]); fc = np.array(se["freq_cyc_per_px"])
+            m50 = se.get(f"mtf50_{tag}_lp_per_mm")
+            a.plot(fl[fc <= 0.5], np.array(se[f"mtf_{tag}"])[fc <= 0.5], "-.", color=col,
+                   label=f"slanted edge along {axis}: MTF50 {m50 if m50 else float('nan'):.0f} lp/mm "
+                         f"({se[f'edges_used_{tag}']} edges)")
+    a.set_ylim(0, 1.05); a.set_xlim(0, None); a.grid(alpha=0.3); a.legend(fontsize=8, loc="upper right")
+    a.set_title("MTF from the edges of the largest bar sets: Gaussian-edge fit (solid), slanted edge (dash-dot)",
+                fontsize=9)
+    ins = a.inset_axes([0.6, 0.3, 0.37, 0.25])
     for axis, col in (("x", "tab:blue"), ("y", "tab:orange")):
         e = esf[axis]
         if e:
             ins.plot(np.array(e["x_px"]) * px_um, e["lsf"] / np.max(e["lsf"]), color=col)
     ins.set_title("LSF", fontsize=8); ins.set_xlabel("µm", fontsize=8); ins.tick_params(labelsize=7)
+
+    # slanted-edge MTF50 of each suitable bar set on its own, across the field
+    a = ax[0, 2]
+    per = [r for r in rows if r.get("se_mtf50_lp_per_mm")]
+    if per:
+        sc = np.array([r["se_mtf50_lp_per_mm"] for r in per])
+        norm2 = matplotlib.colors.Normalize(np.percentile(sc, 5), np.percentile(sc, 95))
+        a.imshow(np.clip((img - lo) / max(hi - lo, 1e-6), 0, 1), cmap="gray", vmin=0, vmax=1.6)
+        for r in per:
+            L = max(r["w_px"] * 2.5, 6)
+            t = math.radians(r["dir_deg"])
+            dx, dy = 0.5 * L * math.cos(t), 0.5 * L * math.sin(t)
+            a.plot([r["x_px"] - dx, r["x_px"] + dx], [r["y_px"] - dy, r["y_px"] + dy], lw=4,
+                   color=plt.cm.viridis(norm2(r["se_mtf50_lp_per_mm"])))
+            a.annotate(f"{r['se_mtf50_lp_per_mm']:.0f}", (r["x_px"], r["y_px"]), fontsize=7, color="yellow",
+                       xytext=(3, 3), textcoords="offset points")
+        fig.colorbar(plt.cm.ScalarMappable(norm=norm2, cmap="viridis"), ax=a, label="slanted-edge MTF50 (lp/mm)")
+        xs = [r["x_px"] for r in rows]; ys = [r["y_px"] for r in rows]       # the whole target, as on the left
+        pad = 0.15 * max(np.ptp(xs), np.ptp(ys), 50)
+        a.set_xlim(max(0, min(xs) - pad), min(W, max(xs) + pad)); a.set_ylim(min(H, max(ys) + pad), max(0, min(ys) - pad))
+        a.set_title("Slanted-edge MTF50 of each large bar set on its own\n(each line: the direction it measures)",
+                    fontsize=9)
+    else:
+        a.text(0.5, 0.5, "no bar set large enough and unclipped\nfor a slanted-edge MTF on its own", ha="center",
+               va="center", transform=a.transAxes)
+    a.set_xticks([]); a.set_yticks([])
+
+    a = ax[1, 2]
+    for axis, col in (("x", "tab:blue"), ("y", "tab:orange")):
+        sel = [r for r in rows if r["axis"] == axis and r.get("se_mtf50_lp_per_mm") and r["ok"]]
+        if sel:
+            # the Gaussian fit's MTF50 for comparison: a Gaussian of sigma has MTF50 at sqrt(ln 2 / 2) / (pi sigma)
+            g50 = [1000 * math.sqrt(math.log(2) / 2) / (math.pi * r["sigma_um"]) if r["sigma_um"] > 0 else np.nan
+                   for r in sel]
+            a.scatter(g50, [r["se_mtf50_lp_per_mm"] for r in sel], color=col, s=[8 + 2 * r["w_px"] for r in sel],
+                      alpha=0.75, label=f"along {axis}")
+    lim = a.get_xlim()[1] if a.has_data() else 1
+    lim = max(lim, a.get_ylim()[1] if a.has_data() else 1)
+    a.plot([0, lim], [0, lim], "k:", lw=0.8, label="equal")
+    a.set_xlim(0, lim); a.set_ylim(0, lim)
+    a.set_xlabel("MTF50 of the fitted Gaussian blur (lp/mm)"); a.set_ylabel("slanted-edge MTF50 (lp/mm)")
+    a.set_title("Per bar set: slanted edge against the Gaussian fit\n(above the line: the PSF has a sharper core "
+                "than a Gaussian, with wider tails)", fontsize=9)
+    a.grid(alpha=0.3)
+    if a.has_data():
+        a.legend(fontsize=8)
 
     fig.suptitle(f"{s['image']}: field map ({s['pixel_size_um']} µm/px)")
     fig.tight_layout()

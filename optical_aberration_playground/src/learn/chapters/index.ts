@@ -1,0 +1,30 @@
+/**
+ * Fundamentals chapters: metadata and lazy loaders.
+ */
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import type { ModuleId } from '../../state/store';
+
+export interface Chapter {
+  id: string; num: number; title: string; summary: string;
+  component: LazyExoticComponent<ComponentType>;
+  modules: ModuleId[];
+}
+
+export const CHAPTERS: Chapter[] = [
+  { id: 'wavefronts', num: 1, title: 'Light, rays and wavefronts', summary: 'Rays, wavefronts, optical path, OPD, and when diffraction matters.', component: lazy(() => import('./Ch1Wavefronts')), modules: ['workspace'] },
+  { id: 'apertures', num: 2, title: 'Apertures and pupils', summary: 'Stops, entrance and exit pupils, NA, f-number, and why pupil coordinates are normalized.', component: lazy(() => import('./Ch2Apertures')), modules: ['aperture'] },
+  { id: 'orders', num: 3, title: 'What does aberration order mean?', summary: 'Taylor expansions, ray order vs wavefront degree vs Zernike order, and the five numbering systems.', component: lazy(() => import('./Ch3Orders')), modules: ['experiments'] },
+  { id: 'seidel', num: 4, title: 'Seidel aberrations', summary: 'The primary wavefront polynomial, term by term, and why aberrations vanish on axis.', component: lazy(() => import('./Ch4Seidel')), modules: ['seidel'] },
+  { id: 'zernike', num: 5, title: 'Zernike polynomials from first principles', summary: 'From simple surfaces to radial × angular modes, orthogonality, fitting and conventions.', component: lazy(() => import('./Ch5Zernike')), modules: ['zernike', 'pupils'] },
+  { id: 'seidel-zernike', num: 6, title: 'Seidel versus Zernike', summary: 'One wavefront, two descriptions; exact decompositions and pupil normalization.', component: lazy(() => import('./Ch6SeidelZernike')), modules: ['svz', 'scaling'] },
+  { id: 'imaging', num: 7, title: 'From wavefront to PSF, MTF and image', summary: 'The complete imaging chain, the Airy disk, MTF, Strehl ratio and detector sampling.', component: lazy(() => import('./Ch7Imaging')), modules: ['imaging', 'compare'] },
+  { id: 'tradeoffs', num: 8, title: 'Aperture, diffraction and aberration trade-offs', summary: 'Why stopping down can sharpen an image, and how to find the best aperture.', component: lazy(() => import('./Ch8Tradeoffs')), modules: ['tradeoff'] },
+  { id: 'microscopy', num: 9, title: 'Microscopy: from photons to pixels', summary: 'NA and light collection, objectives, types of microscopes, one- and two-photon excitation, FRET, super-resolution, detectors and miniscopes.', component: lazy(() => import('./Ch9Microscopy')), modules: ['aperture', 'imaging'] },
+];
+
+export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);
+
+/** The Fundamentals chapter behind each workspace module ("Learn the physics"). */
+export function chapterForModule(m: ModuleId): string {
+  return CHAPTERS.find((c) => c.modules.includes(m))?.id ?? 'wavefronts';
+}

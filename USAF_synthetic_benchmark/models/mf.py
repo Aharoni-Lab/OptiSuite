@@ -8,12 +8,14 @@ several readers otherwise fills a disk.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
 from .base import ROOT, Model, contrast_rows, hint_args, python
 
-SCRIPT = ROOT / "USAF_matched_filter_reader" / "usaf_reader.py"
+# USAF_MF_DIR: run another copy of the reader (e.g. a snapshot, to compare before and after a change)
+SCRIPT = Path(os.environ.get("USAF_MF_DIR", ROOT / "USAF_matched_filter_reader")) / "usaf_reader.py"
 ACCEPTS = ("pixel_size", "coarsest_group")
 
 

@@ -16,14 +16,39 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **421 (84 %)** | **466 (93 %)** | 24 (5 %) | 6 | **1.7 %** | **18 s** |
-| Realistic | Matched filter | 398 (80 %) | 427 (85 %) | 34 (7 %) | 25 | 2.0 % | 25 s |
-| Microscopy | Registration | **345 (69 %)** | **419 (84 %)** | 39 (8 %) | 18 | 2.0 % | **16 s** |
-| Microscopy | Matched filter | 318 (64 %) | 383 (77 %) | 63 (13 %) | 28 | **1.9 %** | 23 s |
+| Realistic | Registration | **452 (90 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.6 %** | **20 s** |
+| Realistic | Matched filter | 408 (82 %) | 440 (88 %) | 22 (4 %) | 25 | 2.0 % | 27 s |
+| Microscopy | Registration | **378 (76 %)** | **450 (90 %)** | 15 (3 %) | 8 | **1.8 %** | **16 s** |
+| Microscopy | Matched filter | 334 (67 %) | 401 (80 %) | 45 (9 %) | 28 | 1.9 % | 22 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
 
-**Changes in this round.** On the realistic set, before the changes below, registration read 80 % exactly
+**Latest changes** (both readers, scored on the same 1,000 images before and after):
+
+- **Registration: each bar set placed across its bars from its outer edges.** The pose puts a small bar
+  set where the template's layout has it. On the real slides a set can sit a pixel or so off that (the
+  separate element 2 of the even groups did, by about half a line width), and near the limit that moves
+  the bar and gap samples onto the edges, which reads as no contrast: G6E2's horizontal bars read −2 %
+  where the matched filter read 27 %. The set's two outer edges stay visible after the bars inside have
+  merged, and their midpoint is its centre whatever the blur or clipping, so each matched set is now
+  centred there (at most half a line width). Exact reads went from 437 to 452 on the realistic set (16
+  images better, 1 worse) and from 373 to 378 on microscopy (17 better, 11 worse, all by one element);
+  the 95th-percentile contrast error fell from 1.7 % to 1.6 % and from 2.0 % to 1.8 %.
+- **Matched filter: the unresolved-finer-pair test goes one level only.** When it found light where a finer
+  pair should be, it renumbered by 2 groups and tested again, one level deeper. But a pair two levels finer
+  is 16× smaller and sits inside the blurred blob of the first one, so the test passed there too: every
+  image it renumbered by 4 or 6 groups was wrong (37 of 37, with pixel sizes up to 47 µm/px), while the
+  first step was right on 42 of 46.
+- **Matched filter: the printed group numbers decide in more cases.** When no two numbers read clearly, a
+  numbering is still ruled out by a number that clearly isn't the digit it predicts there (the registration
+  reader's rule, now shared in `group_digits.py`).
+
+  Together: exact 398 → 408 and within one element 427 → 440 on the realistic set, 318 → 334 and
+  383 → 401 on microscopy; whole-group errors 34 → 22 and 63 → 45 (44 images better, 1 worse, and on that
+  one the groups are now numbered right). The runs before these changes are kept as
+  `runs/<set>/results_before_alignment.jsonl`.
+
+**Earlier changes.** On the realistic set, before the changes below, registration read 80 % exactly
 (91 % within one element) and the matched filter 60 % (67 %). The matched filter's contrast error was
 first reported as 8.7 % at the 95th percentile. That was a scoring artefact: on targets rotated by about 90°
 it named the horizontal and vertical lines by the image's axes. Scored against the bars' own directions, it
@@ -56,9 +81,39 @@ was 2.4 %.
 - **Registration, coarser pairs in view.** It used to count light outside the coarsest pair against a
   pose. On wide views showing G0/G1, that favoured the pose two groups too fine. Now that light is excused
   when the finer pose has light beyond its finest pair.
+- **Registration, the light tests.** A pose two groups off puts a template pair where the slide has nothing,
+  and the reader checks for light there. Three faults kept that check from working on microscopy images:
+  - On dark bars the background level was the 30th percentile of the image, a grey between bars and slide.
+    The reference light came out negative and the checks were switched off. That is why dark-bar images
+    had twice the whole-group errors of bright-bar ones.
+  - One level for the whole image read empty slide in a vignetted corner as lit. Light is now measured
+    against a smooth map of the empty slide's level (a grey-scale opening or closing a fifth of the image
+    wide).
+  - Bar sets too small to match (under 0.6 px lines) were left out of the empty-slide check. But the wrong
+    sibling's empty pair is often just that: a quarter of a pair the camera barely resolves. They now count,
+    with the threshold scaled for how much the measuring box dilutes a tiny set's light. The check for a
+    finer pair beyond the finest now needs 0.4 of the reference light, not 0.15: blur from the pair around
+    lights that spot to about 0.3.
+- **Registration, views of corners.** When no pair's block matches as a whole (a corner of G2/G3 next to a
+  corner of G4/G5), the bar sets are now matched one by one from the pose search's placement, instead of
+  giving no answer.
 
-The two readers agree on 384 realistic images, and 94 % of those agreements are exact. On the microscopy
-set they agree on 340 images, 81 % exact.
+  Together these took registration from 69 % to 74 % exact on microscopy (84 % to 89 % within one element),
+  with whole-group errors down from 39 to 22 and no answers from 18 to 8. On the realistic set it went from
+  84 % to 86 % exact. No image it read exactly before changed, and the real photos read as before.
+- **Registration, printed group numbers.** The bars can't tell a view of groups 2–7 from the same view of
+  groups 4–9 on a high-resolution slide; only the printed digits differ. Registration now reads them with
+  the matched filter's digit reader, against the slide's own element numbers. A group number that clearly
+  isn't the digit a numbering predicts also rules that numbering out: past group 6 that is often the only
+  evidence, since the slide prints no element number 7, 8 or 9. If the numbers settle it, the reader
+  switches to the sibling pose with those labels, or relabels every group (G2–G7 → G4–G9) when the slide
+  goes past the template. It took registration to 75 % exact (90 % within one element) on microscopy and to
+  87 % (97 %) on the realistic set. Whole-group errors fell from 22 to 16 and from 16 to 5. No exact read was
+  lost, and on the real photos the numbers confirmed the existing numbering on 23 of 32 and contradicted it
+  on none.
+
+The two readers agree on 419 realistic images, and 95 % of those agreements are exact. On the microscopy
+set they agree on 396 images, 80 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -68,21 +123,71 @@ row per image.
 ### Where they still go wrong
 
 - **Few elements in view, and which group pair it is.** With under 12 of the G2–G7 elements in frame,
-  registration is exact on 33–47 % and the matched filter on 25–49 %. Many such crops can't be settled by any
+  registration is exact on 42–56 % and the matched filter on 25–49 %. Many such crops can't be settled by any
   reader. The slide is self-similar, so a view of, say, G2 and G4 looks exactly like one of G4 and G6, and
   the finer pair that would tell them apart is out of frame. With no legible group digits, the matched filter
   assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 50 of its
   97 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
 - **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
-  microscopy, against registration's 69 %): fewer elements are paired there.
+  microscopy, against registration's 73 %): fewer elements are paired there.
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 60 % and the matched filter on 53 % (77 % and 73 %
-  below ½ wave). Within one element, registration still gets 80 %.
+  element. With ≥ ½ wave, registration is exact on 66 % and the matched filter on 53 % (82 % and 73 %
+  below ½ wave). Within one element, registration still gets 86 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 13 realistic and 28 microscopy images, the matched filter on 20 and 29. Its "another pose fits almost as well" warning flags about
-  half of its whole-group errors, and fires on under 3 % of its right answers.
+  this on 2 realistic and 10 microscopy images, the matched filter on 20 and 29. Registration's "another pose
+  fits almost as well" warning flags 12 of its 21 whole-group errors, and fires on under 4 % of its right
+  answers. Where the printed numbers are legible, they settle it.
 - Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
+
+## MTF
+
+The registration reader also estimates the system's MTF (see
+[its README](../USAF_registration_method/README.md#mtf)). The generators know each image's true MTF exactly,
+so `eval_mtf.py` scores it: the pre-sampling MTF across each kind of bar at the reader's patch, from the blur
+kernel (realistic) or the Fourier-optics PSF there (microscopy), times the object raster and the pixel area.
+
+| Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
+|---|---|---|---|---|
+| Realistic | 494 of 500 | 0.013 / 0.037 | −0.4 %, 1.6 % | 85 % / 95 % |
+| Microscopy | 492 of 500 | 0.021 / 0.039 | +4.6 %, 6.3 % | 41 % / 68 % |
+
+The slanted-edge MTF, from the largest suitable bar edges and measured independently, is scored the same way
+against the truth where it measured:
+
+| Set | Images with one | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
+|---|---|---|---|---|
+| Realistic | 353 of 500 | 0.002 / 0.006 | 0.0 %, 0.1 % | 100 % / 100 % |
+| Microscopy | 306 of 500 | 0.032 / 0.078 | +4.9 %, 8.9 % | 33 % / 55 % |
+
+Where there is none, the edges are clipped or no bars are wide enough for the blur.
+
+Most images with no PSF-based MTF have no reading either. On the microscopy set, MTF50 reads a few percent high because
+diffraction rings and aberration halos put some light further out than the fitted kernel reaches.
+[`results/mtf_realistic.png`](results/mtf_realistic.png) and
+[`results/mtf_microscopy.png`](results/mtf_microscopy.png) show a sample of curves against the truth (the slanted edge dotted);
+`results/mtf_<set>.csv` has every image's errors.
+
+## Aberrations
+
+The microscopy set draws each image's optics from a Seidel wavefront (defocus, spherical, coma, astigmatism,
+field curvature) with known coefficients, so `eval_aberrations.py` scores the registration reader's
+`--aberrations` fit (see [its README](../USAF_registration_method/README.md#aberrations)) on 60 images, with
+the Airy radius given (as when the NA is known) and fitted. Median error in waves (and the correlation with
+the truth):
+
+| Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
+|---|---|---|---|---|---|---|---|
+| given | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (1.00) | 0.07 (0.94) | 0.21 (0.96) | 5 % (0.99) |
+| given | 42, vignetting | 0.07 (0.66) | 0.08 (0.95) | 0.10 (0.69) | 0.17 (0.56) | 0.11 (0.80) | 8 % (0.95) |
+| fitted | 18, no vignetting | 0.06 (0.78) | 0.05 (0.99) | 0.03 (0.99) | 0.06 (0.93) | 0.19 (0.95) | 8 % (0.96) |
+| fitted | 42, vignetting | 0.09 (0.67) | 0.08 (0.95) | 0.08 (0.66) | 0.19 (0.55) | 0.10 (0.81) | 11 % (0.72) |
+
+The even terms are compared with the sign that fits best (one image can't tell it). Vignetting (an
+off-axis stop the generator draws for 70 % of the images) isn't in the model.
+[`results/aberrations_given.png`](results/aberrations_given.png) and
+[`results/aberrations_fitted.png`](results/aberrations_fitted.png) plot every estimate against the truth;
+`results/aberrations_<mode>.csv` has them all.
 
 ## The realistic set
 
@@ -181,7 +286,7 @@ it at the 95th percentile.
 Eight of them per set are committed in `results/<set>/examples/`: four that both readers read right, and
 four where one of them doesn't.
 
-[![rm_0130: both readers right](results/images_micro/examples/rm_0130.jpg)](results/images_micro/examples/rm_0130.jpg)
+[![rm_0001: both readers right](results/images_micro/examples/rm_0001.jpg)](results/images_micro/examples/rm_0001.jpg)
 
 Each reader's own full outputs (JSON, CSV, overlay, scan lines, CTF plot) are in
 `runs/<set>/<model>/<image>/`, the model named as on the command line with `:` as `_` (so `sift:auto`
@@ -262,6 +367,22 @@ python3 score.py images_micro
 python3 make_report_images.py images_micro --examples 8
 ```
 
+```bash
+python3 eval_mtf.py --images images
+```
+
+```bash
+python3 eval_mtf.py --images images_micro
+```
+
+```bash
+python3 eval_aberrations.py --given-airy --limit 60
+```
+
+```bash
+python3 eval_aberrations.py --limit 60
+```
+
 - `make_realistic.py` and `make_microscopy.py` write `images/rs_NNNN.{png,jpg}` and
   `images_micro/rm_NNNN.{png,jpg}`, each with a `.json` sidecar holding every parameter and the per-element
   truth. The realistic set takes about 2 minutes, the microscopy set about 10. `make_microscopy.py --retruth`
@@ -270,6 +391,12 @@ python3 make_report_images.py images_micro --examples 8
   where it stopped. About an hour per set for the two merged readers. `--list` shows which models can run
   here; `--models all` runs every one of them (see [The models](#the-models)).
 - `score.py <set>` writes `results/<set>/summary.md` and `scores.csv`.
+- `eval_mtf.py --images <set>` runs the registration reader with its MTF and scores the MTF against the
+  truth: `results/mtf_<set>.csv`, `.png` and `_summary.txt` (`<set>` named `realistic` or `microscopy` there).
+  About 25 minutes per set.
+- `eval_aberrations.py [--given-airy]` runs the reader's aberration fit on the microscopy set and scores it
+  against the true Seidel coefficients: `results/aberrations_<given|fitted>.csv`, `.png` and `_summary.txt`.
+  About 30 minutes for 60 images.
 - `make_report_images.py <set>` writes the per-image pictures, `index.html` and
   `results/<set>/sample_sheet.jpg`, with a column per model in the run. `--limit N` does the first N
   images only, for a quick look, and keeps its sample sheet beside the report rather than overwriting the

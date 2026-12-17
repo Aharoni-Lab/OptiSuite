@@ -1,0 +1,7 @@
+microscopy: 492 of 500 images with an MTF
+  RMS error 0..Nyquist: median 0.021, 90th percentile 0.039; under 0.03 for 78 %, under 0.05 for 95 %
+  MTF50: median error +4.6 %, median |error| 6.3 %; within 5 % for 41 %, within 10 % for 68 %
+  slanted edge: 306 of 500 images, 559 directions (none: 108 directions with clipped edges, 321 with no bars wide enough, 12 other)
+    RMS error 0..Nyquist: median 0.032, 90th percentile 0.078
+    MTF50: median error +4.9 %, median |error| 8.9 %; within 5 % for 33 %, within 10 % for 55 %
+    against the PSF method's MTF50: median -0.9 %, median |difference| 8.4 %
