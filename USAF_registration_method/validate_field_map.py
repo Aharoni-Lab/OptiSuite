@@ -43,7 +43,7 @@ def varying_blur(img, sig_map, levels):
 
 
 def barrel(img, k1):
-    """x_d = x_u (1 + k1 r_u²) about the frame centre (r = 1 at the corners)."""
+    """x_d = x_u (1 + k1 r_u²) about the frame center (r = 1 at the corners)."""
     xn, yn, Rn = norm_grid(img.shape)
     H, W = img.shape
     xu, yu = xn.copy(), yn.copy()

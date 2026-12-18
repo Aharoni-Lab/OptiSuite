@@ -1,5 +1,5 @@
 """
-Realistic, randomised USAF 1951 images with exact ground truth, for benchmarking the readers on the variety a
+Realistic, randomized USAF 1951 images with exact ground truth, for benchmarking the readers on the variety a
 deployed tool will see: any rotation, mirrored or not, a wide range of magnifications, crops that cut the target,
 different cameras, bright or dark bars, blur that isn't round, uneven light, saturation, noise, dust, lens
 distortion and JPEG.
@@ -7,11 +7,11 @@ distortion and JPEG.
 Every image is drawn from its own seed (`--seed + index`), so the set can be regenerated exactly.
 
 Rendering (per image):
-  1. The slide: the standard layout of groups 0-7 (`generate_usaf_target.py`), rasterised with exact area
+  1. The slide: the standard layout of groups 0-7 (`generate_usaf_target.py`), rasterized with exact area
      coverage in object space at half the camera pixel, over the part the camera sees.
-  2. The camera: an object -> camera map (pixel size at the sample, rotation, mirror, centring), plus radial
+  2. The camera: an object -> camera map (pixel size at the sample, rotation, mirror, centering), plus radial
      lens distortion, sampled on a 2x2 sub-pixel grid (bilinear from the object raster).
-  3. Dust and fibres on the slide (kept off the G2-G7 bar sets, so the truth stays exact).
+  3. Dust and fibers on the slide (kept off the G2-G7 bar sets, so the truth stays exact).
   4. Optics: an elliptical Gaussian PSF (any orientation), optionally convolved with a defocus disk.
   5. Pixel integration (mean of the 2x2 sub-pixels), illumination (signal level with vignetting and a gradient,
      plus a stray-light floor), shot and read noise, hot pixels, bit depth, clipping at full scale, file format.
@@ -19,12 +19,12 @@ Rendering (per image):
 Truth (per bar set, from the same model in 1D): the bars as three boxes, blurred by the PSF projected on the
 bar normal (Gaussian part analytically, the disk as its semicircular line spread), plus the object raster's
 area-sampling and bilinear blur, sampled at the four sub-pixel offsets of a camera pixel, then gain, floor and
-clipping at the bar set's own place in the frame. Michelson contrast from the bar and gap centres (signed: +
+clipping at the bar set's own place in the frame. Michelson contrast from the bar and gap centers (signed: +
 when the bars have the polarity of the target). An element passes when both directions reach 20 % and a line
 pair spans at least 2 px. The limit is the last passing G2-G7 element before the first failing one,
 coarse to fine, over the elements whose two bar sets are fully in the frame.
 
-Not modelled: a PSF that changes across the field, coherent (laser) illumination, a slide whose layout differs
+Not modeled: a PSF that changes across the field, coherent (laser) illumination, a slide whose layout differs
 from the standard one, and the noise and JPEG losses (the truth is noise-free).
 
 Usage:
@@ -83,7 +83,7 @@ def sample_params(rng: np.random.Generator) -> dict:
         "psf_sigma_major_px": sig, "psf_sigma_minor_px": sig / aniso, "psf_angle_deg": float(rng.uniform(0, 180)),
         "defocus_radius_px": 0.0 if rng.random() < 0.7 else float(rng.uniform(0.5, 2.5) * sig),
         "bits": bits, "full_scale": fs,
-        "signal": float(fs * rng.uniform(0.25, 1.25)),        # a fully clear area at the frame centre, DN
+        "signal": float(fs * rng.uniform(0.25, 1.25)),        # a fully clear area at the frame center, DN
         "floor": float(fs * rng.uniform(0.005, 0.12)),        # stray light + black level, DN
         "vignetting": float(rng.uniform(0.0, 0.45)),           # fractional loss at the frame corner
         "gradient": [float(rng.uniform(-0.2, 0.2)), float(rng.uniform(-0.2, 0.2))],
@@ -91,7 +91,7 @@ def sample_params(rng: np.random.Generator) -> dict:
         "read_noise_dn": float(rng.uniform(0.3, 2.0) * fs / 255),
         "distortion_k1": 0.0 if rng.random() < 0.5 else float(rng.uniform(-0.04, 0.025)),   # at the corner
         "dust": int(rng.poisson(5)) if rng.random() < 0.6 else 0,
-        "fibres": int(rng.poisson(1.5)) if rng.random() < 0.3 else 0,
+        "fibers": int(rng.poisson(1.5)) if rng.random() < 0.3 else 0,
         "hot_pixels": int(rng.poisson(30)) if rng.random() < 0.3 else 0,
         "jpeg_quality": int(rng.integers(70, 96)) if bits == 8 and rng.random() < 0.25 else None,
         "framing": "near-limit" if rng.random() < 0.85 else "random",
@@ -114,7 +114,7 @@ class Camera:
         Mi = np.diag([-1.0, 1.0]) if p["mirrored"] else np.eye(2)
         self.A = R @ Mi / p["pixel_um"]            # µm -> px
         self.Ai = np.linalg.inv(self.A)
-        self.o = np.asarray(origin_um, float)       # slide point at the frame centre
+        self.o = np.asarray(origin_um, float)       # slide point at the frame center
 
     def forward(self, xo):                          # object µm (N,2) -> distorted camera px
         xu = self.c + (np.asarray(xo, float) - self.o) @ self.A.T
@@ -243,7 +243,7 @@ def truth_for(p: dict, cam: Camera, contrast_fn=None) -> dict:
 
 
 def approx_limit(p: dict, contrast_fn=None) -> tuple:
-    """Where the limit roughly is, ignoring the frame (for centring the view on it)."""
+    """Where the limit roughly is, ignoring the frame (for centering the view on it)."""
     contrast_fn = contrast_fn or bar_contrast
     cam = Camera(p, [TARGET.width / 2, TARGET.height / 2])
     for e in SCORED:
@@ -315,7 +315,7 @@ def bar_boxes_cam(cam: Camera) -> np.ndarray:
 
 
 def add_dirt(opt: np.ndarray, p: dict, cam: Camera, rng, pad: int):
-    """Dust specks and fibres on the slide, multiplied into the transmission before the blur. Kept clear of
+    """Dust specks and fibers on the slide, multiplied into the transmission before the blur. Kept clear of
     every G2-G7 bar set (by 3 sigma + 2 px), so the truth isn't disturbed."""
     boxes = bar_boxes_cam(cam)
     keep = (p["psf_reach_px"] if "psf_reach_px" in p
@@ -343,8 +343,8 @@ def add_dirt(opt: np.ndarray, p: dict, cam: Camera, rng, pad: int):
                            (int(2 * rad * OS), int(2 * rad * OS * rng.uniform(0.5, 1))), float(rng.uniform(0, 180))),
                     float(rng.uniform(0.4, 1.0)), -1, cv2.LINE_AA)
         placed += 1
-    for _ in range(p["fibres"] * 20):
-        if p["fibres"] == 0 or placed >= p["dust"] + p["fibres"]:
+    for _ in range(p["fibers"] * 20):
+        if p["fibers"] == 0 or placed >= p["dust"] + p["fibers"]:
             break
         x, y, a = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(0, math.pi)
         L = rng.uniform(30, 300)

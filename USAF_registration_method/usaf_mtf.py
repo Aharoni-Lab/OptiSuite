@@ -10,13 +10,13 @@ frequency and assumes an endless square wave. Here every pixel near the bars is 
 
 T is the ideal slide (1 on a bar, 0 off it), rendered from the fitted pose at a fraction of a pixel, and h is
 the system's pre-sampling PSF: optics, defocus, aberrations and the pixel's own area, all in one kernel. It is
-solved for directly (non-parametric, on a grid s times finer than the pixels) by regularised least squares.
+solved for directly (non-parametric, on a grid s times finer than the pixels) by regularized least squares.
 The bars' edges fall at all sub-pixel phases (the slide's scale is not a whole number of pixels, and the
 target is usually turned a little), which is what lets h be finer than a pixel, as in the ISO 12233
 slanted-edge method. h is 2D, so astigmatism and coma come out, and the MTF is |FT(h)| along any direction:
 here across each kind of bar (the H sets' and the V sets' bar normal).
 
-Only the bar sets are modelled (each with its own fitted transform). The numbers and squares are not, as real
+Only the bar sets are modeled (each with its own fitted transform). The numbers and squares are not, as real
 slides draw them differently from the template: the pixels they light are left out, and an iteratively
 reweighted fit takes care of dust and the like. A PSF is not negative, and that constraint is most of what
 keeps noise out of the kernel. The PSF is estimated in one patch, around the limit where it matters, since
@@ -70,8 +70,8 @@ def _corners(r):
 
 def render_ideal(polys, X0, Y0, W, H, s):
     """Area coverage of the polygons (camera px) on a grid s times finer than the pixels, over camera px
-    [X0, X0 + W) x [Y0, Y0 + H). Sub-pixel j's centre is at camera X0 - 0.5 + (j + 0.5) / s, so pixel i's
-    centre is sub-pixel s i + (s - 1) / 2 (s odd)."""
+    [X0, X0 + W) x [Y0, Y0 + H). Sub-pixel j's center is at camera X0 - 0.5 + (j + 0.5) / s, so pixel i's
+    center is sub-pixel s i + (s - 1) / 2 (s odd)."""
     k = SUPER
     shift = 4
     canvas = np.zeros((H * s * k, W * s * k), np.uint8)
@@ -85,7 +85,7 @@ def render_ideal(polys, X0, Y0, W, H, s):
 
 class _Op:
     """y = sample(T conv g): T on the padded sub-pixel grid, g the kernel (2 R s + 1 square), samples at pixel
-    centres of the patch. T's transform is computed once; each product is then one FFT and one inverse."""
+    centers of the patch. T's transform is computed once; each product is then one FFT and one inverse."""
 
     def __init__(self, T, R, s, Hp, Wp):
         self.T, self.R, self.s, self.Hp, self.Wp = T, R, s, Hp, Wp
@@ -140,7 +140,7 @@ def solve_psf(y, wts, op: _Op, lam, iters=150, g0=None, outer=3, log=None):
     turn, a wide flat tail of g and the background trade off and drift). A PSF is not negative: after each
     solve, cells that came out negative are fixed at 0 and the rest solved again (an active set), which
     removes most of the ripple noise puts into an unconstrained kernel. IRLS: residuals beyond 3 robust
-    sigmas are weighted down (dust, fibres, hot pixels, anything else the model doesn't have)."""
+    sigmas are weighted down (dust, fibers, hot pixels, anything else the model doesn't have)."""
     Hp, Wp = y.shape
     yy, xx = np.mgrid[0:Hp, 0:Wp]
     P = np.stack([np.ones(Hp * Wp), (xx.ravel() - Wp / 2) / Wp, (yy.ravel() - Hp / 2) / Hp], 1)
@@ -180,7 +180,7 @@ def solve_psf(y, wts, op: _Op, lam, iters=150, g0=None, outer=3, log=None):
 
 
 def mtf_along(g, s, n, f):
-    """|FT(PSF)| along unit direction n (camera px), normalised at 0. f in cycles per pixel.
+    """|FT(PSF)| along unit direction n (camera px), normalized at 0. f in cycles per pixel.
 
     The model blurs the ideal slide by the sub-pixel render's own area (a 1/s box in x and y) as well as by g,
     so the fitted g is the PSF with that box taken out: the PSF's transform is G times the box's."""
@@ -199,7 +199,7 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
                 _refined=False, at=None, keep_fit=False, R_min=None):
     """MTF around the limit (or the finest located element). Returns a dict, or None if there is too little.
 
-    `at` = (x, y, line width px): a patch centred there instead, sized for bars of that width (for PSFs across
+    `at` = (x, y, line width px): a patch centered there instead, sized for bars of that width (for PSFs across
     the field). `keep_fit`: also return the patch's data, weights and forward operator under "_fit"."""
     H, W = raw.shape
     sets = []                       # (bs, M) of located bar sets
@@ -213,7 +213,7 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
     matched = [(v, r) for v, r in sets if v.how == "matched"]
     if len(matched) < 4:
         return None
-    # where: the patch is centred on a matched bar set as close in frequency to the limit (else the finest
+    # where: the patch is centered on a matched bar set as close in frequency to the limit (else the finest
     # matched element) as can be, among those with at least four bar sets around them
     ref = limit
     if ref is None:
@@ -293,7 +293,7 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
             cv2.fillConvexPoly(m, np.round(P - [X0, Y0] + 0).astype(np.int32), 1)
         m = cv2.dilate(m, np.ones((2 * R + 1, 2 * R + 1), np.uint8))
         wts[m > 0] = 0.0
-    # only pixels within reach of a modelled bar: elsewhere is unmodelled slide (digits, squares) or empty
+    # only pixels within reach of a modeled bar: elsewhere is unmodeled slide (digits, squares) or empty
     near = cv2.dilate((T[(s - 1) // 2::s, (s - 1) // 2::s] > 0).astype(np.uint8),
                       np.ones((2 * R + 1, 2 * R + 1), np.uint8))[R:R + Hp, R:R + Wp]
     wts *= near[:Hp, :Wp]
@@ -416,8 +416,8 @@ def measure_mtf(raw, pf, rows, limit, sigma_px, clip, pixel_um, polarity, log=No
 
     to_lpmm = 1000.0 / pixel_um if pixel_um else None
     out = {
-        "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularised least squares)",
-        "patch_px": [X0, Y0, X1, Y1], "patch_centre_px": [round(float(cx), 1), round(float(cy), 1)],
+        "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularized least squares)",
+        "patch_px": [X0, Y0, X1, Y1], "patch_center_px": [round(float(cx), 1), round(float(cy), 1)],
         "around_element": name, "kernel_radius_px": R, "subpixel": s,
         "residual_rms_rel": round(sig, 5), "pixels_used": int((wts > 0).sum()),
         "clipped_bar_pixels": round(clipped, 4),
@@ -449,7 +449,7 @@ SE_BIN = 0.25            # ESF bin, px (ISO 12233's 4x oversampling)
 SE_MAX_SETS = 8          # largest suitable bar sets used per direction
 SE_MAX_WINDOW = 32.0     # largest ESF half-window, px
 SE_MAX_SHIFT = 3.0       # an edge may sit this far (px) from where the registration puts it
-SE_SEG = 20.0            # segment along an edge for its levels and centre, px
+SE_SEG = 20.0            # segment along an edge for its levels and center, px
 
 
 def _crossing(f, m, level):
@@ -509,7 +509,7 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
 
     An edge is suitable when the bars are wide enough that the edge's whole spread fits between it and the
     next edge: line width >= 2 h, h = 4 core sigmas (and >= 4 px). Each edge's pixels are placed by their
-    exact distance across it; the edge is normalised by its own dark and bright levels, centred on its own
+    exact distance across it; the edge is normalized by its own dark and bright levels, centered on its own
     line spread function (registration leaves a fraction of a pixel), and the edges are pooled. The pooled
     ESF is binned at 1/4 px, differentiated, tapered at its ends, and Fourier-transformed; the bin and the
     derivative's own transfer are divided out. Because the slide is turned against the pixels and its scale
@@ -525,7 +525,6 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
     out = {"method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
            "freq_cyc_per_px": f.tolist(), "freq_lp_per_mm": (f * to_lpmm).round(3).tolist() if to_lpmm else None,
            "min_window_px": round(h_req, 2)}
-    have = False
     for tag in "HV":
         cand = []
         for v in pf.fits.values():
@@ -572,14 +571,14 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
                     rec["status"] = "clipped"
                 else:
                     edges.append((e["d"], e["val"], e["al"], rec))
-        # per edge: its own levels, centre and contrast
+        # per edge: its own levels, center and contrast
         nb = int(round(2 * h / SE_BIN))
         bins = -h + (np.arange(nb) + 0.5) * SE_BIN
         norm, amps = [], []
         cb = np.arange(-h - SE_MAX_SHIFT, h + SE_MAX_SHIFT + 1e-9, 0.5)
 
         def centroid(d, vn):
-            """Centre of an edge: the centroid of the LSF of a coarse (1/2 px) binned ESF, near its peak only
+            """Center of an edge: the centroid of the LSF of a coarse (1/2 px) binned ESF, near its peak only
             (far out the LSF is noise, which would drag it)."""
             idx = np.digitize(d, cb) - 1
             ok = (idx >= 0) & (idx < len(cb) - 1)
@@ -599,7 +598,7 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
         def levels(d, val, al, segs):
             """Dark and bright levels of an edge in each segment along it (light can change along a bar, and
             with the edge nearly parallel to the pixel rows, position along it is sub-pixel phase), and the
-            normalised values. None if a segment has no clear levels."""
+            normalized values. None if a segment has no clear levels."""
             vn = np.empty_like(val)
             amp = []
             for lo_s, hi_s in segs:
@@ -625,7 +624,7 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
                 continue
             # where the edge is, along its length: the registration can be a few px off on a real slide, and
             # its angle a little off, which on a long edge is a fraction of a pixel end to end. So, as in
-            # ISO 12233, the centre is found in segments along the edge and fitted with a line.
+            # ISO 12233, the center is found in segments along the edge and fitted with a line.
             pts = []
             for lo_s, hi_s in segs:
                 m_ = (al >= lo_s) & (al <= hi_s)
@@ -709,7 +708,7 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
         out[f"edges_clipped_{tag}"] = n_clip
         out[f"bins_filled_{tag}"] = round(filled, 3)
         out[f"window_{tag}_px"] = round(float(h), 2)
-        out[f"centre_{tag}_px"] = [round(float(cx[0]), 1), round(float(cx[1]), 1)]
+        out[f"center_{tag}_px"] = [round(float(cx[0]), 1), round(float(cx[1]), 1)]
         for lvl in (0.5, 0.2, 0.1):
             c_ = _crossing(f, m, lvl)
             out[f"mtf{int(lvl * 100)}_{tag}_cyc_per_px"] = None if c_ is None else round(c_, 4)
@@ -733,7 +732,6 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
                                   "(ISO 12233 asks for about 5°): the sub-pixel phases come from the bars' spacing "
                                   "and the slight tilt, and uneven light along a bar shows as ripple in the LSF; "
                                   "turning the target a few degrees gives a cleaner measurement")
-        have = True
         if log:
             log(f"    slanted edge {tag}: {n_used} edges of {', '.join(out[f'bar_sets_{tag}'])} "
                 f"(lines {suit[-1][0]:.1f}-{suit[0][0]:.1f} px, window ±{h:.1f} px), {n_clip} clipped edges left out, "
@@ -747,9 +745,9 @@ def out_name_(v, goff):
 
 SE_STATUS_STYLE = {"used": dict(ls="-", lw=1.6, alpha=0.95),
                    "clipped": dict(color="red", ls="--", lw=1.2, alpha=0.9),
-                   "off by > 3 px": dict(color="grey", ls=":", lw=1.4, alpha=0.9),
+                   "off by > 3 px": dict(color="gray", ls=":", lw=1.4, alpha=0.9),
                    "dim": dict(color="magenta", ls=":", lw=1.4, alpha=0.9),
-                   "no contrast": dict(color="grey", ls="-.", lw=1.0, alpha=0.8)}
+                   "no contrast": dict(color="gray", ls="-.", lw=1.0, alpha=0.8)}
 
 
 def draw_slanted_edge(raw, se, title, path):
@@ -769,7 +767,7 @@ def draw_slanted_edge(raw, se, title, path):
     lo, hi = np.percentile(img, [0.5, 99.5])
     ai.imshow(np.clip((img - lo) / max(hi - lo, 1e-9), 0, 1), cmap="gray", interpolation="nearest")
     pts = [p for t in "HV" for e in se.get(f"edges_{t}") or [] for p in (e["from_px"], e["to_px"])]
-    labelled = set()
+    labeled = set()
     for tag in "HV":
         for e in se.get(f"edges_{tag}") or []:
             st = dict(SE_STATUS_STYLE.get(e["status"], SE_STATUS_STYLE["no contrast"]))
@@ -777,8 +775,8 @@ def draw_slanted_edge(raw, se, title, path):
                 st["color"] = cols[tag]
             (x0, y0), (x1, y1) = e["from_px"], e["to_px"]
             ai.plot([x0, x1], [y0, y1], **st)
-            if e["bar_set"] not in labelled:
-                labelled.add(e["bar_set"])
+            if e["bar_set"] not in labeled:
+                labeled.add(e["bar_set"])
                 ai.annotate(e["bar_set"][:-1], ((x0 + x1) / 2, (y0 + y1) / 2), xytext=(4, 4),
                             textcoords="offset points", fontsize=7, color="yellow",
                             bbox=dict(boxstyle="round,pad=0.15", fc="black", alpha=0.5, lw=0))
@@ -811,9 +809,9 @@ def draw_slanted_edge(raw, se, title, path):
         if smp is not None:
             a.plot(smp[0], smp[1], ".", ms=1.2, color=cols[tag], alpha=0.25, label="pixels (a sample), by distance")
         a.plot(e["d_px"], e["value"], "k-", lw=1.3, label=f"binned at {SE_BIN} px (ESF)")
-        a.axvline(0, color="grey", lw=0.6)
+        a.axvline(0, color="gray", lw=0.6)
         a.set_xlabel("distance across the edge (camera px, + into the bar)")
-        a.set_ylabel("normalised value (dark 0, bright 1)")
+        a.set_ylabel("normalized value (dark 0, bright 1)")
         a.set_ylim(-0.25, 1.25)
         a.set_title(f"Edge spread {names[tag]}: {se[f'edges_used_{tag}']} edges pooled\n"
                     f"edges {se[f'edge_tilt_to_pixel_grid_{tag}_deg']}° off the pixel grid, "
@@ -830,7 +828,7 @@ def draw_slanted_edge(raw, se, title, path):
         mx = l_.max() if l_.max() > 0 else 1
         a.plot(e["d_px"], l_ / mx, color=cols[tag], lw=1.3, label=f"LSF {names[tag]}")
         if tag == "H" or se.get("esf_H") is None:
-            a.plot(e["d_px"], t_, "--", color="grey", lw=0.9, label="taper applied before the FT")
+            a.plot(e["d_px"], t_, "--", color="gray", lw=0.9, label="taper applied before the FT")
     a.set_xlabel("distance across the edge (camera px)"); a.set_ylabel("LSF (peak = 1)")
     a.set_title("Line spread: the derivative of the ESF", fontsize=9)
     a.legend(fontsize=7); a.grid(alpha=0.3)
@@ -848,7 +846,7 @@ def draw_slanted_edge(raw, se, title, path):
         if m50:
             a.plot([m50], [0.5], "v", color=cols[tag], ms=7)
     a.axvline(0.5, color="k", lw=0.8, ls=":", label="Nyquist")
-    a.axhline(0.5, color="grey", lw=0.6, ls="--")
+    a.axhline(0.5, color="gray", lw=0.6, ls="--")
     a.set_ylim(-0.02, 1.05); a.set_xlim(0, 0.75)
     a.set_xlabel("cycles per pixel"); a.set_ylabel("MTF")
     a.set_title("MTF: |Fourier transform of the LSF|, bin and derivative divided out", fontsize=9)
@@ -871,11 +869,11 @@ def draw_slanted_edge(raw, se, title, path):
         else:
             lines.append(f"     {names[tag]}: none ({se.get(f'why_not_{tag}')})")
     lines.append("2. Each pixel near an edge is placed by its exact distance across it (from the registration); each edge is "
-                 "scaled by its own dark and bright levels (in 20-px segments along it, for uneven light) and centred on its "
+                 "scaled by its own dark and bright levels (in 20-px segments along it, for uneven light) and centered on its "
                  f"own LSF (centroids along the edge, fitted with a line; up to {SE_MAX_SHIFT:g} px from where the registration puts it).")
     lines.append(f"3. The edges are pooled and binned at {SE_BIN} px: the edges are tilted to the pixel grid, so the pixels "
                  "fall at every sub-pixel distance. ESF -> derivative (LSF) -> taper -> Fourier transform -> divide out the "
-                 "bin and the derivative's own transfer -> MTF, normalised to 1 at 0.")
+                 "bin and the derivative's own transfer -> MTF, normalized to 1 at 0.")
     import textwrap
     txt = "\n".join(textwrap.fill(l_, 175, subsequent_indent="     ") for l_ in lines)
     at.text(0.0, 1.0, txt, va="top", ha="left", fontsize=8, family="monospace", transform=at.transAxes)

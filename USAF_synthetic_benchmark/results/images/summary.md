@@ -113,7 +113,7 @@ Share of images read exactly right / within 1 element, by property of the image.
 | < 1 % | 314 | 92 % / 97 % / 2 % | 84 % / 92 % / 3 % |
 | |k1| ≥ 1 % | 186 | 90 % / 95 % / 3 % | 78 % / 82 % / 9 % |
 
-**Dust / fibres**
+**Dust / fibers**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|

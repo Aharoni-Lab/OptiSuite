@@ -64,15 +64,15 @@ describe('panel help', () => {
 });
 
 describe('chapters', () => {
-  it('are the eight chapters, numbered in order, each linked from at least one module', () => {
-    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  it('are the eleven chapters, numbered in order, each linked from at least one module', () => {
+    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     const modules: ModuleId[] = ['workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
     for (const m of modules) expect(chapterById(chapterForModule(m)), m).toBeTruthy();
     for (const c of CHAPTERS) expect(modules.some((m) => chapterForModule(m) === c.id) || c.modules.length > 0).toBe(true);
   });
   it('every chapter offers Explore in workspace and references', () => {
     const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/Ch\d/.test(f));
-    expect(chs.length).toBe(9);
+    expect(chs.length).toBe(11);
     for (const [f, s] of chs) {
       expect(s.includes('<ExploreButton'), f).toBe(true);
       expect(s.includes('<References'), f).toBe(true);
@@ -211,5 +211,69 @@ describe('pulse animation physics', () => {
     expect(f.amp ** 2).toBeCloseTo(50 / T.broadenedFs(50, 8000), 6); // peak power ∝ 1/τ
     expect(A.chirpedField(-100, 50, 8000).dOmega).toBeLessThan(0); // leading edge (t < 0) is red
     expect(A.chirpedField(-100, 50, -8000).dOmega).toBeGreaterThan(0);
+  });
+});
+
+describe('optical path, specifications and sensors', () => {
+  it('optical path: slab delay, GRIN refocus with equal optical paths, PV/RMS of Zernike modes', async () => {
+    const { slabDelayWaves, traceGrin, wavefrontStats, pvOverRms } = await import('../src/learn/opl');
+    expect(slabDelayWaves(1.5, 1.1, 0.55)).toBeCloseTo(1, 6);
+    const g = 0.314, z = Math.PI / g, s = { profile: 'parabolic' as const, n0: 1.6, g };
+    const ends = [0.05, 0.15, 0.24].map((a) => traceGrin(s, 0, a, z, 2000).at(-1)!);
+    for (const e of ends) expect(Math.abs(e.y)).toBeLessThan(0.02); // back on the axis after a half pitch
+    const opl = ends.map((e) => e.opl);
+    expect(Math.max(...opl) - Math.min(...opl)).toBeLessThan(2e-3 * opl[0]); // Fermat: (nearly) equal optical paths
+    expect(pvOverRms(2, 0)).toBeCloseTo(2 * Math.sqrt(3), 1);
+    expect(wavefrontStats(() => 1, 'piston').rms).toBeLessThan(1e-9);
+  });
+  it('field of view, depth of field and exposure follow the thin-lens formulas', async () => {
+    const L = await import('../src/learn/lensMath');
+    expect(L.angleOfView(36, 50)).toBeCloseTo(39.6, 1);
+    expect(L.cropFactor(L.SENSOR_FORMATS.find((f) => f.id === 'one')!)).toBeCloseTo(2.73, 1);
+    expect(L.objectDistanceFor(100, 1)).toBeCloseTo(2 * L.objectDistanceFor(50, 1), 9); // same framing, 2f → 2× distance
+    const d = L.depthOfField(50, 8, 0.029, 3000);
+    expect(L.blurDiameter(50, 8, 3000, d.near)).toBeCloseTo(0.029, 6);
+    expect(L.blurDiameter(50, 8, 3000, d.far)).toBeCloseTo(0.029, 6);
+    const H = L.hyperfocal(50, 8, 0.029);
+    expect(L.depthOfField(50, 8, 0.029, H).far).toBe(Infinity);
+    expect(L.depthOfField(50, 8, 0.029, H).near).toBeCloseTo(H / 2, 0);
+    expect(L.relativeExposure(16, 1 / 125, 100, 15)).toBeCloseTo(1, 1); // sunny 16
+    expect(L.relativeExposure(2.8, 1 / 125, 100, 15) / L.relativeExposure(4, 1 / 125, 100, 15)).toBeCloseTo(2, 1);
+  });
+  it('objective table: Nyquist pixel and image-side f-number', async () => {
+    const { objectiveSpecs } = await import('../src/learn/specs');
+    const s = objectiveSpecs(60, 1.4, 1.515);
+    expect(s.nyquist * 1000).toBeCloseTo(92.9, 0);
+    expect(s.Nw).toBeCloseTo(60 / 2.8, 6);
+  });
+  it('sensors: aliasing, SNR regimes and dynamic range', async () => {
+    const S = await import('../src/learn/sensor');
+    expect(S.aliasOf(0.7, 1)).toBeCloseTo(0.3, 9);
+    expect(S.aliasOf(0.3, 1)).toBeCloseTo(0.3, 9);
+    expect(S.pixelSnr(1e6, 1, 1)).toBeCloseTo(1000, 0); // shot-noise limited
+    expect(S.pixelSnr(1, 1, 10)).toBeCloseTo(1 / Math.sqrt(101), 6); // read-noise limited
+    expect(S.dynamicRange(30000, 1.5).stops).toBeCloseTo(14.29, 2);
+    expect(S.pixelMtf(5, 0.2)).toBeCloseTo(0, 9); // first zero of the pixel sinc at 1/p
+  });
+  it('correction: bending, achromat and homogenizers', async () => {
+    const C = await import('../src/learn/correction');
+    const n = 1.5, b = C.bestFormB(n, -1);
+    expect(b).toBeCloseTo(2 * (n * n - 1) / (n + 2), 9);
+    expect(C.thinLensSeidel(n, b, -1).sI).toBeLessThan(C.thinLensSeidel(n, b + 0.1, -1).sI);
+    expect(C.thinLensSeidel(n, C.zeroComaB(n, -1), -1).sII).toBeCloseTo(0, 9);
+    expect(C.sellmeier('bk7', 0.5876)).toBeCloseTo(1.5168, 4);
+    expect(C.abbe('bk7')).toBeCloseTo(64.17, 0);
+    const cf = C.chromaticFocus(100);
+    expect(Math.abs(cf.doublet(0.4861) - cf.doublet(0.6563))).toBeLessThan(1e-6); // F and C share a focus
+    expect(Math.abs(cf.singlet(0.4861) - cf.singlet(0.6563))).toBeCloseTo(100 / C.abbe('bk7'), 1);
+    const H = await import('../src/learn/micro/homogenizer');
+    const p = { diffAngle: 5, rodLen: 6, lenslets: 12, average: true };
+    expect(H.uniformity(H.homogenize('led', 'mla', p).out)).toBeGreaterThan(0.95);
+    expect(H.uniformity(H.homogenize('led', 'rod', p).out)).toBeGreaterThan(0.8);
+    expect(H.uniformity(H.homogenize('laser', 'none', p).out)).toBeLessThan(0.2);
+    const { circleOverlap } = await import('../src/learn/micro/infinity');
+    expect(circleOverlap(15, 5, 0)).toBe(1);
+    expect(circleOverlap(15, 5, 25)).toBe(0);
+    expect(circleOverlap(15, 5, 15)).toBeGreaterThan(0.3);
   });
 });

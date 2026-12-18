@@ -6,7 +6,7 @@ The true MTF here is the pre-sampling MTF the estimate stands for, across each k
 reader used, in cycles per camera pixel:
 
   images/        (make_realistic.py)   the blur kernel's transform (elliptical Gaussian, defocus disk)
-  images_micro/  (make_microscopy.py)  the Fourier-optics PSF at the patch centre (Optics.kernel_at)
+  images_micro/  (make_microscopy.py)  the Fourier-optics PSF at the patch center (Optics.kernel_at)
 
 times, for both, the object raster's Gaussian (r_o / 2) and the camera pixel's area (the 2 x 2 sub-pixel mean),
 the way the generators render. The reader runs with no hints, as it would for a user.
@@ -93,7 +93,7 @@ def job(path: Path) -> dict:
         f = np.array(se["freq_cyc_per_px"])
         a = math.radians(se[f"direction_{tag}_deg"])
         n = np.array([math.cos(a), math.sin(a)])
-        tr = true_mtf(d["params"], se[f"centre_{tag}_px"], n, f)
+        tr = true_mtf(d["params"], se[f"center_{tag}_px"], n, f)
         est = np.array(se[f"mtf_{tag}"])
         sel = f <= 0.5
         out[f"se_est_{tag}"], out[f"se_true_{tag}"] = est.round(4).tolist(), tr.round(4).tolist()
@@ -109,7 +109,7 @@ def job(path: Path) -> dict:
     for tag in "HV":
         a = math.radians(m[f"direction_{tag}_deg"])
         n = np.array([math.cos(a), math.sin(a)])
-        tr = true_mtf(d["params"], m["patch_centre_px"], n, f)
+        tr = true_mtf(d["params"], m["patch_center_px"], n, f)
         est = np.array(m[f"mtf_{tag}"])
         sel = f <= 0.5
         out[f"est_{tag}"], out[f"true_{tag}"] = est.round(4).tolist(), tr.round(4).tolist()

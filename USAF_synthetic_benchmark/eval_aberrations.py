@@ -9,7 +9,7 @@ W from -W(-rho)), so they are compared with the sign that fits the truth best; c
 The RMS wavefront (piston and tilt removed) at the measured field points, which doesn't depend on that sign,
 is compared too.
 
-Images whose optics have an off-axis stop (vignetting: a pupil clipped more towards the edge of the field) are
+Images whose optics have an off-axis stop (vignetting: a pupil clipped more toward the edge of the field) are
 reported apart: the model has no vignetting (fitting a stop of its own made coma worse: a clipped pupil and
 coma both make the PSF lopsided, and they trade off).
 
@@ -82,7 +82,7 @@ def summary(rs, mode):
     ok = [r for r in rs if "error" not in r]
     lines = [f"aberrations, microscopy set, Airy radius {mode}: {len(rs)} images, {len(ok)} fitted"]
     for lab, sub in (("no vignetting stop", [r for r in ok if not r["stop"]]),
-                     ("with a vignetting stop (not modelled)", [r for r in ok if r["stop"]]), ("all", ok)):
+                     ("with a vignetting stop (not modeled)", [r for r in ok if r["stop"]]), ("all", ok)):
         if not sub:
             continue
         E = np.array([r["est"] for r in sub])

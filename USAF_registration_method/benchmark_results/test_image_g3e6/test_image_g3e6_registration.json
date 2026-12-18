@@ -1010,14 +1010,14 @@
     }
   ],
   "mtf": {
-    "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularised least squares)",
+    "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularized least squares)",
     "patch_px": [
       1145,
       1098,
       1505,
       1458
     ],
-    "patch_centre_px": [
+    "patch_center_px": [
       1324.5,
       1277.6
     ],

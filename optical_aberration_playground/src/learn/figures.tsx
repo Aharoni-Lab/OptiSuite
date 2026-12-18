@@ -7,6 +7,7 @@ import { useState, type ReactNode } from 'react';
 import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
+import { MORE_FIGURES } from './figures2';
 
 type P = [number, number];
 const AX = 80; // optical axis height in the 340 × 160 side views
@@ -810,4 +811,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'model-em': () => <EmModelFig />,
   'model-quantum': () => <QuantumModelFig />,
   'maxwell-loop': () => <MaxwellLoopFig />,
+  ...MORE_FIGURES,
 };

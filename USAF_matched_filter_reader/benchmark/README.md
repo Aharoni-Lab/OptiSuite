@@ -14,7 +14,7 @@ counted in elements: 6 elements = 1 group.
 
 ## Ground truth
 
-- **Simulated images** (`images/synthetic/`, 15 images): made to copy the STIMscope setup in the labelled photos:
+- **Simulated images** (`images/synthetic/`, 15 images): made to copy the STIMscope setup in the labeled photos:
   - groups 2–7 in view; target mirrored and tilted −28° (6 images) or −34° (6 images), or not mirrored and
     tilted +12° (3 images)
   - 2.4 µm camera pixels, 2592 × 1944 px, 8-bit
@@ -23,10 +23,10 @@ counted in elements: 6 elements = 1 group.
   The true Michelson contrast of every element is computed analytically (3 bars × Gaussian blur × square pixel at the
   tilt angle) and stored next to each image as `<name>.json`. The true limit is the last element before the first one
   below 20% contrast, going from coarse to fine. Truth limits range from G5E1 to G7E1.
-- **Labelled photos** (`images/labelled/`, 6 images): copied from the `usaf_target` branch (`test_img/`). The label is
-  the team's in the file name (for example `test_image_g4e4` = G4E4). It is a judgement of "resolved", not a measured
+- **Labeled photos** (`images/labeled/`, 6 images): copied from the `usaf_target` branch (`test_img/`). The label is
+  the team's in the file name (for example `test_image_g4e4` = G4E4). It is a judgment of "resolved", not a measured
   20% contrast.
-- **Unlabelled photos** (`../output/`, 5 images): no ground truth; the readers' answers are listed side by side.
+- **Unlabeled photos** (`../output/`, 5 images): no ground truth; the readers' answers are listed side by side.
 
 ## Results
 
@@ -55,7 +55,7 @@ classifier reports "unresolved" at the first element. These results show those r
 layout, not how accurate they are on it. The matched-filter reader uses only the layout's structure (which elements sit
 next to each other, and the ¼-scale nesting), not exact distances.
 
-### Team-labelled photos
+### Team-labeled photos
 
 | Reader | Exact | Within 1 element | Mean abs. error (elements) | No answer |
 |---|---|---|---|---|
@@ -67,9 +67,9 @@ next to each other, and the ¼-scale nesting), not exact distances.
 | Matched filter + CTF fit, no hint | 1 / 6 | 2 | 2.5 | 0 |
 | Matched filter + CTF fit, pixel size given | 1 / 6 | 2 | 2.5 | 0 |
 
-This test favours the SIFT pipeline:
+This test favors the SIFT pipeline:
 - these photos are in its own test folder, and its classifier was trained on images from the same setup
-- the labels are the team's judgement, not a 20% contrast measurement
+- the labels are the team's judgment, not a 20% contrast measurement
 - the photos are heavily saturated (bars at 255 in 25 or more elements)
 
 The matched-filter reader requires both line directions to reach 20%. On these photos the vertical lines fall off faster
@@ -83,7 +83,7 @@ element under the label (the CTF fit crosses 20 % inside G3E6). `test_image_g3e6
 shows only one group pair. Its group number used to be assumed and came out 2 groups too fine;
 the reader now reads it from the clearly printed "3" and gets G3E6, the label.
 
-### Unlabelled photos
+### Unlabeled photos
 
 | Image | YOLO | SIFT, default | SIFT, forced | Matched filter | + CTF fit |
 |---|---|---|---|---|---|
@@ -116,15 +116,15 @@ The first run is kept in `results/results_before_fix.jsonl` and
 | Matched-filter reader | Before | After |
 |---|---|---|
 | Simulated, no hint: exact / within 1 / mean error | 6 / 8 / 5.7 | 13 / 15 / 0.13 |
-| Labelled, no hint: mean error | 10.4 | 5.0 (2.6 since the printed group numbers are read) |
-| Labelled, pixel size given: mean error | 2.5 | 2.3 |
+| Labeled, no hint: mean error | 10.4 | 5.0 (2.6 since the printed group numbers are read) |
+| Labeled, pixel size given: mean error | 2.5 | 2.3 |
 | `test_image_g4e4`, pixel size given | G3E6 | G4E1 |
 
 ## Folder contents
 
 ```
 images/synthetic/   15 simulated images (.png) + ground truth for each (.json)
-images/labelled/    6 team-labelled photos from the usaf_target branch
+images/labeled/    6 team-labeled photos from the usaf_target branch
 results/
   results.jsonl               one line per (image, reader): answer, time, errors; matched-filter reader also stores
                               its per-element contrast

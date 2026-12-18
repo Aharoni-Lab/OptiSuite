@@ -181,7 +181,7 @@
    "mine+px:fit": "G5E3"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g3e6.png",
    "truth": "G3E6",
    "yolo": "G3E6",
@@ -193,7 +193,7 @@
    "mine+px:fit": "G3E6"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g3e6_(1).png",
    "truth": "G3E6",
    "yolo": "G5E6",
@@ -205,7 +205,7 @@
    "mine+px:fit": "G4E1"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g4e4.png",
    "truth": "G4E4",
    "yolo": "G6E1",
@@ -217,7 +217,7 @@
    "mine+px:fit": "G4E2"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g5e4.png",
    "truth": "G5E4",
    "yolo": "G6E4",
@@ -229,7 +229,7 @@
    "mine+px:fit": "G4E6"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g6e1.png",
    "truth": "G6E1",
    "yolo": "G6E5",
@@ -241,7 +241,7 @@
    "mine+px:fit": "G5E3"
   },
   {
-   "kind": "labelled",
+   "kind": "labeled",
    "image": "test_image_g6e6.png",
    "truth": "G6E6",
    "yolo": "G6E4",
@@ -319,7 +319,7 @@
     "worst_abs_error_elements": 0
    }
   },
-  "labelled": {
+  "labeled": {
    "YOLO (OmniTargetReader)": {
     "images": 6,
     "no_answer": 0,
@@ -401,7 +401,7 @@
    "max": 0.0411
   }
  },
- "unlabelled": [
+ "unlabeled": [
   {
    "image": "STIMscopeLFOVImage.bmp",
    "yolo": "G6E4",

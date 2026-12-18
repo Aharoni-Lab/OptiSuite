@@ -18,7 +18,7 @@ The plate holds every test target and sensor in a known position, so the motoriz
 from one test to the next.
 
 <p align="center">
-  <img src="Images/ScSh.jpg" width="420" alt="Plate design with stations labelled PSF, Spectrometer, Power Meter and UCLA OptiSuite">
+  <img src="Images/ScSh.jpg" width="420" alt="Plate design with stations labeled PSF, Spectrometer, Power Meter and UCLA OptiSuite">
 </p>
 
 | Station | What it measures |
@@ -139,9 +139,9 @@ lines). (b) The contrast of every element, horizontal and vertical lines, fallin
 
 (a) The PSF measured from the registered bars near the limit, at the sample's scale. (b) Its profiles across
 both line directions: a sharper core than a Gaussian of the same width, and wider tails. (c) The field map: the
-blur of each bar set where it sits in the field (σ about 5 µm, larger on the big bars towards the edges; part of
+blur of each bar set where it sits in the field (σ about 5 µm, larger on the big bars toward the edges; part of
 that trend is bar size, as the field map's notes say). (d) The aberration fit: the RMS wavefront error grows
-from near diffraction-limited at the centre (Strehl 0.98) to about 0.9 waves at the last measured bar set,
+from near diffraction-limited at the center (Strehl 0.98) to about 0.9 waves at the last measured bar set,
 mostly as astigmatism and a focus tilt (the slide or sensor slightly tilted). At NA 0.3 the Airy disc is
 smaller than a pixel here, so these coefficients describe the blur rather than the lens alone; see
 [Aberrations](USAF_registration_method/README.md#aberrations).
@@ -165,7 +165,7 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 | `<stem>_registration_ctf.png` | Contrast against frequency, both line directions |
 | `<stem>_registration_mtf.png` / `.csv` | The MTF from the PSF (solid) and the slanted edge (dash-dot), against lp/mm and cycles/px, with MTF50 and the bar contrasts marked |
 | `<stem>_registration_slanted_edge.png` | The slanted-edge MTF: the edges used (and left out, and why) on the image, the edge and line spread, the MTF, and the steps |
-| `<stem>_registration_aberrations.png` | With `--aberrations`: the field points, data against the fitted model at each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field |
+| `<stem>_registration_aberrations.png` | With `--aberrations`: the field points, data against the fitted model at each, the wavefront at the center, edge and corner, and the RMS wavefront across the field |
 | `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
 
 **Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
@@ -180,6 +180,14 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 The details are in each folder's README.
 
+## Sector star
+
+[`Sector_star_reader/`](Sector_star_reader) reads an image of a sector (Siemens) star and gives the MTF in 8
+directions, MTF50 and MTF10, with only the image as input. On 2,000 synthetic images with exact truth it
+reads MTF50 within 10 % on 94 % of the camera photos, 95 % of the aberrated microscope images (median error
+0.1 % and 0.4 %) and 85 % of 1,000 images rendered through a microscope model (objectives 4× to 100× oil,
+field stop, vignetting, field-dependent aberrations, fluorescence), the best of the six methods compared.
+
 ## Repository layout
 
 | Folder | Contents |
@@ -187,6 +195,7 @@ The details are in each folder's README.
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
 | [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
 | [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
+| [`Sector_star_reader/`](Sector_star_reader) | Reads a sector (Siemens) star image: the MTF in 8 directions, MTF50 and MTF10, from the image alone (center, spoke count and tilt found automatically), with a synthetic benchmark of 2,000 images (half through a microscope model) and a comparison of six methods. See its [README](Sector_star_reader/README.md). |
 | [`optical_aberration_playground/`](optical_aberration_playground) | Interactive web app for learning optical aberrations: Seidel and Zernike wavefronts, ray fans, diffraction PSF and MTF, aperture effects and simulated imaging, with guided experiments. Separate from the USAF readers. See its [README](optical_aberration_playground/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |
@@ -201,6 +210,53 @@ The details are in each folder's README.
 - Or any camera and stage that Micro-Manager supports, through the Pycro-Manager backend
 - 3D-printed characterization plate with a USAF 1951 target, a PSF slide, a spectrometer, a power meter and an
   image sensor at the sample plane
+
+## Related tools
+
+Other free or open tools that measure, model or teach the same things. None of them is part of OptiSuite.
+
+**Interactive optics apps**
+
+- [Optics and Lasers: interactive apps](https://goncalofigueira.github.io/optics-lasers-apps/) (Gonçalo
+  Figueira, Técnico Lisboa): browser simulations with worksheets on dispersion, ultrashort pulses, laser gain,
+  oscillators and resonator modes.
+- [Ray Optics Simulation](https://phydemo.app/ray-optics/): build lenses, mirrors and prisms in the browser
+  and trace rays through them.
+- [Nikon MicroscopyU](https://www.microscopyu.com/): microscopy articles and interactive tutorials on
+  objectives, resolution, contrast methods and fluorescence.
+- [PhET simulations](https://phet.colorado.edu/): free interactive physics simulations, including
+  geometric optics and the bending of light.
+
+**Resolution and MTF measurement**
+
+- [MTF Mapper](https://sourceforge.net/p/mtfmapper/home): slanted-edge MTF (similar to ISO 12233) and
+  MTF50 maps from test-chart photos.
+- [Imatest](https://www.imatest.com/): commercial image-quality testing (SFR, MTF, star charts, distortion,
+  noise) for cameras and lenses.
+- [ImDecorr](https://github.com/Ades91/ImDecorr): resolution of a single image by decorrelation analysis,
+  without a test target.
+- [NanoJ-SQUIRREL](https://github.com/superresolusian/NanoJ-SQUIRREL): Fiji plugin for quality and
+  resolution maps of super-resolution images.
+
+**Microscope quality control**
+
+- [MetroloJ_QC](https://github.com/MontpellierRessourcesImagerie/MetroloJ_QC): Fiji plugin for routine
+  microscope checks: PSF from beads, field illumination, co-registration, detector noise.
+- [PSFj](https://focalplane.biologists.com/resources/psfj): resolution across the field from images of
+  fluorescent beads ([paper](https://www.nature.com/articles/nmeth.3102)).
+- [QUAREP-LiMi](https://quarep.org/): community effort on quality assessment and reproducibility in light
+  microscopy, with shared protocols.
+
+**PSF and wavefront modeling**
+
+- [PSF Generator](https://bigwww.epfl.ch/algorithms/psfgenerator/) (EPFL): 3D microscope PSFs from
+  physical models (Born and Wolf, Gibson and Lanni, Richards and Wolf, and others).
+- [prysm](https://github.com/brandondube/prysm): Python physical optics: wavefronts, Zernike polynomials,
+  PSF and MTF.
+- [POPPY](https://github.com/spacetelescope/poppy): Physical Optics Propagation in Python, from the Space
+  Telescope Science Institute.
+- [pyotf](https://github.com/david-hoffman/pyotf): Python simulation of microscope PSFs and OTFs, and
+  phase retrieval.
 
 ## Status
 

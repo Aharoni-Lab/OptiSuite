@@ -9,14 +9,14 @@ What is different from make_realistic.py is the optics. The point spread functio
     W(ρ; h) = W020 ρ² + W040 ρ⁴ + W131 (h·ρ) ρ² + W222 (h·ρ)² + W220 |h|² ρ²
               defocus  spherical   coma            astigmatism  field curvature
 
-ρ is the pupil coordinate (unit circle), h the field point (frame centre 0, frame corner |h| = 1), W in waves at
-550 nm. The diffraction scale is set by the Airy radius at the field centre (0.8-8 camera px). Light is white
-(450-650 nm, three wavelengths; 60 %) or one colour (a filter or LED). Lens distortion (W311) is the same radial
+ρ is the pupil coordinate (unit circle), h the field point (frame center 0, frame corner |h| = 1), W in waves at
+550 nm. The diffraction scale is set by the Airy radius at the field center (0.8-8 camera px). Light is white
+(450-650 nm, three wavelengths; 60 %) or one color (a filter or LED). Lens distortion (W311) is the same radial
 term as in the first set.
 
 Vignetting comes in two kinds:
   * natural (cos⁴ law): the light falls off as (1 + (|h| tan θ)²)⁻²;
-  * mechanical: a second stop clips the pupil off-axis, so towards the corners the pupil becomes a cat's eye.
+  * mechanical: a second stop clips the pupil off-axis, so toward the corners the pupil becomes a cat's eye.
     That darkens the corners (by the clipped area) and makes the PSF there narrower in one direction and wider
     in the other, as in a real objective.
 
@@ -87,7 +87,7 @@ def sample_params(rng: np.random.Generator) -> dict:
 # --------------------------------------------------------------------------------------------------
 
 def _lens_area(d, r1=1.0, r2=1.0):
-    """Area of the overlap of circles of radius r1, r2 whose centres are d apart."""
+    """Area of the overlap of circles of radius r1, r2 whose centers are d apart."""
     d = np.asarray(d, float)
     out = np.where(d >= r1 + r2, 0.0, math.pi * min(r1, r2) ** 2)
     m = (d > abs(r1 - r2)) & (d < r1 + r2)
@@ -138,7 +138,7 @@ class Optics:
                   + o["W222_astigmatism"] * rh * rh + o["W220_field_curvature"] * (h @ h) * r2)
             E = np.where(mask, np.exp(2j * np.pi * Wv * LAM0 / lam), 0)
             psf = np.abs(np.fft.fft2(E)) ** 2
-            cf = 128 * q + (q - 1) // 2                     # put the chief ray at a sub-pixel centre
+            cf = 128 * q + (q - 1) // 2                     # put the chief ray at a sub-pixel center
             psf = np.roll(psf, (cf, cf), axis=(0, 1))
             psf = psf.reshape(256, q, 256, q).sum((1, 3))
             out += psf / psf.sum()
@@ -170,7 +170,7 @@ class Optics:
         return k / k.sum()
 
     def illum(self, x, y):
-        """Relative illumination (1 at the frame centre): cos⁴ falloff times the clipped pupil area."""
+        """Relative illumination (1 at the frame center): cos⁴ falloff times the clipped pupil area."""
         hx, hy = (np.asarray(x, float) - self.c[0]) / self.rn, (np.asarray(y, float) - self.c[1]) / self.rn
         H = np.hypot(hx, hy)
         rel = (1 + (H * self.o["cos4_tan"]) ** 2) ** -2
@@ -213,7 +213,7 @@ class Optics:
 # truth
 # --------------------------------------------------------------------------------------------------
 
-def contrast_fn(optics: Optics, at_centre=False, place="fit"):
+def contrast_fn(optics: Optics, at_center=False, place="fit"):
     def bar_contrast(p, cam, rect, tag):
         w_um = (rect.x1 - rect.x0) / 5.0 if tag == "V" else (rect.y1 - rect.y0) / 5.0
         co = np.array([(rect.x0 + rect.x1) / 2, (rect.y0 + rect.y1) / 2])
@@ -225,7 +225,7 @@ def contrast_fn(optics: Optics, at_centre=False, place="fit"):
         w = w_um / gn
         r_o = p["pixel_um"] / OS
         s = math.sqrt((r_o ** 2 / 4) / gn ** 2)                    # object raster blur (Gaussian)
-        cc = optics.c if at_centre else cam.forward([co])[0]
+        cc = optics.c if at_center else cam.forward([co])[0]
         k = optics.kernel_at(cc)
         hk = k.shape[0] // 2
         iy, ix = np.mgrid[-hk:hk + 1, -hk:hk + 1] / OS
@@ -250,7 +250,7 @@ def contrast_fn(optics: Optics, at_centre=False, place="fit"):
 
         if place == "fit":
             # Coma makes the line spread lopsided, so its centroid is not where the bars appear: both readers
-            # put the bars where the 3-bar pattern fits best. Do the same: the shift that maximises the
+            # put the bars where the 3-bar pattern fits best. Do the same: the shift that maximizes the
             # correlation of the blurred profile with the zero-mean bar pattern, within a line width of mu.
             pat = np.where(np.abs(t) <= 2.5 * w, np.where((np.abs(t) + w / 2) % (2 * w) < w, 1.0, -1.0), 0.0)
             pat[np.abs(t) <= 2.5 * w] -= pat[np.abs(t) <= 2.5 * w].mean()
@@ -318,7 +318,7 @@ def make_one(args) -> dict:
         optics = Optics(p)
         # The view is chosen with the bars placed at the kernel centroid (as when the set was first made, so
         # the seeds still give the same images); the stored truth places them as a fit does (below).
-        e = R.approx_limit(p, contrast_fn(optics, at_centre=True, place="centroid"))
+        e = R.approx_limit(p, contrast_fn(optics, at_center=True, place="centroid"))
         fn = contrast_fn(optics, place="centroid")
         for _ in range(6):                                    # a few framings per set of optics
             if p["framing"] == "near-limit":

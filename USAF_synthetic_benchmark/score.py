@@ -99,7 +99,7 @@ def factors_micro(d):
         "Coma (edge, waves)": "< ½" if o["W131_coma"] < 0.5 else "≥ ½",
         "Spherical (waves)": "< ½" if abs(o["W040_spherical"]) < 0.5 else "≥ ½",
         "Mechanical vignetting": "yes" if o["stop_radius"] else "no",
-        "Light": "white" if len(o["wavelengths_um"]) > 1 else "one colour",
+        "Light": "white" if len(o["wavelengths_um"]) > 1 else "one color",
         "Rotation": "within 10° of square" if min(rot, 90 - rot) <= 10 else "oblique",
         "Mirrored": "yes" if p["mirrored"] else "no",
         "Polarity": p["polarity"],
@@ -132,7 +132,7 @@ def factors(d):
         "Bit depth / format": "JPEG" if p["jpeg_quality"] else f"{p['bits']}-bit PNG",
         "Saturation": "clipped" if clip else "not clipped",
         "Lens distortion": "|k1| ≥ 1 %" if abs(p["distortion_k1"]) >= 0.01 else "< 1 %",
-        "Dust / fibres": "yes" if p["dust"] + p["fibres"] > 0 else "no",
+        "Dust / fibers": "yes" if p["dust"] + p["fibers"] > 0 else "no",
         "Image size": "≤ 1024 px wide" if p["width"] <= 1024 else ("≤ 2048 px wide" if p["width"] <= 2048 else "> 2048 px wide"),
         "Elements in frame (G2–G7)": "< 12" if d["n_in_frame"] < 12 else ("12–23" if d["n_in_frame"] < 24 else "≥ 24"),
         "Limit bounded (next element in view)": "yes" if d["limit_bounded"] else "no",
@@ -217,7 +217,7 @@ def main():
     ERR = "Error = reader \u2212 truth in elements (6 = one group; negative = reads coarser)."
     if OBSTRUCTED:
         L = ["# Obstructed USAF benchmark (something on the bars)", "",
-             f"{len(truth)} twins of the microscopy set, re-rendered by `obstruct.py` with one speck, fibre, "
+             f"{len(truth)} twins of the microscopy set, re-rendered by `obstruct.py` with one speck, fiber, "
              "smear, bubble or edge sitting on a bar set, painted into the object before the blur so the optics "
              "smear it as they smear the bars. A bar set with more than a quarter of its sampled region blocked "
              "counts as unmeasurable, so the truth limit here is the finest element the reader could still "
@@ -234,7 +234,7 @@ def main():
         L = ["# Synthetic microscopy USAF benchmark (aberrated optics)", "",
              f"{len(truth)} images from `make_microscopy.py` (seed 20261211 + index): a Fourier-optics PSF with "
              "defocus, spherical aberration, coma, astigmatism and field curvature that change across the field, "
-             "natural (cos\u2074) and mechanical (cat's-eye) vignetting, white or one-colour light, plus the camera, "
+             "natural (cos\u2074) and mechanical (cat's-eye) vignetting, white or one-color light, plus the camera, "
              "framing, noise, dust, distortion and JPEG of the first set. " + _hint_line() + " " + ERR, ""]
     else:
         L = ["# Realistic synthetic USAF benchmark", "",

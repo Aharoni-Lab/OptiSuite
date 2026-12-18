@@ -29,7 +29,7 @@
     "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
     "field_points": [
       {
-        "centre_px": [
+        "center_px": [
           637.5,
           566.5
         ],
@@ -56,7 +56,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           908.5,
           606.5
         ],
@@ -83,7 +83,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           744.5,
           726.5
         ],
@@ -110,7 +110,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           813.5,
           468.5
         ],
@@ -137,7 +137,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           779.5,
           599.5
         ],
@@ -164,7 +164,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           847.5,
           679.5
         ],
@@ -191,7 +191,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           715.5,
           522.5
         ],
@@ -219,9 +219,9 @@
       }
     ],
     "field_covered_h": 0.164,
-    "rms_wavefront_at_centre_waves": 0.3887,
+    "rms_wavefront_at_center_waves": 0.3887,
     "rms_wavefront_at_corner_waves": 9.7037,
-    "strehl_at_centre": 0.003,
+    "strehl_at_center": 0.003,
     "strehl_at_corner": 0.0,
     "notes": [
       "the target covers the field only out to |h| = 0.16 (1 = frame corner): coma, astigmatism and field curvature, which grow with the field, are poorly pinned down and extrapolated beyond"

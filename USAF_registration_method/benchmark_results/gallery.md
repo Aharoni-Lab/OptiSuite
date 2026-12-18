@@ -1,6 +1,6 @@
 # Registration reader: image results
 
-Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = the reported limit, grey = outside the image or not located; thin outline = predicted from the neighbours, not matched). Right: registration check, the image in green and the fitted model (template bar sets blurred and clipped as estimated) in magenta; white where they agree. Click an image for full size. The overlays also show every scan line (yellow; cyan dots = the pixels read at the bar centres, magenta = at the gap centres). Below each pair, click *Scan lines* for a pixel-level close-up of the scan lines around the limit, and one raw scan line through the centre of every measured bar set (red, nearest pixels, no averaging) against the reader's profile averaged along the bars (blue); shaded = ideal bar positions. Contrast curves: `<image>/<image>_registration_ctf.png`; scan-line values: `<image>/<image>_registration_scanlines.csv`.
+Left: the fitted bar sets on the image (green passes 20 %, red fails, orange = the reported limit, gray = outside the image or not located; thin outline = predicted from the neighbors, not matched). Right: registration check, the image in green and the fitted model (template bar sets blurred and clipped as estimated) in magenta; white where they agree. Click an image for full size. The overlays also show every scan line (yellow; cyan dots = the pixels read at the bar centers, magenta = at the gap centers). Below each pair, click *Scan lines* for a pixel-level close-up of the scan lines around the limit, and one raw scan line through the center of every measured bar set (red, nearest pixels, no averaging) against the reader's profile averaged along the bars (blue); shaded = ideal bar positions. Contrast curves: `<image>/<image>_registration_ctf.png`; scan-line values: `<image>/<image>_registration_scanlines.csv`.
 
 ## Simulated images
 
@@ -287,7 +287,7 @@ group numbers read from the printed numbers on the slide (2 read clearly)
 </details>
 
 
-## Team-labelled photos
+## Team-labeled photos
 
 ### test_image_g3e6.png
 
@@ -403,7 +403,7 @@ group numbers read from the printed numbers on the slide (3 read clearly); 8.60 
 </details>
 
 
-## Unlabelled photos
+## Unlabeled photos
 
 ### 23110507_20250811101748.bmp
 
@@ -428,7 +428,7 @@ not located (no light where the layout puts them), skipped: G2E2; 10.78 % of pix
 
 Registration **G2E5** · matched filter — · 1.7391 µm/px · blur σ 11.165 µm
 
-not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbours; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast; no MTF from the PSF: the fitted model leaves 5.3 x the bar signal unexplained near the limit, so the registration there is wrong
+not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6; the limit element's V bar set was not matched, only predicted from its neighbors; another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.; 5.51 % of pixels are at full scale: clipped bars bias the contrast; no MTF from the PSF: the fitted model leaves 5.3 x the bar signal unexplained near the limit, so the registration there is wrong
 
 <a href="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_overlay.jpg" width="49%"></a> <a href="24020043_20261112182551/24020043_20261112182551_registration_check.jpg"><img src="24020043_20261112182551/24020043_20261112182551_registration_check.jpg" width="49%"></a>
 
