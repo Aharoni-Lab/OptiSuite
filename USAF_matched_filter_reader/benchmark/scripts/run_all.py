@@ -27,8 +27,8 @@ ap.add_argument("--results", type=Path, default=B / "results/results.jsonl")
 args = ap.parse_args()
 
 imgs = [("synthetic", p, 2.4) for p in sorted((B / "images/synthetic").glob("*.png"))]
-imgs += [("labelled", p, 2.4) for p in sorted((B / "images/labelled").glob("*.png"))]
-imgs += [("unlabelled", B.parent / "output" / n, None) for n in
+imgs += [("labeled", p, 2.4) for p in sorted((B / "images/labeled").glob("*.png"))]
+imgs += [("unlabeled", B.parent / "output" / n, None) for n in
          ["USAF-Test-1.png", "USAF-Test-2.png", "USAF-Test-3.bmp", "STIMscopeLFOVImage.bmp", "SingleWell.PNG"]]
 rel = lambda p: str(Path(p).resolve().relative_to(B)) if B in Path(p).resolve().parents else "../output/" + Path(p).name
 

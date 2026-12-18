@@ -3,7 +3,7 @@
 2-D Fourier transform of a USAF target image (synthetic or measured).
 
 Outputs (next to the image, or in --out-dir):
-  <stem>_fft.png        log-magnitude spectrum (DC at centre), 8-bit
+  <stem>_fft.png        log-magnitude spectrum (DC at center), 8-bit
   <stem>_fft_plot.png   spectrum + radially averaged spectrum + fx / fy axis profiles,
                         with USAF group frequencies marked when the pixel size is known
   <stem>_fft_radial.csv radially averaged spectrum

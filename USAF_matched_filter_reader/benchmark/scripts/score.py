@@ -5,8 +5,8 @@ results/summary.md.
 Ground truth:
   synthetic  - exact: images/synthetic/<name>.json (analytic contrast of every element,
                limit = last element before the first one below 20 %, coarse -> fine)
-  labelled   - the group/element in the file name (the team's own label)
-  unlabelled - none; the readers' answers are listed side by side
+  labeled   - the group/element in the file name (the team's own label)
+  unlabeled - none; the readers' answers are listed side by side
 
 The matched-filter reader's CTF fit (../ctf_fit.py) is scored as two extra readers
 ("+ CTF fit"). It is computed here from the per-element contrast tables the reader saved
@@ -78,7 +78,7 @@ def truth(kind, img):
 
 
 out = {"per_image": [], "summary": {}, "contrast_accuracy": {}}
-for kind in ("synthetic", "labelled"):
+for kind in ("synthetic", "labeled"):
     st = {m: {"n": 0, "fail": 0, "exact": 0, "w1": 0, "abs": [], "signed": []} for m in METHODS}
     for (kd, img), mm in sorted(rows.items()):
         if kd != kind:
@@ -126,9 +126,9 @@ for m, suffix in (("mine", ""), ("mine+px", "_px")):
             "median": round(float(np.median(errs)), 4), "p95": round(float(np.percentile(errs, 95)), 4),
             "max": round(float(np.max(errs)), 4)}
 
-out["unlabelled"] = [{"image": img, **{m: (name(mm[m]["result"]) if mm[m].get("result") else "no answer")
+out["unlabeled"] = [{"image": img, **{m: (name(mm[m]["result"]) if mm[m].get("result") else "no answer")
                                        for m in METHODS if m in mm}}
-                     for (kd, img), mm in sorted(rows.items()) if kd == "unlabelled"]
+                     for (kd, img), mm in sorted(rows.items()) if kd == "unlabeled"]
 times: dict = {}
 for r in recs:
     times.setdefault(r["method"], []).append(r["seconds"])
@@ -140,7 +140,7 @@ stem = RES.stem.replace("results", "scores")
 # markdown summary
 md = []
 for kind, title in (("synthetic", "Simulated images, exact ground truth"),
-                    ("labelled", "Team-labelled photos (label from the file name)")):
+                    ("labeled", "Team-labeled photos (label from the file name)")):
     md += [f"### {title}", "", "| Reader | Images | Exact | Within 1 element | Mean abs. error (elements) | Mean signed error | No answer |",
            "|---|---|---|---|---|---|---|"]
     for n, s in out["summary"][kind].items():
@@ -152,9 +152,9 @@ for kind, title in (("synthetic", "Simulated images, exact ground truth"),
             md.append(f"| {l['image']} | {l['truth']} | " + " | ".join(str(l.get(m, "")) for m in METHODS) + " |")
     md.append("")
 UM = [m for m in ("yolo", "sift:auto", "sift:sift", "mine", "mine:fit") if m in METHODS]
-md += ["### Unlabelled photos (no ground truth)", "", "| Image | " + " | ".join(NAMES[m] for m in UM) + " |",
+md += ["### Unlabeled photos (no ground truth)", "", "| Image | " + " | ".join(NAMES[m] for m in UM) + " |",
        "|---" * (1 + len(UM)) + "|"]
-for l in out["unlabelled"]:
+for l in out["unlabeled"]:
     md.append(f"| {l['image']} | " + " | ".join(str(l.get(m, "")) for m in UM) + " |")
 md += ["", "### Contrast accuracy of the matched-filter reader (simulated images, per element)", "",
        "| Run | Elements | Mean abs. error | Median | 95th percentile | Max |", "|---|---|---|---|---|---|"]

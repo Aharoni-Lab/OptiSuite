@@ -6,7 +6,7 @@ aberrations, microscopy set, Airy radius given: 60 images, 60 fitted
     W222_astigmatism       0.071 / 0.313;  r = 0.94  (true values spread 0.39)
     W220_field_curvature   0.208 / 0.552;  r = 0.96  (true values spread 1.13)
     RMS wavefront at the field points: median error 0.010 waves (5 %), r = 0.99
-  with a vignetting stop (not modelled) (42 images): error in waves, median / 90th percentile; correlation
+  with a vignetting stop (not modeled) (42 images): error in waves, median / 90th percentile; correlation
     W020_defocus           0.073 / 0.281;  r = 0.66  (true values spread 0.21)
     W040_spherical         0.076 / 0.341;  r = 0.95  (true values spread 0.62)
     W131_coma              0.101 / 0.288;  r = 0.69  (true values spread 0.25)

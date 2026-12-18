@@ -8,7 +8,7 @@ through a pupil with the classic (Seidel / Hopkins) wavefront aberrations of a r
     W(rho; h) = W020 rho^2  +  W040 rho^4  +  W131 (h.rho) rho^2  +  W222 (h.rho)^2  +  W220 |h|^2 rho^2
                 defocus        spherical      coma                   astigmatism         field curvature
 
-rho: pupil coordinate (|rho| <= 1); h: field position (the frame centre is 0, its corner |h| = 1); W in waves.
+rho: pupil coordinate (|rho| <= 1); h: field position (the frame center is 0, its corner |h| = 1); W in waves.
 The PSF is |FT(pupil exp(2 pi i W))|^2, with the Airy radius (lambda / 2NA in camera px, x 1.22) a free
 parameter unless given. Its field dependence is what makes it identifiable from one image: coma grows with
 |h|, pointing along the field direction; astigmatism and field curvature with |h|^2; spherical and defocus
@@ -138,8 +138,8 @@ class SeidelPSF:
 # --------------------------------------------------------------------------------------------------
 
 def field_points(raw, pf, rows, sigma_px, n=MAX_POINTS):
-    """Patch centres spread over the target: matched bar sets picked far from each other (farthest point
-    sampling, starting from the one farthest from the frame centre), each with the width of its lines."""
+    """Patch centers spread over the target: matched bar sets picked far from each other (farthest point
+    sampling, starting from the one farthest from the frame center), each with the width of its lines."""
     H, W = raw.shape
     goff = getattr(pf, "goff", 0)
     byname = {f"G{r['group']}E{r['element']}": r for r in rows}
@@ -153,8 +153,8 @@ def field_points(raw, pf, rows, sigma_px, n=MAX_POINTS):
             continue
         x0, y0, x1, y1 = v.bs.box
         if 2.5 * w + 4 * max(sigma_px, 1) + 2 > UM.AT_HALF:
-            # a set larger than a patch: centred on a corner of its outer bar, which has edges both ways (a
-            # straight edge alone gives the PSF across it only); the corner nearest the frame centre
+            # a set larger than a patch: centered on a corner of its outer bar, which has edges both ways (a
+            # straight edge alone gives the PSF across it only); the corner nearest the frame center
             cs = UM._apply(np.array(v.M, float), [[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
             c = cs[int(np.argmin(np.linalg.norm(cs - [(W - 1) / 2, (H - 1) / 2], axis=1)))]
         else:
@@ -215,7 +215,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
             for cy_, wy_ in ((Y0, 1 - v), (Y1, v)):
                 for cx_, wx_ in ((X0, 1 - u), (X1, u)):
                     corners.append(((np.array([cx_, cy_], float) - ctr) / rn, np.outer(wy_, wx_)))
-        patches.append({"m": m, "F": F, "sel": sel, "h": (c - ctr) / rn, "centre": c, "corners": corners,
+        patches.append({"m": m, "F": F, "sel": sel, "h": (c - ctr) / rn, "center": c, "corners": corners,
                         "noise": max(F["sigma"], 1e-3), "warp": _warp_ops(F)})
     if len(patches) < 2:
         return None
@@ -252,7 +252,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         u, v = (xx - Wp / 2) / Wp, (yy - Hp / 2) / Hp
         # gain with a gradient (the illumination falls off across a patch; a lopsided signal looks like coma)
         # and a background plane
-        # and the patch's geometry let flex a little (x and y scale, rotation; linearised): the registration
+        # and the patch's geometry let flex a little (x and y scale, rotation; linearized): the registration
         # of a single bar set can be ~1 % off in scale, which the fit would otherwise explain as coma
         A = np.stack([mod, mod * u, mod * v] + warp + [np.ones_like(mod), u, v], 1)
         with np.errstate(all="ignore"):     # (spurious BLAS warnings, as in SeidelPSF._mono)
@@ -279,7 +279,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         d = x[ng:].reshape(n, 2)
         return a, Wc, d, v
 
-    # a weak pull towards a small wavefront: terms the patches don't pin down (coma and astigmatism can
+    # a weak pull toward a small wavefront: terms the patches don't pin down (coma and astigmatism can
     # trade against each other when the field covered is small) stay small instead of wandering off to tens
     # of waves along a flat valley. Each term is judged by what it does at the edge of the field covered by
     # the patches (a field-dependent term grows with |h| or |h|^2, so a large coefficient can be a small
@@ -414,7 +414,7 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
         "noise_only_uncertainty_waves": {t: round(float(v), 4) for t, v in zip(TERMS, errW)},
         "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign "
                            "(reported with spherical >= 0, or defocus >= 0 without spherical)",
-        "field_points": [{"centre_px": [round(float(p["centre"][0]), 1), round(float(p["centre"][1]), 1)],
+        "field_points": [{"center_px": [round(float(p["center"][0]), 1), round(float(p["center"][1]), 1)],
                           "h": [round(float(p["h"][0]), 3), round(float(p["h"][1]), 3)],
                           "around_element": p["m"]["around_element"], "shift_px": [round(float(v), 3) for v in d[k]],
                           "residual_vs_noise": round(rms_model[k], 3),
@@ -424,10 +424,10 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
                           "free_kernel_shape": kernel_shape(p["m"]["_psf"], p["F"]["s"])}
                          for k, p in enumerate(patches)],
         "field_covered_h": round(hmax, 3),
-        "rms_wavefront_at_centre_waves": round(rms_wavefront(Wc, (0.0, 0.0)), 4),
+        "rms_wavefront_at_center_waves": round(rms_wavefront(Wc, (0.0, 0.0)), 4),
         "rms_wavefront_at_corner_waves": round(rms_wavefront(Wc, (1 / math.sqrt(2), 1 / math.sqrt(2))), 4),
     }
-    out["strehl_at_centre"] = round(math.exp(-(2 * math.pi * out["rms_wavefront_at_centre_waves"]) ** 2), 3)
+    out["strehl_at_center"] = round(math.exp(-(2 * math.pi * out["rms_wavefront_at_center_waves"]) ** 2), 3)
     out["strehl_at_corner"] = round(math.exp(-(2 * math.pi * out["rms_wavefront_at_corner_waves"]) ** 2), 3)
     out["notes"] = notes_for(Wc, hmax, fix_a, a)
     out["_patches"] = patches
@@ -452,19 +452,19 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
 
 def _warp_ops(F):
     """Forward operators for the ideal slide's derivatives under a small x scale, y scale and rotation about
-    the patch centre: the image of the slide warped by e is that of T + e dT/de, to first order."""
+    the patch center: the image of the slide warped by e is that of T + e dT/de, to first order."""
     op = F["op"]
     T, s, R = op.T, op.s, op.R
     Hp, Wp = F["y"].shape
     gy, gx = np.gradient(T)
     gx, gy = gx * s, gy * s                     # per camera px
     yy, xx = np.mgrid[0:T.shape[0], 0:T.shape[1]]
-    X = (xx + 0.5) / s - R - Wp / 2             # camera px from the patch centre
+    X = (xx + 0.5) / s - R - Wp / 2             # camera px from the patch center
     Y = (yy + 0.5) / s - R - Hp / 2
     sc = 1.0 / max(Wp, Hp)
     out = []
     # and the bars' width: every edge moved out by e px (T + e |grad T|). Printed bars are seldom exactly their
-    # nominal width, and a saturated camera spreads a bright bar into its neighbours: either way the edges sit
+    # nominal width, and a saturated camera spreads a bright bar into its neighbors: either way the edges sit
     # off where the template puts them, by the same amount on both sides of a bar, which a blur can only
     # imitate by widening (the fit then makes up aberrations to do it)
     for D in (X * gx * sc, Y * gy * sc, (Y * gx - X * gy) * sc, np.hypot(gx, gy)):
@@ -505,10 +505,9 @@ def notes_for(Wc, hmax, fix_a, a=None):
 
 def kernel_shape(g, s):
     """Second moments of the free kernel's core (the cells holding 80 % of its energy, brightest first):
-    sigma along the major and minor axes (px), the major axis's angle (degrees, image x towards y), and the
+    sigma along the major and minor axes (px), the major axis's angle (degrees, image x toward y), and the
     centroid's offset from the brightest cell (px; coma makes a PSF lopsided)."""
     K = g.shape[0]
-    c = (K - 1) / 2
     yy, xx = np.mgrid[0:K, 0:K]
     v = g.ravel()
     o = np.argsort(-v)
@@ -576,9 +575,9 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
                              f"residual {ab['field_points'][k]['residual_vs_noise']:.2f} x noise", fontsize=8)
             if k == 0:
                 ax.set_ylabel(lab, fontsize=9)
-    # wavefront maps at the centre, the edge and the corner (piston and tilt removed)
+    # wavefront maps at the center, the edge and the corner (piston and tilt removed)
     hx = W / 2 / rn
-    spots = [("centre", (0.0, 0.0)), ("edge", (hx, 0.0)), ("corner", (hx, H / 2 / rn))]
+    spots = [("center", (0.0, 0.0)), ("edge", (hx, 0.0)), ("corner", (hx, H / 2 / rn))]
     j = np.linspace(-1, 1, 101)
     X, Y = np.meshgrid(j, j)
     r2 = X * X + Y * Y
@@ -598,11 +597,11 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
         ax.set_title(f"wavefront, {lab}\nRMS {rms_wavefront(Wc, h):.3f} waves", fontsize=9)
         ax.set_xticks([]); ax.set_yticks([])
     fig.colorbar(im, ax=fig.axes[-1], fraction=0.046, label="waves")
-    # RMS wavefront (and Strehl) along the field, towards the corner
+    # RMS wavefront (and Strehl) along the field, toward the corner
     ax = fig.add_subplot(gs[2:4, 4:])
     hr = np.linspace(0, 1, 41)
     u = np.array([W / 2, H / 2]) / rn
-    for lab, dirn, st in (("towards the corner", u / np.linalg.norm(u), "-"), ("along x", np.array([1.0, 0.0]), "--"),
+    for lab, dirn, st in (("toward the corner", u / np.linalg.norm(u), "-"), ("along x", np.array([1.0, 0.0]), "--"),
                           ("along y", np.array([0.0, 1.0]), ":")):
         ax.plot(hr, [rms_wavefront(Wc, dirn * t) for t in hr], st, color="k", label=lab)
     for k, p in enumerate(P):
@@ -615,7 +614,7 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
     ax.axvspan(ab["field_covered_h"], 1, color="0.9", zorder=0)
     ax.text(min(0.98, ab["field_covered_h"] + 0.01), ax.get_ylim()[1] * 0.95, "extrapolated (no bars measured here)",
             fontsize=8, color="0.4", va="top")
-    ax.set_xlabel("field |h| (0 = centre, 1 = frame corner)")
+    ax.set_xlabel("field |h| (0 = center, 1 = frame corner)")
     ax.set_ylabel("RMS wavefront error (waves)")
     ax.set_title("RMS wavefront across the field (piston, tilt removed)", fontsize=10)
     ax.legend(fontsize=8, loc="upper left")
@@ -634,9 +633,9 @@ def draw_aberrations(raw, ab, title, path, bands=WHITE):
     if "focus_tilt_waves" in ab:
         ft = ab["focus_tilt_waves"]
         lines.append(f"   focus tilt (defocus per unit field) x {ft['x']:+.3f}, y {ft['y']:+.3f}")
-    lines.append(f"Strehl (Maréchal) centre {ab['strehl_at_centre']:.2f}, corner {ab['strehl_at_corner']:.2f}"
+    lines.append(f"Strehl (Maréchal) center {ab['strehl_at_center']:.2f}, corner {ab['strehl_at_corner']:.2f}"
                  + ("  (Maréchal's formula holds below ~0.1 waves RMS)"
-                    if max(ab["rms_wavefront_at_centre_waves"], ab["rms_wavefront_at_corner_waves"]) > 0.1 else ""))
+                    if max(ab["rms_wavefront_at_center_waves"], ab["rms_wavefront_at_corner_waves"]) > 0.1 else ""))
     for nt in ab.get("notes", []):
         lines.append("• " + nt)
     import textwrap

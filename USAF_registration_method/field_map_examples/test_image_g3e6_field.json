@@ -295,7 +295,7 @@
  "slanted_edge_per_bar_set": 0,
  "size_field_correlation": 0.828,
  "notes": [
-  "bar-set size and field position go together here (correlation +0.83: the small groups sit near the centre of the frame). A real PSF has a sharp core and wider tails, and a Gaussian fitted to large bars sees more of the tails, so part of the blur trend may be bar size, not field. Image the target at several positions in the field to separate them."
+  "bar-set size and field position go together here (correlation +0.83: the small groups sit near the center of the frame). A real PSF has a sharp core and wider tails, and a Gaussian fitted to large bars sees more of the tails, so part of the blur trend may be bar size, not field. Image the target at several positions in the field to separate them."
  ],
  "bar_sets": [
   {

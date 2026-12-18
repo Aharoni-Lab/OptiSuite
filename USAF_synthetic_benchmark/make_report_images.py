@@ -3,7 +3,7 @@ One analysis picture per image, and a gallery page per set, from the readers' sa
 
 Each picture (runs/<set>/report/<image>.jpg) shows:
   * top: each reader's overlay of the image: a box on every bar set it measured (green passes, red fails, blue
-    the limit it reports; grey for elements it stepped over) and the scan line through each set in yellow;
+    the limit it reports; gray for elements it stepped over) and the scan line through each set in yellow;
   * bottom left: the registration reader's pixel-level close-up of its limit and the elements around it, with
     the scan lines and the bar (cyan) and gap (magenta) sample points;
   * bottom right: contrast against spatial frequency, the truth for H and V lines and what each reader
@@ -74,7 +74,7 @@ def settings(d):
         o = p["optics"]
         s += (f"\nAiry {o['airy_radius_px']:.1f} px; waves: defocus {o['W020_defocus']:+.2f}, spherical {o['W040_spherical']:+.2f}, "
               f"coma {o['W131_coma']:.2f}, astig. {o['W222_astigmatism']:.2f}, field curv. {o['W220_field_curvature']:+.2f}"
-              f"{'; cat-eye vignetting' if o['stop_radius'] else ''}; {'white' if len(o['wavelengths_um']) > 1 else 'one-colour'} light")
+              f"{'; cat-eye vignetting' if o['stop_radius'] else ''}; {'white' if len(o['wavelengths_um']) > 1 else 'one-color'} light")
     else:
         s += (f"\nblur σ {p['psf_sigma_major_px']:.1f}/{p['psf_sigma_minor_px']:.1f} px"
               f"{', defocus disk %.1f px' % p['defocus_radius_px'] if p['defocus_radius_px'] else ''}, "

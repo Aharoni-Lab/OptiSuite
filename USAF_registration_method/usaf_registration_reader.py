@@ -12,7 +12,7 @@ elements sit is not: real slides place the columns, the reference square and the
 differently from the template (on the example photo, a single affine fit is ~20 % off in scale and a
 whole element off at the edges). So the template is fitted coarse to fine, as a set of parts:
 
-1. Pose search (whole template). Dominant edge angle (mod 90°) from the image gradients, then normalised
+1. Pose search (whole template). Dominant edge angle (mod 90°) from the image gradients, then normalized
    cross-correlation (cv2.matchTemplate) of a 256-px-wide blurred copy of the capture against the template
    rendered at every scale (5 % steps), 4 rotations, mirrored or not, bright or dark bars. Registering a
    small copy first and scaling the result up is what keeps this to a few seconds.
@@ -26,7 +26,7 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
 4. Contrast. A grid across the bars (central 60 % of their length) is mapped into the capture and sampled
-   from the raw image with cubic interpolation. Michelson contrast from the 3 bar centres and 2 gap centres,
+   from the raw image with cubic interpolation. Michelson contrast from the 3 bar centers and 2 gap centers,
    signed, as in the matched-filter reader.
 5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
    threshold before the first one that doesn't. Elements outside the image are skipped.
@@ -51,7 +51,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 from scipy.ndimage import map_coordinates
-from scipy.special import erf
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"
@@ -210,7 +209,7 @@ class Template:
         while lvl * 2 in self.pyr and a * lvl * 2 <= 1.0:
             lvl *= 2
         # template coordinates are those of the JSON sidecar: pixel edges at integers, so pixel j of pyramid
-        # level lvl is centred at (j + 0.5) * lvl. Output coordinates are pixel centres (as in the capture).
+        # level lvl is centered at (j + 0.5) * lvl. Output coordinates are pixel centers (as in the capture).
         S = np.array([[lvl, 0, 0.5 * lvl], [0, lvl, 0.5 * lvl], [0, 0, 1.0]])
         out = cv2.warpAffine(self.pyr[lvl], (M @ S)[:2], (int(size[0]), int(size[1])), flags=cv2.INTER_LINEAR,
                              borderMode=cv2.BORDER_CONSTANT, borderValue=0)
@@ -286,7 +285,7 @@ def fill_border_strips(img: np.ndarray, max_frac=0.1) -> tuple:
 
 
 class Pyramid:
-    """Normalised capture, downsampled by arbitrary factors (cached)."""
+    """Normalized capture, downsampled by arbitrary factors (cached)."""
 
     def __init__(self, img: np.ndarray):
         self.img = img
@@ -299,7 +298,7 @@ class Pyramid:
     def flat(self, sign: float) -> np.ndarray:
         """The capture minus a smooth map of the empty slide's level (cached per polarity), for the light
         tests. One image-wide background level reads the dim corners of a vignetted image as lit (dark bars)
-        or the bright centre as lit (bright bars). The map is a grey-scale opening (bright bars) or closing
+        or the bright center as lit (bright bars). The map is a gray-scale opening (bright bars) or closing
         (dark bars) of a 128-px-wide copy with a window a fifth of the image wide, which removes the bars,
         digits and squares and keeps the illumination, then smoothed."""
         key = ("flat", sign)
@@ -318,7 +317,7 @@ class Pyramid:
 
     def get(self, f: float):
         """(image downsampled by about f, P) where P (3x3) maps capture px to that image's px exactly
-        (cv2.resize puts output pixel centres at (i + 0.5) * f - 0.5, and the size is rounded)."""
+        (cv2.resize puts output pixel centers at (i + 0.5) * f - 0.5, and the size is rounded)."""
         key = round(f, 3)
         if key not in self.cache:
             h, w = self.norm.shape
@@ -392,7 +391,7 @@ def structure_roi(cap: Pyramid, max_area=0.3):
         return None
     i = 1 + int(np.argmax(st[1:, 4]))
     x, y, w, h = st[i, :4]
-    # twice the size around its centre: the threshold trims the dimmer edges of the target
+    # twice the size around its center: the threshold trims the dimmer edges of the target
     c = np.array([x + w / 2, y + h / 2]) * k
     half = np.array([w, h]) * k
     x0, y0 = np.maximum(np.floor(c - half), 0).astype(int)
@@ -467,7 +466,7 @@ def search_patch(cap: Pyramid, patch, M_tp, f, x_t, x_c_pred, radius_c, polarity
     res = ncc(win, pt)
     _, best, _, loc = cv2.minMaxLoc(res)
     lx, ly = float(loc[0]), float(loc[1])
-    # sub-pixel peak (parabola through the 3 neighbours on each axis)
+    # sub-pixel peak (parabola through the 3 neighbors on each axis)
     if 0 < loc[0] < res.shape[1] - 1:
         a, b, c = res[loc[1], loc[0] - 1], res[loc[1], loc[0]], res[loc[1], loc[0] + 1]
         if a - 2 * b + c < 0:
@@ -529,7 +528,7 @@ def across_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1):
     separate element 2 of the even groups), and near the limit half a line width off moves the bar and gap
     samples onto the edges, which reads as no contrast. The outer edges of the set (the first bar's leading
     edge, the last bar's trailing one) stay sharp-ish after the bars inside have merged, and their midpoint is
-    the set's centre whatever the blur or clipping; the set is centred there. Returns the shifted M, or M if
+    the set's center whatever the blur or clipping; the set is centered there. Returns the shifted M, or M if
     the edges aren't clear, don't fit the set's width, or would move it by more than half a line width."""
     img = cap.norm
     w = bs.w_t
@@ -569,9 +568,9 @@ def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.
     """Place a bar set along its bars from where its bars end. Across the bars the three bars fix the
     position well; along them the only cue is the two bar ends, and the area-based fits (NCC, ECC) are pulled
     off by anything that isn't in the model: uneven illumination along the bars (the model slides toward the
-    bright end) and neighbours (digits, other sets) that sit slightly differently on the slide than in the
+    bright end) and neighbors (digits, other sets) that sit slightly differently on the slide than in the
     template. Here each end is found as the steepest edge of the profile along the bars (through the middle
-    half of each bar), which a brightness slope doesn't move, and the set is centred between the two.
+    half of each bar), which a brightness slope doesn't move, and the set is centered between the two.
     Returns the shifted M, or M if the two edges aren't clear or don't fit the bar length."""
     img = cap.norm
     w = bs.w_t
@@ -845,7 +844,7 @@ def light_reference(cap: Pyramid, pf) -> tuple:
 
     Light is measured on cap.flat(sign), the capture minus a smooth map of the empty slide's level, so the
     empty slide is at 0 everywhere, vignetted corners included. (An image-wide percentile had two faults: for
-    dark bars the 30th percentile is a grey between bars and slide, so the reference came out negative and
+    dark bars the 30th percentile is a gray between bars and slide, so the reference came out negative and
     the light tests were off; and with vignetting, empty slide in a dim corner read as lit.)"""
     sign = 1.0 if pf.pose.polarity > 0 else -1.0
     bg = 0.0                                    # measured on cap.flat(sign): the empty slide is at 0
@@ -1020,7 +1019,7 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
 
 
 def scan_line(img: np.ndarray, M: np.ndarray, bs: BarSet, pad=1.5):
-    """Independent check: ONE scan line through the centre of the bar set, across the bars, reading the
+    """Independent check: ONE scan line through the center of the bar set, across the bars, reading the
     nearest raw pixel (no interpolation, no averaging), one sample per capture pixel. u in line widths
     (bars at 0..1, 2..3, 4..5), from -pad to 5 + pad; also the pixel (x, y) read for each sample."""
     x0, y0 = bs.box[0], bs.box[1]
@@ -1065,7 +1064,7 @@ def michelson(u_w, prof, polarity):
 def lockin(u_w, prof, polarity):
     """Amplitude of the fundamental (period 2 line widths) relative to the mean."""
     m = prof.mean()
-    a = 2 * np.mean((prof - m) * np.cos(math.pi * (u_w - 0.5)))   # +1 at the bar centres
+    a = 2 * np.mean((prof - m) * np.cos(math.pi * (u_w - 0.5)))   # +1 at the bar centers
     return float(polarity * a / m) if m > 0 else float("nan")
 
 
@@ -1081,7 +1080,7 @@ def inside(M, box, shape, margin=1.0):
 # --------------------------------------------------------------------------------------------------
 
 class _DigitSet:
-    """A bar set as the matched-filter reader's digit reader sees it: centre and line width in image px."""
+    """A bar set as the matched-filter reader's digit reader sees it: center and line width in image px."""
     def __init__(self, M, bs):
         self.x, self.y = apply(M, [center(bs.box)])[0]
         self.w = bs.w_t * scale_of(M)
@@ -1280,10 +1279,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 say(f"switched to the sibling pose s={pf.pose.s:.4f}, which the printed group numbers confirm")
             else:
                 goff = d
-                say(f"no fitted sibling carries those labels: groups relabelled by {d:+d}")
+                say(f"no fitted sibling carries those labels: groups relabeled by {d:+d}")
         if digits is not None and digits["shift"] is not None and pf.beyond >= 0.5:
             # numbered right, but the slide goes on past the template's finest pair (groups 8/9 of a
-            # high-resolution slide, lit where this pose has nothing): the pose one pair coarser, relabelled
+            # high-resolution slide, lit where this pose has nothing): the pose one pair coarser, relabeled
             # by +2 groups, puts the template's bar sets on those too
             n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
             coarse = [q for q in fitsl if q is not pf and q.pose.same_family(pf.pose)
@@ -1301,7 +1300,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 pf = max(coarse, key=lambda q: q.score)
                 goff += 2
                 say(f"light beyond the template's finest pair: the slide continues past group 7; switched to "
-                    f"the pose one pair coarser, s={pf.pose.s:.4f}, groups relabelled by {goff:+d}")
+                    f"the pose one pair coarser, s={pf.pose.s:.4f}, groups relabeled by {goff:+d}")
     # --- refit the winning pose against blurred, clipped bar sets: a blurred bar set is a soft blob, and a
     # sharp template has no well-defined best position on it (half a line width off reads ~0 contrast)
     sigma, clip, psf_ncc = estimate_psf(cap, tpl, pf)
@@ -1344,7 +1343,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         name = f"G{g + goff}E{e}"
         fh, fv = pf.fits[f"G{g}E{e}H"], pf.fits[f"G{g}E{e}V"]
         w_c = w_t * pf.s_size
-        if goff:        # relabelled by the printed group numbers: same bar sets, other groups
+        if goff:        # relabeled by the printed group numbers: same bar sets, other groups
             f_lp = round(2 ** (g + goff + (e - 1) / 6), 4)
             lw_um = round(500.0 / 2 ** (g + goff + (e - 1) / 6), 4)
         r = {"group": g + goff, "element": e, "lp_per_mm": f_lp, "line_width_um": lw_um, "line_width_px": round(w_c, 3),
@@ -1438,10 +1437,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             notes.append(f"the element after the limit (G{after[0]['group']}E{after[0]['element']}) is outside the image")
         for tag in ("H", "V"):
             if limit[f"placed_{tag}"] != "matched":
-                notes.append(f"the limit element's {tag} bar set was not matched, only predicted from its neighbours")
+                notes.append(f"the limit element's {tag} bar set was not matched, only predicted from its neighbors")
     if digits is not None and digits["shift"] is not None:
         notes.append(f"group numbers read from the printed numbers on the slide ({digits['readable']} read clearly)"
-                     + (f"; the groups are relabelled by {goff:+d} from the template's 2-7 (a slide past group 7)"
+                     + (f"; the groups are relabeled by {goff:+d} from the template's 2-7 (a slide past group 7)"
                         if goff else ""))
     elif runner_up > 0.8:
         notes.append(f"another pose explains the image almost as well ({runner_up:.2f} of the best score); the target "
@@ -1543,7 +1542,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             ab_res["wavelengths_um"] = list(wavelengths_um)
             cw = ab_res["coefficients_waves"]
             say("aberrations (waves): " + ", ".join(f"{k.split('_', 1)[1]} {v:+.2f}" for k, v in cw.items())
-                + f"; Airy radius {ab_res['airy_radius_px']} px; Strehl centre {ab_res['strehl_at_centre']}, "
+                + f"; Airy radius {ab_res['airy_radius_px']} px; Strehl center {ab_res['strehl_at_center']}, "
                 f"corner {ab_res['strehl_at_corner']} ({time.time() - t:.1f}s)")
             for nt in ab_res["notes"]:
                 notes.append("aberrations: " + nt)
@@ -1662,9 +1661,9 @@ def out_name(pf: PartsFit, bs: BarSet) -> str:
 
 def _paint(vis, pf: PartsFit, rows, result, scans, off=(0.0, 0.0), k=1.0, lw=1, labels=True):
     """Bar-set outlines and scan lines onto vis, whose pixel (X, Y) shows image pixel (off + (X, Y)/k).
-    Outlines: green passes, red fails, orange the limit, thin = predicted (not matched), grey = outside the
+    Outlines: green passes, red fails, orange the limit, thin = predicted (not matched), gray = outside the
     image or not located, light blue = measured across its own lines only (its partner bar set is out of view). Scan lines: yellow, from the first to the last pixel read, with a dot on the pixel read
-    at each bar centre (cyan) and gap centre (magenta), the samples behind the scan-line contrast."""
+    at each bar center (cyan) and gap center (magenta), the samples behind the scan-line contrast."""
     o = np.array(off, float)
     tr = lambda xy: np.round((np.asarray(xy, float) - o) * k + (k - 1) / 2).astype(np.int32)
     byname = {f"G{r['group']}E{r['element']}": r for r in rows}
@@ -1825,7 +1824,7 @@ def draw_mtf(rows, result, path):
                 color="tab:orange", alpha=0.55, label="bar contrast, vertical (CTF)")
     nyq = 0.5 * (x[1] / fc[1] if lp is not None else 1.0)
     ax.axvline(nyq, color="k", lw=0.8, ls=":", label="Nyquist")
-    ax.axhline(0.5, color="grey", lw=0.6, ls="--")
+    ax.axhline(0.5, color="gray", lw=0.6, ls="--")
     if m is not None:
         for tag in "HV":
             v = m.get(f"mtf50_{tag}_lp_per_mm" if lp is not None else f"mtf50_{tag}_cyc_per_px")
@@ -1853,7 +1852,7 @@ def draw_mtf(rows, result, path):
 
 
 def draw_scanlines(rows, scans, result, path):
-    """One panel per measured bar set: the raw centre scan line (nearest pixels) against the reader's profile
+    """One panel per measured bar set: the raw center scan line (nearest pixels) against the reader's profile
     (averaged along the central 60 % of the bars), with the ideal bar positions shaded."""
     import matplotlib
     matplotlib.use("Agg")
@@ -1881,7 +1880,7 @@ def draw_scanlines(rows, scans, result, path):
         ax.plot((sc["avg_u_w"] - 2.5) * lw, sc["avg_values"], color="tab:blue", lw=1.2,
                 label="reader profile (avg. along bars)")
         ax.plot((sc["u_w"] - 2.5) * lw, sc["values"], color="tab:red", lw=0.8, marker=".", ms=4,
-                drawstyle="steps-mid", label="centre scan line (raw pixels)")
+                drawstyle="steps-mid", label="center scan line (raw pixels)")
         ax.axhline(sc["bar"], color="tab:green", ls="--", lw=0.8)
         ax.axhline(sc["gap"], color="tab:purple", ls="--", lw=0.8)
         placed = r[f"placed_{tag}"]
@@ -1899,7 +1898,7 @@ def draw_scanlines(rows, scans, result, path):
     if first is not None:
         first.legend(fontsize=7, loc="lower right")
     fig.suptitle(f"{result['image']} - scan lines (template registration)\nshaded = ideal bar positions; dashed = "
-                 f"bar (green) / gap (purple) levels from the scan line; title colour = element pass/fail at "
+                 f"bar (green) / gap (purple) levels from the scan line; title color = element pass/fail at "
                  f"{100 * result['contrast_threshold']:.0f}%", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.985))
     if str(path).endswith(".png"):

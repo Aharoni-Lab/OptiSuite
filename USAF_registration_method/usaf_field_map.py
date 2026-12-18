@@ -3,7 +3,7 @@
 
 Registers the template to the image (usaf_registration_reader.py), then fits every matched bar set with a
 model of how the microscope images it: the 3 bars, blurred by a Gaussian of width sigma, magnified by m
-about the bar set's centre, shifted, scaled and offset, and clipped where the camera saturates. A bar set
+about the bar set's center, shifted, scaled and offset, and clipped where the camera saturates. A bar set
 only measures across its bars, so
 
     vertical bars   ->  blur and magnification along the slide's x axis,
@@ -15,7 +15,7 @@ From the 72 local measurements it reports:
   (constant + tilt + curvature, a + b·x + c·y + d·r²). Tilt shows as the linear terms, field curvature as d,
   astigmatism as x and y blur that differ;
 - distortion: the local magnification of each bar set across the field, fitted with radial distortion
-  around the image centre (k1: +ve pincushion, -ve barrel);
+  around the image center (k1: +ve pincushion, -ve barrel);
 - edge profiles: the edge spread function (ESF), line spread function (LSF) and MTF along x and y, from the
   edges of the largest bar sets, sampled finer than a pixel when the target is rotated against the pixel
   grid;
@@ -37,11 +37,9 @@ import json
 import math
 from pathlib import Path
 
-import cv2
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import erf
-from scipy.ndimage import map_coordinates
 
 import usaf_registration_reader as R
 import usaf_mtf
@@ -54,7 +52,7 @@ HERE = Path(__file__).resolve().parent
 # --------------------------------------------------------------------------------------------------
 
 def set_geometry(M, bs):
-    """Centre (image px), unit across-bar direction in the image, and image px per template px."""
+    """Center (image px), unit across-bar direction in the image, and image px per template px."""
     c = R.apply(M, [R.center(bs.box)])[0]
     d_t = np.array([0.0, 1.0]) if bs.tag == "H" else np.array([1.0, 0.0])    # across the bars, template
     J = M[:2, :2]
@@ -94,7 +92,7 @@ def sample_set(img, M, bs, margin=1.0, bin_px=0.1):
 
 
 def bars_model(t, w_c, sigma, m, delta, clip, polarity):
-    """Normalised image of 3 bars of width w_c (capture px), magnified by m about the bar set's centre,
+    """Normalized image of 3 bars of width w_c (capture px), magnified by m about the bar set's center,
     shifted by delta, blurred by a Gaussian sigma: 0 on background, 1 on a wide bar; then clipped."""
     c = 2.5 * w_c
     o = np.zeros_like(t)
@@ -181,7 +179,7 @@ def blur_trend(rows, axis):
     cols, names = [np.ones_like(x)], ["const"]
     if np.ptp(x) > 0.1: cols.append(x); names.append("x")
     if np.ptp(y) > 0.1: cols.append(y); names.append("y")
-    # curvature (r²) only when the bar sets surround the frame centre: from one side of it, r² is nearly a
+    # curvature (r²) only when the bar sets surround the frame center: from one side of it, r² is nearly a
     # linear function of x and y and the terms trade off against each other
     if np.ptp(r2) > 0.1 and len(sel) >= 8 and x.min() < -0.05 < 0.05 < x.max() and y.min() < -0.05 < 0.05 < y.max():
         cols.append(r2); names.append("r2")
@@ -193,7 +191,7 @@ def blur_trend(rows, axis):
 
 
 def distortion_fit(rows):
-    """Radial distortion about the image centre from the local magnification across each bar set's bars:
+    """Radial distortion about the image center from the local magnification across each bar set's bars:
     x_d = x (1 + k1 r²) stretches by 1 + k1 (r² + 2 (x·d)²) along a unit direction d. Fits m = m0 (1 + k1 q)."""
     sel = [r for r in rows if r["ok"] and r["mag_err"] < 0.01]
     if len(sel) < 6:
@@ -418,7 +416,7 @@ def field_map(image_path, tpl, pixel_size=None, out_dir=None, plots=True, verbos
                          "groups sit {} the frame). A real PSF has a sharp core and wider tails, and a Gaussian fitted to "
                          "large bars sees more of the tails, so part of the blur trend may be bar size, not field. "
                          "Image the target at several positions in the field to separate them."
-                         .format("near the centre of" if cc > 0 else "towards the edge of"))
+                         .format("near the center of" if cc > 0 else "toward the edge of"))
     summary["notes"] = notes
 
     if out_dir is not None:
@@ -523,7 +521,7 @@ def draw_field(img, rows, s, esf, px_um, path, se=None):
         if bad:
             a.plot([math.hypot(r["xn"], r["yn"]) for r in bad], [r["sigma_um"] for r in bad], "x", color="gray", ms=6)
     a.set_xlabel("field position r (1 = frame corner)"); a.set_ylabel("blur σ (µm at the sample, incl. pixel)")
-    a.set_title("Blur across the field (marker size: line width; grey ×: not trusted)")
+    a.set_title("Blur across the field (marker size: line width; gray ×: not trusted)")
     a.legend(); a.grid(alpha=0.3)
 
     a = ax[1, 0]

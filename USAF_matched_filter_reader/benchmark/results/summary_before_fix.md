@@ -26,7 +26,7 @@
 | synC_s4.0.png | G6E2 | G6E1 | no answer | no answer | G6E1 | G6E1 |
 | synC_s7.0.png | G5E3 | G6E1 | G2E2 | no answer | G7E3 | G5E3 |
 
-### Team-labelled photos (label from the file name)
+### Team-labeled photos (label from the file name)
 
 | Reader | Images | Exact | Within 1 element | Mean abs. error (elements) | Mean signed error | No answer |
 |---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@
 | test_image_g6e1.png | G6E1 | G6E5 | G5E5 | G5E5 | G7E3 | G5E3 |
 | test_image_g6e6.png | G6E6 | G6E4 | G6E5 | G5E6 | G6E3 | G6E3 |
 
-### Unlabelled photos (no ground truth)
+### Unlabeled photos (no ground truth)
 
 | Image | YOLO (OmniTargetReader) | SIFT pipeline, default (auto) | SIFT pipeline, forced SIFT | Matched-filter reader, no hint |
 |---|---|---|---|---|

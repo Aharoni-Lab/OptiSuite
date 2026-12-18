@@ -1,7 +1,7 @@
 """
 Simulated STIMscope-like USAF images with exact ground truth.
 
-Geometry copies the labelled images in the repo: groups 2-7 in view, target mirrored and
+Geometry copies the labeled images in the repo: groups 2-7 in view, target mirrored and
 tilted ~30 deg, 2.4 um camera pixels, 2592 x 1944 px, 8-bit, bright bars on dark.
 Optics: Gaussian PSF (sigma), plus a constant stray-light floor, read noise.
 Truth: Michelson contrast of every element from the analytic model

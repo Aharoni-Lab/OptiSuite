@@ -17,7 +17,7 @@ gently than one Gaussian allows. A second, wider Gaussian (the halo: fraction a,
 sigma_halo) is therefore also tried, and kept only when it fits clearly better (BIC).
 Bright bars:  C = (b - g) / (b + g + 2f)
 Dark bars:    C = (b - g) / (2 + 2f - b - g)
-where b and g are the blurred bar indicator at the 3 bar centres and the 2 gap centres.
+where b and g are the blurred bar indicator at the 3 bar centers and the 2 gap centers.
 
 The fit only reads the measured contrasts; it never changes them.
 
@@ -50,12 +50,12 @@ def model_contrast(w_um, sigma_um: float, flare: float, pix_off: np.ndarray, pol
     """Michelson contrast of 3 bars of width w_um (array) for the given blur and stray light.
     The PSF is (1 - halo_frac) * Gaussian(sigma_um) + halo_frac * Gaussian(halo_sigma_um)."""
     w = np.atleast_1d(np.asarray(w_um, dtype=float))[:, None, None, None]   # (N,1,1,1)
-    centres = _BARS[None, None, :, None] * w                               # bars making the pattern
+    centers = _BARS[None, None, :, None] * w                               # bars making the pattern
 
     def level(where, sigma):                                                # where: (P,)
         s = max(float(sigma), 1e-6) * _SQ2
         x = where[None, :, None, None] * w + pix_off[None, None, None, :]  # (N,P,1,S)
-        a, b = centres - 0.5 * w, centres + 0.5 * w
+        a, b = centers - 0.5 * w, centers + 0.5 * w
         v = 0.5 * (erf((b - x) / s) - erf((a - x) / s))                    # (N,P,3,S)
         return v.sum(axis=2).mean(axis=(1, 2))                              # mean over positions, pixel
 
@@ -235,7 +235,7 @@ def fit_ctf(rows: list[dict], pixel_um: float, angle_deg: float = 0.0, polarity:
 def _interpolated(rows: list[dict], thr: float, key_prefix: str) -> dict:
     """Model-free cross-check: the first downward threshold crossing, coarse -> fine, stepping
     over one isolated failure as the element-by-element limit does, interpolated linearly in
-    contrast vs log-frequency between the two neighbouring measured elements."""
+    contrast vs log-frequency between the two neighboring measured elements."""
     rows = sorted(rows, key=lambda r: r["lp_per_mm"])
     out = {}
     for q in ("H", "V", "min"):
