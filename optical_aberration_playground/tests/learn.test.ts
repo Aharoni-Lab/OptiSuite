@@ -277,3 +277,33 @@ describe('optical path, specifications and sensors', () => {
     expect(circleOverlap(15, 5, 15)).toBeGreaterThan(0.3);
   });
 });
+
+describe('pupil builder', () => {
+  it('images the stop into the entrance and exit pupils; marginal and chief rays pass their edge and center', async () => {
+    const { solvePupils, rayHeight, PB_DEFAULT, PB_PRESETS } = await import('../src/learn/pupilBuilder');
+    const s = PB_DEFAULT;
+    const p = solvePupils(s);
+    expect(p.stop.id).toBe('stop');
+    // stop 22.5 mm behind a 60 mm lens: virtual entrance pupil at 36 mm, 1.6× the stop
+    expect(p.ep.x).toBeCloseTo(36, 6);
+    expect(p.ep.r).toBeCloseTo(9.6, 6);
+    // the incoming marginal ray, extended, meets the edge of the entrance pupil
+    expect(p.uM * (p.ep.x - s.xo)).toBeCloseTo(p.ep.r, 6);
+    // the incoming chief ray, extended, crosses the axis at the entrance pupil, and really crosses it at the stop
+    expect(s.ho + p.uC * (p.ep.x - s.xo)).toBeCloseTo(0, 6);
+    expect(rayHeight(s, s.ho, p.uC, s.xs)).toBeCloseTo(0, 9);
+    // the outgoing chief ray, extended back, crosses the axis at the exit pupil
+    const yL2 = rayHeight(s, s.ho, p.uC, s.l2.x);
+    expect(yL2 + p.uCOut * (p.xp.x - s.l2.x)).toBeCloseTo(0, 6);
+    // a small lens rim becomes the stop; then the entrance pupil is that rim
+    const r = solvePupils(PB_PRESETS.rim.scene);
+    expect(r.stop.id).toBe('l1');
+    expect(r.ep.x).toBeCloseTo(0, 9);
+    expect(r.ep.r).toBeCloseTo(6, 9);
+    // a stop at the focal points of a 4f system puts both pupils at infinity (bi-telecentric)
+    const t = solvePupils(PB_PRESETS.tele.scene);
+    expect(t.ep.inf && t.xp.inf).toBe(true);
+    expect(Math.abs(t.uC)).toBeLessThan(1e-9);
+    expect(Math.abs(t.uCOut)).toBeLessThan(1e-9);
+  });
+});

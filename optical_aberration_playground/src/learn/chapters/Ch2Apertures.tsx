@@ -13,6 +13,7 @@ import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 import { TelecentricLab } from '../telecentric';
 import { WhichFocalLength } from '../fnumber';
+import { PupilBuilder } from '../pupilBuilder';
 
 type Hl = 'lens' | 'clear' | 'stop' | 'ep' | 'xp' | 'fieldstop' | 'fov' | 'marginal' | 'chief' | 'na' | 'fnum' | 'wfnum' | 'focal' | 'mag' | 'wd' | null;
 
@@ -171,6 +172,25 @@ export default function Ch2() {
           <p>The field stop (often the sensor edge) limits the field the way the aperture stop limits the cone. Off axis, the lens rims can clip part of a beam that the stop would pass: vignetting, which darkens the corners and makes the effective pupil non-circular (a cat's-eye shape), so the Zernike description of off-axis wavefronts needs care. Real lenses also have pupil aberrations: the pupil seen from an off-axis point is shifted and distorted, which lens-design programs handle by ray aiming.</p>
         </AtLevel>
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
+      </LessonBlock>
+
+      <LessonBlock title="Building the pupils, step by step" kind="exact" id="pupil-builder">
+        <p>The entrance and exit pupils are not parts you can touch: they are <b>images of the stop</b>. The animation below constructs them the way you would on paper, with the two rays every thin lens obeys. Then it shows why they matter: the marginal ray aims at the edge of the entrance pupil, the chief ray at its center, and both leave as if they came from the exit pupil. Drag anything and the construction follows.</p>
+        <PupilBuilder />
+        <Callout kind="key" title="Three rules to remember">
+          <ul>
+            <li><b>Entrance pupil</b> = the stop imaged by everything <i>in front of</i> it. <b>Exit pupil</b> = the stop imaged by everything <i>behind</i> it. If nothing is in front (or behind), that pupil is the stop itself.</li>
+            <li>The <b>aperture stop</b> is whichever opening limits the axial cone, not necessarily the iris. Shrink a lens rim and it takes over.</li>
+            <li>Pupils can be <b>virtual</b> (where rays only appear to come from), larger or smaller than the stop, and even at infinity: a stop at a focal point puts the pupil at infinity, which makes the lens <T id="telecentric">telecentric</T>.</li>
+          </ul>
+        </Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\frac{1}{z'}-\\frac{1}{z}=\\frac{1}{f},\\qquad m=\\frac{z'}{z},\\qquad D_{\\mathrm{EP}}=|m_{\\mathrm{front}}|\\,D_{\\mathrm{stop}},\\qquad D_{\\mathrm{XP}}=|m_{\\mathrm{rear}}|\\,D_{\\mathrm{stop}}"}</Tex></div>
+          <p>Distances z are measured from the lens along the direction in which the light used for the construction travels: toward the object for the entrance pupil, toward the image for the exit pupil. With two lenses on one side, image the stop through the nearer lens first, then image that intermediate image through the next. The pupil magnification m<sub>p</sub> = D<sub>XP</sub>/D<sub>EP</sub> is 1 only for symmetric systems; telephoto lenses have m<sub>p</sub> &lt; 1 and retrofocus wide-angles m<sub>p</sub> &gt; 1, which is why the working f-number formula contains it.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>To find the stop in a real design, trace a paraxial ray from the axial object point with any slope and divide each aperture's radius by the ray height there: the smallest ratio identifies the stop and gives the marginal-ray slope. The same test with the chief ray, repeated over the field, finds the apertures that vignette. Lens-design programs do this, then "ray-aim" real rays at the real (aberrated) entrance pupil, because the paraxial pupil is not exactly where real off-axis rays cross the axis.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact">

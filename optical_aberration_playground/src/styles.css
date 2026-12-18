@@ -1181,3 +1181,47 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .fig .inf-beam2 { fill: rgba(217,131,44,.18); stroke: #d9832c; stroke-width: .8; }
 .fig .inf-beam2.clip { stroke: #b94a2a; stroke-dasharray: 3 2; }
 .fv-frame-fig svg { max-width: 300px !important; }
+
+/* Pupil builder (Chapter 2) */
+.pb-fig svg { max-width: 760px; touch-action: none; user-select: none; font-size: 11px; }
+.pb-fig svg.dragging { cursor: grabbing; }
+.pb-bar { align-items: center; gap: 10px; }
+.pb .pb-t { font-size: 10.5px; fill: var(--muted); }
+.pb .pb-ep-t { fill: var(--ep); font-weight: 600; }
+.pb .pb-xp-t { fill: var(--xp); font-weight: 600; }
+.pb-lens-f { fill: rgba(47,111,219,.10); stroke: none; }
+.pb-lens-l { stroke: var(--r); stroke-width: 1.6; fill: none; }
+.pb-lens.is-stop .pb-lens-l { stroke: var(--fg); stroke-width: 2.6; }
+.pb-stop line { stroke: var(--fg); stroke-width: 3.2; }
+.pb-stop.idle line { stroke: var(--muted); stroke-width: 2.4; }
+.pb .pb-hit { stroke: transparent !important; stroke-width: 16 !important; pointer-events: stroke; }
+.pb-handle { fill: var(--panel); stroke: var(--accent); stroke-width: 1.6; cursor: pointer; }
+.pb-handle:hover { fill: var(--accent); }
+.pb-ring { fill: none; stroke: var(--accent2); stroke-width: 2; }
+.pb polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pb-c-ep { stroke: var(--ep); stroke-width: 1.3; opacity: .85; }
+.pb-c-xp { stroke: var(--xp); stroke-width: 1.3; opacity: .85; }
+.pb .virt { stroke-dasharray: 5 3; opacity: 1; stroke-width: 1.4; }
+.pb-mr { stroke: var(--mr); stroke-width: 1.7; }
+.pb-cr { stroke: var(--cr); stroke-width: 1.7; }
+.pb-beam-m { fill: var(--mr); }
+.pb-beam-c { fill: var(--cr); }
+.pb-ep line { stroke: var(--ep); stroke-width: 3.4; stroke-dasharray: 5 2.5; }
+.pb-xp line { stroke: var(--xp); stroke-width: 3.4; stroke-dasharray: 5 2.5; }
+.pb-ep .pb-glow { fill: var(--ep); } .pb-xp .pb-glow { fill: var(--xp); }
+.pb-glow { opacity: .3; }
+.pb-mid { fill: var(--muted); }
+.pb-obj line, .pb-img line { stroke: var(--fg); stroke-width: 2; }
+.pb-obj path { fill: none; stroke: var(--fg); stroke-width: 2; }
+.pb-img line { stroke-dasharray: 3 2; }
+.pb-eye path { fill: var(--panel); stroke: var(--fg); stroke-width: 1.2; } .pb-eye circle { fill: var(--fg); }
+.pb-cap { min-height: 5.6em; max-width: 760px !important; transition: opacity .2s; }
+.pb-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pb-steps .chip { cursor: pointer; }
+.pb-steps .chip.past { color: var(--fg); }
+.pb-allcap p { margin: 4px 0; color: var(--muted); }
+.pb-table .pb-row-stop td:first-child { font-weight: 700; }
+.pb-table .pb-row-ep td:first-child { color: #7b5cc4; font-weight: 600; }
+.pb-table .pb-row-xp td:first-child { color: #2f6fdb; font-weight: 600; }
+.pb-lead { stroke: var(--muted); stroke-width: .6; stroke-dasharray: 1 2; }
+.pb .pb-t { paint-order: stroke; stroke: var(--panel); stroke-width: 3px; stroke-linejoin: round; }
