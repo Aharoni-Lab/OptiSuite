@@ -11,6 +11,7 @@ import { CourseModels } from '../OpticsOverview';
 import { MiniMap, wrapPhase } from '../maps';
 import { useBundleFor } from '../../state/useBundle';
 import { fmt } from '../../viz/format';
+import { OplLab, RmsOpdLab, pvOverRms } from '../opl';
 
 export type Profile = 'none' | 'defocus' | 'spherical' | 'coma';
 export const PROFILES: { value: Profile; label: string }[] = [
@@ -166,6 +167,19 @@ export function GeomVsWave({ initialA = 0.5 }: { initialA?: number }) {
   );
 }
 
+function PvRmsTable() {
+  const rows = useMemo(() => [
+    { name: 'Defocus Z₂⁰', n: 2, m: 0 }, { name: 'Astigmatism Z₂²', n: 2, m: 2 }, { name: 'Coma Z₃¹', n: 3, m: 1 },
+    { name: 'Trefoil Z₃³', n: 3, m: 3 }, { name: 'Spherical Z₄⁰', n: 4, m: 0 }, { name: 'Secondary spherical Z₆⁰', n: 6, m: 0 },
+  ].map((r) => ({ ...r, ratio: pvOverRms(r.n, r.m) })), []);
+  return (
+    <table className="calc-table">
+      <thead><tr><th>Shape (Zernike mode, best focus and tilt already included)</th><th>PV / RMS</th><th>PV when RMS = λ/14</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.name}><td>{r.name}</td><td>{fmt(r.ratio, 3)}</td><td>λ/{fmt(14 / r.ratio, 3)}</td></tr>)}</tbody>
+    </table>
+  );
+}
+
 export default function Ch1() {
   return (
     <>
@@ -197,6 +211,40 @@ export default function Ch1() {
           <p>The animation propagates the wavefront by moving each point an equal distance along its normal (a parallel curve). This is exact in a homogeneous medium until the curves reach the caustic near focus, where wave optics is needed. It is drawn only up to that region.</p>
         </AtLevel>
         <MoreAt level="math" what="the OPD and ray-error equations" />
+      </LessonBlock>
+
+      <LessonBlock title="Optical path length: why the refractive index matters" kind="exact" id="opl">
+        <p>Light moves more slowly in glass than in air: at speed c/n, where n is the <T id="refractive-index">refractive index</T>. The <T id="opl">optical path length</T> (OPL) converts that slowness into a distance: it is the length light would have covered in vacuum in the same time. In a <b>homogeneous</b> medium (n the same everywhere) it is just n × the geometric length. In an <b>inhomogeneous</b> medium (n changes from place to place, as in a GRIN lens, hot air or a cell) you add up n along the path: OPL = ∫ n ds.</p>
+        <OplLab />
+        <Callout kind="key" title="Three things the optical path explains">(1) Phase: a wave that has traveled an OPL of L has a phase 2πL/λ, so two paths interfere according to the difference of their OPLs. (2) Refraction: a wavefront is a surface of equal OPL, so where n is higher the wavefront lags and turns, and the ray bends toward the higher index (Snell's law is the special case of a sharp boundary). (3) Imaging: a perfect image point is one that every ray reaches with the same OPL (Fermat's principle); the OPD W is how much a real ray's OPL differs from that.</Callout>
+        <table className="calc-table">
+          <thead><tr><th>Example (λ = 550 nm)</th><th>n</th><th>Geometric length</th><th>Extra optical path (n − 1)L</th></tr></thead>
+          <tbody>
+            <tr><td>Microscope coverslip #1.5</td><td>1.52</td><td>170 µm</td><td>88 µm ≈ 160 waves: why objectives are designed for a specific coverslip</td></tr>
+            <tr><td>A cell in water (refractive index difference)</td><td>1.36 vs 1.333</td><td>5 µm</td><td>0.14 µm ≈ 0.25 wave: invisible in brightfield, the basis of phase contrast</td></tr>
+            <tr><td>1 m of air at sea level</td><td>1.00027</td><td>1 m</td><td>0.27 mm ≈ 500 waves; temperature changes of 1 °C shift it by ~1 µm (turbulence, "seeing")</td></tr>
+            <tr><td>10 mm BK7 window in a converging beam</td><td>1.517</td><td>10 mm</td><td>shifts the focus by L(1 − 1/n) = 3.4 mm and adds spherical aberration</td></tr>
+          </tbody>
+        </table>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\begin{gathered}\\text{OPL}=\\int_A^B n(\\mathbf r)\\,ds = c\\,t_{A\\to B},\\qquad \\phi = \\frac{2\\pi}{\\lambda_0}\\,\\text{OPL},\\qquad \\lambda_{\\text{medium}}=\\frac{\\lambda_0}{n},\\\\ \\text{homogeneous: OPL}=nL,\\qquad \\delta\\text{OPL}=0\\ \\text{(Fermat)},\\qquad \\frac{d}{ds}\\Big(n\\frac{d\\mathbf r}{ds}\\Big)=\\nabla n\\end{gathered}"}</Tex></div>
+          <p>The last equation is the ray equation: in a homogeneous medium ∇n = 0 and rays are straight; otherwise they curve toward increasing n. For an index that depends only on the height y it becomes y″ = (1 + y′²)(∂n/∂y)/n, which the graded-index view integrates. A parabolic profile n = n₀(1 − g²r²/2) gives, for paraxial rays, y(z) = y₀cos(gz) + (y′₀/g)sin(gz): every ray from an axial point returns to the axis after a half pitch π/g. For steep rays the parabola focuses slightly short (it has spherical aberration); the profile n₀ sech(gr), which the demonstration uses and which equals the parabola near the axis, focuses every meridional ray exactly.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter 9 use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
+        </AtLevel>
+        <h4 id="rms-opd">Summarizing a wavefront: peak-to-valley and RMS</h4>
+        <p>The OPD W is a whole map over the pupil. Two numbers are used to summarize it. The <T id="peak-to-valley">peak-to-valley</T> (PV) is the highest point minus the lowest. The <T id="rms-wavefront-error">RMS wavefront error</T> σ is the standard deviation of W over the pupil area. Change the shape and the amount below and compare them.</p>
+        <RmsOpdLab />
+        <PvRmsTable />
+        <Callout kind="misconception" title="“λ/4 peak-to-valley” and “λ/14 RMS” are the same criterion">Only for pure defocus, where PV/RMS = 3.5. For coma or for higher-order and random errors the ratio is larger, so a λ/4 PV specification can be stricter or looser than λ/14 RMS. The image quality (Strehl ratio, Chapter 7) follows the RMS, which is why modern specifications quote RMS, with PV kept to catch sharp defects.</Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\sigma^2=\\frac{1}{\\pi}\\int_0^{2\\pi}\\!\\!\\int_0^1 \\big(W-\\bar W\\big)^2\\rho\\,d\\rho\\,d\\theta=\\sum_{j\\ge 2} c_j^2\\ \\text{(normalized Zernike)},\\qquad S\\approx e^{-(2\\pi\\sigma/\\lambda)^2}"}</Tex></div>
+          <p>The ρ in the integral is the area weighting: the outer rim of the pupil counts more than the center. With normalized Zernike coefficients (Chapter 5) the RMS is just the root-sum-square of the coefficients, piston excluded; tilt is usually excluded too, because it moves the image without blurring it.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Interferometer reports often give PV and RMS after removing piston, tilt and power (focus), since those come from the alignment of the test, not from the surface. A PV measured on noisy data grows with the number of pixels (it is an extreme value), so robust variants such as PVr = PV of a 36-term Zernike fit + 3 × RMS of the residual are used for specifications. For a surface measured in reflection, the wavefront error is twice the surface error; in transmission it is (n − 1) times the thickness error.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Geometric optics versus wave optics: when does diffraction matter?" kind="numerical">

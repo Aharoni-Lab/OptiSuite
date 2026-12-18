@@ -21,6 +21,11 @@ import { DecompositionAnimator, NormalizationChange } from './chapters/Ch6Seidel
 import { fmt } from '../viz/format';
 import { TelecentricLab } from './telecentric';
 import { WhichFocalLength } from './fnumber';
+import { FovLab } from './specs';
+import { DofLab } from './dof';
+import { SamplingLab } from './sensor';
+import { RmsOpdLab } from './opl';
+import { ExposureLab } from './exposure';
 
 const psfExt = (b: Bundle): [number, number, number, number] => { const h = (b.psf.n * b.psf.dx) / 2; return [-h, h, -h, h]; };
 
@@ -108,6 +113,11 @@ export const CONFUSIONS: Confusion[] = [
   { id: 'distortion', q: 'Why can a lens have distortion but still produce sharp images?', a: <>Distortion is a field-dependent tilt of the wavefront. A tilt moves the image point without changing the PSF shape, so each point is sharp, just in the wrong place.</>, demo: () => <DistortionSharp /> },
   { id: 'telecentric', q: 'What does telecentric mean, and how do object-side and image-side telecentricity differ?', a: <>It is about where the pupil is, not how big the lens is. If the chief rays are parallel to the axis in object space (entrance pupil at infinity, stop at the back focal point), the lens is object-side telecentric: objects keep their size when they move closer or farther, and you see no perspective. If they are parallel in image space (exit pupil at infinity, stop at the front focal point), it is image-side telecentric: moving the sensor blurs the image but does not change its size. Both at once is bi-telecentric. Slide the stop and watch the far object and the tube.</>, demo: () => <TelecentricLab compact /> },
   { id: 'which-f', q: 'Which focal length and which diameter go into the f-number N = f/D?', a: <>f is the effective focal length (EFL), measured from the rear principal plane P′ to the focus, which is the number printed on the lens. It is not the back focal distance from the last glass, nor the length of the lens. D is the entrance-pupil diameter: the iris as seen through the front of the lens, which can be larger or smaller than the iris itself and is unrelated to the size of the front glass. For a near object, use the working f-number.</>, demo: () => <WhichFocalLength /> },
+  { id: 'longer-f', q: 'Does a longer focal length always give a smaller field of view and a longer working distance?', a: <>The smaller field, yes, as long as the sensor and the distance stay the same: the angle of view is about sensor size ÷ focal length. The longer working distance only follows if you keep the same magnification (the same framing): then the object distance is f(1 + 1/m), proportional to f, so twice the focal length means twice the distance. At a fixed distance, a longer lens just magnifies more.</>, demo: () => <FovLab /> },
+  { id: 'dof-focus', q: 'What is the difference between depth of field and depth of focus?', a: <>Depth of field is on the object side: the range of object distances that look sharp at once. Depth of focus is on the image side: how far the sensor can move before one object's image blurs. Both grow as the aperture closes (larger f-number, smaller NA); they are linked by the longitudinal magnification m². In a microscope the depth of field is tiny (≈ λn/NA²) and the depth of focus at the camera is large.</>, demo: () => <DofLab /> },
+  { id: 'pixels-sharp', q: 'Do smaller pixels, or more megapixels, always give a sharper image?', a: <>Only until the pixels are about half the size of the finest detail the optics can pass (the Nyquist size, λN<sub>w</sub>/2 at the sensor, or λ/(4NA) at a microscope sample). Beyond that they add no detail; each pixel catches fewer photons, so the image gets noisier. Larger pixels than that lose detail and produce aliasing.</>, demo: () => <SamplingLab /> },
+  { id: 'pv-rms', q: 'Why are peak-to-valley and RMS wavefront errors so different, and which one matters?', a: <>PV is the distance between the two extreme points of the wavefront; RMS is the spread of all points over the pupil area. For smooth shapes PV is 3.5–6 times the RMS, and a single small defect can make PV large while barely changing the RMS. The image quality (Strehl ratio ≈ e<sup>−(2πσ)²</sup>) follows the RMS.</>, demo: () => <RmsOpdLab /> },
+  { id: 'iso-light', q: 'Does raising the ISO make the sensor more sensitive to light?', a: <>No. ISO is a gain applied after the light is collected. The number of photons, and so the shot noise, is set by the aperture, the exposure time and the pixel area. A dark scene at high ISO is correctly bright but noisy; the same brightness reached with a wider aperture or a longer exposure is cleaner, at the cost of depth of field or motion blur.</>, demo: () => <ExposureLab /> },
 ];
 
 /** Schematic figure shown with each answer (keys of FIGURES). */
@@ -116,6 +126,7 @@ export const CONFUSION_FIGS: Record<string, string> = {
   higher: 'pupil-powers', 'spherical-only': 'polar-pupil', 'surface-pupil': 'pupils', 'lens-pupil': 'pupils',
   'coeff-change': 'pupil-rescale', 'larger-lens': 'lens-apertures', 'na-fnum': 'na-fnum', 'diffraction-dominant': 'point-airy',
   'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion', telecentric: 'telecentric', 'which-f': 'na-fnum',
+  'longer-f': 'fov-focal', 'dof-focus': 'dof-focus', 'pixels-sharp': 'pixels-per-spot', 'pv-rms': 'pv-rms', 'iso-light': 'pixel-chain',
 };
 
 export function ConfusionsPage({ focus }: { focus?: string }) {

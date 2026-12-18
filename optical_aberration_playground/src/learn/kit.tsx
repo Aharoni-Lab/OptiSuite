@@ -108,6 +108,12 @@ export function Stepper({ steps, children, initial = 0 }: { steps: string[]; chi
 }
 
 export const REFS = {
+  holst: 'G. C. Holst and T. S. Lomheim, CMOS/CCD Sensors and Camera Systems, 2nd ed., SPIE Press (2011).',
+  shannon: 'C. E. Shannon, "Communication in the presence of noise," Proc. IRE 37, 10–21 (1949).',
+  inoue: 'S. Inoué and K. R. Spring, Video Microscopy: The Fundamentals, 2nd ed., Plenum Press (1997).',
+  kingslake: 'R. Kingslake and R. B. Johnson, Lens Design Fundamentals, 2nd ed., Academic Press (2010).',
+  ray: 'S. F. Ray, Applied Photographic Optics, 3rd ed., Focal Press (2002).',
+  voelkel: 'R. Voelkel and K. J. Weible, "Laser beam homogenizing: limitations and constraints," Proc. SPIE 7102, 71020J (2008).',
   born: 'M. Born and E. Wolf, Principles of Optics, 7th ed., Cambridge University Press (1999), ch. 3, 5, 8, 9.',
   goodman: 'J. W. Goodman, Introduction to Fourier Optics, 4th ed., W. H. Freeman (2017), ch. 6–7.',
   mahajan: 'V. N. Mahajan, Optical Imaging and Aberrations, Part I: Ray Geometrical Optics and Part II: Wave Diffraction Optics, SPIE Press (1998, 2011).',

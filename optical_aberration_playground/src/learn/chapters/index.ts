@@ -20,6 +20,8 @@ export const CHAPTERS: Chapter[] = [
   { id: 'imaging', num: 7, title: 'From wavefront to PSF, MTF and image', summary: 'The complete imaging chain, the Airy disk, MTF, Strehl ratio and detector sampling.', component: lazy(() => import('./Ch7Imaging')), modules: ['imaging', 'compare'] },
   { id: 'tradeoffs', num: 8, title: 'Aperture, diffraction and aberration trade-offs', summary: 'Why stopping down can sharpen an image, and how to find the best aperture.', component: lazy(() => import('./Ch8Tradeoffs')), modules: ['tradeoff'] },
   { id: 'microscopy', num: 9, title: 'Microscopy: from photons to pixels', summary: 'NA and light collection, objectives, types of microscopes, one- and two-photon excitation, FRET, super-resolution, detectors and miniscopes.', component: lazy(() => import('./Ch9Microscopy')), modules: ['aperture', 'imaging'] },
+  { id: 'specs', num: 10, title: 'Specifying an imaging system', summary: 'Field of view, working distance, magnification, depth of field and depth of focus, exposure, sensor formats, telephoto and macro lenses.', component: lazy(() => import('./Ch10Specs')), modules: ['aperture'] },
+  { id: 'sensors', num: 11, title: 'Image sensors: pixels, sampling and noise', summary: 'Pixel size versus optical resolution, the sampling theorem and aliasing, noise and SNR, dynamic range and bit depth.', component: lazy(() => import('./Ch11Sensors')), modules: ['imaging'] },
 ];
 
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);
