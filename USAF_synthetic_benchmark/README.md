@@ -16,14 +16,26 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **452 (90 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.6 %** | **20 s** |
-| Realistic | Matched filter | 408 (82 %) | 440 (88 %) | 22 (4 %) | 25 | 2.0 % | 27 s |
-| Microscopy | Registration | **378 (76 %)** | **450 (90 %)** | 15 (3 %) | 8 | **1.8 %** | **16 s** |
-| Microscopy | Matched filter | 334 (67 %) | 401 (80 %) | 45 (9 %) | 28 | 1.9 % | 22 s |
+| Realistic (500) | Registration | **455 (91 %)** | **481 (96 %)** | 10 (2 %) | 7 | 1.9 % | 38 s |
+| Realistic (500) | Matched filter | 410 (82 %) | 442 (88 %) | 25 (5 %) | 19 | 2.0 % | 51 s |
+| Microscopy (500) | Registration | **379 (76 %)** | **450 (90 %)** | 18 (4 %) | 8 | 2.0 % | 33 s |
+| Microscopy (500) | Matched filter | 335 (67 %) | 402 (80 %) | 46 (9 %) | 28 | 1.8 % | 38 s |
+| Obstructed (400) | Registration | **225 (56 %)** | **312 (78 %)** | 34 (8 %) | 21 | 2.8 % | 32 s |
+| Obstructed (400) | Matched filter | 203 (51 %) | 279 (70 %) | 47 (12 %) | 35 | 3.3 % | 40 s |
+| Case matrix (108) | Registration | **107 (99 %)** | 107 (99 %) | 1 (1 %) | 0 | 3.5 % | 40 s |
+| Case matrix (108) | Matched filter | 106 (98 %) | **108 (100 %)** | 0 (0 %) | 0 | 1.4 % | 38 s |
 
-\* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
+\* several reads at a time on a laptop, so slower than on an idle machine.
 
-**Latest changes** (both readers, scored on the same 1,000 images before and after):
+The four sets answer four different questions, and the drop down the table is the point: the realistic set
+asks whether a reader works, the microscopy set what aberrations cost it, the obstructed set whether it
+knows when it cannot measure, and the case matrix whether it is right when nothing is wrong with the
+capture at all. Both readers are near perfect on the last of those and lose a third of their accuracy on
+the third. `yolo` and the two SIFT readers have not been run over these sets yet.
+
+**Latest changes** (both readers, scored on the same 1,000 images before and after). The figures in these
+notes are from the run that was current when each change landed, so they do not match the table above,
+which is the present run on the present readers:
 
 - **Registration: each bar set placed across its bars from its outer edges.** The pose puts a small bar
   set where the template's layout has it. On the real slides a set can sit a pixel or so off that (the
@@ -267,6 +279,125 @@ chosen with the centroid placement, so the seeds give the same images as before.
 (95th percentile 0.9–2.8 %) at every Airy radius. On the benchmark, both readers' contrast is within 2 % of
 it at the 95th percentile.
 
+## Fault tags
+
+The two big sets vary about twenty things at once, so a bare 69 % says a reader is right most of the time
+without saying when it is wrong. `faults.py` labels every image with the conditions it carries, derived only
+from its own truth sidecar, so a tag describes the capture and never a reader's opinion of it:
+
+```bash
+python3 faults.py --describe                  # the taxonomy: 31 tags in seven groups
+python3 faults.py images_micro --prevalence   # how often each fires, to check the thresholds
+```
+
+Thresholds come from the distributions the generators actually sample, aimed between a tenth and a third of
+a set -- a tag on every image separates nothing, and a tag on three measures nothing. That is why the Seidel
+terms carry different thresholds in waves: each is sampled over a different range, so one quarter-wave line
+would fire on two thirds of the set for spherical and a fifth for defocus. The tags that sit near half a set
+(`8-bit`, `mirrored`, `dark-bars`, `off-axis`) are not severities but genuine either/or conditions, and are
+left alone.
+
+`score.py` uses them for the **Which faults cost the most** table: for every tag, each model's share read
+exactly right with the fault, without it, and the gap in percentage points, worst first. The tags overlap,
+so a gap is the cost of that condition and whatever travels with it, not of that condition alone.
+
+Read the positive rows with care: they are usually selection, not robustness. Both readers score *better* on
+the microscopy set's `blurred`, `dark-bars`, `defocus` and `cats-eye` images, by 4 to 12 points, because a
+heavy blur puts the limit on a coarse element and a coarse element is an easy read. The tag says what the
+capture was; it cannot say whether the answer was hard. Where a condition makes the answer coarser, its
+column measures the easier answer as much as the harder capture.
+
+## The obstructed twins
+
+Both generators deliberately keep dust and fibres clear of every G2-G7 bar set, by 3 sigma + 2 px, so the
+stored truth stays exact. That makes the clean sets a clean measurement of optics and sampling, and leaves
+the benchmark with nothing covering the thing being measured. `obstruct.py` adds that axis as a separate
+set, so the clean sets keep their meaning:
+
+```bash
+python3 obstruct.py --kinds-help
+python3 obstruct.py --preview images_micro/rm_0000.json --target limit    # what it would cover, no render
+python3 obstruct.py --from images_micro --n 100 --target any --workers 7
+```
+
+Five kinds -- `speck`, `fibre`, `smear`, `bubble`, `edge` -- are multiplied into the transmission *before*
+the blur, at the same point as the dirt, so they are blurred by the same PSF: a speck on the slide, not a
+sticker on the picture. Each is sized to block a chosen share of the region a reader actually samples
+(`--cover`), which is what gives the set a spread either side of the threshold; the coverage written to the
+sidecar is always re-measured from the mask.
+
+Putting something on the bars changes the question, so the sidecar carries both answers:
+
+| Key | Meaning |
+|---|---|
+| `truth_limit_clear` | the limit from the optics alone, the exact model, as in the clean sets |
+| `truth_limit` | the finest element that passes **and** is still measurable: what a perfect reader should say |
+| `obstructed` | per bar set, the share of its sampled region that is covered |
+| `unmeasurable` | the bar sets past `cover_fail` (0.25), the convention this set is scored by |
+
+Covering an element *coarser* than the limit does not move the truth: a reader is expected to step over it
+(`--skip-isolated`, and the registration reader's obscured-element logic), and whether it does is what this
+axis measures. Covering the limit element moves the truth to the next coarser measurable element. A twin
+keeps the optics, framing and camera of the image it came from but draws fresh noise, so it is not a
+pixel-for-pixel pair.
+
+`--target` decides which element gets covered, and the default, `any`, is not the one to build a set with:
+it put the obstruction on the limit in only a tenth of 200 twins, too few to measure anything. The set as
+scored is two batches -- 200 at `--target any` as a control, where the obstruction is mostly a distractor,
+and 200 at `--target limit --cover 0.30 0.90`, where it covers the limit element and the truth moves on four
+out of five.
+
+That split is what the axis is for, and the two batches separate cleanly:
+
+| | Images | Exact (reg / mf) | Mean signed error |
+|---|---|---|---|
+| Obstruction on a coarser set, limit unchanged | 212 | 71 % / 64 % | -0.70 / -0.43 |
+| Obstruction on the limit, truth moves coarser | 188 | 39 % / 36 % | **+0.95** / **+0.84** |
+
+A distractor costs registration about five points against its 76 % on the clean microscopy set, so stepping
+over an obscured element mostly works. Covering the limit is the failure: a signed error of almost exactly
++1 element means both readers report the covered element regardless, measuring through the blockage and
+returning a limit the pixels do not support. Neither reader has any notion of a bar set being *unmeasurable*
+rather than merely low in contrast, which is the gap this set exists to show.
+
+## The case matrix
+
+The random sets measure the distribution a reader meets in practice; which group and element combinations
+turn up is an accident of the draw, and a combination that never came up was never tested. `make_cases.py`
+builds the other half: one image per named cell, identified by its coordinates rather than a seed, so
+`cs_G5E3_medium_centre_square_bright_plain` is the same image on any machine and can be regenerated alone.
+
+```bash
+python3 make_cases.py --list                  # the planned cases, nothing rendered
+python3 make_cases.py --workers 7             # the default sweep: limit x sensor, 108 cases
+python3 make_cases.py --axes limit place rot  # a different slice
+python3 make_cases.py --matrix                # which cells came out as asked
+```
+
+Axes: `limit` (each of the 36 elements as the intended truth limit), `sensor` (how much of the slide is in
+frame), `place` (the limit element centre, edge or corner of the frame), `rot`, `pol`, `mirror`. Everything
+else sits at a clean baseline -- no dust, no JPEG, no distortion, no vignetting, little noise -- because a
+case matrix is for isolating one variable; `--noise` and `--jpeg` put those back when they are the variable.
+
+Placing the limit on a chosen element is the trick. Line width in camera pixels has to clear 1.0 for an
+element to pass, so the pixel size is pinned first (the target is rendered 2.6 px wide) and the blur is then
+found by bisection, on the same `truth_for` that writes the sidecar, so the truth limit lands exactly on the
+element asked for. The two are coupled -- a fine limit needs a small pixel size, which narrows the field of
+view -- which is why "how many elements are in frame" is set by the sensor size rather than being an axis of
+its own. Cells that cannot be reached are still written, with both the requested and the achieved limit, and
+`--matrix` reports which came out as asked.
+
+The bisection aims at the middle of the interval, not at its edge, and that detail is the whole value of the
+set. A whole range of blurs puts the limit on the element asked for, and both ends of that range are knife
+edges: at the sharp end the next finer element has only just dropped under the 20 % contrast threshold, at
+the blurred end the element asked for is about to drop under it itself. Targeting either end gives a case
+where the deciding contrast reads 0.200 against a 0.200 threshold, so every reader whose contrast estimate
+is high by a thousandth reads one element finer, and the matrix measures rounding instead of the reader --
+which is exactly what the first sweep did, handing both readers a spurious +1 element bias on every cell.
+Centring the blur leaves both margins near 0.04, about twice the readers' 95th-percentile contrast error.
+Each sidecar records `margin` with the contrast at the limit and at the next finer element, and the
+generator prints them, so a return to the knife edge shows up in the first line of output.
+
 ## Pictures for every image
 
 `make_report_images.py <set>` writes one picture per image to `runs/<set>/report/<image>.jpg`, with an
@@ -364,6 +495,14 @@ python3 score.py images_micro
 ```
 
 ```bash
+python3 score.py images_obstructed
+```
+
+```bash
+python3 score.py images_cases
+```
+
+```bash
 python3 make_report_images.py images_micro --examples 8
 ```
 
@@ -383,6 +522,14 @@ python3 eval_aberrations.py --given-airy --limit 60
 python3 eval_aberrations.py --limit 60
 ```
 
+```bash
+python3 obstruct.py --from images_micro --n 100 --workers 7
+```
+
+```bash
+python3 make_cases.py --workers 7
+```
+
 - `make_realistic.py` and `make_microscopy.py` write `images/rs_NNNN.{png,jpg}` and
   `images_micro/rm_NNNN.{png,jpg}`, each with a `.json` sidecar holding every parameter and the per-element
   truth. The realistic set takes about 2 minutes, the microscopy set about 10. `make_microscopy.py --retruth`
@@ -390,7 +537,12 @@ python3 eval_aberrations.py --limit 60
 - `run_models.py` runs the chosen models with their plots and writes `runs/<set>/results.jsonl`. It resumes
   where it stopped. About an hour per set for the two merged readers. `--list` shows which models can run
   here; `--models all` runs every one of them (see [The models](#the-models)).
-- `score.py <set>` writes `results/<set>/summary.md` and `scores.csv`.
+- `score.py <set>` writes `results/<set>/summary.md` and `scores.csv`, including the fault breakdown
+  (see [Fault tags](#fault-tags)). `--out` writes elsewhere, which is what to use for a partial run so the
+  committed results are not overwritten.
+- `obstruct.py --from <set>` writes obstructed twins to `images_obstructed/` (see
+  [The obstructed twins](#the-obstructed-twins)); `make_cases.py` writes the deterministic matrix to
+  `images_cases/` (see [The case matrix](#the-case-matrix)). Both are gitignored, like the other image sets.
 - `eval_mtf.py --images <set>` runs the registration reader with its MTF and scores the MTF against the
   truth: `results/mtf_<set>.csv`, `.png` and `_summary.txt` (`<set>` named `realistic` or `microscopy` there).
   About 25 minutes per set.

@@ -38,6 +38,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import models as M                                           # noqa: E402
 
+# the tables carry µm, ° and cos⁴: a Windows console is cp1252 by default and would die on them
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 
 def slug(name: str) -> str:
     """A model name as a folder name, the same way run_models.py writes it."""
@@ -62,8 +68,12 @@ def kk(s):
 
 
 def load(set_, runs_dir: Path):
-    truth = {json.loads(j.read_text(encoding="utf-8"))["image"]: json.loads(j.read_text(encoding="utf-8"))
-             for j in sorted((HERE / set_).glob("r[sm]_*.json"))}
+    # rs_ / rm_ / ro_ / cs_, whichever set this is: every sidecar in it that carries a truth
+    truth = {}
+    for j in sorted((HERE / set_).glob("*.json")):
+        d = json.loads(j.read_text(encoding="utf-8"))
+        if "truth_limit" in d and "elements" in d:
+            truth[d["image"]] = d
     runs = {}
     for line in (runs_dir / "results.jsonl").read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -122,14 +132,17 @@ def one(args):
 
     def model_err(rd):
         res, _ = answer(rr.get(rd))
-        return None if res is None else kk(res) - kk(t)
+        # t is None where an obstruction left nothing measurable: no error in elements to speak of
+        return None if (res is None or t is None) else kk(res) - kk(t)
 
     # top: the overlay of each model that draws one (two fit); any others are named in the title
     drawn = [rd for rd in mods if M.REGISTRY.get(rd) and M.REGISTRY[rd].overlay][:2]
     for i, rd in enumerate(drawn):
         res, txt = answer(rr.get(rd))
         err = model_err(rd)
-        mark = "" if res is None else (" ✓" if err == 0 else f" ({err:+d} elements)")
+        mark = ("" if res is None else " ✓" if err == 0 else
+                # the obstruction left nothing measurable, so any answer is unsupported but not off by N
+                " (nothing measurable left)" if err is None else f" ({err:+d} elements)")
         pic = M.REGISTRY[rd].overlay(R / slug(rd) / stem, stem)
         show(fig.add_subplot(gs[0, i]), pic, f"{M.label(rd)}: {txt}{mark}",
              "darkgreen" if err == 0 else ("darkred" if res is not None or txt == "crash" else "0.3"))
@@ -161,7 +174,8 @@ def one(args):
             ax.plot(a[:, 0], a[:, 1], "o", ms=5, mfc="none", color=colour(rd), label=f"{M.label(rd)}, H")
             ax.plot(a[:, 0], a[:, 2], "s", ms=4, color=colour(rd), alpha=0.7, label=f"{M.label(rd)}, V")
     ax.axhline(20, color="crimson", lw=1, ls=":")
-    ax.axvline(lpmm(*t), color="0.25", lw=6, alpha=0.25, label=f"truth limit {ge(t)}")
+    if t is not None:   # nothing to mark when an obstruction left no measurable element at all
+        ax.axvline(lpmm(*t), color="0.25", lw=6, alpha=0.25, label=f"truth limit {ge(t)}")
     for rd in mods:
         res, _ = answer(rr.get(rd))
         if res:
@@ -235,7 +249,11 @@ def main():
 
     def err(n, rd):
         res, txt = answer(runs.get(n, {}).get(rd))
-        return None if res is None else kk(res) - kk(truth[n]["truth_limit"])
+        tl = truth[n]["truth_limit"]
+        # an obstruction can leave nothing measurable: no truth limit, so no error in elements
+        if res is None or tl is None:
+            return None
+        return kk(res) - kk(tl)
 
     def badness(n):
         return max(99 if err(n, rd) is None else abs(err(n, rd)) for rd in mods)
