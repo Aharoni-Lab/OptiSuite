@@ -4,14 +4,14 @@ MTF50 and MTF10 errors are relative to the true value; the curve error is in MTF
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 12 | 93 % / 94 % | 0.1 % / 2.7 % | 93 % | 0.004 / 0.024 | 0.3 % | 99 % | 4.3 s |
-| Fourier, windows, plateaus or extrapolated | 11 | 91 % / 94 % | 0.3 % / 3.8 % | 91 % | 0.005 / 0.033 | 0.6 % | 99 % | 4.3 s |
-| Fourier, windows, extrapolated only | 11 | 91 % / 93 % | 0.3 % / 4.5 % | 91 % | 0.005 / 0.033 | 0.6 % | 99 % | 4.2 s |
-| Fourier, whole circles | 18 | 75 % / 79 % | 0.3 % / miss | 81 % | 0.006 / 0.074 | 3.1 % | 85 % | 2.0 s |
-| Michelson + Coltman | 10 | 53 % / 64 % | 2.8 % / miss | 66 % | 0.053 / 0.158 | 3.9 % | 55 % | 3.0 s |
-| Spoke edges (e-SFR) | 14 | 37 % / 38 % | 0.1 % / miss | 39 % | 0.004 / 0.146 | 0.6 % | 0 % | 5.2 s |
+| Fourier, windows (main) | 15 | 91 % / 94 % | 0.1 % / 3.2 % | 92 % | 0.005 / 0.025 | 0.3 % | 99 % | 9.0 s |
+| Fourier, windows, plateaus or extrapolated | 15 | 89 % / 93 % | 0.3 % / 5.6 % | 91 % | 0.006 / 0.028 | 0.7 % | 99 % | 8.6 s |
+| Fourier, windows, extrapolated only | 15 | 89 % / 94 % | 0.4 % / 5.6 % | 91 % | 0.007 / 0.028 | 0.8 % | 99 % | 8.5 s |
+| Fourier, whole circles | 16 | 77 % / 82 % | 0.5 % / miss | 82 % | 0.008 / 0.059 | 3.4 % | 86 % | 6.3 s |
+| Michelson + Coltman | 15 | 60 % / 65 % | 1.2 % / miss | 66 % | 0.046 / 0.152 | 2.1 % | 57 % | 7.3 s |
+| Spoke edges (e-SFR) | 15 | 39 % / 40 % | 0.1 % / miss | 41 % | 0.003 / 0.093 | 0.6 % | 0 % | 9.9 s |
 
-Geometry (shared by all methods): spoke count right on 479 of 500 images; centre error median 0.09 px, 95th percentile 0.70 px.
+Geometry (shared by all methods): spoke count right on 482 of 500 images; center error median 0.01 px, 95th percentile 0.27 px.
 
 ## Where each method goes wrong
 
@@ -21,144 +21,144 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| 24-48 | 159 | 96 % / 0.004 | 97 % / 0.005 | 97 % / 0.005 | 80 % / 0.006 | 61 % / 0.075 | 53 % / 0.003 |
-| ≤ 18 | 106 | 96 % / 0.005 | 96 % / 0.005 | 96 % / 0.005 | 81 % / 0.005 | 63 % / 0.127 | 71 % / 0.003 |
-| ≥ 64 | 235 | 92 % / 0.003 | 90 % / 0.005 | 90 % / 0.005 | 78 % / 0.008 | 67 % / 0.036 | 14 % / 0.012 |
+| 24-48 | 159 | 97 % / 0.005 | 97 % / 0.006 | 97 % / 0.006 | 84 % / 0.007 | 61 % / 0.071 | 55 % / 0.003 |
+| ≤ 18 | 106 | 97 % / 0.006 | 97 % / 0.006 | 97 % / 0.006 | 82 % / 0.006 | 63 % / 0.125 | 75 % / 0.003 |
+| ≥ 64 | 235 | 91 % / 0.004 | 89 % / 0.007 | 90 % / 0.007 | 81 % / 0.011 | 68 % / 0.029 | 14 % / 0.003 |
 
 **Pattern**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| binary | 443 | 95 % / 0.004 | 95 % / 0.005 | 95 % / 0.005 | 82 % / 0.006 | 63 % / 0.061 | 43 % / 0.003 |
-| sinusoidal | 57 | 88 % / 0.003 | 84 % / 0.005 | 81 % / 0.005 | 60 % / 0.013 | 72 % / 0.013 | 0 % / 1.780 |
+| binary | 443 | 96 % / 0.005 | 95 % / 0.006 | 95 % / 0.006 | 84 % / 0.007 | 64 % / 0.053 | 45 % / 0.003 |
+| sinusoidal | 57 | 81 % / 0.005 | 81 % / 0.012 | 81 % / 0.012 | 65 % / 0.018 | 72 % / 0.017 | 0 % / 0.374 |
 
 **True MTF50 (cycles/px)**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| 0.05-0.15 | 214 | 93 % / 0.004 | 92 % / 0.005 | 91 % / 0.005 | 78 % / 0.005 | 67 % / 0.037 | 26 % / 0.007 |
-| < 0.05 | 26 | 96 % / 0.005 | 92 % / 0.006 | 96 % / 0.005 | 85 % / 0.006 | 65 % / 0.025 | 8 % / 25.294 |
-| beyond range | 84 | 100 % / 0.003 | 100 % / 0.004 | 100 % / 0.005 | 96 % / 0.007 | 100 % / 0.152 | 69 % / 0.001 |
-| ≥ 0.15 | 176 | 93 % / 0.003 | 93 % / 0.005 | 93 % / 0.004 | 72 % / 0.008 | 44 % / 0.074 | 44 % / 0.003 |
+| 0.05-0.15 | 214 | 93 % / 0.005 | 92 % / 0.007 | 92 % / 0.007 | 81 % / 0.007 | 68 % / 0.029 | 26 % / 0.006 |
+| < 0.05 | 26 | 88 % / 0.005 | 85 % / 0.007 | 92 % / 0.007 | 77 % / 0.007 | 65 % / 0.021 | 8 % / 0.006 |
+| beyond range | 84 | 100 % / 0.006 | 100 % / 0.006 | 100 % / 0.008 | 96 % / 0.010 | 100 % / 0.144 | 75 % / 0.001 |
+| ≥ 0.15 | 176 | 94 % / 0.005 | 94 % / 0.006 | 94 % / 0.006 | 77 % / 0.009 | 44 % / 0.065 | 46 % / 0.003 |
 
 **Star radius (px)**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| 200-500 | 320 | 96 % / 0.003 | 95 % / 0.005 | 96 % / 0.004 | 85 % / 0.006 | 65 % / 0.051 | 38 % / 0.004 |
-| < 200 | 76 | 83 % / 0.004 | 82 % / 0.007 | 79 % / 0.006 | 57 % / 0.009 | 37 % / 0.087 | 21 % / 0.023 |
-| ≥ 500 | 104 | 97 % / 0.005 | 97 % / 0.005 | 97 % / 0.006 | 78 % / 0.012 | 83 % / 0.044 | 51 % / 0.004 |
+| 200-500 | 320 | 97 % / 0.005 | 96 % / 0.006 | 97 % / 0.007 | 87 % / 0.007 | 68 % / 0.041 | 40 % / 0.003 |
+| < 200 | 76 | 80 % / 0.005 | 78 % / 0.006 | 78 % / 0.006 | 66 % / 0.008 | 33 % / 0.088 | 24 % / 0.003 |
+| ≥ 500 | 104 | 95 % / 0.005 | 96 % / 0.006 | 97 % / 0.008 | 80 % / 0.012 | 78 % / 0.044 | 52 % / 0.004 |
 
 **Cut by the frame**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 423 | 94 % / 0.003 | 93 % / 0.005 | 93 % / 0.005 | 81 % / 0.005 | 61 % / 0.054 | 37 % / 0.003 |
-| yes | 77 | 96 % / 0.005 | 96 % / 0.006 | 96 % / 0.006 | 73 % / 0.024 | 81 % / 0.042 | 44 % / 0.010 |
+| no | 423 | 94 % / 0.005 | 93 % / 0.006 | 93 % / 0.007 | 83 % / 0.007 | 62 % / 0.047 | 39 % / 0.003 |
+| yes | 77 | 95 % / 0.006 | 96 % / 0.007 | 97 % / 0.009 | 78 % / 0.019 | 79 % / 0.041 | 45 % / 0.008 |
 
-**Centre disk**
+**Center disk**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 245 | 94 % / 0.004 | 93 % / 0.005 | 92 % / 0.005 | 78 % / 0.006 | 54 % / 0.044 | 37 % / 0.007 |
-| yes | 255 | 95 % / 0.003 | 95 % / 0.005 | 95 % / 0.004 | 81 % / 0.006 | 74 % / 0.071 | 40 % / 0.002 |
+| no | 245 | 93 % / 0.005 | 93 % / 0.006 | 93 % / 0.006 | 82 % / 0.007 | 56 % / 0.035 | 38 % / 0.005 |
+| yes | 255 | 95 % / 0.004 | 94 % / 0.006 | 94 % / 0.007 | 82 % / 0.010 | 73 % / 0.060 | 42 % / 0.001 |
 
 **Scale circles**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 378 | 95 % / 0.004 | 94 % / 0.005 | 94 % / 0.005 | 81 % / 0.006 | 66 % / 0.052 | 39 % / 0.004 |
-| yes | 122 | 93 % / 0.003 | 92 % / 0.005 | 91 % / 0.005 | 74 % / 0.009 | 58 % / 0.055 | 37 % / 0.004 |
+| no | 378 | 94 % / 0.004 | 94 % / 0.006 | 94 % / 0.006 | 84 % / 0.007 | 66 % / 0.042 | 40 % / 0.003 |
+| yes | 122 | 94 % / 0.007 | 93 % / 0.008 | 93 % / 0.009 | 77 % / 0.013 | 60 % / 0.051 | 41 % / 0.003 |
 
 **Border ring**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 295 | 94 % / 0.004 | 94 % / 0.005 | 94 % / 0.005 | 81 % / 0.006 | 67 % / 0.051 | 40 % / 0.003 |
-| yes | 205 | 94 % / 0.004 | 94 % / 0.005 | 93 % / 0.005 | 77 % / 0.007 | 61 % / 0.056 | 36 % / 0.005 |
+| no | 295 | 95 % / 0.005 | 96 % / 0.006 | 96 % / 0.007 | 84 % / 0.008 | 68 % / 0.042 | 42 % / 0.003 |
+| yes | 205 | 92 % / 0.005 | 90 % / 0.006 | 91 % / 0.007 | 79 % / 0.009 | 60 % / 0.051 | 38 % / 0.003 |
 
 **Dust**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 301 | 95 % / 0.004 | 95 % / 0.005 | 94 % / 0.005 | 78 % / 0.006 | 63 % / 0.055 | 41 % / 0.003 |
-| yes | 199 | 93 % / 0.004 | 92 % / 0.006 | 92 % / 0.006 | 81 % / 0.007 | 66 % / 0.051 | 35 % / 0.005 |
+| no | 301 | 94 % / 0.005 | 93 % / 0.006 | 94 % / 0.007 | 82 % / 0.008 | 64 % / 0.046 | 42 % / 0.003 |
+| yes | 199 | 94 % / 0.005 | 93 % / 0.007 | 93 % / 0.007 | 81 % / 0.008 | 65 % / 0.044 | 37 % / 0.003 |
 
 **Overexposed**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 454 | 96 % / 0.003 | 95 % / 0.005 | 95 % / 0.005 | 80 % / 0.006 | 65 % / 0.053 | 41 % / 0.003 |
-| yes | 46 | 80 % / 0.026 | 80 % / 0.026 | 80 % / 0.027 | 74 % / 0.014 | 61 % / 0.056 | 9 % / 0.082 |
+| no | 454 | 95 % / 0.005 | 95 % / 0.006 | 95 % / 0.006 | 83 % / 0.007 | 66 % / 0.044 | 43 % / 0.002 |
+| yes | 46 | 80 % / 0.025 | 78 % / 0.026 | 80 % / 0.027 | 72 % / 0.015 | 54 % / 0.057 | 15 % / 0.077 |
 
 **JPEG**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 427 | 94 % / 0.003 | 94 % / 0.005 | 94 % / 0.005 | 79 % / 0.006 | 64 % / 0.054 | 39 % / 0.003 |
-| yes | 73 | 95 % / 0.005 | 90 % / 0.006 | 92 % / 0.005 | 79 % / 0.006 | 64 % / 0.051 | 34 % / 0.017 |
+| no | 427 | 95 % / 0.005 | 94 % / 0.006 | 94 % / 0.007 | 81 % / 0.008 | 65 % / 0.046 | 41 % / 0.003 |
+| yes | 73 | 90 % / 0.005 | 90 % / 0.007 | 92 % / 0.009 | 85 % / 0.007 | 62 % / 0.042 | 33 % / 0.009 |
 
 **Bit depth**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| 12-bit | 115 | 95 % / 0.003 | 94 % / 0.005 | 92 % / 0.005 | 82 % / 0.006 | 68 % / 0.048 | 34 % / 0.005 |
-| 16-bit | 114 | 94 % / 0.004 | 94 % / 0.005 | 94 % / 0.006 | 82 % / 0.006 | 72 % / 0.048 | 43 % / 0.003 |
-| 8-bit | 271 | 94 % / 0.004 | 93 % / 0.005 | 94 % / 0.005 | 77 % / 0.007 | 60 % / 0.057 | 38 % / 0.005 |
+| 12-bit | 115 | 93 % / 0.005 | 93 % / 0.006 | 94 % / 0.006 | 83 % / 0.007 | 67 % / 0.036 | 37 % / 0.003 |
+| 16-bit | 114 | 96 % / 0.006 | 96 % / 0.007 | 96 % / 0.008 | 83 % / 0.008 | 73 % / 0.046 | 46 % / 0.002 |
+| 8-bit | 271 | 93 % / 0.005 | 93 % / 0.006 | 93 % / 0.007 | 81 % / 0.009 | 60 % / 0.050 | 39 % / 0.004 |
 
 **Signal (fraction of full scale)**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| < 0.4 | 120 | 97 % / 0.004 | 96 % / 0.006 | 96 % / 0.006 | 80 % / 0.007 | 68 % / 0.053 | 41 % / 0.003 |
-| ≥ 0.4 | 380 | 93 % / 0.003 | 93 % / 0.005 | 93 % / 0.005 | 79 % / 0.006 | 63 % / 0.053 | 38 % / 0.005 |
+| < 0.4 | 120 | 96 % / 0.005 | 95 % / 0.007 | 96 % / 0.007 | 86 % / 0.009 | 69 % / 0.044 | 41 % / 0.002 |
+| ≥ 0.4 | 380 | 93 % / 0.005 | 93 % / 0.006 | 93 % / 0.007 | 81 % / 0.008 | 63 % / 0.046 | 40 % / 0.004 |
 
 **Tilt (aspect)**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| > 1.15 | 88 | 94 % / 0.003 | 94 % / 0.005 | 94 % / 0.005 | 64 % / 0.025 | 58 % / 0.050 | 38 % / 0.002 |
-| none | 306 | 94 % / 0.004 | 93 % / 0.005 | 93 % / 0.005 | 87 % / 0.004 | 66 % / 0.053 | 40 % / 0.005 |
-| ≤ 1.15 | 106 | 93 % / 0.004 | 93 % / 0.005 | 92 % / 0.004 | 70 % / 0.011 | 64 % / 0.058 | 36 % / 0.005 |
+| > 1.15 | 88 | 94 % / 0.005 | 92 % / 0.006 | 92 % / 0.007 | 67 % / 0.027 | 61 % / 0.052 | 39 % / 0.001 |
+| none | 306 | 95 % / 0.005 | 94 % / 0.007 | 95 % / 0.007 | 91 % / 0.006 | 66 % / 0.043 | 41 % / 0.004 |
+| ≤ 1.15 | 106 | 91 % / 0.005 | 92 % / 0.005 | 92 % / 0.006 | 68 % / 0.010 | 64 % / 0.046 | 39 % / 0.003 |
 
 **PSF shape**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| defocus disk | 151 | 95 % / 0.004 | 93 % / 0.005 | 93 % / 0.005 | 81 % / 0.006 | 67 % / 0.046 | 38 % / 0.004 |
-| elliptical Gaussian | 177 | 93 % / 0.004 | 92 % / 0.006 | 92 % / 0.006 | 75 % / 0.007 | 65 % / 0.057 | 40 % / 0.005 |
-| round Gaussian | 172 | 95 % / 0.003 | 95 % / 0.004 | 95 % / 0.004 | 83 % / 0.005 | 62 % / 0.054 | 37 % / 0.003 |
+| defocus disk | 151 | 93 % / 0.005 | 92 % / 0.006 | 93 % / 0.006 | 80 % / 0.008 | 66 % / 0.034 | 40 % / 0.003 |
+| elliptical Gaussian | 177 | 93 % / 0.005 | 93 % / 0.007 | 93 % / 0.008 | 79 % / 0.008 | 63 % / 0.060 | 41 % / 0.004 |
+| round Gaussian | 172 | 95 % / 0.005 | 95 % / 0.006 | 95 % / 0.006 | 87 % / 0.007 | 65 % / 0.041 | 40 % / 0.003 |
 
 **Lens distortion**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 343 | 94 % / 0.004 | 93 % / 0.005 | 93 % / 0.005 | 78 % / 0.006 | 64 % / 0.053 | 42 % / 0.002 |
-| yes | 157 | 95 % / 0.003 | 95 % / 0.005 | 95 % / 0.005 | 82 % / 0.007 | 64 % / 0.052 | 31 % / 0.020 |
+| no | 343 | 93 % / 0.005 | 93 % / 0.006 | 94 % / 0.007 | 82 % / 0.008 | 64 % / 0.046 | 43 % / 0.002 |
+| yes | 157 | 96 % / 0.005 | 94 % / 0.006 | 94 % / 0.006 | 82 % / 0.009 | 66 % / 0.046 | 34 % / 0.015 |
 
 **Sharpening**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
-| no | 435 | 95 % / 0.003 | 94 % / 0.005 | 94 % / 0.004 | 80 % / 0.006 | 64 % / 0.051 | 39 % / 0.003 |
-| yes | 65 | 91 % / 0.011 | 88 % / 0.015 | 88 % / 0.015 | 77 % / 0.017 | 68 % / 0.099 | 35 % / 0.047 |
+| no | 435 | 95 % / 0.005 | 94 % / 0.006 | 94 % / 0.006 | 82 % / 0.007 | 63 % / 0.043 | 41 % / 0.002 |
+| yes | 65 | 89 % / 0.012 | 89 % / 0.014 | 91 % / 0.014 | 83 % / 0.022 | 72 % / 0.076 | 35 % / 0.038 |
 
 ## Largest curve errors of the main method
 
 | Image | Curve RMS | MTF50 error | Note |
 |---|---|---|---|
-| ss_0025.png | nan | +nan % | failed |
-| ss_0060.jpg | nan | +nan % | failed |
 | ss_0092.png | nan | +nan % | failed |
-| ss_0076.png | 1.963 | +inf % |  |
-| ss_0071.png | 0.082 | +0.0 % |  |
-| ss_0069.png | 0.057 | +0.0 % |  |
-| ss_0068.png | 0.053 | +2.9 % |  |
-| ss_0252.jpg | 0.046 | +0.2 % |  |
-| ss_0294.png | 0.044 | -3.2 % |  |
-| ss_0012.jpg | 0.043 | -0.6 % |  |
-| ss_0047.png | 0.043 | +5.4 % |  |
-| ss_0080.png | 0.041 | +inf % |  |
-| ss_0279.png | 0.038 | +1.6 % |  |
-| ss_0015.png | 0.033 | +3.1 % |  |
-| ss_0006.png | 0.030 | +2.2 % |  |
+| ss_0123.png | nan | +nan % | failed |
+| ss_0142.png | nan | +nan % | failed |
+| ss_0203.png | nan | +nan % | failed |
+| ss_0284.png | nan | +nan % | failed |
+| ss_0295.jpg | nan | +nan % | failed |
+| ss_0325.png | nan | +nan % | failed |
+| ss_0331.png | nan | +nan % | failed |
+| ss_0389.png | nan | +nan % | failed |
+| ss_0409.jpg | nan | +nan % | failed |
+| ss_0421.png | nan | +nan % | failed |
+| ss_0429.jpg | nan | +nan % | failed |
+| ss_0440.png | nan | +nan % | failed |
+| ss_0457.jpg | nan | +nan % | failed |
+| ss_0482.png | nan | +nan % | failed |
