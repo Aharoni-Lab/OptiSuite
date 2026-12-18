@@ -78,6 +78,7 @@ Other commands:
 | Learn imaging optics from the beginning | **Learn optics** → Chapter 1, or the **Overview** of the families of optics |
 | Understand what "third-order aberration" means | **What does "order" mean?** on the landing page, then Chapter 3 |
 | Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
+| Practice and test yourself | **Learn optics** → **Optics games** (four games, three levels each) |
 | Look up a term | The **Glossary** button in the top bar (searchable on every page) |
 | See every representation of one wavefront at once | **Workspace** |
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
@@ -157,6 +158,13 @@ Every chapter has:
   and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
   focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
   sensitive?"
+- **Optics games.** Four replayable games, each at Beginner, Intermediate and Advanced level, that ask for a decision before showing the answer:
+  - **Name that blur:** identify the aberration from the point image, the blurred star target, or a mix of two. Missed aberrations come back more often.
+  - **Find the stop:** pick the aperture stop of a two-lens system and click where the pupils are; the pupil builder then constructs the answer.
+  - **Focus in few shots:** bracket the focus with a few pictures of a star, with defocus, spherical aberration and astigmatism; the reveal shows the Strehl curve, the paraxial and the best focus.
+  - **Photon budget:** resolve two fluorescent spots before they bleach by choosing the objective, the camera, the exposure and the power.
+
+  Best scores are kept in `localStorage`.
 - **Glossary.** 104 terms, searchable from the top bar on every page. Each entry has a plain explanation,
   a formal definition, equations, a figure where useful, misconceptions, related terms, its chapter and an
   experiment. Underlined terms in the lessons open it.

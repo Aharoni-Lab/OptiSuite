@@ -20,7 +20,7 @@ export type Drawer =
   | { kind: 'glossary'; query?: string }
   | null;
 
-export type LearnPage = { kind: 'home' } | { kind: 'order' } | { kind: 'chapter'; id: string } | { kind: 'confusions'; id?: string } | { kind: 'glossary'; id?: string };
+export type LearnPage = { kind: 'home' } | { kind: 'order' } | { kind: 'chapter'; id: string } | { kind: 'confusions'; id?: string } | { kind: 'glossary'; id?: string } | { kind: 'games'; id?: string };
 
 const LS = {
   tourDone: 'oap-tour-done',

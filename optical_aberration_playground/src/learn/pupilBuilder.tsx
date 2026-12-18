@@ -109,16 +109,18 @@ export function solvePupils(s: PbScene) {
   const uMOut = rayPath(s, 0, uM, s.l2.x).uOut;
   const uCOut = rayPath(s, s.ho, uC, s.l2.x).uOut;
   return {
-    stop: { id: stop.id, x: stop.x, r: stop.r }, uM, uMOut, uC, uCOut, ep, xp, epSteps, xpSteps,
+    stop: { id: stop.id, x: stop.x, r: stop.r }, limits: lim, uM, uMOut, uC, uCOut, ep, xp, epSteps, xpSteps,
     beam: { lo, hi, nom }, vignetting, clipBy, xImg, imgReal, hImg, mag: hImg / s.ho, pupilMag: xp.r / ep.r,
   };
 }
 
 /* ---------------------------------------------------------------- drawing ---------------------------------------------------------------- */
 
-const W = 640, H = 300, XMIN = -100, XMAX = 110, Y0 = 146, SX = (W - 20) / (XMAX - XMIN), SY = 6.2;
-const X = (x: number) => 10 + (x - XMIN) * SX;
-const Y = (y: number) => Y0 - y * SY;
+export const W = 640, H = 300, XMIN = -100, XMAX = 110, Y0 = 146, SX = (W - 20) / (XMAX - XMIN), SY = 6.2;
+export const X = (x: number) => 10 + (x - XMIN) * SX;
+export const Y = (y: number) => Y0 - y * SY;
+export const PB_X_RANGE = [XMIN, XMAX] as const;
+export const toMmX = (px: number) => XMIN + (px - 10) / SX;
 type Seg = { pts: Pt[]; cls: string; t0: number; t1: number };
 
 /** Truncate a polyline (in screen units) to the fraction p of its length. */
@@ -170,9 +172,9 @@ const T_END = 9.6;
 
 type DragId = 'obj' | 'l1' | 'l2' | 'l1r' | 'l2r' | 'stop' | 'stopr';
 
-export function PupilBuilder() {
-  const [s, setS] = useState<PbScene>(PB_DEFAULT);
-  const [preset, setPreset] = useState('between');
+export function PupilBuilder({ initial, hidePresets = false }: { initial?: PbScene; hidePresets?: boolean } = {}) {
+  const [s, setS] = useState<PbScene>(initial ?? PB_DEFAULT);
+  const [preset, setPreset] = useState(initial ? '' : 'between');
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [construct, setConstruct] = useState(true);
@@ -305,9 +307,9 @@ export function PupilBuilder() {
         {!done && playing && <button className="btn" onClick={() => { setPlaying(false); setT(T_END); }}>Skip</button>}
         <Toggle label="Keep construction rays" value={construct} onChange={setConstruct} />
       </div>
-      <div className="row tight">
+      {!hidePresets && <div className="row tight">
         <Segmented small value={preset} onChange={choose} options={Object.entries(PB_PRESETS).map(([k, v]) => ({ value: k, label: v.label }))} />
-      </div>
+      </div>}
       <figure className="fig pb-fig">
         <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Two-lens system with an iris: construction of the entrance and exit pupils, with the marginal and chief rays"
           onPointerMove={move} onPointerUp={end} onPointerCancel={end} className={drag ? 'dragging' : ''}>
