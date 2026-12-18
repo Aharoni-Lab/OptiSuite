@@ -25,6 +25,8 @@ import { ConfocalPinhole } from '../micro/pinhole';
 import { LightSheetLab } from '../micro/sheet';
 import { TwoPhotonLaserLab } from '../micro/tplaser';
 import { PulseAnimations } from '../micro/pulseanim';
+import { InfinityLab } from '../micro/infinity';
+import { HomogenizerLab } from '../micro/homogenizer';
 
 export default function Ch9() {
   return (
@@ -62,6 +64,29 @@ export default function Ch9() {
         <Callout kind="key">Setting up Köhler: focus the sample; close the field diaphragm and focus its edges with the condenser height; center it; open it just past the field of view; then set the aperture diaphragm to about 70–80% of the objective's NA. In epi-fluorescence the same idea applies, with the objective as condenser: the field diaphragm limits the lit area to what you image, sparing the rest from bleaching.</Callout>
       </LessonBlock>
 
+      <LessonBlock title="Beam homogenizers: flat illumination from any source" kind="illustrative" id="homogenizer">
+        <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and coherent (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
+        <HomogenizerLab />
+        <table className="calc-table">
+          <thead><tr><th>Homogenizer</th><th>How it works</th><th>Strengths</th><th>Limits</th></tr></thead>
+          <tbody>
+            <tr><td>Diffuser (ground glass, engineered diffuser)</td><td>scatters each point into a cone</td><td>cheap, insensitive to alignment</td><td>soft edges, light lost outside the field; speckle with lasers (rotate or vibrate it)</td></tr>
+            <tr><td>Light pipe (integrating rod, square-core fiber)</td><td>multiple wall reflections add mirror images of the source</td><td>very flat, achromatic, robust</td><td>needs length ≈ 5–10 widths; the square exit face must be imaged onto the sample</td></tr>
+            <tr><td>Imaging microlens arrays (fly's eye) + condenser</td><td>overlaps the images of many sub-apertures</td><td>sharp-edged flat top, high efficiency, independent of the input profile</td><td>interference grid with lasers; needs careful alignment</td></tr>
+            <tr><td>Refractive beam shaper (aspheric pair)</td><td>remaps a Gaussian into a flat top</td><td>no interference, near 100% efficiency</td><td>works only for the designed beam size and a single-mode Gaussian input</td></tr>
+            <tr><td>Multimode fiber + speckle reducer</td><td>scrambles modes; a vibrating fiber averages speckle in time</td><td>flexible delivery, round flat field</td><td>speckle averaging needs time compared with the exposure</td></tr>
+            <tr><td>Integrating sphere</td><td>many diffuse reflections inside a white sphere</td><td>best uniformity, for calibration</td><td>very low efficiency</td></tr>
+          </tbody>
+        </table>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"N_{\\text{reflections}}\\approx\\frac{L\\tan\\theta}{w},\\qquad \\text{fly's eye: } D_{\\text{field}}=\\frac{p\\,F_{\\text{cond}}}{f_{\\text{lenslet}}},\\qquad \\text{fringe period}=\\frac{\\lambda F_{\\text{cond}}}{p}"}</Tex></div>
+          <p>In a rod of width w and length L, a ray at angle θ is reflected about L tan θ/w times; the field becomes flat once every point of the exit face sees several images of the source. In a fly's-eye homogenizer with lenslet pitch p and focal length f<sub>lenslet</sub>, a condenser of focal length F<sub>cond</sub> makes a square field of side pF<sub>cond</sub>/f<sub>lenslet</sub>; with coherent light the overlapping beamlets interfere with period λF<sub>cond</sub>/p.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>The étendue of the source limits how flat and how small a field can be: a fly's eye works best when the Fresnel number of each lenslet channel, p²/(4λf<sub>lenslet</sub>), is large, and when the source's spatial coherence is low. Laser speckle can be reduced by moving diffusers, by many laser modes (multimode diodes) or by combining several independent beams; its contrast falls as 1/√(number of independent patterns averaged during the exposure).</p>
+        </AtLevel>
+      </LessonBlock>
+
       <LessonBlock title="NA: how much light an objective collects" kind="exact" id="na-collection">
         <p>A fluorescent molecule emits in all directions. The objective catches only the photons heading into its cone, of half-angle α. The <T id="na">numerical aperture</T> NA = n sin α measures that cone, including the refractive index n of the medium in front of the lens. Watch the photons: at low NA almost all of them are lost.</p>
         <NaCollection />
@@ -86,6 +111,19 @@ export default function Ch9() {
         <p>Everything engraved on an objective matters. Pick a lens, then click each part of its engraving. The calculator derives the rest, using the tube lens: focal length, beam size at the back aperture, field of view, resolution, brightness and the camera pixel needed to sample it (<T id="nyquist">Nyquist</T>).</p>
         <ObjectiveCalculator />
         <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter 4). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Infinity-corrected objectives and the tube lens" kind="exact" id="infinity">
+        <p>An <T id="infinity-corrected">infinity-corrected</T> objective does not form an image by itself. It sends the light from each point of the sample out as a parallel beam; a separate <T id="tube-lens">tube lens</T> then focuses the beams onto the camera or the eyepiece. The engraved magnification is only true with the tube lens it was designed for.</p>
+        <InfinityLab />
+        <Callout kind="key" title="Why the whole industry moved to infinity optics">The parallel "infinity space" between objective and tube lens can hold filter cubes, dichroic mirrors, DIC prisms, beamsplitters for a second camera or laser scanning, at any length, without shifting the focus or adding aberrations. The magnification is M = f<sub>tube</sub>/f<sub>objective</sub>, and the objective is telecentric on the sample side (its stop is in its back focal plane, Chapter 2).</Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"M=\\frac{f_{\\text{tube}}}{f_{\\text{obj}}},\\qquad D_{\\text{BA}}=2\\,NA\\,f_{\\text{obj}}=\\frac{2\\,NA\\,f_{\\text{tube}}}{M},\\qquad \\theta_{\\text{chief}}=\\frac{\\text{FN}/2}{f_{\\text{tube}}}"}</Tex></div>
+          <p>Example: a Nikon 20×/0.75 has f<sub>obj</sub> = 200/20 = 10 mm and a 15 mm beam at its back aperture; on a 180 mm Olympus tube lens it gives 18×. The chief ray of the edge of a field number FN leaves at angle θ, so after a distance L its beam is displaced by Lθ, which sets how long the infinity space can be before the tube lens vignettes the corners.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Older objectives were made for a finite mechanical tube length of 160 mm (170 mm for some), engraved "160/0.17" (tube length / coverslip thickness); infinity objectives are engraved "∞/0.17". Thread standards (RMS, M25, M27, M32) and the parfocal distance (45 or 60 mm) also differ. Some manufacturers correct residual lateral color in the tube lens, so an objective on a foreign tube lens can show color fringes at the field edge even when the magnification is rescaled correctly. In laser-scanning and two-photon microscopes, the scan lens and tube lens form a telescope that images the scanner onto the objective's back aperture, and its magnification is chosen to fill that aperture (Chapter 9, lasers).</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Nyquist: how small should a pixel be?" kind="numerical" id="nyquist">
