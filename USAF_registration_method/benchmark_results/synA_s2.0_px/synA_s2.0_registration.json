@@ -988,14 +988,14 @@
     }
   ],
   "mtf": {
-    "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularised least squares)",
+    "method": "known-target PSF estimate (registered bar sets, sub-pixel kernel, regularized least squares)",
     "patch_px": [
       1040,
       669,
       1200,
       829
     ],
-    "patch_centre_px": [
+    "patch_center_px": [
       1119.8,
       749.3
     ],
@@ -3024,7 +3024,7 @@
     "edges_clipped_H": 0,
     "bins_filled_H": 1.0,
     "window_H_px": 9.7,
-    "centre_H_px": [
+    "center_H_px": [
       1401.0,
       748.1
     ],
@@ -4305,7 +4305,7 @@
     "edges_clipped_V": 0,
     "bins_filled_V": 1.0,
     "window_V_px": 9.7,
-    "centre_V_px": [
+    "center_V_px": [
       1386.9,
       755.5
     ],

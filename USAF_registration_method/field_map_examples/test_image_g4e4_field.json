@@ -729,7 +729,7 @@
  "size_field_correlation": 0.719,
  "notes": [
   "the camera clips at 0.70 of the bar level: the fit models it, but the edge profiles near the bar level are flattened, so the MTF is only approximate",
-  "bar-set size and field position go together here (correlation +0.72: the small groups sit near the centre of the frame). A real PSF has a sharp core and wider tails, and a Gaussian fitted to large bars sees more of the tails, so part of the blur trend may be bar size, not field. Image the target at several positions in the field to separate them."
+  "bar-set size and field position go together here (correlation +0.72: the small groups sit near the center of the frame). A real PSF has a sharp core and wider tails, and a Gaussian fitted to large bars sees more of the tails, so part of the blur trend may be bar size, not field. Image the target at several positions in the field to separate them."
  ],
  "bar_sets": [
   {

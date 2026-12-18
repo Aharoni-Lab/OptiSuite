@@ -29,7 +29,7 @@
     "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
     "field_points": [
       {
-        "centre_px": [
+        "center_px": [
           2288.5,
           1245.5
         ],
@@ -56,7 +56,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           707.5,
           753.5
         ],
@@ -83,7 +83,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           1690.5,
           330.5
         ],
@@ -110,7 +110,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           1401.5,
           1219.5
         ],
@@ -137,7 +137,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           877.5,
           1234.5
         ],
@@ -164,7 +164,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           1977.5,
           751.5
         ],
@@ -191,7 +191,7 @@
         }
       },
       {
-        "centre_px": [
+        "center_px": [
           1435.5,
           854.5
         ],
@@ -219,9 +219,9 @@
       }
     ],
     "field_covered_h": 0.636,
-    "rms_wavefront_at_centre_waves": 0.5626,
+    "rms_wavefront_at_center_waves": 0.5626,
     "rms_wavefront_at_corner_waves": 1.7815,
-    "strehl_at_centre": 0.0,
+    "strehl_at_center": 0.0,
     "strehl_at_corner": 0.0,
     "notes": [],
     "wavelengths_um": [

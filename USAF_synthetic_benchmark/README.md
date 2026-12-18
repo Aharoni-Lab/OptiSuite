@@ -1,6 +1,6 @@
 # Synthetic USAF benchmark
 
-1,000 randomised USAF 1951 images with exact ground truth, in two sets of 500. Both readers are scored on
+1,000 randomized USAF 1951 images with exact ground truth, in two sets of 500. Both readers are scored on
 them with no hints (no pixel size, no group):
 
 - **`images/`, realistic** (`rs_`): the variety a deployed tool will see, with Gaussian blur.
@@ -30,8 +30,8 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
   separate element 2 of the even groups did, by about half a line width), and near the limit that moves
   the bar and gap samples onto the edges, which reads as no contrast: G6E2's horizontal bars read −2 %
   where the matched filter read 27 %. The set's two outer edges stay visible after the bars inside have
-  merged, and their midpoint is its centre whatever the blur or clipping, so each matched set is now
-  centred there (at most half a line width). Exact reads went from 437 to 452 on the realistic set (16
+  merged, and their midpoint is its center whatever the blur or clipping, so each matched set is now
+  centered there (at most half a line width). Exact reads went from 437 to 452 on the realistic set (16
   images better, 1 worse) and from 373 to 378 on microscopy (17 better, 11 worse, all by one element);
   the 95th-percentile contrast error fell from 1.7 % to 1.6 % and from 2.0 % to 1.8 %.
 - **Matched filter: the unresolved-finer-pair test goes one level only.** When it found light where a finer
@@ -50,7 +50,7 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 **Earlier changes.** On the realistic set, before the changes below, registration read 80 % exactly
 (91 % within one element) and the matched filter 60 % (67 %). The matched filter's contrast error was
-first reported as 8.7 % at the 95th percentile. That was a scoring artefact: on targets rotated by about 90°
+first reported as 8.7 % at the 95th percentile. That was a scoring artifact: on targets rotated by about 90°
 it named the horizontal and vertical lines by the image's axes. Scored against the bars' own directions, it
 was 2.4 %.
 
@@ -79,15 +79,15 @@ was 2.4 %.
 - **Registration, obscured elements.** A failing element that reads at least 30 % below three finer ones
   can't be blurred. It is under dust, cut by the frame or off by a line width, so it is now stepped over.
 - **Registration, coarser pairs in view.** It used to count light outside the coarsest pair against a
-  pose. On wide views showing G0/G1, that favoured the pose two groups too fine. Now that light is excused
+  pose. On wide views showing G0/G1, that favored the pose two groups too fine. Now that light is excused
   when the finer pose has light beyond its finest pair.
 - **Registration, the light tests.** A pose two groups off puts a template pair where the slide has nothing,
   and the reader checks for light there. Three faults kept that check from working on microscopy images:
-  - On dark bars the background level was the 30th percentile of the image, a grey between bars and slide.
+  - On dark bars the background level was the 30th percentile of the image, a gray between bars and slide.
     The reference light came out negative and the checks were switched off. That is why dark-bar images
     had twice the whole-group errors of bright-bar ones.
   - One level for the whole image read empty slide in a vignetted corner as lit. Light is now measured
-    against a smooth map of the empty slide's level (a grey-scale opening or closing a fifth of the image
+    against a smooth map of the empty slide's level (a gray-scale opening or closing a fifth of the image
     wide).
   - Bar sets too small to match (under 0.6 px lines) were left out of the empty-slide check. But the wrong
     sibling's empty pair is often just that: a quarter of a pair the camera barely resolves. They now count,
@@ -137,7 +137,7 @@ row per image.
   this on 2 realistic and 10 microscopy images, the matched filter on 20 and 29. Registration's "another pose
   fits almost as well" warning flags 12 of its 21 whole-group errors, and fires on under 4 % of its right
   answers. Where the printed numbers are legible, they settle it.
-- Field curvature, astigmatism, coma, mechanical vignetting, colour, rotation, mirroring and file format each
+- Field curvature, astigmatism, coma, mechanical vignetting, color, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 
 ## MTF
@@ -197,18 +197,18 @@ Every image is drawn from its own seed (`20261210 + index`), so the set regenera
 |---|---|
 | Camera | 640×480 to 3088×2064, 12 sensor sizes; 8-bit (60 %), 12-bit or 16-bit |
 | Magnification | 0.4–5 µm per pixel at the slide (log-uniform), so the limit falls anywhere from G3 to G7 |
-| Framing | centred near the limit ± 35 % of the view (85 %) or anywhere on the slide; G0/G1 and the digits appear when in view; crops that cut through groups |
+| Framing | centered near the limit ± 35 % of the view (85 %) or anywhere on the slide; G0/G1 and the digits appear when in view; crops that cut through groups |
 | Orientation | half within ±4° of 0/90/180/270°, half at any angle; mirrored 50 % |
 | Polarity | bright bars on dark (65 %) or dark bars on bright |
 | Optics | Gaussian PSF σ 0.6–4 px, elliptical up to 1.7:1 at any angle; a defocus disk on 30 %; radial lens distortion on 50 % (up to 4 % at the corner) |
 | Light | signal 25–125 % of full scale (so ~45 % of images clip), stray-light floor, vignetting up to 45 %, a gradient of up to ±20 % |
 | Sensor | shot noise (4k–30k e⁻ full well), read noise, hot pixels |
-| Slide | dust specks and fibres (dark, or bright on a dark field) |
+| Slide | dust specks and fibers (dark, or bright on a dark field) |
 | File | PNG, or JPEG quality 70–95 on a quarter of the 8-bit images |
 
-The slide is rasterised with exact area coverage at half the camera pixel. It is mapped through the camera
+The slide is rasterized with exact area coverage at half the camera pixel. It is mapped through the camera
 geometry and lens distortion onto a 2×2 sub-pixel grid, then blurred, binned to pixels, lit, given noise and
-quantised.
+quantized.
 
 Each bar set's contrast is computed from the same model in 1D:
 
@@ -275,7 +275,7 @@ it at the 95th percentile.
 - **Top left and right:** each reader's overlay of the whole image: its boxes on every bar set, its scan
   lines and its answer.
 - **Bottom left:** registration's close-up at its limit, at one block per image pixel, with the scan-line
-  samples (bar centres cyan, gaps magenta).
+  samples (bar centers cyan, gaps magenta).
 - **Bottom right:** contrast against spatial frequency.
   - The truth for horizontal and vertical lines, as lines.
   - Each reader's measurements, as points.

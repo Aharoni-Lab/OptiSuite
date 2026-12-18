@@ -29,18 +29,18 @@ python usaf_reader.py my_image.tif --workers 1           # no worker processes (
 ```
 
 Results go to `usaf_results/` next to the image: a JSON and CSV with every element,
-an overlay image (green = passes, red = fails, grey = cut off by the image border or obscured, purple/orange = located from the layout
+an overlay image (green = passes, red = fails, gray = cut off by the image border or obscured, purple/orange = located from the layout
 rather than detected, blue = the reported limit, yellow = scan lines, and a text box with the
 element limit and the CTF fit), and a contrast-vs-frequency (CTF) plot with the fitted curves.
 
-As an independent check, the reader also takes **one scan line through the centre of every
+As an independent check, the reader also takes **one scan line through the center of every
 bar set**, perpendicular to the bars, and reads the nearest raw pixel values (no
 interpolation or averaging). `<stem>_scanlines.png` plots that scan line against the reader's
 averaged profile for every element, with the ideal bar positions shaded, and gives both
 contrasts in each panel title. The values behind the plot are in `<stem>_scanlines.csv`, and the
 scan-line contrast is in the per-element CSV and JSON (`scanline_contrast_H/V`).
 A single scan line is noisier and, at fine elements, usually a little lower than the reader's
-value, because the pixel centres rarely land exactly on the bar and gap centres.
+value, because the pixel centers rarely land exactly on the bar and gap centers.
 
 ### How it works
 
@@ -48,10 +48,10 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
 20 % contrast, so the reader uses local matched-filter analysis at each element's own bar width:
 
 1. **Orientation**: dominant edge angle; the image is de-rotated. Edges within 16 px of the image border (padding strips, frame edges) are ignored. 90° rotations and mirrored images work without extra steps.
-2. **Matched filter**: normalised cross-correlation with an ideal 3-bar template over a bank of line widths. It ignores contrast, so faint elements are still found.
+2. **Matched filter**: normalized cross-correlation with an ideal 3-bar template over a bank of line widths. It ignores contrast, so faint elements are still found.
 3. **Scale lattice**: USAF line widths step by exactly 2^(1/6), so all detections are indexed relative to each other without knowing the pixel size.
 4. **Pairing**: each element needs a horizontal and a vertical bar set of equal width next to each other, which rejects digits and noise.
-5. **Identification**: where consecutive elements do *not* sit next to each other on the slide (element 1 of every group, element 2 of even groups) fixes the element numbers. When too few neighbouring elements are paired to decide (a tie, or none), the slide's own layout is fitted to the paired bar sets under each of the 12 numberings. The fit allows any rotation, either mirror image and either assignment of the image's H and V sets, and the numbering fixes the scale (line width in pixels over line width in µm). The right numbering fits to about a line width; wrong ones are tens of line widths off. It wins if it fits within 10 line widths and the runner-up fits 5× worse. On 80 synthetic images where the vote was decisive, this fit always agreed with it. When the fit can't decide either (for example, all paired elements in one column), each remaining hypothesis is tested two more ways: whether the undetected elements it predicts are really there (a 3-bar match at both predicted bar sets), and whether the printed group numbers read clearly under it. One hypothesis must win outright, or the reader still stops and asks for `--pixel-size`. On the 1,000-image [synthetic benchmark](../USAF_synthetic_benchmark/README.md) the layout fit cut these stops from 114 to 21. The remaining two-group ambiguity, because every group pair is a ¼-scale copy of the one around it, is settled by a rough pixel size (within ×/÷2) or `--coarsest-group`. Without either, the reader
+5. **Identification**: where consecutive elements do *not* sit next to each other on the slide (element 1 of every group, element 2 of even groups) fixes the element numbers. When too few neighboring elements are paired to decide (a tie, or none), the slide's own layout is fitted to the paired bar sets under each of the 12 numberings. The fit allows any rotation, either mirror image and either assignment of the image's H and V sets, and the numbering fixes the scale (line width in pixels over line width in µm). The right numbering fits to about a line width; wrong ones are tens of line widths off. It wins if it fits within 10 line widths and the runner-up fits 5× worse. On 80 synthetic images where the vote was decisive, this fit always agreed with it. When the fit can't decide either (for example, all paired elements in one column), each remaining hypothesis is tested two more ways: whether the undetected elements it predicts are really there (a 3-bar match at both predicted bar sets), and whether the printed group numbers read clearly under it. One hypothesis must win outright, or the reader still stops and asks for `--pixel-size`. On the 1,000-image [synthetic benchmark](../USAF_synthetic_benchmark/README.md) the layout fit cut these stops from 114 to 21. The remaining two-group ambiguity, because every group pair is a ¼-scale copy of the one around it, is settled by a rough pixel size (within ×/÷2) or `--coarsest-group`. Without either, the reader
    starts from the finest detected pair and then checks the spot where the next finer pair would sit: even when its bars
    are blurred flat, a pair that exists still puts light there (about as much as three solid bars), while empty
    background does not (with dark bars on a bright field it is shadow, not light, that the check looks for; before
@@ -100,18 +100,18 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    **Prediction**: elements too blurred to detect are located from the slide's geometry, so the contrast fall-off past the limit is measured.
    **Layout check**: every detected element is also compared with the position the other elements predict. If one of its
    bar sets is more than 4 line widths off while the other agrees, it was paired with the wrong feature (the reference
-   square, a digit, a neighbouring element), so it is moved to its predicted position and re-snapped.
-   **Cut-off elements**: a bar set that isn't fully inside the image can't be measured. It is drawn grey, never passes,
+   square, a digit, a neighboring element), so it is moved to its predicted position and re-snapped.
+   **Cut-off elements**: a bar set that isn't fully inside the image can't be measured. It is drawn gray, never passes,
    and is stepped over when looking for the limit. Both cases are listed in the notes.
    **Obscured elements**: blur can only lower contrast as the bars get finer. So a failing element that reads far
    below several finer ones (at least 3 of the next 6 are 30 points higher and 15 points above the threshold, in the
    same line direction) isn't blurred: it is under slide damage or dirt, or not where the layout puts it. It is drawn
-   grey, stepped over like a cut-off element, left out of the CTF fit, and named in the notes (`obscured` in the CSV
+   gray, stepped over like a cut-off element, left out of the CTF fit, and named in the notes (`obscured` in the CSV
    and JSON). Defocus blur reverses contrast past the lens's first zero, but the reversed elements read only a few
    percent, far from that test, so they still end the reading. On one photo with a flake of chrome missing over
    G5E1–G5E2 this moves the limit from G4E6 to G7E4, where the CTF fit also crosses 20 %.
 7. **Contrast**: profile across each bar set, averaged along the central 60 % of the bars, interpolated once with cubic splines on the original image.
-   *Michelson contrast* = (I_bar − I_gap)/(I_bar + I_gap), using the 3 bar centres and 2 gaps. It is signed, so contrast reversal shows as negative. A lock-in (sine fit at the element's frequency) modulation is also reported.
+   *Michelson contrast* = (I_bar − I_gap)/(I_bar + I_gap), using the 3 bar centers and 2 gaps. It is signed, so contrast reversal shows as negative. A lock-in (sine fit at the element's frequency) modulation is also reported.
    **Interpolation loss.** Interpolating between pixels, even with cubic splines, damps the finest detail: the spline's
    frequency response is sinc⁴(f)/(2/3 + 1/3·cos 2πf), which keeps 83 % of the modulation at 1.25 px lines, 97 % at
    1.7 px and all of it above 3 px. That is exactly where the 20 % limit usually falls, so the contrast is divided by
@@ -200,7 +200,7 @@ in worker processes (`--workers`, default: CPU count, at most 8). The workers ru
 so the result is identical; `--workers 1` runs everything in one process. Repeated evaluations at
 exactly the same point and the template for a given line width are also reused rather than
 recomputed. Every JSON value and CSV cell was checked identical to the previous version on the
-five photos, four simulated and two labelled benchmark images, and the validation output. All 47
+five photos, four simulated and two labeled benchmark images, and the validation output. All 47
 benchmark runs were then redone with the final code (median 14.2 s): the same answers, pixel
 sizes and per-element CSV values.
 

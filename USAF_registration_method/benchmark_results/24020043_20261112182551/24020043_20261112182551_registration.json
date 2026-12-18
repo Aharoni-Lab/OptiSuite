@@ -59,7 +59,7 @@
   },
   "notes": [
     "not located (no light where the layout puts them), skipped: G3E2, G3E3, G3E4, G3E5, G3E6, G4E3, G4E4, G5E3, G5E4, G5E5, G5E6",
-    "the limit element's V bar set was not matched, only predicted from its neighbours",
+    "the limit element's V bar set was not matched, only predicted from its neighbors",
     "another pose explains the image almost as well (0.97 of the best score); the target is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.",
     "5.51 % of pixels are at full scale: clipped bars bias the contrast",
     "no MTF from the PSF: the fitted model leaves 5.3 x the bar signal unexplained near the limit, so the registration there is wrong"

@@ -50,7 +50,7 @@ def true_contrast(w: float, sigma: float, pix: float, gain: float, offset: float
 
 def simulate(sigma_um: float, rot_small: float, mirror: bool, rot90: int, seed: int = 0):
     block = gen.build_target(2, 7)
-    # field of view: 2.2 mm square centred on the pair (4,5)
+    # field of view: 2.2 mm square centered on the pair (4,5)
     sq4 = next(r for g, r in block.squares if g == 4)
     cx, cy = (sq4.x0 + sq4.x1) / 2, (sq4.y0 + sq4.y1) / 2 + 250
     fov = 2200.0

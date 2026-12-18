@@ -39,9 +39,9 @@ Results go to `registration_results/` next to the image (or `--out`):
   edges can be used for the MTF. On `USAF-Test-3` this adds G3E2 and G3E3 (vertical lines), which give the
   slanted-edge MTF across the vertical lines there.
 - `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
-  grey = outside the image or not located, thin = predicted, not matched, light blue = measured across its own
+  gray = outside the image or not located, thin = predicted, not matched, light blue = measured across its own
   lines only because the element's other bar set is out of view).
-  It also shows every scan line (yellow) with the pixel read at each bar centre (cyan dot) and gap centre
+  It also shows every scan line (yellow) with the pixel read at each bar center (cyan dot) and gap center
   (magenta dot): the samples behind the scan-line contrast.
 - `<stem>_registration_scan_zoom.png`: a close-up of the limit element, the one before it and the two after it,
   every image pixel drawn as a block, with the outlines and scan lines on top. Use it to check that each scan line
@@ -59,10 +59,10 @@ Results go to `registration_results/` next to the image (or `--out`):
   the image: used, or left out and why. With it are the pooled ESF with its pixels, the LSF, the MTF and the
   steps. See [Slanted edge](#slanted-edge-an-independent-check).
 - `<stem>_registration_aberrations.png` (with `--aberrations`): the field points, the data against the fitted
-  model at each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field. The
+  model at each, the wavefront at the center, edge and corner, and the RMS wavefront across the field. The
   JSON's `aberrations` entry has the coefficients. See [Aberrations](#aberrations).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
-  every measured bar set, **one scan line through its centre**, across the bars, reading the nearest raw pixel
+  every measured bar set, **one scan line through its center**, across the bars, reading the nearest raw pixel
   (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
   the central 60 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
   and JSON as `scanline_contrast_H/V`. A single scan line is noisier than the reader's profile, and near the
@@ -80,7 +80,7 @@ fine, as a set of parts:
 1. **Pose search, whole template.** The dominant edge angle (mod 90°) comes from the image gradients. Then the
    template is rendered at every scale (5 % steps, template 1/8 to 2× the image width), 4 rotations (that angle +
    k·90°), mirrored or not, and correlated with a 256-px-wide copy of the capture (`cv2.matchTemplate`,
-   normalised cross-correlation). Both are band-passed (difference of Gaussians) first, so uneven illumination
+   normalized cross-correlation). Both are band-passed (difference of Gaussians) first, so uneven illumination
    and glare don't decide the result. Bright and dark bars are both tried. This is the speed-up from the Medium
    article: register small copies first, then carry the transform up to full resolution. The whole search
    takes about 3 s. When the fine, bar-like structure (energy in a fine band-pass, which smooth blobs of
@@ -105,7 +105,7 @@ fine, as a set of parts:
        the reference light: blur from the pair around lights that spot to about 0.3.
      - 1 − ½ × the light found where a pair coarser than the template's coarsest (group 0/1, the 4× copy
        around it) would sit. Light there means the image shows a coarser pair, and the pose numbers the
-       groups two too fine. On `USAF-Test-1.png` this is what tells the sharp G4/G5 in the centre from G2/G3:
+       groups two too fine. On `USAF-Test-1.png` this is what tells the sharp G4/G5 in the center from G2/G3:
        the blurred bars around them are the real G2/G3.
        But a full slide has groups 0/1 around groups 2–7, so on a low-magnification view the right pose
        sees light there too, and the pose two groups too fine wins by explaining G0/G1 with the template's
@@ -116,8 +116,8 @@ fine, as a set of parts:
        synthetic benchmark now reads right); the real photos read as before.
 
      All these light tests measure against a smooth map of the empty slide's level, not one level for the
-     whole image. The map is a grey-scale opening (bright bars) or closing (dark bars), a fifth of the image
-     wide. An image-wide percentile had two faults. On dark bars it was a grey between bars and slide, so the
+     whole image. The map is a gray-scale opening (bright bars) or closing (dark bars), a fifth of the image
+     wide. An image-wide percentile had two faults. On dark bars it was a gray between bars and slide, so the
      reference light came out negative and the tests were off. And with vignetting, empty slide in a dim
      corner read as lit. Fixing both took the 500 synthetic microscopy images from 69 % to 74 % exact, with
      whole-group errors down from 39 to 22.
@@ -141,7 +141,7 @@ fine, as a set of parts:
        and matches about as many bar sets. Otherwise it keeps the pose and relabels every group: for a
        slide past the template's groups 2–7, its G2–G7 bar sets become G4–G9.
      - When the numbers confirm the pose but there is light beyond its finest pair (the slide's G8/G9), the
-       pose one pair coarser is fitted and relabelled by +2, so G8/G9 are measured too.
+       pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured too.
 
      The digits take about half a second. When the numbers are too small or too blurred, nothing changes.
      On 20 test views (10 of groups 2–7 on a G0–G7 slide, the same 10 at 4× on a G0–G9 slide), it now
@@ -174,25 +174,25 @@ fine, as a set of parts:
    the only cue is the two bar ends, and the area-based fits get pulled off by anything the model lacks. On the STIMscope photo, the brightness falls steadily
    along the vertical bars, so the model slid toward the bright top and the boxes sat 2–3 px too high. Each end
    is now found as the point halfway between the dark level outside and the bright level just inside, which
-   a brightness slope doesn't move, and the set is centred between the two ends. The search stops short of the
+   a brightness slope doesn't move, and the set is centered between the two ends. The search stops short of the
    digit beside each horizontal set. If an end isn't clear, or the two ends don't give the bar length within
    15 %, the set is left where it was. This runs once, after the pose is chosen, so it changes no answer. On the
    benchmark, contrasts moved by at most 0.85 % and no limit changed. The simulated images, where the fit was
    already right, stay within about 0.1 px.
 
-   **Across the bars**, each matched set is then centred between its two outer edges (`across_polish`): the
+   **Across the bars**, each matched set is then centered between its two outer edges (`across_polish`): the
    first bar's leading edge and the last bar's trailing one, each at the half level between the dark outside
    and the bright inside. Near the limit the bars fix the position poorly, and on real slides a small set can
    sit a pixel or so from where the template's layout puts it: the separate element 2 of the even groups sat
    about half a line width off on the team's photos, so the bar and gap samples fell on the edges and G6E2's
    horizontal bars read −2 % where the matched filter read 27 %. The outer edges stay visible after the bars
-   inside have merged, and their midpoint is the set's centre whatever the blur or clipping. A set moves at most
+   inside have merged, and their midpoint is the set's center whatever the blur or clipping. A set moves at most
    half a line width, and only when both edges are clear and give its width within 15 %. On the 1,000-image
    benchmark it took exact reads from 437 to 452 (realistic) and from 373 to 378 (microscopy); on the six
-   labelled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
+   labeled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
 5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
    transform and sampled from the raw image (cubic interpolation). Michelson contrast =
-   (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centres and 2 gap centres, signed. It is the same definition as
+   (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centers and 2 gap centers, signed. It is the same definition as
    the matched-filter reader, so the numbers can be compared directly. Like that reader, it puts back what the
    cubic interpolation loses at the finest bars: the contrast is divided by the spline's frequency response at the
    bars' frequency, sinc⁴(f)/(2/3 + 1/3·cos 2πf) (0.83 at 1.25 px lines, 0.97 at 1.7 px, 1 above 3 px). On 500
@@ -213,17 +213,17 @@ The template and a real slide don't differ by a smooth deformation of the image;
 rigidly**. Every bar set is exact by the standard: its size, its 3 bars and its gaps are the same on every
 slide, and they share one rotation and one scale in the image. Only *where* each bar set sits varies, because
 manufacturers lay out the columns and the nested pairs their own way. So the model here is a set of rigid
-parts: each bar set may move, but never stretch, with its neighbours' positions as soft springs for
+parts: each bar set may move, but never stretch, with its neighbors' positions as soft springs for
 predicting it.
 
 A dense non-rigid warp (B-spline / free-form deformation, optical flow, Demons) would be the wrong model:
 
 - **It would bend the ruler.** The warp would also stretch and squeeze bars to fit blur and blooming, but
-  contrast is read at the bar and gap centres the template defines. A warp that moves those to fit the blur
+  contrast is read at the bar and gap centers the template defines. A warp that moves those to fit the blur
   changes the measurement.
 - **It has no anchor where it matters.** Blurred-out elements have no texture, so there the warp is set only
-  by its regularisation, smeared from the neighbours. That is exactly where the limit is decided.
-- **The offsets aren't smooth.** Neighbouring elements can be offset differently (a column's spacing, the
+  by its regularization, smeared from the neighbors. That is exactly where the limit is decided.
+- **The offsets aren't smooth.** Neighboring elements can be offset differently (a column's spacing, the
   nested pair's position), which a smooth field can't follow.
 
 What did limit the first version was the **appearance** model: sharp bars matched against blurred ones. The
@@ -239,13 +239,13 @@ Full tables: [`benchmark_results/summary.md`](benchmark_results/summary.md) (fro
 the other readers' answers are copied from the matched-filter benchmark). About 10 s per image on a laptop.
 
 **Scan line vs. the reader's profile.** Every image in the gallery has its scan-line plot (`<image>_registration_scanlines.jpg`;
-the values are written too, but kept out of git). Over all measured bar sets, the single centre scan line and the reader
+the values are written too, but kept out of git). Over all measured bar sets, the single center scan line and the reader
 agree to within 0.8 % contrast (median; synthetic and photos alike). Near the limit (reader contrast 10–40 %), the scan
 line reads about 2–2.5 % lower (median), and individual sets differ by up to 9 % (synthetic) or 13 % (photos) (95th
 percentile). On the synthetic images the reader is within 0.35 % of the truth, so that gap is the scan line's: reading
-the nearest pixel misses bar and gap centres by up to half a pixel, and noise is not averaged out.
+the nearest pixel misses bar and gap centers by up to half a pixel, and noise is not averaged out.
 
-**The example photo** (`../USAF_matched_filter_reader/test_image_g3e6_(1).png`, labelled G3E6). Outputs are in
+**The example photo** (`../USAF_matched_filter_reader/test_image_g3e6_(1).png`, labeled G3E6). Outputs are in
 [`example_results/`](example_results/).
 
 - The pose search finds the rotation (208.3°, slide seen from the back) and two nesting levels that tie (NCC
@@ -275,11 +275,11 @@ the nearest pixel misses bar and gap centres by up to half a pixel, and noise is
 - The fitted blur is within about 10 % of the simulated one, and the pixel size is 2.37–2.43 µm/px (true 2.4).
 - The miss is one element coarse, at an element whose true contrast is just above 20 %.
 
-**Team-labelled photos** (6; the label is a judgement of "resolved", not a measured 20 %): 1/6 exact, mean
+**Team-labeled photos** (6; the label is a judgment of "resolved", not a measured 20 %): 1/6 exact, mean
 error −2.3 elements. That's close to the matched-filter reader, whose answers it now matches on 6 of 6. Both read
 coarser than the team's labels, which look like a lower contrast threshold.
 
-**Unlabelled photos** (11):
+**Unlabeled photos** (11):
 - It agrees with the matched-filter reader on USAF-Test-1 (G5E5), USAF-Test-2 (G6E3), USAF-Test-3 (G6E1),
   STIMscope (G5E5) and Image0001 (G5E5, 1.99 against 1.96 µm/px), and is one element coarser on SingleWell.
   The isolated-failure rule and the blur model closed the earlier gaps.
@@ -293,7 +293,7 @@ coarser than the team's labels, which look like a lower contrast threshold.
   - The dark-background test now counts only predicted bar sets that lie among the matched ones. A bar set
     beyond all of them can be hidden by a field stop or a well wall, which says nothing about the pose.
 - `USAF-Test-1.png`: **G5E5 at 2.57 µm/px**, the same as the matched filter (2.55). It used to read G3E5,
-  numbering the sharp centre pair G2/G3 instead of G4/G5. The two numberings tied (0.98) until the light test
+  numbering the sharp center pair G2/G3 instead of G4/G5. The two numberings tied (0.98) until the light test
   outside the coarsest pair was added.
 - `23110507…bmp` (a 4K frame, the target in the top-right corner above two huge saturated blobs): **G6E2 at
   1.32 µm/px**, all 48 bar sets of G4–G7 matched. It used to give no answer. At 256 px wide the target was a few
@@ -315,8 +315,8 @@ registration is ahead.**
 |---|---|---|
 | Simulated images, limit exact | 14/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
 | Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.33 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
-| Team-labelled photos, exact | 1/6, always an answer | 1/6, always an answer |
-| Unlabelled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
+| Team-labeled photos, exact | 1/6, always an answer | 1/6, always an answer |
+| Unlabeled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
 | [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 90 % / 97 % / 5 | 82 % / 88 % / 25 |
 | Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 76 % / 90 % / 8 | 67 % / 80 % / 28 |
 
@@ -324,9 +324,9 @@ registration is ahead.**
 - On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and
   crops that show too little to tell which group pair is in view. Where both answer, they agree closely, and
   their contrast is equally close to the truth (95th percentile about 2 %).
-- On the labelled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
-  the team's judgement by eye, not a fault of either reader: the two measure the same contrast (within 0.05
-  up to the limit), and at the labelled element the better direction is at 11–21 % and the other often
+- On the labeled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
+  the team's judgment by eye, not a fault of either reader: the two measure the same contrast (within 0.05
+  up to the limit), and at the labeled element the better direction is at 11–21 % and the other often
   near 0. No single contrast rule reproduces all six labels; a lower threshold (`--contrast 0.08`–`0.10`) puts
   four or five within one element.
 - The contrast errors are close but not strictly like for like: the matched filter's counts each element once
@@ -357,13 +357,13 @@ Coltman's series needs the CTF at 3, 5, 7… times each frequency and assumes an
 bars. So the reader estimates the **point spread function** instead, and the MTF is its Fourier transform.
 
 The registration knows where every bar edge is, to a fraction of a pixel. In a patch around the limit, the
-image is modelled as
+image is modeled as
 
     image = background plane + (ideal slide ⊛ PSF)
 
 where the ideal slide is the matched bar sets drawn from their fitted transforms at 1/3 or 1/5 of a pixel. The
 PSF is solved for directly, as a free 2D kernel on that finer grid, by least squares with three constraints:
-a smoothness penalty, PSF ≥ 0 (most of what keeps noise out of it), and robust weights (dust, fibres, hot
+a smoothness penalty, PSF ≥ 0 (most of what keeps noise out of it), and robust weights (dust, fibers, hot
 pixels). Since the slide's scale isn't a whole number of pixels and the target is usually turned a little,
 the bar edges fall at every sub-pixel phase, so the kernel can be finer than a pixel, as in the slanted-edge
 method (ISO 12233). It uses every pixel near the bars of a dozen or more bar sets, not one edge.
@@ -375,14 +375,14 @@ slanted-edge method also gives. Frequencies are in cycles per pixel and, with th
 
 Details that mattered for accuracy:
 
-- **What isn't modelled is left out.** The element and group numbers and the reference squares aren't in the
+- **What isn't modeled is left out.** The element and group numbers and the reference squares aren't in the
   model (real slides draw them differently from the template), so the pixels they light are dropped, using the
   template under each nearby bar set's own fit. Unresolved bar sets are kept: they are still on the slide.
 - **The kernel's size comes from the kernel.** The reader's Gaussian blur estimate sets the first kernel
   radius, but it can be off by 2–3× on a poor fit. A kernel much wider than the PSF grows a faint pedestal and
   pulls the low frequencies down, so when the fitted kernel's core is much narrower, the patch, radius and masks
   are set up again from it.
-- **Where.** The patch is centred on the matched bar set closest in frequency to the limit that has at least
+- **Where.** The patch is centered on the matched bar set closest in frequency to the limit that has at least
   four bar sets around it, and grows when there aren't four. An aberrated objective's PSF changes across the
   field: the MTF is that of this patch (`mtf.patch_px` in the JSON).
 - **Clipping.** Clipped pixels are left out. When a lot of the bars are clipped, the MTF comes from the edges and
@@ -433,9 +433,9 @@ MTF that shares nothing with the PSF fit but the registration (where the edges a
   tails. The 8 largest such bar sets per direction give up to 48 edges, all six long edges of each, away from
   the bar ends. A window cut shorter than the edge's spread loses its tails and reads far too high (tested:
   MTF50 +15 % to +90 %), so when no bars are wide enough there is no slanted-edge MTF, and the JSON says why.
-- **Each edge** is placed pixel by pixel by its exact distance across the edge. It is normalised by its own
+- **Each edge** is placed pixel by pixel by its exact distance across the edge. It is normalized by its own
   dark and bright levels, measured in 20-px segments along it, since the light can change along a bar. It is
-  then centred on its own LSF: the centre is found in segments along the edge and fitted with a line, as in
+  then centered on its own LSF: the center is found in segments along the edge and fitted with a line, as in
   ISO 12233. On a real slide the registration can put a large bar set a few px off (up to 3 px on
   `Image0001 (1)`), and its angle a little off.
 - **Edges left out:**
@@ -459,7 +459,7 @@ registration fails.
 
 **Which edges, and how** (`<stem>_registration_slanted_edge.png`): every candidate edge is drawn on the image.
 Used edges are blue (horizontal bars) or orange (vertical bars). Left-out edges are dashed red (clipped), dotted
-grey (misplaced) or dotted magenta (dim). Next to it:
+gray (misplaced) or dotted magenta (dim). Next to it:
 - the pooled ESF, with a sample of its pixels by distance;
 - the LSF, with the taper;
 - the MTF;
@@ -508,7 +508,7 @@ Only `Image0001 (1)` and `IMX33` have enough unclipped edges for a solid measure
 edge reads 10–25 % above the PSF fit near the limit. The field map below shows why: the per-bar-set
 slanted-edge MTF50 runs from 29 to 68 lp/mm across the field, and the large bars sit in its sharper parts. Its
 edges are only 0.4° off the pixel grid, so its LSF ripples (the note says so). On `USAF-Test-3` the edge reads
-24 lp/mm against 36 near the centre. Its two bar sets sit at the corner of the field, where the photo is
+24 lp/mm against 36 near the center. Its two bar sets sit at the corner of the field, where the photo is
 visibly out of focus, and their LSF is the flat-topped shape of defocus.
 
 When the two agree, both are probably right; when they disagree, a PSF that changes across the field or
@@ -526,7 +526,7 @@ python usaf_field_map.py my_image.png              # -> field_map_results/<stem>
 
 Once the template is registered, every matched bar set is a small optical test at a known place in the
 field. `usaf_field_map.py` fits each one with a model of how the microscope images it: 3 bars blurred by a
-Gaussian (σ), magnified by m about the bar set's centre, shifted, with gain and offset, and clipped where the
+Gaussian (σ), magnified by m about the bar set's center, shifted, with gain and offset, and clipped where the
 camera saturates (the clip level comes from the reader). It fits the image's own pixels, each placed by its
 exact distance across the bars, since interpolating the image would add blur of its own. A bar set measures
 only across its bars: vertical bars give the blur and magnification along the slide's x axis, horizontal
@@ -537,8 +537,8 @@ From the per-bar-set values it reports:
 - **Blur map.** σ in µm at the sample (`sigma_um`, including the camera pixel's footprint;
   `sigma_optics_um` without it). Along x and y, the field fit is σ = a + b·x + c·y + d·r² (r = 1 in the frame
   corner). The b and c terms show tilt, d shows field curvature (fitted only when the bar sets surround the
-  frame centre), and x and y blur that differ show astigmatism.
-- **Distortion.** Radial distortion about the frame centre, k1 (x_d = x(1 + k1 r²); negative is barrel), from
+  frame center), and x and y blur that differ show astigmatism.
+- **Distortion.** Radial distortion about the frame center, k1 (x_d = x(1 + k1 r²); negative is barrel), from
   the local magnification of each bar set across its bars. It's a robust fit: bar sets fitted onto the wrong
   edges are left out. Positions aren't used, because real slides lay the elements out differently from the
   template, while the bars themselves are exact.
@@ -578,9 +578,9 @@ All 17 photos are in `field_map_examples/`.
 - `Image0001 (1).bmp`: **barrel distortion −1.15 ± 0.21 % at the frame corner** (−0.65 % at the edge of the
   target). x and y blur agree (MTF50 48 lp/mm both ways by the Gaussian edges, 45 and 46 by the slanted
   edges), so there's no sign of astigmatism. The slanted-edge MTF50 of 16 bar sets on their own runs from
-  29 lp/mm (G2E6, at the left edge) to 68 lp/mm (G2E1, bottom centre): the field is not uniformly sharp.
+  29 lp/mm (G2E6, at the left edge) to 68 lp/mm (G2E1, bottom center): the field is not uniformly sharp.
   Every bar set reads above its fitted Gaussian, as a PSF with a sharp core and wide tails does. The blur rises
-  from about 3 µm in the centre to 5–8 µm outwards, but there the small groups sit in the centre, so see the
+  from about 3 µm in the center to 5–8 µm outwards, but there the small groups sit in the center, so see the
   first point under "What it can't separate".
 - `23110507…bmp`: σ ≈ 2.6 µm along x and 3.0 µm along y, MTF50 about 105 lp/mm. The target covers r = 0.14–0.54
   in one corner, so the distortion (−3 ± 2.6 %) isn't determined.
@@ -602,7 +602,7 @@ All 17 photos are in `field_map_examples/`.
   approximate then.
 - **Only x and y.** The bars measure blur only along the slide's two axes. A PSF elongated at 45° to them
   looks like equal x and y blur.
-- **Distortion centre.** It's assumed to be the frame centre.
+- **Distortion center.** It's assumed to be the frame center.
 
 ## Aberrations
 
@@ -619,9 +619,9 @@ spread over the field, all together:
     W(ρ; h) = W020 ρ²  +  W040 ρ⁴  +  W131 (h·ρ) ρ²  +  W222 (h·ρ)²  +  W220 |h|² ρ²
               defocus     spherical    coma              astigmatism      field curvature
 
-ρ is the pupil coordinate, h the field position (0 at the frame centre, 1 at its corner), W in waves at
+ρ is the pupil coordinate, h the field position (0 at the frame center, 1 at its corner), W in waves at
 0.55 µm. Each term has its own signature: spherical and defocus are the same everywhere, coma grows with |h|
-and points away from the centre, astigmatism and field curvature grow with |h|². That is what makes them
+and points away from the center, astigmatism and field curvature grow with |h|². That is what makes them
 separable from one image.
 
 How:
@@ -645,7 +645,7 @@ How:
      to make the blur up. It's left out near the diffraction limit, where it trades against small defocus.
    - **The bar width** per patch: the printed bars can be slightly wider or narrower than nominal, which
      looks like blur at the edges (`bar_edge_offset_px` per field point).
-   - **A weak prior** pulling each coefficient towards 0, scaled to the blur and to how far out the bars
+   - **A weak prior** pulling each coefficient toward 0, scaled to the blur and to how far out the bars
      reach, so a term the data can't pin down (field curvature on an image covering only its central third)
      stays modest instead of running to tens of waves.
    - The pupil is sampled finely enough for several waves of aberration on a sub-pixel Airy disc (otherwise
@@ -658,9 +658,9 @@ How:
 
 The JSON gets an `aberrations` block: the coefficients, the focus tilt, the Airy radius, the extra blur
 (`extra_gaussian_blur_sigma_px`), each field point (where, its residual against the noise, the RMS wavefront
-there, the bar-width offset, the free kernel's shape), the RMS wavefront and Strehl ratio (Maréchal) at the centre and corner, and notes. The figure
+there, the bar-width offset, the free kernel's shape), the RMS wavefront and Strehl ratio (Maréchal) at the center and corner, and notes. The figure
 `<stem>_registration_aberrations.png` shows the field points on the image, the data against the model for
-each, the wavefront at the centre, edge and corner, and the RMS wavefront across the field (grey where it's
+each, the wavefront at the center, edge and corner, and the RMS wavefront across the field (gray where it's
 extrapolated beyond the last bar set).
 
 **What one image can't tell.** An in-focus intensity PSF is the same for W(ρ) and −W(−ρ). So defocus,
@@ -700,7 +700,7 @@ The extra blur came out at 0.9 px where the truth has none: it takes up part of 
 astigmatism, the two terms it trades with
 ([`aberration_examples/rm_0005_aberrations.json`](aberration_examples/rm_0005_aberrations.json)).
 
-**The microscope images, with NA 0.3.** All 17 of the real images (the labelled and the unlabelled photos)
+**The microscope images, with NA 0.3.** All 17 of the real images (the labeled and the unlabeled photos)
 were run with `--na 0.3`; the figures and JSON are in [`aberration_examples/na0.3/`](aberration_examples/na0.3):
 
 | Image | Pixel (µm) | Blur σ (px) | Airy radius (px) | Extra blur σ (px) | RMS wavefront at the field points (waves, median) | Residual vs a free PSF (median) | Field covered |
@@ -726,7 +726,7 @@ were run with `--na 0.3`; the figures and JSON are in [`aberration_examples/na0.
 "Residual vs a free PSF" is each patch's residual over that of a free-form kernel fitted to the patch alone
 (1 = the model fits as well as a PSF with no physics in it). The changes above roughly halved it on these
 images: the median over the 17 went from 2.6 to 1.4, with the largest gains on the
-labelled `test_image_g3e6` (4.4 → 0.80), `24020043` (3.4 → 0.79) and `af_z59` (1.9 → 0.48).
+labeled `test_image_g3e6` (4.4 → 0.80), `24020043` (3.4 → 0.79) and `af_z59` (1.9 → 0.48).
 
 What to make of it:
 
@@ -738,16 +738,16 @@ What to make of it:
   the RMS wavefront at the field points and the extra blur are the robust numbers.
 - **Near focus** (`Image0001`, `res_slide`, `IMX33`, `USAF-Test-2`, `test_image_g6e6`) the RMS wavefront at the
   field points is 0.2–0.3 waves and the extra blur 0.5–2.8 px: Image0001 is close to diffraction-limited at the
-  centre (Strehl 0.98), its wavefront error growing towards the edge, mostly as astigmatism and the focus tilt.
+  center (Strehl 0.98), its wavefront error growing toward the edge, mostly as astigmatism and the focus tilt.
 - **Defocused** (`test_image_g3e6*`, `g4e4`, `af_z59`, `STIMscope`) 1.3–2 waves, with an extra blur of 1.5–7 px.
 - **Saturated images** (`SingleWell`, `test_image_g6*`, `USAF-Test-2`, `g4e4`, `g5e4`): only the edges outside
   the clipped bars are fitted, the residual stays 1.9–3× that of a free PSF, and the coefficients are the least
   reliable. A shorter exposure would help most.
 - **Partial field** (`SingleWell` 0.16, `24020043` 0.33, `USAF-Test-1` 0.34): the field-dependent terms (coma,
-  astigmatism, field curvature, focus tilt) rest on bars near the centre and are extrapolated beyond; the notes
+  astigmatism, field curvature, focus tilt) rest on bars near the center and are extrapolated beyond; the notes
   say so.
 
-**Vignetting** (a pupil clipped more towards the edge of the field, by a lens mount or a stop away from
+**Vignetting** (a pupil clipped more toward the edge of the field, by a lens mount or a stop away from
 the pupil) isn't in the model. It makes the PSF lopsided like coma, and on images with it the coma and
 astigmatism are much less reliable (table). Fitting a vignetting stop as well was tried and made it worse: the
 two trade off.

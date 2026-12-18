@@ -114,7 +114,7 @@ export function NormalizationChange() {
           <div className="inline-stats"><span>Z₄⁰: {fmt(coeffs[osaIndex(4, 0)], 4)} (= ⅙·s⁴ = {fmt((conv === 'normalized' ? 1 / normFactor(4, 0) : 1) * s ** 4 / 6, 4)} when centered)</span></div>
         </div>
       </div>
-      <p className="note">Dashed bars: the coefficients over the original pupil. Nothing about the light changed; only the circle used to define ρ. Shrinking it scales Z₄⁰ as s⁴; decentring it makes coma, astigmatism and tilt appear from pure spherical aberration. <Kind k="exact" /></p>
+      <p className="note">Dashed bars: the coefficients over the original pupil. Nothing about the light changed; only the circle used to define ρ. Shrinking it scales Z₄⁰ as s⁴; decentering it makes coma, astigmatism and tilt appear from pure spherical aberration. <Kind k="exact" /></p>
     </div>
   );
 }

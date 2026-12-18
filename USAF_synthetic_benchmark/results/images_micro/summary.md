@@ -1,6 +1,6 @@
 # Synthetic microscopy USAF benchmark (aberrated optics)
 
-500 images from `make_microscopy.py` (seed 20261211 + index): a Fourier-optics PSF with defocus, spherical aberration, coma, astigmatism and field curvature that change across the field, natural (cos⁴) and mechanical (cat's-eye) vignetting, white or one-colour light, plus the camera, framing, noise, dust, distortion and JPEG of the first set. Both readers run with no hints. Error = reader − truth in elements (6 = one group; negative = reads coarser).
+500 images from `make_microscopy.py` (seed 20261211 + index): a Fourier-optics PSF with defocus, spherical aberration, coma, astigmatism and field curvature that change across the field, natural (cos⁴) and mechanical (cat's-eye) vignetting, white or one-color light, plus the camera, framing, noise, dust, distortion and JPEG of the first set. Both readers run with no hints. Error = reader − truth in elements (6 = one group; negative = reads coarser).
 
 ### All images
 
@@ -106,7 +106,7 @@ Share of images read exactly right / within 1 element, by property of the image.
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| one colour | 222 | 75 % / 88 % / 5 % | 65 % / 78 % / 11 % |
+| one color | 222 | 75 % / 88 % / 5 % | 65 % / 78 % / 11 % |
 | white | 278 | 76 % / 92 % / 2 % | 68 % / 82 % / 7 % |
 
 **Rotation**

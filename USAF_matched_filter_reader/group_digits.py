@@ -9,7 +9,7 @@ high-resolution ones), so the printed numbers are the only way to tell.
 
 Method, for every group pair with enough detected elements:
   1. Map the slide layout (generate_usaf_target.pair_block) onto the image with affine fits
-     to the detected bar-set centres. The map includes rotation and mirroring, so everything
+     to the detected bar-set centers. The map includes rotation and mirroring, so everything
      sampled through it comes out upright and unmirrored. On an image turned by 90 degrees
      the bars that look horizontal are the slide's vertical ones; which way round the bar
      sets correspond is decided once per image, by which assignment the layout fits better.
@@ -64,12 +64,12 @@ SINGLE_LEAD = 0.18         # ... and this far ahead of every other digit
 
 @lru_cache(maxsize=64)
 def _pair_layout(g: int):
-    """Bar-set centres and printed numbers of pair (g, g+1), in slide µm."""
+    """Bar-set centers and printed numbers of pair (g, g+1), in slide µm."""
     blk = gen.pair_block(g, True, None)
-    centres = {}
+    centers = {}
     for e in blk.elements:
         hr, vr = e.h_lines, e.v_lines
-        centres[(e.group, e.element)] = (((hr.x0 + hr.x1) / 2, (hr.y0 + hr.y1) / 2),
+        centers[(e.group, e.element)] = (((hr.x0 + hr.x1) / 2, (hr.y0 + hr.y1) / 2),
                                          ((vr.x0 + vr.x1) / 2, (vr.y0 + vr.y1) / 2))
     # construction order in gen._pair_layout: left label g, elements g:2-6, right label g+1,
     # elements (g+1):1-6, corner label g, corner element g:1
@@ -82,7 +82,7 @@ def _pair_layout(g: int):
         if kind == "elem" and t.text != str(val):
             raise RuntimeError("unexpected element-number order in the slide layout")
         texts.append((kind, val, col, t))   # group: val = offset (0 -> g, 1 -> g+1)
-    return centres, texts
+    return centers, texts
 
 
 def _fit_affine(src: np.ndarray, dst: np.ndarray, weights: np.ndarray) -> np.ndarray:
@@ -119,7 +119,7 @@ def _sample(img: np.ndarray, A: np.ndarray, u0, u1, v0, v1, step):
 
 def _clean(a: np.ndarray, xy, bar_sets: np.ndarray, h_samples: float) -> tuple[np.ndarray, np.ndarray]:
     """
-    Background-free box (uneven illumination removed by a grey opening wider than a digit)
+    Background-free box (uneven illumination removed by a gray opening wider than a digit)
     and a mask of the detected bar sets (each a 5w square, axis-aligned in the image, with a
     small margin), which must not take part in the digit search.
     """
@@ -180,7 +180,7 @@ def _crop(a: np.ndarray, box) -> np.ndarray:
 
 
 def _ncc_max(window: np.ndarray, tmpl: np.ndarray) -> float:
-    """Best normalised cross-correlation of tmpl anywhere inside window."""
+    """Best normalized cross-correlation of tmpl anywhere inside window."""
     th, tw = tmpl.shape
     if th > window.shape[0] or tw > window.shape[1]:
         return -1.0
@@ -213,7 +213,7 @@ def _glyph_score(win: np.ndarray, ref: np.ndarray, target_h: float) -> float:
     """
     Best match of a reference digit to a group number, at equal height and equal stroke
     weight: slides print group numbers in a bolder weight than element numbers, so both
-    are binarised and the bolder one is thinned to the other's stroke width first.
+    are binarized and the bolder one is thinned to the other's stroke width first.
     """
     H = 40.0
     gm, gs = _binary_glyph(win, H)
@@ -240,10 +240,10 @@ def _pair_fits(pairs: dict, swap: bool):
     """Per pair: layout and image points of the non-corner bar sets, and their line widths."""
     out = {}
     for g, items in pairs.items():
-        centres, _ = _pair_layout(g)
+        centers, _ = _pair_layout(g)
         src, dst, ws = [], [], []
         for gg, el, e in items:
-            hc, vc = centres[(gg, el)]
+            hc, vc = centers[(gg, el)]
             a, b = (e.v, e.h) if swap else (e.h, e.v)
             src += [hc, vc]
             dst += [(a.x, a.y), (b.x, b.y)]
@@ -256,7 +256,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
                        candidates: list[int], single: bool = False) -> dict:
     """
     Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
-    numbers. `elements` carry relative indices r and detected H/V bar-set centres (.h/.v
+    numbers. `elements` carry relative indices r and detected H/V bar-set centers (.h/.v
     with .x, .y, .w in image px). Candidates must differ from K0 by multiples of 12.
     Returns {"best": K0 or None, "readable": n, "votes": {...}, ...}.
     single=True (only one group pair in view, so nothing else can test the group number):
@@ -307,7 +307,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
     groups = []                    # (pair g under K0, offset, glyph crop, glyph height in samples)
     for g in sorted(pairs):
         src, dst, ws = fits[g]
-        centres, texts = _pair_layout(g)
+        centers, texts = _pair_layout(g)
 
         def local_map(t):
             width = gen.LABEL_WIDTH / gen.LABEL_HEIGHT * t.height * len(t.text)
@@ -380,7 +380,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
                 continue
             gcol = g if col == "L" else g + 1
             first = 2 if col == "L" else 1
-            col_top = min(c[1] for c in centres[(gcol, first)]) - 2.5 * gen.line_width_um(gcol, first)
+            col_top = min(c[1] for c in centers[(gcol, first)]) - 2.5 * gen.line_width_um(gcol, first)
             min_h = GROUP_MIN_TALLER * col_height[col]
             step = H / SAMPLES_PER_H
             u0, v0 = t.x - 1.5 * H, t.y - 1.5 * H

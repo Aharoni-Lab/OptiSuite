@@ -1,4 +1,4 @@
-image,truth,bounded,Pixel size at sample,Line width at the limit,Blur σ (major axis),Blur shape,Rotation,Mirrored,Polarity,Bit depth / format,Saturation,Lens distortion,Dust / fibres,Image size,Elements in frame (G2–G7),Limit bounded (next element in view),reg,reg_err,mf,mf_err
+image,truth,bounded,Pixel size at sample,Line width at the limit,Blur σ (major axis),Blur shape,Rotation,Mirrored,Polarity,Bit depth / format,Saturation,Lens distortion,Dust / fibers,Image size,Elements in frame (G2–G7),Limit bounded (next element in view),reg,reg_err,mf,mf_err
 rs_0000.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
 rs_0001.jpg,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
 rs_0002.png,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,G5E1,0,none,

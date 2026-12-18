@@ -13,7 +13,7 @@ Layout matches the standard chrome slide. For each group pair (even g, odd g+1):
     2 ═ |||                                  ||| ═ 1
     3 ═ |||          ( next pair )           ||| ═ 2
     4 ═ |||          ( nested in )           ||| ═ 3
-    5 ═ |||          ( the centre)           ||| ═ 4
+    5 ═ |||          ( the center)           ||| ═ 4
     6 ═ |||                                  ||| ═ 5
                                              ||| ═ 6
                                                g
@@ -22,10 +22,10 @@ Layout matches the standard chrome slide. For each group pair (even g, odd g+1):
   * left column : group g elements 2-6   (number, horizontal lines, vertical lines)
   * right column: group g+1 elements 1-6 (vertical lines, horizontal lines, number)
   * bottom right: group g element 1, with its group number above it
-  * top centre  : a solid reference square
-  * centre      : the next (4x smaller) pair, recursively
+  * top center  : a solid reference square
+  * center      : the next (4x smaller) pair, recursively
 
-Bars are rasterised with exact area coverage (analytic anti-aliasing), so the
+Bars are rasterized with exact area coverage (analytic anti-aliasing), so the
 image is a "perfect" sampled version of the slide at the chosen pixel size.
 Default polarity is inverted: bright bars on a black background.
 
@@ -161,7 +161,7 @@ def element_column(group: int, elements: range, mirrored: bool) -> Block:
 
 
 def stack_label_over(label: Block, body: Block, gap: float, align: str) -> Block:
-    """Put `label` above `body`, horizontally centred or right-aligned."""
+    """Put `label` above `body`, horizontally centered or right-aligned."""
     out = Block(width=max(label.width, body.width), height=label.height + gap + body.height)
     bx = (out.width - body.width) if align == "right" else (out.width - body.width) / 2
     lx = (out.width - label.width) if align == "right" else (out.width - label.width) / 2
@@ -172,9 +172,9 @@ def stack_label_over(label: Block, body: Block, gap: float, align: str) -> Block
 
 def pair_block(g: int, has_odd: bool, inner: Block | None) -> Block:
     """
-    Lay out group g and (optionally) g+1 around a centre slot that is exactly 1/4 of
+    Lay out group g and (optionally) g+1 around a center slot that is exactly 1/4 of
     the pair's own size, so every pair is a 1/4-scale copy of the next coarser one
-    (self-similar, like the physical slide). `inner` is centred in that slot.
+    (self-similar, like the physical slide). `inner` is centered in that slot.
     """
     sw = sh = 0.0
     for _ in range(80):                       # fixed point: slot = pair size / 4
@@ -192,13 +192,13 @@ def _pair_layout(g: int, has_odd: bool, slot_w: float, slot_h: float, inner: Blo
 
     # left column: group number g over elements 2..6
     lbl_g = text_block(str(g), GROUP_LABEL_SCALE * LABEL_HEIGHT * wg2)
-    left = stack_label_over(lbl_g, element_column(g, range(2, 7), mirrored=False), 2.0 * wg2, "centre")
+    left = stack_label_over(lbl_g, element_column(g, range(2, 7), mirrored=False), 2.0 * wg2, "center")
 
     # right column: group number g+1 over elements 1..6 (mirrored)
     if has_odd:
         wo1 = line_width_um(g + 1, 1)
         lbl_o = text_block(str(g + 1), GROUP_LABEL_SCALE * LABEL_HEIGHT * wg2)
-        right = stack_label_over(lbl_o, element_column(g + 1, range(1, 7), mirrored=True), 2.0 * wg2, "centre")
+        right = stack_label_over(lbl_o, element_column(g + 1, range(1, 7), mirrored=True), 2.0 * wg2, "center")
     else:
         right = Block(width=0.0, height=lbl_g.height)
 
@@ -206,13 +206,13 @@ def _pair_layout(g: int, has_odd: bool, slot_w: float, slot_h: float, inner: Blo
     corner = stack_label_over(text_block(str(g), GROUP_LABEL_SCALE * LABEL_HEIGHT * wg1 * 0.8),
                               element_block(g, 1, mirrored=True), 1.0 * wg1, "right")
 
-    # reference square at top centre, top-aligned with the first element row
+    # reference square at top center, top-aligned with the first element row
     sq = 5.0 * wg2
-    gc = 3.0 * wg2                      # clearance around centre content
+    gc = 3.0 * wg2                      # clearance around center content
     inner_w, inner_h = slot_w, slot_h
-    centre_w = max(sq, inner_w) + 2 * gc
+    center_w = max(sq, inner_w) + 2 * gc
 
-    width = left.width + centre_w + right.width
+    width = left.width + center_w + right.width
     sq_top = lbl_g.height + 2.0 * wg2
     # height: tallest of left column, right column + corner element, square + inner + corner
     corner_top_min = max(right.height + gc, sq_top + sq + gc + inner_h + gc)
@@ -224,22 +224,22 @@ def _pair_layout(g: int, has_odd: bool, slot_w: float, slot_h: float, inner: Blo
     corner_y = height - corner.height
     blk.place(corner, width - corner.width, corner_y)
 
-    cx0 = left.width                     # centre region spans [cx0, cx0 + centre_w]
-    sq_x = cx0 + (centre_w - sq) / 2
+    cx0 = left.width                     # center region spans [cx0, cx0 + center_w]
+    sq_x = cx0 + (center_w - sq) / 2
     blk.rects.append(Rect(sq_x, sq_top, sq_x + sq, sq_top + sq))
     blk.squares.append((g, Rect(sq_x, sq_top, sq_x + sq, sq_top + sq)))
 
     if inner:
-        # centre the nested pair in its slot, between the square and the corner element
+        # center the nested pair in its slot, between the square and the corner element
         y_lo, y_hi = sq_top + sq + gc, corner_y - gc
-        slot_x = cx0 + (centre_w - inner_w) / 2
+        slot_x = cx0 + (center_w - inner_w) / 2
         slot_y = y_lo + (y_hi - y_lo - inner_h) / 2
         blk.place(inner, slot_x + (inner_w - inner.width) / 2, slot_y + (inner_h - inner.height) / 2)
     return blk
 
 
 def build_target(g_min: int, g_max: int) -> Block:
-    """Nested pairs: (g_min, g_min+1) outermost, smallest pair in the centre."""
+    """Nested pairs: (g_min, g_min+1) outermost, smallest pair in the center."""
     pairs = [(g, g + 1 <= g_max) for g in range(g_min, g_max + 1, 2)]
     inner: Block | None = None
     for g, has_odd in reversed(pairs):
@@ -249,7 +249,7 @@ def build_target(g_min: int, g_max: int) -> Block:
 
 
 # ---------------------------------------------------------------------------
-# Rasterisation
+# Rasterization
 # ---------------------------------------------------------------------------
 
 def _coverage_1d(a: float, b: float, n0: int, n1: int) -> np.ndarray:
@@ -259,7 +259,7 @@ def _coverage_1d(a: float, b: float, n0: int, n1: int) -> np.ndarray:
 
 
 def draw_rect(canvas: np.ndarray, r: Rect) -> None:
-    """Exact area-coverage rasterisation of an axis-aligned rectangle (pixel units)."""
+    """Exact area-coverage rasterization of an axis-aligned rectangle (pixel units)."""
     H, W = canvas.shape
     c0, c1 = max(int(math.floor(r.x0)), 0), min(int(math.ceil(r.x1)), W)
     r0, r1 = max(int(math.floor(r.y0)), 0), min(int(math.ceil(r.y1)), H)

@@ -13,7 +13,7 @@ Pipeline
     1. Orientation  - dominant edge angle (structure of gradients, folded mod 90°);
                       the image is de-rotated so bars are axis-aligned.
                       90° rotations and mirroring need no special handling.
-    2. Detection    - matched filter: normalised cross-correlation (NCC) with an
+    2. Detection    - matched filter: normalized cross-correlation (NCC) with an
                       ideal 3-bar template over a log-spaced bank of line widths
                       (image pyramid keeps it fast). NCC is contrast-invariant,
                       so low-contrast but real elements are still found.
@@ -46,7 +46,7 @@ Pipeline
                       the slide geometry: each column is a geometric series, and each
                       group pair is a 1/4-scale copy of the pair two groups coarser.
                       Tiny detections (< ~3 px line width, where width alone can't
-                      tell neighbouring elements apart) are re-checked against these
+                      tell neighboring elements apart) are re-checked against these
                       predicted positions. So the contrast fall-off past the
                       resolution limit is measured, not assumed.
                       Each detected element is also checked against the layout
@@ -58,7 +58,7 @@ Pipeline
     8. Contrast     - per bar set, a profile across the bars (averaged over the
                       central 60 % of the bar length) gives
                         Michelson contrast  C = (I_bar - I_gap)/(I_bar + I_gap)
-                      using the 3 bar centres and 2 inner gaps (signed: negative =
+                      using the 3 bar centers and 2 inner gaps (signed: negative =
                       contrast reversal / spurious resolution), and a lock-in
                       (least-squares sine fit at the known frequency) modulation.
                       An element passes when both orientations reach the threshold.
@@ -91,7 +91,7 @@ Outputs (in --out-dir, default: <image folder>/usaf_results/):
     <stem>_overlay.png   detections drawn on the image (green pass, red fail), with a text box
                          giving the element limit and the CTF fit
     <stem>_ctf.png       contrast vs spatial frequency (CTF) with the threshold and the fitted curves
-    <stem>_scanlines.png raw centre scan line (pixel values) vs. the reader's profile, per bar set
+    <stem>_scanlines.png raw center scan line (pixel values) vs. the reader's profile, per bar set
     <stem>_scanlines.csv the scan-line and profile values behind that plot
 """
 
@@ -119,16 +119,16 @@ from scipy.spatial import cKDTree
 Image.MAX_IMAGE_PIXELS = None
 
 # USAF k index: k = 6*group + element - 1 ; the standard slide spans group -2 .. 7,
-# high-resolution slides continue to group 9 (recognised from their printed group numbers)
+# high-resolution slides continue to group 9 (recognized from their printed group numbers)
 K_MIN, K_MAX = 6 * -2 + 0, 6 * 7 + 5
 K_MAX_HIRES = 6 * 9 + 5
-HV_DIST = (5.0, 9.5)        # centre distance between H and V sets of one element, in w
+HV_DIST = (5.0, 9.5)        # center distance between H and V sets of one element, in w
 OUT_OF_FRAME_FIT_MAX = 2.0  # the slide layout must fit the detected elements this well (RMS, line widths)
                             # before missing elements it puts outside the image are stepped over
 LAYOUT_FIT_MAX = 10.0       # layout-fit fallback: best numbering fits within this many line widths (RMS) ...
 LAYOUT_FIT_LEAD = 5.0       # ... and the runner-up fits this many times worse ...
 LAYOUT_FIT_MIN_RUNNER_UP = 10.0   # ... and at least this badly
-ADJ_DIST = 12.5             # consecutive elements closer than this (in w) are column neighbours
+ADJ_DIST = 12.5             # consecutive elements closer than this (in w) are column neighbors
 MIN_GUIDED_PER_AXIS = 2     # guided search: bar sets of each line direction that must agree
 LIGHT_MIN_FILL = 0.3        # light registration: a bar-set footprint counts as lit at this fill,
 LIGHT_MIN_LIT = 0.85        # ... this fraction of footprints must be lit,
@@ -239,7 +239,7 @@ class Det:
 
 
 def _bar_coverage(u: np.ndarray, w: float, half: float) -> np.ndarray:
-    """Fraction of [u-half, u+half] covered by the three bars centred at 0, ±2w."""
+    """Fraction of [u-half, u+half] covered by the three bars centered at 0, ±2w."""
     cov = np.zeros_like(u, dtype=np.float64)
     for c in (-2 * w, 0.0, 2 * w):
         a, b = c - 0.5 * w, c + 0.5 * w
@@ -321,9 +321,9 @@ def detect(img: np.ndarray, w_min: float, w_max: float, thr: float, steps_per_oc
 
 
 def _peaks(a: np.ndarray, thr: float) -> tuple[np.ndarray, np.ndarray]:
-    """Pixels >= thr that are the maximum of their 3x3 neighbourhood, in row-major order.
+    """Pixels >= thr that are the maximum of their 3x3 neighborhood, in row-major order.
     Same result as (a >= thr) & (a == maximum_filter(a, 3)), but only the pixels above the
-    threshold are checked. _ncc_map zeroes the border, so their neighbours are all inside."""
+    threshold are checked. _ncc_map zeroes the border, so their neighbors are all inside."""
     ys, xs = np.nonzero(a >= thr)
     if not len(ys):
         return ys, xs
@@ -563,7 +563,7 @@ def pair_sets(dets: list[Det], j: np.ndarray, phi: float, ok: np.ndarray) -> lis
 
 
 def _break_expected(k_next: int) -> bool:
-    """Is element k_next NOT the column neighbour of element k_next-1 on the slide?"""
+    """Is element k_next NOT the column neighbor of element k_next-1 on the slide?"""
     return k_next % 6 == 0 or k_next % 12 == 1
 
 
@@ -590,7 +590,7 @@ def identify_mod12(elements: list[Element], phi: float) -> tuple[int | None, lis
 def identify_by_prediction(img: np.ndarray, elements: list[Element], phi: float, polarity: float,
                            hs: list[int] | None = None, log=print) -> tuple[int | None, dict]:
     """
-    Fallback when the column-break vote can't decide (too few neighbouring elements paired, or a
+    Fallback when the column-break vote can't decide (too few neighboring elements paired, or a
     tie). Each layout hypothesis h (K0 = h mod 12) places the undetected elements somewhere
     else: the slide's columns, breaks and 1/4-scale nesting are known once h is. The right
     hypothesis puts bar sets where there really are bar sets. For every h, the elements the
@@ -635,8 +635,8 @@ def identify_by_prediction(img: np.ndarray, elements: list[Element], phi: float,
 
 
 @lru_cache(maxsize=1)
-def _slide_centres() -> dict:
-    """(group, element) -> (H-set centre, V-set centre) of the whole slide, in µm, one frame for all groups."""
+def _slide_centers() -> dict:
+    """(group, element) -> (H-set center, V-set center) of the whole slide, in µm, one frame for all groups."""
     import generate_usaf_target as gen
     out = {}
     for e in gen.build_target(-2, 9).elements:
@@ -668,10 +668,10 @@ def slide_layout_map(elements: list[Element], px_um: float):
     """
     The slide layout mapped onto the working image through the identified elements (each with
     its k): a rotation and shift (either mirror image, either H/V assignment) at the fitted
-    pixel size. Returns (fn, err): fn(k) -> (H centre, V centre) in working coordinates, err the
+    pixel size. Returns (fn, err): fn(k) -> (H center, V center) in working coordinates, err the
     RMS residual in line widths; or (None, inf) with fewer than 3 elements.
     """
-    lay = _slide_centres()
+    lay = _slide_centers()
     els = [e for e in elements if e.k is not None and e.h is not None and e.v is not None
            and k_to_ge(e.k) in lay]
     if len(els) < 3:
@@ -699,13 +699,13 @@ def slide_layout_map(elements: list[Element], px_um: float):
 def layout_fit_errors(elements: list[Element], phi: float, hs=None) -> dict:
     """
     For each layout hypothesis h (K0 ≡ h mod 12), how well the slide's own layout fits where the
-    paired elements are: the bar-set centres of the slide are mapped onto the detected ones by a
+    paired elements are: the bar-set centers of the slide are mapped onto the detected ones by a
     rotation and shift (either mirror image, either assignment of the image's H/V sets) at the
     scale the hypothesis fixes (line width in px over line width in µm). Returns h -> RMS residual
     in line widths. The slide is self-similar (each group pair a ¼-scale copy of the next coarser
     one), so this tests the element numbering, not which pair it is.
     """
-    lay = _slide_centres()
+    lay = _slide_centers()
     hs = list(range(12)) if hs is None else hs
     r_lo, r_hi = min(e.r for e in elements), max(e.r for e in elements)
     out = {}
@@ -744,7 +744,7 @@ def pixel_size_for(K0: int, phi: float) -> float:
 # 7. Locating undetected elements
 # ---------------------------------------------------------------------------
 # Two exact properties of the slide are used:
-#   * within a column, centres follow a geometric series: c(e) = A + B q^e, q = 2^(-1/6)
+#   * within a column, centers follow a geometric series: c(e) = A + B q^e, q = 2^(-1/6)
 #     and the H->V offset scales as q^e;
 #   * each group pair is a 1/4-scale copy of the pair two groups coarser, in the same
 #     orientation: c(k+12) = c(k)/4 + t.
@@ -810,7 +810,7 @@ def verify_small(elements: list[Element], px: float, k_lo: int, w_reliable: floa
         if kk not in best_for or d < best_for[kk][0]:
             best_for[kk] = (d, e)
     if n_moved or n_drop or n_keep:
-        log(f"    small elements checked against layout: {n_moved} re-labelled, {n_drop} dropped"
+        log(f"    small elements checked against layout: {n_moved} re-labeled, {n_drop} dropped"
             + (f", {n_keep} kept unverified (no layout prediction there)" if n_keep else ""))
     return sorted(reliable + [e for _, e in best_for.values()], key=lambda e: e.k)
 
@@ -1093,7 +1093,7 @@ def check_layout(elements: list[Element], img: np.ndarray, px: float, k_lo: int,
     Leave-one-out check of every detected element against the slide layout predicted from
     all the others. If one bar set sits far from its predicted position (> tol·w) while the
     other agrees (< agree·w), the outlier was paired with the wrong feature (reference square,
-    a digit, a neighbouring element): it is moved to the predicted position and re-snapped.
+    a digit, a neighboring element): it is moved to the predicted position and re-snapped.
     """
     wpx = lambda k: line_width_um_k(k) / px
     n_fix = 0
@@ -1124,7 +1124,7 @@ def check_layout(elements: list[Element], img: np.ndarray, px: float, k_lo: int,
 
 
 def predict_positions(elements: list[Element], k_lo: int, k_hi: int, corner_layout: bool = False):
-    """Centre and H->V offset for every k in [k_lo, k_hi] that the slide geometry allows.
+    """Center and H->V offset for every k in [k_lo, k_hi] that the slide geometry allows.
     corner_layout: also place a group's element 1 (which sits apart from its column) from the
     slide layout, fitted to its nearest known elements, when nothing else locates it."""
     known: dict[int, tuple[np.ndarray, np.ndarray]] = {
@@ -1185,21 +1185,21 @@ def predict_positions(elements: list[Element], k_lo: int, k_hi: int, corner_layo
             return None
         g = k_to_ge(k)[0]
         try:
-            centres, _ = group_digits._pair_layout(g)
+            centers, _ = group_digits._pair_layout(g)
         except Exception:
             return None
-        mem = [kk for kk in known if k_to_ge(kk) in centres and k_to_ge(kk) != (g, 1)]
+        mem = [kk for kk in known if k_to_ge(kk) in centers and k_to_ge(kk) != (g, 1)]
         if len(mem) < 3:
             return None
-        target = np.mean(centres[(g, 1)], axis=0)
+        target = np.mean(centers[(g, 1)], axis=0)
         mem.sort(key=lambda kk: (kk not in detected,
-                                 float(np.linalg.norm(np.mean(centres[k_to_ge(kk)], axis=0) - target))))
+                                 float(np.linalg.norm(np.mean(centers[k_to_ge(kk)], axis=0) - target))))
         mem = mem[:CORNER_FIT_ELEMENTS]
         best = None
         for swap in (False, True):
             src, dst = [], []
             for kk in mem:
-                hc, vc = centres[k_to_ge(kk)]
+                hc, vc = centers[k_to_ge(kk)]
                 c, hv = known[kk]
                 ph, pv = c - hv / 2, c + hv / 2
                 src += [hc, vc]
@@ -1210,7 +1210,7 @@ def predict_positions(elements: list[Element], k_lo: int, k_hi: int, corner_layo
             if best is None or err < best[0]:
                 best = (err, A, swap)
         err, A, swap = best
-        hc, vc = centres[(g, 1)]
+        hc, vc = centers[(g, 1)]
         ph, pv = np.array([*hc, 1.0]) @ A, np.array([*vc, 1.0]) @ A
         if swap:
             ph, pv = pv, ph
@@ -1322,9 +1322,9 @@ def measure_set(coeffs: np.ndarray, s: Det, w: float, polarity: float, refine_po
             if sc > best:
                 best, shift = sc, sh
 
-    def level(centres):
-        # value exactly at each bar / gap centre (noise is already averaged along the bars)
-        return float(np.mean(np.interp(shift + np.asarray(centres), u, prof)))
+    def level(centers):
+        # value exactly at each bar / gap center (noise is already averaged along the bars)
+        return float(np.mean(np.interp(shift + np.asarray(centers), u, prof)))
 
     i_bar = level([-2 * w, 0.0, 2 * w])
     i_gap = level([-w, w])
@@ -1353,7 +1353,7 @@ def measure_set(coeffs: np.ndarray, s: Det, w: float, polarity: float, refine_po
            "i_bar": i_bar, "i_gap": i_gap, "cx": float(cx), "cy": float(cy)}
 
     if raw is not None:
-        # Independent check: ONE scan line through the element centre, perpendicular to the
+        # Independent check: ONE scan line through the element center, perpendicular to the
         # bars, reading the nearest raw pixel values (no interpolation, no averaging).
         t = np.arange(-4.0 * w, 4.0 * w + 1e-9, 1.0)
         tx, ty = (cx + t, np.full_like(t, cy)) if s.axis == "x" else (np.full_like(t, cx), cy + t)
@@ -1500,13 +1500,13 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             K0 = max(valid) if valid else max(cands)
             method = "layout (mod 12) + assumption that the finest visible groups are the slide's finest"
             if by_prediction == "layout fit":
-                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                notes.append("Too few neighboring elements to read the layout from column breaks; the layout was "
                              "identified by fitting the slide's layout to where the paired elements are.")
             elif by_prediction == "predicted elements":
-                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                notes.append("Too few neighboring elements to read the layout from column breaks; the layout was "
                              "identified by which hypothesis puts bar sets where the image has them.")
             elif by_prediction:
-                notes.append("Too few neighbouring elements to read the layout from column breaks; the layout was "
+                notes.append("Too few neighboring elements to read the layout from column breaks; the layout was "
                              "identified as the only hypothesis under which the printed group numbers read clearly.")
             notes.append("Group number assumed (finest visible pair taken as the slide's finest). "
                          "Pass --pixel-size (approx. is fine) or --coarsest-group to confirm; "
@@ -1763,7 +1763,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         if r["obscured"]:
             r["passes"] = r["passes_alt"] = False
 
-    # Limit. "first-fail" (default): walk from the coarsest measured element towards finer
+    # Limit. "first-fail" (default): walk from the coarsest measured element toward finer
     # ones and stop at the first element that fails (or a missing one); the limit is the last
     # passing element before it. Up to `skip_isolated` failures are tolerated when they are
     # isolated, i.e. the very next element passes again (a single out-of-focus element at the
@@ -1977,7 +1977,7 @@ def save_overlay(img: np.ndarray, res: dict, path: Path) -> None:
 
 
 def fit_summary_lines(res: dict) -> list[tuple[str, tuple[int, int, int]]]:
-    """Short text lines (and colours) summarising the element limit and the CTF fit."""
+    """Short text lines (and colors) summarizing the element limit and the CTF fit."""
     thr = 100 * res["contrast_threshold"]
     lim = res["result"]
     out = [(f"Element limit @ {thr:.0f}%: " + (f"G{lim['group']}E{lim['element']} ({lim['lp_per_mm']:.1f} lp/mm)"
@@ -2117,7 +2117,7 @@ def save_ctf_plot(res: dict, path: Path, title: str) -> None:
 
 
 def save_scanline_plot(res: dict, path: Path, title: str) -> None:
-    """One panel per bar set: raw centre scan line (pixel values) vs. the reader's averaged
+    """One panel per bar set: raw center scan line (pixel values) vs. the reader's averaged
     profile, with the ideal bar positions shaded and the bar/gap levels marked."""
     import matplotlib
     matplotlib.use("Agg")
@@ -2144,7 +2144,7 @@ def save_scanline_plot(res: dict, path: Path, title: str) -> None:
         ax.plot(np.array(sc["avg_t_px"]) * px, sc["avg_values"], color="tab:blue", lw=1.2,
                 label="reader profile (avg. along bars)")
         ax.plot(np.array(sc["t_px"]) * px, sc["values"], color="tab:red", lw=0.8, marker=".", ms=4,
-                drawstyle="steps-mid", label="centre scan line (raw pixels)")
+                drawstyle="steps-mid", label="center scan line (raw pixels)")
         ax.axhline(sc["i_bar"], color="tab:green", ls="--", lw=0.8)
         ax.axhline(sc["i_gap"], color="tab:purple", ls="--", lw=0.8)
         ok = r["passes"]
@@ -2162,7 +2162,7 @@ def save_scanline_plot(res: dict, path: Path, title: str) -> None:
     bgd = res["background"]
     what = "raw pixel values" if bgd["primary"] == "raw" else f"pixel values after {bgd['correction']}"
     fig.suptitle(f"{title}  ({what})\nshaded = ideal bar positions; dashed = bar (green) / gap (purple) "
-                 f"levels from the scan line; title colour = element pass/fail at "
+                 f"levels from the scan line; title color = element pass/fail at "
                  f"{100 * res['contrast_threshold']:.0f}%", fontsize=10)
     fig.tight_layout(rect=(0, 0, 1, 0.985))
     fig.savefig(path, dpi=110)
