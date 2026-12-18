@@ -180,6 +180,13 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 The details are in each folder's README.
 
+## Sector star
+
+[`Sector_star_reader/`](Sector_star_reader) reads an image of a sector (Siemens) star and gives the MTF in 8
+directions, MTF50 and MTF10, with only the image as input. On 1,000 synthetic images with exact truth it
+reads MTF50 within 10 % on 94 % of the camera photos and 92 % of the aberrated microscope images (median error
+0.1 % and 0.3 %), the best of the six methods compared.
+
 ## Repository layout
 
 | Folder | Contents |
@@ -187,6 +194,7 @@ The details are in each folder's README.
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
 | [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
 | [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
+| [`Sector_star_reader/`](Sector_star_reader) | Reads a sector (Siemens) star image: the MTF in 8 directions, MTF50 and MTF10, from the image alone (centre, spoke count and tilt found automatically), with a synthetic benchmark of 1,000 images and a comparison of six methods. See its [README](Sector_star_reader/README.md). |
 | [`optical_aberration_playground/`](optical_aberration_playground) | Interactive web app for learning optical aberrations: Seidel and Zernike wavefronts, ray fans, diffraction PSF and MTF, aperture effects and simulated imaging, with guided experiments. Separate from the USAF readers. See its [README](optical_aberration_playground/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |

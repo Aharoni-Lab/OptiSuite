@@ -1,0 +1,235 @@
+"""
+Score the sector-star readers against the exact truth of each benchmark image.
+
+Per (image, method):
+  curve_rms     RMS of (measured − true) mean MTF over the frequencies the star covers (from 1.15x its outer
+                spoke frequency to its inner one or Nyquist), on the 0.005 cycles/px grid
+  dir_rms       the same over the 8 directional curves
+  coverage      share of those frequencies the method reported
+  mtf50_err     (measured − true) / true MTF50 of the mean curve; a method that says "above the measured range"
+                when the truth is above it too counts as right (error 0)
+  mtf10_err     the same for MTF10
+  dir50_err     median |relative error| of the 8 directional MTF50s
+  centre_err    px; cycles_ok
+Writes results/<set>/scores.csv and results/<set>/summary.md.
+
+Usage:
+    python score.py images
+    python score.py images_micro --runs runs/images_micro/results.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+ORDER = ["fourier", "fourier_p", "fourier_x", "circle", "michelson", "edge", "hybrid"]
+NAMES = {"fourier": "Fourier, windows (main)", "fourier_x": "Fourier, windows, extrapolated only", "fourier_p": "Fourier, windows, plateaus or extrapolated", "hybrid": "Hybrid", "circle": "Fourier, whole circles", "michelson": "Michelson + Coltman",
+         "edge": "Spoke edges (e-SFR)"}
+
+
+def arr(x):
+    return np.array([np.nan if v is None else v for v in x], float)
+
+
+def level_err(meas, flag, true, f_hi, f_lo):
+    """Relative error of a crossing frequency, with 'beyond the range' answers handled."""
+    if true is None or true > f_hi:                      # truth beyond what the star can show
+        if meas is None and flag in ("above", "gap"):
+            return 0.0
+        if meas is None:
+            return np.inf                                # said "below the range": wrong
+        return (meas - f_hi) / f_hi if meas < f_hi * 0.95 else 0.0
+    if true < f_lo * 1.15:                               # below the coarsest frequency the star shows
+        if meas is None:
+            return 0.0 if flag == "below" else np.inf
+        return (meas - true) / true
+    if meas is None:
+        return np.inf                                    # truth in range, no answer
+    return (meas - true) / true
+
+
+def score_one(t, r):
+    f = np.array(t["freq"])
+    lo, hi = max(1.15 * t["f_lo"], 0.0075), t["f_hi"]
+    rng = (f >= lo) & (f <= hi)
+    if "centre_xy" not in r:                             # the star wasn't found
+        return {"centre_err": np.nan, "cycles_ok": 0, "failed": 1}
+    out = {"centre_err": math.hypot(r["centre_xy"][0] - t["centre_xy"][0], r["centre_xy"][1] - t["centre_xy"][1]),
+           "cycles_ok": int(r["cycles"] == t["cycles"])}
+    if "error" in r:
+        out.update(failed=1)
+        return out
+    mm = arr(r["mtf_mean"])
+    tm = np.array(t["mtf_mean"])
+    ok = rng & np.isfinite(mm)
+    out["coverage"] = ok.sum() / max(1, rng.sum())
+    out["curve_rms"] = float(np.sqrt(np.mean((mm[ok] - tm[ok]) ** 2))) if ok.sum() >= 3 else np.nan
+    md = np.array([arr(c) for c in r["mtf_dir"]])
+    td = np.array(t["mtf_dir"])
+    okd = rng[None] & np.isfinite(md)
+    out["dir_rms"] = float(np.sqrt(np.mean((md[okd] - td[okd]) ** 2))) if okd.sum() >= 10 else np.nan
+    out["mtf50_err"] = level_err(r["mtf50"], r["mtf50_flag"], t["mtf50"], hi, t["f_lo"])
+    out["mtf10_err"] = level_err(r["mtf10"], r["mtf10_flag"], t["mtf10"], hi, t["f_lo"])
+    e = []
+    for a, b in zip(r["mtf50_dir"], t["mtf50_dir"]):
+        if a is not None and b is not None and t["f_lo"] * 1.15 < b < hi:
+            e.append(abs(a - b) / b)
+    out["dir50_err"] = float(np.median(e)) if len(e) >= 4 else np.nan
+    out["seconds"] = r.get("seconds", np.nan)
+    out["failed"] = 0
+    return out
+
+
+def factors(p, t):
+    ps = p["psf"]
+    f50 = t["mtf50"]
+    d = {
+        "Spoke pairs N": ("≤ 18" if p["cycles"] <= 18 else "24-48" if p["cycles"] <= 48 else "≥ 64"),
+        "Pattern": p["pattern"],
+        "True MTF50 (cycles/px)": ("beyond range" if f50 is None or f50 > t["f_hi"] else
+                                   "< 0.05" if f50 < 0.05 else "0.05-0.15" if f50 < 0.15 else "≥ 0.15"),
+        "Star radius (px)": ("< 200" if t["radius_px"] < 200 else "200-500" if t["radius_px"] < 500 else "≥ 500"),
+        "Cut by the frame": "yes" if p["cut"] else "no",
+        "Centre disk": "yes" if p["centre_disk"] > 0 else "no",
+        "Scale circles": "yes" if p["scale_rings"] else "no",
+        "Border ring": "yes" if p["border_ring"] > 0 else "no",
+        "Dust": "yes" if p["dust"] else "no",
+        "Overexposed": "yes" if (p["signal"] + p["floor"]) > p["full_scale"] else "no",
+        "JPEG": "yes" if p.get("jpeg_quality") else "no",
+        "Bit depth": f"{p['bits']}-bit",
+        "Signal (fraction of full scale)": ("< 0.4" if p["signal"] / p["full_scale"] < 0.4 else "≥ 0.4"),
+    }
+    if p["kind"] == "realistic":
+        d["Tilt (aspect)"] = "none" if p["tilt_aspect"] == 1 else ("≤ 1.15" if p["tilt_aspect"] <= 1.15 else "> 1.15")
+        d["PSF shape"] = ("defocus disk" if ps["defocus_radius_px"] > 0 else
+                          "round Gaussian" if ps["sigma_major_px"] == ps["sigma_minor_px"] else "elliptical Gaussian")
+        d["Lens distortion"] = "yes" if p["distortion_k1"] else "no"
+        d["Sharpening"] = "yes" if p.get("sharpen") else "no"
+    else:
+        rms = (abs(ps["W020_defocus"]) + abs(ps["W040_spherical"]) + ps["W131_coma"] + ps["W222_astigmatism"]
+               + abs(ps["W220_field_curvature"]) * (ps["field"][0] ** 2 + ps["field"][1] ** 2))
+        d["Aberrations (sum of |W|, waves)"] = "< 0.25" if rms < 0.25 else "0.25-1" if rms < 1 else "≥ 1"
+        d["Airy radius (px)"] = "< 2" if ps["airy_radius_px"] < 2 else "2-4" if ps["airy_radius_px"] < 4 else "≥ 4"
+        d["Light"] = "white" if len(ps["wavelengths_um"]) > 1 else "one colour"
+        d["Cat's-eye pupil"] = "yes" if ps.get("stop_radius") else "no"
+    return d
+
+
+def pct(x, q):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    return float(np.percentile(x, q)) if len(x) else float("nan")
+
+
+def p90(a):
+    """90th percentile of |relative error|, a miss (no answer where there is one) counting as infinite."""
+    a = np.where(np.isnan(a), np.inf, a)
+    v = float(np.percentile(np.where(np.isfinite(a), a, 1e9), 90)) if len(a) else float("nan")
+    return "miss" if v >= 1e8 else (f"{v * 100:.1f} %" if v < 1 else "> 100 %")
+
+
+def within(x, tol):
+    x = np.asarray(x, float)
+    x = x[~np.isnan(x)]
+    return 100.0 * np.mean(np.abs(x) <= tol) if len(x) else float("nan")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("set")
+    ap.add_argument("--runs", type=Path)
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+    runs = a.runs or HERE / "runs" / a.set / "results.jsonl"
+    out = a.out or HERE / "results" / a.set
+    out.mkdir(parents=True, exist_ok=True)
+    truths = {}
+    for j in sorted((HERE / a.set).glob("*.json")):
+        d = json.loads(j.read_text())
+        truths[d["image"]] = d
+    rows = []
+    for line in runs.read_text().splitlines():
+        r = json.loads(line)
+        d = truths.get(r["image"])
+        if d is None:
+            continue
+        s = score_one(d["truth"], r)
+        s.update(image=r["image"], method=r["method"])
+        s["_f"] = factors(d["params"], d["truth"])
+        rows.append(s)
+    methods = [m for m in ORDER if any(r["method"] == m for r in rows)]
+    by = defaultdict(list)
+    for r in rows:
+        by[r["method"]].append(r)
+    keys = ["image", "method", "failed", "centre_err", "cycles_ok", "coverage", "curve_rms", "dir_rms", "mtf50_err",
+            "mtf10_err", "dir50_err", "seconds"]
+    with open(out / "scores.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(keys + list(rows[0]["_f"].keys()))
+        for r in rows:
+            w.writerow([("" if r.get(k) is None else (f"{r[k]:.5g}" if isinstance(r.get(k), float) else r.get(k, "")))
+                        for k in keys] + list(r["_f"].values()))
+    L = [f"# Sector-star benchmark: `{a.set}` ({len(truths)} images)", ""]
+    L += ["MTF50 and MTF10 errors are relative to the true value; the curve error is in MTF units (0-1). "
+          "Shares are of all images: a failed image, or no answer where the true value is within the star's "
+          "range, counts as a miss; \"beyond the range\" is right when the truth is beyond the star's finest (or "
+          "coarsest) frequency. The 90th percentile reads \"miss\" when more than 10 % are misses. Curve RMS is "
+          "over the star's frequency range; coverage is the share of that range the method gives a curve for.", ""]
+    L += ["| Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | "
+          "Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for m in methods:
+        R = by[m]
+        e50 = [r.get("mtf50_err", np.nan) for r in R if not r["failed"]] + [np.inf] * sum(r["failed"] for r in R)
+        e10 = [r.get("mtf10_err", np.nan) for r in R if not r["failed"]] + [np.inf] * sum(r["failed"] for r in R)
+        a50 = np.abs(np.array(e50, float))
+        L.append(f"| {NAMES[m]} | {sum(r['failed'] for r in R)} | {within(e50, 0.05):.0f} % / {within(e50, 0.10):.0f} % | "
+                 f"{pct(a50[np.isfinite(a50)], 50) * 100:.1f} % / {p90(a50)} | "
+                 f"{within(e10, 0.10):.0f} % | {pct([r.get('curve_rms') for r in R], 50):.3f} / "
+                 f"{pct([r.get('curve_rms') for r in R], 90):.3f} | "
+                 f"{pct([r.get('dir50_err') for r in R], 50) * 100:.1f} % | {pct([r.get('coverage') for r in R], 50) * 100:.0f} % | "
+                 f"{pct([r.get('seconds') for r in R], 50):.1f} s |")
+    ce = [r["centre_err"] for r in by[methods[0]]]
+    co = [r["cycles_ok"] for r in by[methods[0]]]
+    L += ["", f"Geometry (shared by all methods): spoke count right on {sum(co)} of {len(co)} images; centre error median "
+          f"{pct(ce, 50):.2f} px, 95th percentile {pct(ce, 95):.2f} px.", ""]
+    # breakdown
+    L += ["## Where each method goes wrong", "",
+          "Share of images with MTF50 within 10 % of the truth / median curve RMS, by property of the image.", ""]
+    fac = list(rows[0]["_f"].keys())
+    for fk in fac:
+        vals = sorted({r["_f"][fk] for r in rows})
+        L.append(f"**{fk}**")
+        L.append("")
+        L.append("| | Images | " + " | ".join(NAMES[m] for m in methods) + " |")
+        L.append("|---|---|" + "---|" * len(methods))
+        for v in vals:
+            cells = []
+            n = 0
+            for m in methods:
+                R = [r for r in by[m] if r["_f"][fk] == v]
+                n = len(R)
+                e = [r.get("mtf50_err", np.nan) if not r["failed"] else np.inf for r in R]
+                cells.append(f"{within(e, 0.10):.0f} % / {pct([r.get('curve_rms') for r in R], 50):.3f}")
+            L.append(f"| {v} | {n} | " + " | ".join(cells) + " |")
+        L.append("")
+    # worst cases of the main method
+    if "fourier" in by:
+        R = sorted([r for r in by["fourier"]], key=lambda r: -(r.get("curve_rms") or 9 if not r["failed"] else 99))
+        L += ["## Largest curve errors of the main method", "", "| Image | Curve RMS | MTF50 error | Note |", "|---|---|---|---|"]
+        for r in R[:15]:
+            L.append(f"| {r['image']} | {r.get('curve_rms', float('nan')):.3f} | {r.get('mtf50_err', float('nan')) * 100:+.1f} % | "
+                     f"{'failed' if r['failed'] else ''} |")
+    (out / "summary.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L[:12 + len(methods)]))
+
+
+if __name__ == "__main__":
+    main()
