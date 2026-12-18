@@ -1,501 +1,501 @@
-image,truth,bounded,Pixel size at sample,Line width at the limit,Blur σ (major axis),Blur shape,Rotation,Mirrored,Polarity,Bit depth / format,Saturation,Lens distortion,Dust / fibres,Image size,Elements in frame (G2–G7),Limit bounded (next element in view),reg,reg_err,mf,mf_err
-rs_0000.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0001.jpg,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
-rs_0002.png,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,G5E1,0,none,
-rs_0003.png,G6E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,< 12,no,G6E6,0,G4E6,-12
-rs_0004.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0005.jpg,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,-1,G6E6,-1
-rs_0006.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G5E2,-7
-rs_0007.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0008.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0009.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0010.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0011.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0012.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0013.png,G7E5,True,1–2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0014.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0015.png,G6E3,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E3,0,none,
-rs_0016.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0017.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0018.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0019.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0020.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0021.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0022.jpg,G7E2,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E2,0,G7E2,0
-rs_0023.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0024.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0025.jpg,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E5,-1,G4E5,-1
-rs_0026.png,G4E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0027.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0028.png,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E6,-1,G5E6,-1
-rs_0029.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,G6E2,0,none,
-rs_0030.png,G6E6,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0031.jpg,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0032.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0033.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G7E4,1,G7E5,2
-rs_0034.jpg,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0035.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0036.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0037.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0038.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0039.png,G3E4,False,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,none,,crash,
-rs_0040.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E4,0,G7E2,-2
-rs_0041.png,G7E6,False,< 1 µm/px,≥ 4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0042.png,G6E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0043.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0044.png,G6E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,no,G6E6,0,G6E6,0
-rs_0045.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0046.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G5E6,-6
-rs_0047.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0048.png,G7E1,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E1,0,crash,
-rs_0049.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0050.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0051.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0052.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0053.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0054.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0055.png,G7E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0056.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,-1,G6E4,-1
-rs_0057.png,G6E6,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0058.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0059.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0060.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0061.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0062.jpg,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0063.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0064.png,G7E6,False,< 1 µm/px,≥ 4 px,< 1 px,round,oblique,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0065.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0066.png,G7E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,12–23,yes,G7E5,0,G7E5,0
-rs_0067.jpg,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0068.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0069.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0070.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0071.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0072.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,< 12,no,G6E6,12,G4E4,-2
-rs_0073.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0074.jpg,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0075.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,-1,G6E1,-1
-rs_0076.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0077.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0078.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0079.png,G7E1,True,< 1 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,12–23,yes,G7E1,0,crash,
-rs_0080.jpg,G6E6,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G6E6,0,G4E6,-12
-rs_0081.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0082.png,G3E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G3E6,0,G4E1,1
-rs_0083.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0084.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G4E4,0,G6E4,12
-rs_0085.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,G6E3,0,G6E3,0
-rs_0086.jpg,G5E5,False,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,none,,crash,
-rs_0087.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0088.jpg,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0089.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0090.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0091.jpg,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0092.png,G7E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G7E2,0,G7E2,0
-rs_0093.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0094.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G5E5,0,G5E5,0
-rs_0095.png,G7E1,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0096.jpg,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0097.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0098.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0099.png,G3E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G3E4,0,crash,
-rs_0100.png,G7E2,True,< 1 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E2,0,G7E2,0
-rs_0101.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0102.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G4E5,0,G4E5,0
-rs_0103.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0104.png,G6E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,G6E6,0,G4E6,-12
-rs_0105.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0106.png,G6E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G6E5,0,G6E5,0
-rs_0107.jpg,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,G6E1,0,G6E1,0
-rs_0108.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E1,-1
-rs_0109.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E3,0,G4E6,3
-rs_0110.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,-1,G5E5,0
-rs_0111.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0112.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0113.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E2,1,G7E2,1
-rs_0114.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0115.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0116.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0117.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E3,0,G4E3,0
-rs_0118.jpg,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0119.png,G5E3,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0120.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,-1,G5E6,-2
-rs_0121.png,G5E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,none,,crash,
-rs_0122.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0123.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
-rs_0124.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0125.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G7E4,0,G7E4,0
-rs_0126.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0127.jpg,G5E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0128.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0129.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0130.png,G7E2,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,G7E2,0,G7E2,0
-rs_0131.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0132.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G7E4,3,G5E6,-7
-rs_0133.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0134.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G7E4,0,G7E4,0
-rs_0135.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,12–23,yes,G7E1,0,G6E1,-6
-rs_0136.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0137.jpg,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0138.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E6,5,G6E6,-1
-rs_0139.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0140.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G5E6,-1,G5E6,-1
-rs_0141.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,G5E5,0,G5E5,0
-rs_0142.png,G4E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G4E5,0,G2E1,-16
-rs_0143.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0144.png,G6E6,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E6,0,none,
-rs_0145.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,-1,G6E2,-1
-rs_0146.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0147.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0148.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,-1,G6E4,-1
-rs_0149.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0150.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,-1,G6E3,0
-rs_0151.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0152.jpg,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0153.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0154.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,G5E3,-1,G5E3,-1
-rs_0155.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0156.jpg,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0157.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G6E6,0,G6E6,0
-rs_0158.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0159.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0160.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,yes,G5E4,0,G5E4,0
-rs_0161.png,G6E1,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0162.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0163.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0164.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,G6E2,0,G6E2,0
-rs_0165.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0166.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E3,-1,crash,
-rs_0167.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0168.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,-1,G6E2,-1
-rs_0169.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0170.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0171.jpg,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,-1,G5E5,-1
-rs_0172.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0173.png,G7E1,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0174.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G5E6,-3
-rs_0175.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E2,-1
-rs_0176.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0177.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0178.png,G7E4,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E4,0,G7E4,0
-rs_0179.png,G7E6,False,1–2.5 µm/px,2–4 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0180.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0181.png,G6E1,True,1–2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,G6E1,0,G6E1,0
-rs_0182.jpg,G6E4,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0183.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0184.png,G7E6,False,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0185.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0186.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0187.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0188.jpg,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G6E6,9
-rs_0189.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0190.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0191.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0192.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0193.png,G7E6,False,< 1 µm/px,≥ 4 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0194.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0195.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G2E5,-15,G5E2,0
-rs_0196.png,G3E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G3E6,0,G5E6,12
-rs_0197.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0198.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0199.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0200.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0201.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,12–23,yes,G6E6,0,G6E6,0
-rs_0202.jpg,G3E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,G3E4,-1,crash,
-rs_0203.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0204.png,G4E3,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,no,G4E3,0,crash,
-rs_0205.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0206.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0207.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0208.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0209.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0210.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0211.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0212.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0213.png,G5E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0214.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0215.png,G4E5,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,G4E5,0,G4E5,0
-rs_0216.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G5E4,0,G5E4,0
-rs_0217.png,G7E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0218.png,G7E6,False,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0219.png,G6E4,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,G6E4,0,G6E4,0
-rs_0220.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0221.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,none,,G5E5,-12
-rs_0222.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0223.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E5,0,G6E6,-5
-rs_0224.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0225.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0226.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0227.jpg,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0228.png,G7E4,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E4,0,G7E4,0
-rs_0229.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0230.jpg,G6E4,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G6E4,0,G4E4,-12
-rs_0231.png,G6E6,False,1–2.5 µm/px,2–4 px,< 1 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,G6E6,0,G6E6,0
-rs_0232.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0233.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0234.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0235.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0236.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0237.png,G5E6,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0238.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0239.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0240.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0241.jpg,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0242.png,G6E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,< 12,no,G4E6,-12,G6E6,0
-rs_0243.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0244.jpg,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E2,0,crash,
-rs_0245.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0246.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0247.png,G3E5,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,G3E5,0,G3E5,0
-rs_0248.jpg,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0249.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G6E2,0,none,
-rs_0250.png,G7E2,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E2,0,G7E2,0
-rs_0251.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G7E3,0,G7E3,0
-rs_0252.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0253.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0254.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0255.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0256.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G5E4,0,G5E4,0
-rs_0257.jpg,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
-rs_0258.jpg,G6E1,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,dark-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0259.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0260.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,< 12,yes,G4E6,2,G6E4,12
-rs_0261.jpg,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0262.png,G4E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0263.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E3,-1,G6E4,0
-rs_0264.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0265.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0266.jpg,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0267.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0268.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0269.jpg,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E2,0,crash,
-rs_0270.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E1,-1
-rs_0271.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E5,1,G4E5,1
-rs_0272.png,G5E6,False,1–2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,G5E6,0,G7E6,12
-rs_0273.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0274.png,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0275.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G6E6,0,G6E6,0
-rs_0276.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0277.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0278.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0279.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,G5E4,0,G5E4,0
-rs_0280.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0281.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0282.jpg,G4E6,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,< 12,no,G4E6,0,G6E6,12
-rs_0283.png,G6E4,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0284.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0285.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,G5E3,0,G7E3,12
-rs_0286.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0287.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0288.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0289.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0290.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0291.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
-rs_0292.png,G7E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0293.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G4E3,0,G6E3,12
-rs_0294.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0295.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E1,0,G2E6,-7
-rs_0296.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0297.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,no,G7E6,0,G6E6,-6
-rs_0298.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0299.jpg,G7E4,True,< 1 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E4,0,G7E4,0
-rs_0300.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0301.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E2,-1
-rs_0302.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0303.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0304.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0305.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0306.png,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,< 12,yes,G7E2,0,G7E2,0
-rs_0307.jpg,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0308.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0309.png,G5E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0310.png,G7E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G7E2,0,G7E2,0
-rs_0311.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,< 12,no,G4E6,0,G6E6,12
-rs_0312.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0313.png,G7E3,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0314.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,no,G4E5,-1,G4E5,-1
-rs_0315.png,G5E5,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E5,0,none,
-rs_0316.jpg,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0317.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0318.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0319.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0320.png,G5E4,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,no,G5E4,0,crash,
-rs_0321.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0322.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0323.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E5,-1,G7E6,0
-rs_0324.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0325.jpg,G7E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E1,-1,G7E1,-1
-rs_0326.png,G7E2,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,none,,G7E2,0
-rs_0327.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0328.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0329.jpg,G7E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0330.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0331.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0332.jpg,G6E2,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0333.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0334.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0335.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0336.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E1,-1
-rs_0337.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G5E6,-3
-rs_0338.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E3,1,G6E2,0
-rs_0339.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0340.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0341.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0342.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,yes,G7E3,0,G7E3,0
-rs_0343.png,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0344.png,G5E2,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,G5E2,0,G4E6,-2
-rs_0345.jpg,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,no,> 2048 px wide,12–23,yes,G6E4,0,G6E4,0
-rs_0346.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0347.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0348.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0349.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0350.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0351.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E1,0,G5E2,-5
-rs_0352.jpg,G5E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E6,0,crash,
-rs_0353.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0354.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0355.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0356.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0357.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0358.png,G7E4,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,G7E4,0,G7E4,0
-rs_0359.png,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0360.jpg,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G4E1,-10
-rs_0361.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,G4E3,0,none,
-rs_0362.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0363.png,G5E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,< 12,yes,G4E6,-1,crash,
-rs_0364.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0365.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0366.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0367.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,G7E2,1,G7E1,0
-rs_0368.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G4E2,0,G4E2,0
-rs_0369.png,G6E6,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,G6E6,0,G6E6,0
-rs_0370.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0371.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0372.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0373.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0374.jpg,G4E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0375.png,G7E5,True,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0376.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0377.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0378.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0379.jpg,G3E5,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,G3E5,0,G3E5,0
-rs_0380.png,G5E6,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0381.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0382.jpg,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,-1,G6E6,-1
-rs_0383.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G6E6,0,G6E6,0
-rs_0384.png,G6E6,False,1–2.5 µm/px,≥ 4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,< 12,no,G5E6,-6,G6E6,0
-rs_0385.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G6E1,0,G6E1,0
-rs_0386.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E3,-1,G6E3,-1
-rs_0387.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0388.png,G6E4,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0389.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0390.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G4E5,0,G4E5,0
-rs_0391.jpg,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E3,0,G7E3,0
-rs_0392.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,-1,G6E3,-1
-rs_0393.png,G6E6,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0394.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0395.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G4E3,0,crash,
-rs_0396.png,G7E1,True,1–2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0397.jpg,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0398.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0399.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,-1,G5E5,-1
-rs_0400.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0401.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0402.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0403.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E3,0,G7E3,0
-rs_0404.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0405.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0406.jpg,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,-1,G6E6,-1
-rs_0407.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0408.jpg,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0409.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G4E6,0,G4E6,0
-rs_0410.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0411.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0412.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E1,-9,G5E4,0
-rs_0413.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0414.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0415.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0416.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0417.jpg,G4E1,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,G4E1,0,crash,
-rs_0418.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G6E3,0,G6E3,0
-rs_0419.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0420.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0421.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0422.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0423.png,G7E5,True,< 1 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,G7E5,0,G7E5,0
-rs_0424.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0425.jpg,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E1,0,G5E6,-1
-rs_0426.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0427.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0428.jpg,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0429.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,G7E6,0,G7E2,-4
-rs_0430.jpg,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0431.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0432.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0433.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0434.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0435.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0436.jpg,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G7E2,0,G7E2,0
-rs_0437.jpg,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E1,0,G6E1,0
-rs_0438.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G7E5,0,G7E5,0
-rs_0439.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G4E5,0,G4E5,0
-rs_0440.png,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0441.jpg,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0442.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0443.png,G6E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G6E5,0,G6E5,0
-rs_0444.png,G5E4,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0445.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0446.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0447.png,G6E5,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0448.png,G7E6,False,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0449.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0450.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E1,0,G4E1,0
-rs_0451.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G7E3,0,G6E6,-3
-rs_0452.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E4,-1,G6E4,-1
-rs_0453.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,12–23,yes,G6E1,0,G6E1,0
-rs_0454.png,G6E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,G6E5,0,G6E5,0
-rs_0455.jpg,G7E4,True,< 1 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,G7E4,0,G7E4,0
-rs_0456.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0457.png,G5E4,True,≥ 2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0458.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,G7E5,0,G7E5,0
-rs_0459.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0460.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E4,0,G5E4,0
-rs_0461.png,G5E2,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,-1,G5E1,-1
-rs_0462.jpg,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0463.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0464.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0465.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G4E3,0,G4E3,0
-rs_0466.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0467.png,G7E5,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G7E5,0,G7E2,-3
-rs_0468.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0469.jpg,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0470.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0471.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,no,G7E6,0,G7E6,0
-rs_0472.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0473.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E6,0,G6E6,0
-rs_0474.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0475.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0476.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0477.png,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E6,0,G5E6,0
-rs_0478.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,G6E2,0,G6E2,0
-rs_0479.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,G7E2,-1,G7E2,-1
-rs_0480.jpg,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0481.png,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G6E4,0,crash,
-rs_0482.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G6E4,0,G6E4,0
-rs_0483.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,G6E5,0,G6E5,0
-rs_0484.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G6E3,0,G6E3,0
-rs_0485.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0486.png,G7E1,True,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0487.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G7E1,0,G7E1,0
-rs_0488.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,G5E5,0,G5E5,0
-rs_0489.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0490.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,G4E2,-1,G4E3,0
-rs_0491.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,G4E6,0,G4E5,-1
-rs_0492.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E2,0,G5E2,0
-rs_0493.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G4E2,0,G4E2,0
-rs_0494.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,G5E3,0,G5E3,0
-rs_0495.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E1,0,G5E1,0
-rs_0496.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,G4E4,0,G4E4,0
-rs_0497.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,G5E5,0,none,
-rs_0498.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,12–23,no,G7E6,0,G7E6,0
-rs_0499.png,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,G7E2,0,G7E2,0
+image,truth,bounded,Pixel size at sample,Line width at the limit,Blur σ (major axis),Blur shape,Rotation,Mirrored,Polarity,Bit depth / format,Saturation,Lens distortion,Dust / fibres,Image size,Elements in frame (G2–G7),Limit bounded (next element in view),faults,reg,reg_err,mf,mf_err
+rs_0000.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit low-snr hot-pixels,G6E6,0,G6E6,0
+rs_0001.jpg,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg clipped vignetted blurred defocus-ring dust fibres hot-pixels,G4E2,0,G4E2,0
+rs_0002.png,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,mirrored 8-bit clipped,G5E1,0,G5E1,0
+rs_0003.png,G6E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,< 12,no,few-elements limit-unbounded distorted low-snr vignetted psf-anisotropic dust,G6E6,0,crash,
+rs_0004.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored 8-bit low-snr vignetted blurred fibres,G5E2,0,G5E2,0
+rs_0005.jpg,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit dark-bars 8-bit jpeg low-snr vignetted fibres,G6E6,-1,G6E6,-1
+rs_0006.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit mirrored distorted 8-bit dust hot-pixels,G6E3,0,G5E2,-7
+rs_0007.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit dust,G5E5,0,G5E5,0
+rs_0008.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis dust hot-pixels,G5E6,0,G5E6,0
+rs_0009.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit 8-bit low-snr hot-pixels,G6E2,0,G6E2,0
+rs_0010.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis distorted 8-bit vignetted dust fibres hot-pixels,G6E2,0,G6E2,0
+rs_0011.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded illumination-gradient dust,G7E6,0,G7E6,0
+rs_0012.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis clipped vignetted hot-pixels,G6E5,0,G6E6,1
+rs_0013.png,G7E5,True,1–2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored clipped illumination-gradient dust,G7E5,0,G7E5,0
+rs_0014.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,fine-limit limit-unbounded illumination-gradient fibres hot-pixels,G7E6,0,G7E6,0
+rs_0015.png,G6E3,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit defocus-ring hot-pixels,G6E3,0,G6E3,0
+rs_0016.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored clipped blurred defocus-ring,G5E4,0,G5E4,0
+rs_0017.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,fine-limit limit-unbounded distorted 8-bit vignetted fibres,G7E6,0,G7E6,0
+rs_0018.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored illumination-gradient blurred dust fibres,G5E4,0,G5E4,0
+rs_0019.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted low-snr dust,G6E2,0,G6E2,0
+rs_0020.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,random-framing off-axis mirrored 8-bit jpeg jpeg-hard illumination-gradient defocus-ring,G5E4,0,G5E4,0
+rs_0021.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,8-bit illumination-gradient defocus-ring fibres hot-pixels,G6E3,0,G6E3,0
+rs_0022.jpg,G7E2,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted 8-bit jpeg dust,G7E2,0,G7E2,0
+rs_0023.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg jpeg-hard clipped defocus-ring dust fibres,G6E4,0,G6E4,0
+rs_0024.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored 8-bit clipped blurred fibres hot-pixels,G5E3,0,G5E3,0
+rs_0025.jpg,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg jpeg-hard clipped illumination-gradient defocus-ring dust hot-pixels,G4E5,-1,G4E5,-1
+rs_0026.png,G4E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,random-framing dark-bars 8-bit defocus-ring fibres,G4E6,0,G4E6,0
+rs_0027.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored clipped illumination-gradient,G7E3,0,G7E3,0
+rs_0028.png,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis vignetted,G6E1,0,G6E1,0
+rs_0029.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,distorted blurred,G6E2,0,G6E2,0
+rs_0030.png,G6E6,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored defocus-ring,G6E6,0,G6E6,0
+rs_0031.jpg,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted dark-bars 8-bit jpeg jpeg-hard vignetted dust hot-pixels,G4E5,0,G4E5,0
+rs_0032.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars low-snr illumination-gradient blurred dust,G6E2,0,G6E2,0
+rs_0033.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit 8-bit clipped psf-anisotropic,G7E3,0,G7E5,2
+rs_0034.jpg,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored distorted 8-bit jpeg clipped dust hot-pixels,G6E6,0,G6E6,0
+rs_0035.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis 8-bit low-snr illumination-gradient vignetted blurred hot-pixels,G4E5,0,G4E5,0
+rs_0036.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored low-snr illumination-gradient defocus-ring dust fibres,G7E1,0,G7E1,0
+rs_0037.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis distorted dust,G7E1,0,G7E1,0
+rs_0038.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit 8-bit jpeg jpeg-hard vignetted fibres,G6E5,0,G6E5,0
+rs_0039.png,G3E4,False,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,few-elements limit-unbounded random-framing off-axis distorted 8-bit psf-anisotropic defocus-ring dust hot-pixels,none,,crash,
+rs_0040.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis distorted 8-bit clipped dust,G7E4,0,G7E2,-2
+rs_0041.png,G7E6,False,< 1 µm/px,≥ 4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded clipped dust,G7E6,0,G7E6,0
+rs_0042.png,G6E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit dust hot-pixels,G6E3,0,G6E3,0
+rs_0043.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis vignetted defocus-ring dust hot-pixels,G6E3,0,G6E3,0
+rs_0044.png,G6E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,no,fine-limit limit-unbounded mirrored distorted dark-bars illumination-gradient vignetted,G6E6,0,G6E6,0
+rs_0045.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis,G6E5,0,G6E5,0
+rs_0046.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit mirrored dark-bars 8-bit clipped vignetted dust fibres,G6E6,0,G6E6,0
+rs_0047.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored psf-anisotropic dust,G7E5,0,G7E5,0
+rs_0048.png,G7E1,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,distorted 8-bit blurred dust,G7E1,0,G7E1,0
+rs_0049.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit vignetted blurred dust fibres hot-pixels,G4E6,0,G4E6,0
+rs_0050.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored dust,G7E1,0,G2E1,-30
+rs_0051.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis dark-bars illumination-gradient vignetted fibres,G5E3,0,G5E3,0
+rs_0052.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored distorted dark-bars clipped vignetted blurred defocus-ring dust fibres,G5E2,0,G5E2,0
+rs_0053.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored 8-bit illumination-gradient vignetted dust,G6E5,0,G6E5,0
+rs_0054.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted clipped fibres,G5E3,0,G5E3,0
+rs_0055.png,G7E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded mirrored distorted low-snr illumination-gradient fibres,G5E5,-13,G7E6,0
+rs_0056.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit jpeg low-snr illumination-gradient vignetted defocus-ring hot-pixels,G6E4,-1,G6E4,-1
+rs_0057.png,G6E6,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit 8-bit clipped vignetted psf-anisotropic hot-pixels,G6E6,0,G6E6,0
+rs_0058.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored low-snr illumination-gradient defocus-ring dust fibres,G5E3,0,G5E3,0
+rs_0059.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored 8-bit clipped illumination-gradient vignetted hot-pixels,G6E2,0,G6E2,0
+rs_0060.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted low-snr illumination-gradient defocus-ring dust hot-pixels,G5E4,0,G5E4,0
+rs_0061.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,8-bit dust hot-pixels,G5E5,0,G5E5,0
+rs_0062.jpg,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg clipped illumination-gradient vignetted blurred dust hot-pixels,G5E1,0,G5E1,0
+rs_0063.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis 8-bit clipped fibres,G7E1,0,G7E1,0
+rs_0064.png,G7E6,False,< 1 µm/px,≥ 4 px,< 1 px,round,oblique,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded off-axis mirrored dark-bars fibres hot-pixels,G7E6,0,G7E6,0
+rs_0065.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit low-snr vignetted dust fibres,G4E6,0,G4E6,0
+rs_0066.png,G7E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,12–23,yes,mirrored distorted dark-bars clipped blurred psf-anisotropic,G7E5,0,G7E5,0
+rs_0067.jpg,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg illumination-gradient blurred dust fibres,G4E1,0,G4E1,0
+rs_0068.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,8-bit hot-pixels,G5E3,0,G5E3,0
+rs_0069.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored 8-bit illumination-gradient,G6E6,0,G6E6,0
+rs_0070.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted clipped blurred fibres hot-pixels,G4E5,0,G4E5,0
+rs_0071.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars low-snr,G6E5,0,G6E5,0
+rs_0072.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,< 12,no,few-elements limit-unbounded random-framing distorted dark-bars 8-bit clipped vignetted defocus-ring fibres,G6E6,12,G4E4,-2
+rs_0073.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored illumination-gradient dust hot-pixels,G6E1,0,G6E1,0
+rs_0074.jpg,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit distorted dark-bars 8-bit jpeg low-snr illumination-gradient vignetted psf-anisotropic,G6E2,0,G6E2,0
+rs_0075.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,random-framing off-axis mirrored distorted illumination-gradient dust hot-pixels,G6E2,0,G6E2,0
+rs_0076.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,vignetted blurred hot-pixels,G4E5,0,G4E5,0
+rs_0077.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,fine-limit aliased-limit limit-unbounded off-axis mirrored 8-bit jpeg dust hot-pixels,G7E6,0,G7E6,0
+rs_0078.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis dark-bars 8-bit clipped dust hot-pixels,G6E3,0,G6E3,0
+rs_0079.png,G7E1,True,< 1 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,12–23,yes,distorted,G7E1,0,G7E1,0
+rs_0080.jpg,G6E6,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,fine-limit off-axis mirrored distorted 8-bit jpeg jpeg-hard low-snr vignetted fibres hot-pixels,G6E6,0,G4E6,-12
+rs_0081.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored vignetted defocus-ring,G5E1,0,G5E1,0
+rs_0082.png,G3E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit vignetted blurred dust hot-pixels,G3E6,0,G2E1,-11
+rs_0083.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars clipped,G6E6,0,G6E6,0
+rs_0084.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit clipped blurred,G4E4,0,G6E4,12
+rs_0085.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,fine-limit off-axis clipped illumination-gradient vignetted,G6E3,0,G6E3,0
+rs_0086.jpg,G5E5,False,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,few-elements limit-unbounded off-axis distorted 8-bit jpeg jpeg-hard illumination-gradient dust,none,,crash,
+rs_0087.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit jpeg blurred,G5E2,0,G5E2,0
+rs_0088.jpg,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored distorted dark-bars 8-bit jpeg vignetted blurred dust,G5E3,0,G5E3,0
+rs_0089.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars vignetted dust hot-pixels,G5E5,0,G5E5,0
+rs_0090.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit clipped dust,G5E5,-1,G5E5,-1
+rs_0091.jpg,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored 8-bit jpeg jpeg-hard blurred fibres hot-pixels,G5E6,0,G5E6,0
+rs_0092.png,G7E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored dark-bars clipped psf-anisotropic dust,G7E2,0,G7E2,0
+rs_0093.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit low-snr dust,G5E6,0,G5E6,0
+rs_0094.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,off-axis dark-bars 8-bit jpeg low-snr vignetted dust fibres hot-pixels,G5E5,0,G5E5,0
+rs_0095.png,G7E1,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,vignetted defocus-ring,G7E1,0,G7E1,0
+rs_0096.jpg,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit jpeg jpeg-hard vignetted dust,G6E6,0,G6E6,0
+rs_0097.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis illumination-gradient hot-pixels,G5E6,0,G5E6,0
+rs_0098.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped illumination-gradient dust,G5E6,0,G5E6,0
+rs_0099.png,G3E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted clipped illumination-gradient vignetted blurred defocus-ring hot-pixels,G3E4,0,G7E4,24
+rs_0100.png,G7E2,True,< 1 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis clipped illumination-gradient defocus-ring dust fibres,G7E2,0,G7E2,0
+rs_0101.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit,G6E4,0,G6E4,0
+rs_0102.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,few-elements random-framing distorted dark-bars 8-bit vignetted blurred dust fibres,G4E5,0,G4E5,0
+rs_0103.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored clipped illumination-gradient vignetted dust fibres hot-pixels,G6E2,0,G6E2,0
+rs_0104.png,G6E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded mirrored dark-bars 8-bit clipped vignetted dust hot-pixels,G6E6,0,G4E6,-12
+rs_0105.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,clipped illumination-gradient vignetted blurred fibres,G4E6,0,G4E6,0
+rs_0106.png,G6E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored clipped illumination-gradient blurred dust hot-pixels,G6E5,0,G6E5,0
+rs_0107.jpg,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,off-axis distorted 8-bit jpeg clipped dust hot-pixels,G6E1,0,G6E1,0
+rs_0108.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars clipped psf-anisotropic fibres hot-pixels,G6E2,0,G6E1,-1
+rs_0109.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit clipped blurred defocus-ring,G4E3,0,G4E6,3
+rs_0110.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped illumination-gradient blurred fibres hot-pixels,G5E4,-1,G5E4,-1
+rs_0111.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit blurred dust fibres,G6E1,0,G6E1,0
+rs_0112.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit clipped vignetted hot-pixels,G6E1,0,G6E1,0
+rs_0113.png,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit random-framing mirrored distorted dark-bars 8-bit hot-pixels,G7E2,1,G6E2,-5
+rs_0114.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars clipped psf-anisotropic dust hot-pixels,G5E2,0,G5E2,0
+rs_0115.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit illumination-gradient blurred dust,G4E6,0,G4E6,0
+rs_0116.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,8-bit jpeg clipped defocus-ring,G5E3,0,G5E3,0
+rs_0117.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit vignetted blurred fibres hot-pixels,G4E3,0,G4E3,0
+rs_0118.jpg,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg vignetted defocus-ring dust fibres,G5E3,0,G5E3,0
+rs_0119.png,G5E3,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,distorted 8-bit clipped vignetted psf-anisotropic defocus-ring hot-pixels,G5E3,0,G5E3,0
+rs_0120.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored clipped vignetted,G6E2,0,G5E6,-2
+rs_0121.png,G5E1,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,fine-limit random-framing off-axis distorted dark-bars clipped dust hot-pixels,none,,crash,
+rs_0122.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,limit-unbounded dark-bars 8-bit illumination-gradient psf-anisotropic dust fibres,G7E6,0,G7E6,0
+rs_0123.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored clipped vignetted blurred hot-pixels,none,,G4E2,0
+rs_0124.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit low-snr illumination-gradient dust,G5E5,0,G5E5,0
+rs_0125.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis clipped dust fibres hot-pixels,G7E4,0,G7E4,0
+rs_0126.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis 8-bit defocus-ring dust,G6E2,0,G6E2,0
+rs_0127.jpg,G5E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit jpeg defocus-ring dust,G5E6,0,G5E6,0
+rs_0128.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored distorted 8-bit blurred defocus-ring dust fibres hot-pixels,G6E3,0,G6E3,0
+rs_0129.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted illumination-gradient blurred dust,G4E6,0,G4E6,0
+rs_0130.png,G7E2,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,mirrored 8-bit hot-pixels,G7E2,0,G7E2,0
+rs_0131.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,fine-limit limit-unbounded mirrored distorted dark-bars dust fibres,G7E6,0,G7E6,0
+rs_0132.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit random-framing off-axis distorted vignetted,G6E6,-1,G7E1,0
+rs_0133.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit defocus-ring dust hot-pixels,G5E4,0,G5E4,0
+rs_0134.png,G7E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis dark-bars clipped illumination-gradient defocus-ring hot-pixels,G7E4,0,G7E4,0
+rs_0135.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,12–23,yes,off-axis distorted dark-bars 8-bit clipped illumination-gradient hot-pixels,G7E1,0,G6E1,-6
+rs_0136.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,fine-limit limit-unbounded off-axis mirrored distorted 8-bit jpeg defocus-ring dust,G7E6,0,G7E6,0
+rs_0137.jpg,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit jpeg illumination-gradient blurred,G4E4,0,G4E4,0
+rs_0138.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars dust,G7E6,5,G6E6,-1
+rs_0139.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit low-snr vignetted,G6E4,0,G6E4,0
+rs_0140.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit distorted 8-bit clipped vignetted psf-anisotropic defocus-ring,G5E6,-1,G5E6,-1
+rs_0141.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,off-axis mirrored distorted 8-bit vignetted blurred psf-anisotropic defocus-ring dust hot-pixels,G5E5,0,G5E5,0
+rs_0142.png,G4E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped blurred defocus-ring dust,G4E5,0,G2E1,-16
+rs_0143.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored low-snr illumination-gradient vignetted blurred defocus-ring dust hot-pixels,G4E5,0,G4E5,0
+rs_0144.png,G6E6,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored vignetted defocus-ring hot-pixels,G6E6,0,none,
+rs_0145.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,low-snr,G6E3,0,G6E3,0
+rs_0146.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis blurred hot-pixels,G4E4,0,G4E4,0
+rs_0147.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit vignetted dust,G5E2,0,G5E2,0
+rs_0148.jpg,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted 8-bit jpeg dust fibres,G6E4,-1,G6E4,-1
+rs_0149.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars dust fibres,G5E6,0,G5E6,0
+rs_0150.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored distorted dark-bars 8-bit,G6E3,0,G6E3,0
+rs_0151.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit blurred dust,G4E4,0,G4E4,0
+rs_0152.jpg,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg vignetted blurred dust hot-pixels,G5E4,0,G3E6,-10
+rs_0153.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,mirrored clipped vignetted defocus-ring hot-pixels,G6E6,0,G6E6,0
+rs_0154.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,mirrored illumination-gradient blurred defocus-ring hot-pixels,G5E3,-1,G5E4,0
+rs_0155.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars vignetted dust fibres hot-pixels,G4E5,0,G4E5,0
+rs_0156.jpg,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit jpeg jpeg-hard low-snr blurred dust fibres hot-pixels,G5E4,0,G5E4,0
+rs_0157.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,few-elements off-axis mirrored dark-bars clipped defocus-ring dust,G6E6,0,G6E6,0
+rs_0158.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,limit-unbounded distorted low-snr dust fibres,G7E6,0,G7E6,0
+rs_0159.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis vignetted dust,G7E1,0,G7E1,0
+rs_0160.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,yes,8-bit blurred defocus-ring dust hot-pixels,G5E4,0,G5E4,0
+rs_0161.png,G6E1,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit clipped dust fibres hot-pixels,G6E1,0,G6E1,0
+rs_0162.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded mirrored distorted 8-bit illumination-gradient defocus-ring dust,G7E6,0,G7E6,0
+rs_0163.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit jpeg defocus-ring dust,G5E3,0,G5E3,0
+rs_0164.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,off-axis mirrored distorted 8-bit illumination-gradient dust,G6E2,0,G6E2,0
+rs_0165.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit clipped illumination-gradient defocus-ring dust,G5E3,0,G5E3,0
+rs_0166.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg jpeg-hard low-snr dust fibres,G5E3,-1,crash,
+rs_0167.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored distorted clipped dust,G7E5,0,G7E5,0
+rs_0168.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored 8-bit clipped vignetted defocus-ring dust fibres,G6E3,0,G6E3,0
+rs_0169.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored vignetted dust,G5E4,0,G5E4,0
+rs_0170.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit dust hot-pixels,G6E1,0,G6E1,0
+rs_0171.jpg,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit jpeg clipped dust,G5E6,0,G5E5,-1
+rs_0172.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,fine-limit limit-unbounded mirrored 8-bit dust hot-pixels,G7E6,0,G7E6,0
+rs_0173.png,G7E1,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit clipped illumination-gradient defocus-ring,G7E1,0,G7E1,0
+rs_0174.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars blurred psf-anisotropic dust,G6E3,0,G6E3,0
+rs_0175.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis distorted defocus-ring dust fibres,G7E2,-1,G7E2,-1
+rs_0176.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit defocus-ring fibres hot-pixels,G5E5,0,G5E5,0
+rs_0177.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,random-framing off-axis distorted 8-bit illumination-gradient dust,G5E5,0,G5E5,0
+rs_0178.png,G7E4,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit fibres,G7E4,0,G7E4,0
+rs_0179.png,G7E6,False,1–2.5 µm/px,2–4 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,limit-unbounded off-axis distorted dust,G7E6,0,G7E6,0
+rs_0180.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis 8-bit low-snr vignetted fibres hot-pixels,G6E2,0,G6E2,0
+rs_0181.png,G6E1,True,1–2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,mirrored distorted 8-bit low-snr,G6E1,0,G6E1,0
+rs_0182.jpg,G6E4,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit 8-bit jpeg jpeg-hard clipped dust,G6E4,0,G6E4,0
+rs_0183.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit low-snr hot-pixels,G6E1,0,G6E1,0
+rs_0184.png,G7E6,False,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,fine-limit few-elements limit-unbounded mirrored dark-bars 8-bit clipped dust fibres,G7E6,0,G7E6,0
+rs_0185.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit jpeg jpeg-hard vignetted blurred psf-anisotropic dust fibres,G5E2,0,G5E2,0
+rs_0186.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis 8-bit clipped psf-anisotropic hot-pixels,G6E2,0,G6E2,0
+rs_0187.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored vignetted defocus-ring dust fibres,G6E1,0,G6E1,0
+rs_0188.jpg,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,random-framing off-axis distorted 8-bit jpeg jpeg-hard hot-pixels,G5E3,0,G6E6,9
+rs_0189.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit clipped blurred dust,G5E1,0,G5E1,0
+rs_0190.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored dust hot-pixels,G6E2,0,G6E2,0
+rs_0191.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,8-bit clipped defocus-ring hot-pixels,G6E4,0,G6E4,0
+rs_0192.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars 8-bit vignetted blurred fibres,G5E1,0,G5E1,0
+rs_0193.png,G7E6,False,< 1 µm/px,≥ 4 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded mirrored 8-bit illumination-gradient dust,G7E6,0,G7E6,0
+rs_0194.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis dark-bars 8-bit clipped vignetted psf-anisotropic defocus-ring dust,G7E5,0,G7E5,0
+rs_0195.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,off-axis 8-bit clipped blurred dust fibres,G2E5,-15,G5E2,0
+rs_0196.png,G3E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted dark-bars 8-bit blurred psf-anisotropic defocus-ring dust hot-pixels,G3E6,0,none,
+rs_0197.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,fine-limit distorted 8-bit clipped illumination-gradient psf-anisotropic hot-pixels,G6E2,0,G6E2,0
+rs_0198.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted 8-bit hot-pixels,G7E1,0,G7E1,0
+rs_0199.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored distorted dark-bars 8-bit defocus-ring dust,G5E6,0,G5E6,0
+rs_0200.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit illumination-gradient vignetted dust,G4E6,0,G4E6,0
+rs_0201.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,12–23,yes,8-bit low-snr illumination-gradient blurred,G6E6,0,G6E6,0
+rs_0202.jpg,G3E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,few-elements dark-bars 8-bit jpeg jpeg-hard blurred defocus-ring,G5E4,11,G7E4,23
+rs_0203.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit vignetted defocus-ring dust,G4E6,0,G4E6,0
+rs_0204.png,G4E3,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,no,limit-unbounded off-axis 8-bit blurred defocus-ring hot-pixels,G4E3,0,crash,
+rs_0205.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit blurred dust hot-pixels,G4E5,0,G4E5,0
+rs_0206.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,mirrored distorted 8-bit clipped vignetted dust,G5E5,0,G5E5,0
+rs_0207.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit clipped illumination-gradient vignetted psf-anisotropic defocus-ring dust,G6E1,0,G6E1,0
+rs_0208.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,random-framing dark-bars 8-bit clipped illumination-gradient dust,G5E3,0,G5E3,0
+rs_0209.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit,G5E5,0,G5E5,0
+rs_0210.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit blurred hot-pixels,G5E4,0,G5E4,0
+rs_0211.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,fine-limit limit-unbounded mirrored psf-anisotropic dust fibres hot-pixels,G7E6,0,G7E6,0
+rs_0212.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored distorted 8-bit low-snr,G6E1,0,G6E1,0
+rs_0213.png,G5E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis low-snr vignetted dust,G5E4,0,G5E4,0
+rs_0214.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars vignetted defocus-ring dust fibres hot-pixels,G5E4,0,G5E4,0
+rs_0215.png,G4E5,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,limit-unbounded mirrored distorted dust hot-pixels,G4E5,0,G4E5,0
+rs_0216.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored distorted dark-bars illumination-gradient blurred dust,G5E4,0,G5E4,0
+rs_0217.png,G7E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored dark-bars clipped vignetted,G7E3,0,G7E3,0
+rs_0218.png,G7E6,False,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,no,fine-limit limit-unbounded distorted clipped vignetted dust,G7E6,0,G7E6,0
+rs_0219.png,G6E4,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,off-axis distorted blurred dust,G6E4,0,G6E4,0
+rs_0220.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,8-bit clipped illumination-gradient blurred fibres,G6E2,0,G6E2,0
+rs_0221.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,fine-limit aliased-limit off-axis mirrored distorted dark-bars clipped illumination-gradient vignetted hot-pixels,none,,G5E5,-12
+rs_0222.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit clipped defocus-ring fibres hot-pixels,G5E3,0,G5E3,0
+rs_0223.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,fine-limit mirrored distorted defocus-ring dust hot-pixels,G7E5,0,G6E6,-5
+rs_0224.png,G6E3,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis illumination-gradient defocus-ring dust,G6E3,0,G6E3,0
+rs_0225.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,dark-bars clipped vignetted blurred,G4E5,0,G4E5,0
+rs_0226.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis distorted 8-bit illumination-gradient,G6E4,0,G6E4,0
+rs_0227.jpg,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit mirrored distorted 8-bit jpeg,G7E3,0,G7E3,0
+rs_0228.png,G7E4,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored dark-bars 8-bit,G7E4,0,G7E4,0
+rs_0229.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,clipped illumination-gradient psf-anisotropic hot-pixels,G5E2,0,G5E2,0
+rs_0230.jpg,G6E4,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,distorted dark-bars 8-bit jpeg illumination-gradient blurred fibres,G6E4,0,G4E4,-12
+rs_0231.png,G6E6,False,1–2.5 µm/px,2–4 px,< 1 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,few-elements limit-unbounded random-framing off-axis mirrored dark-bars 8-bit dust fibres,G6E6,0,G6E6,0
+rs_0232.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted clipped illumination-gradient,G6E4,0,G6E4,0
+rs_0233.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars illumination-gradient vignetted psf-anisotropic dust,G6E2,0,G6E2,0
+rs_0234.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded mirrored distorted illumination-gradient dust fibres,G7E6,0,G7E6,0
+rs_0235.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored distorted 8-bit low-snr vignetted blurred,G4E1,0,G4E1,0
+rs_0236.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis 8-bit clipped vignetted psf-anisotropic defocus-ring,G5E6,0,G5E6,0
+rs_0237.png,G5E6,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit low-snr,G5E6,0,G5E6,0
+rs_0238.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit distorted clipped dust,G7E3,0,G7E3,0
+rs_0239.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit illumination-gradient vignetted defocus-ring dust,G6E4,0,G6E4,0
+rs_0240.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted dark-bars illumination-gradient blurred defocus-ring fibres,G4E1,0,G4E1,0
+rs_0241.jpg,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit jpeg jpeg-hard defocus-ring dust,G6E4,0,G6E4,0
+rs_0242.png,G6E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,< 12,no,few-elements limit-unbounded random-framing off-axis 8-bit low-snr blurred defocus-ring dust,G4E6,-12,G4E5,-13
+rs_0243.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis distorted 8-bit vignetted,G6E2,0,G6E2,0
+rs_0244.jpg,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit jpeg vignetted defocus-ring hot-pixels,G5E2,0,crash,
+rs_0245.png,G5E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored clipped illumination-gradient defocus-ring fibres,G5E6,0,G5E6,0
+rs_0246.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored distorted dark-bars 8-bit psf-anisotropic defocus-ring dust,G6E5,0,G6E4,-1
+rs_0247.png,G3E5,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,limit-unbounded mirrored distorted 8-bit low-snr illumination-gradient vignetted blurred dust hot-pixels,G3E5,0,G3E5,0
+rs_0248.jpg,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis 8-bit jpeg clipped hot-pixels,G7E5,0,G7E5,0
+rs_0249.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored distorted dark-bars 8-bit clipped illumination-gradient defocus-ring dust,G6E2,0,none,
+rs_0250.png,G7E2,True,1–2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored dark-bars clipped illumination-gradient dust,G7E2,0,G7E2,0
+rs_0251.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis 8-bit clipped dust,G7E3,0,G7E3,0
+rs_0252.png,G7E6,False,< 1 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,limit-unbounded off-axis distorted 8-bit dust hot-pixels,G7E6,0,G7E6,0
+rs_0253.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dust fibres,G4E6,0,G4E6,0
+rs_0254.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit random-framing off-axis distorted 8-bit vignetted dust hot-pixels,G7E1,0,G4E6,-13
+rs_0255.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored distorted dark-bars vignetted dust,G5E5,0,G5E5,0
+rs_0256.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis distorted dark-bars 8-bit clipped vignetted fibres,G5E4,0,none,
+rs_0257.jpg,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg jpeg-hard low-snr blurred psf-anisotropic,G4E2,0,G4E2,0
+rs_0258.jpg,G6E1,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,dark-bars,JPEG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit random-framing off-axis mirrored dark-bars 8-bit jpeg jpeg-hard clipped psf-anisotropic hot-pixels,G6E1,0,G5E6,-1
+rs_0259.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,random-framing mirrored clipped psf-anisotropic defocus-ring,G6E1,0,G6E1,0
+rs_0260.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,< 12,yes,few-elements random-framing off-axis mirrored 8-bit blurred dust fibres,G4E6,2,G4E6,2
+rs_0261.jpg,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg illumination-gradient dust hot-pixels,G6E1,0,G6E1,0
+rs_0262.png,G4E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,8-bit blurred dust,G4E6,0,G4E6,0
+rs_0263.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored low-snr,G6E4,0,G6E4,0
+rs_0264.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit defocus-ring,G6E2,0,G6E2,0
+rs_0265.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit clipped vignetted blurred defocus-ring,G5E4,0,G5E4,0
+rs_0266.jpg,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg low-snr vignetted defocus-ring,G7E1,0,G7E1,0
+rs_0267.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg jpeg-hard clipped dust,G5E4,0,G5E4,0
+rs_0268.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit jpeg jpeg-hard vignetted dust,G5E5,0,G5E5,0
+rs_0269.jpg,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg jpeg-hard illumination-gradient vignetted blurred psf-anisotropic dust fibres hot-pixels,G5E2,0,crash,
+rs_0270.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis vignetted dust,G6E2,0,G6E1,-1
+rs_0271.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored illumination-gradient vignetted blurred psf-anisotropic defocus-ring,G4E4,0,G4E4,0
+rs_0272.png,G5E6,False,1–2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,< 12,no,few-elements limit-unbounded distorted dark-bars clipped dust,G5E6,0,G7E6,12
+rs_0273.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored 8-bit psf-anisotropic dust,G6E3,0,G6E3,0
+rs_0274.png,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored distorted 8-bit illumination-gradient hot-pixels,G5E1,0,G5E1,0
+rs_0275.png,G6E6,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored distorted 8-bit blurred dust,G6E6,0,G6E6,0
+rs_0276.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis distorted 8-bit clipped hot-pixels,G6E3,0,G6E3,0
+rs_0277.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored blurred hot-pixels,G4E5,0,G4E5,0
+rs_0278.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit clipped illumination-gradient vignetted dust hot-pixels,G6E1,0,G6E1,0
+rs_0279.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,mirrored dark-bars blurred hot-pixels,G5E4,0,G5E4,0
+rs_0280.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,random-framing distorted 8-bit clipped vignetted defocus-ring dust,G4E6,0,G4E6,0
+rs_0281.png,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis 8-bit clipped illumination-gradient dust,G5E2,0,G5E2,0
+rs_0282.jpg,G4E6,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,< 12,no,few-elements limit-unbounded random-framing off-axis distorted 8-bit jpeg jpeg-hard low-snr,G6E6,12,G6E6,12
+rs_0283.png,G6E4,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit low-snr defocus-ring,G6E4,0,G6E4,0
+rs_0284.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,defocus-ring dust,G4E6,0,G4E6,0
+rs_0285.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,yes,distorted dark-bars 8-bit low-snr illumination-gradient defocus-ring dust,G5E3,0,G7E3,12
+rs_0286.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,no,fine-limit limit-unbounded dust,G7E6,0,G7E6,0
+rs_0287.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,no,limit-unbounded distorted dark-bars 8-bit clipped illumination-gradient dust,G7E6,0,G7E6,0
+rs_0288.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,distorted 8-bit blurred dust hot-pixels,G5E4,0,G5E4,0
+rs_0289.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored distorted illumination-gradient dust,G6E6,0,G6E6,0
+rs_0290.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit low-snr defocus-ring hot-pixels,G5E3,0,G5E3,0
+rs_0291.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis low-snr illumination-gradient blurred defocus-ring dust fibres,G4E2,0,G4E1,-1
+rs_0292.png,G7E6,False,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,> 2048 px wide,12–23,no,limit-unbounded off-axis mirrored clipped,G7E6,0,G7E6,0
+rs_0293.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,distorted 8-bit clipped blurred dust fibres,G4E3,0,G6E3,12
+rs_0294.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis dark-bars 8-bit illumination-gradient dust,G6E4,0,G6E4,0
+rs_0295.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis distorted 8-bit clipped illumination-gradient vignetted blurred defocus-ring hot-pixels,G4E1,0,G2E6,-7
+rs_0296.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit blurred,G4E4,0,G4E4,0
+rs_0297.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,no,fine-limit aliased-limit limit-unbounded off-axis distorted,G7E6,0,G6E6,-6
+rs_0298.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit low-snr dust,G7E3,0,G7E3,0
+rs_0299.jpg,G7E4,True,< 1 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored distorted dark-bars 8-bit jpeg dust,G7E4,0,G7E4,0
+rs_0300.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,mirrored illumination-gradient vignetted blurred hot-pixels,G4E4,0,G4E4,0
+rs_0301.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,8-bit illumination-gradient,G5E3,0,G5E2,-1
+rs_0302.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,fine-limit aliased-limit limit-unbounded off-axis mirrored 8-bit jpeg clipped vignetted dust fibres,G7E6,0,G7E6,0
+rs_0303.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit clipped illumination-gradient vignetted dust hot-pixels,G5E5,0,G5E5,0
+rs_0304.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted dark-bars defocus-ring dust,G6E6,0,G6E6,0
+rs_0305.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,random-framing off-axis distorted dark-bars clipped,G4E6,0,G4E6,0
+rs_0306.png,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,< 12,yes,few-elements off-axis mirrored clipped illumination-gradient blurred dust fibres,G5E2,-12,G7E2,0
+rs_0307.jpg,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit mirrored 8-bit jpeg vignetted dust fibres hot-pixels,G6E4,0,G6E4,0
+rs_0308.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit clipped illumination-gradient dust,G5E6,0,G5E6,0
+rs_0309.png,G5E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit illumination-gradient defocus-ring hot-pixels,G5E5,0,G5E5,0
+rs_0310.png,G7E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,8-bit fibres,G7E2,0,G7E2,0
+rs_0311.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,< 12,no,few-elements limit-unbounded random-framing distorted dark-bars 8-bit vignetted,G6E6,12,G6E6,12
+rs_0312.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted illumination-gradient psf-anisotropic dust hot-pixels,G5E6,0,G5E6,0
+rs_0313.png,G7E3,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit defocus-ring dust,G7E3,0,G7E3,0
+rs_0314.png,G4E6,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,no,limit-unbounded mirrored distorted dark-bars 8-bit blurred defocus-ring,G4E5,-1,G4E5,-1
+rs_0315.png,G5E5,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit,G5E5,0,none,
+rs_0316.jpg,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored distorted 8-bit jpeg jpeg-hard clipped dust,G5E6,0,G5E6,0
+rs_0317.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit low-snr dust,G6E5,0,G6E5,0
+rs_0318.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit vignetted blurred defocus-ring dust,G5E4,0,G5E4,0
+rs_0319.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit vignetted blurred hot-pixels,G4E6,0,G4E6,0
+rs_0320.png,G5E4,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,12–23,no,limit-unbounded distorted 8-bit clipped blurred dust,G5E4,0,crash,
+rs_0321.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,distorted dark-bars 8-bit illumination-gradient dust,G5E5,0,G5E5,0
+rs_0322.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg jpeg-hard psf-anisotropic dust,G6E4,0,G6E4,0
+rs_0323.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,no,fine-limit aliased-limit limit-unbounded distorted 8-bit illumination-gradient dust,G7E5,-1,G7E6,0
+rs_0324.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit vignetted blurred psf-anisotropic defocus-ring dust,G6E2,0,G6E2,0
+rs_0325.jpg,G7E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,bright-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored 8-bit jpeg jpeg-hard,G7E1,-1,G7E1,-1
+rs_0326.png,G7E2,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,fine-limit off-axis mirrored psf-anisotropic dust,none,,G7E2,0
+rs_0327.png,G4E6,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis distorted clipped illumination-gradient,G4E6,0,G4E6,0
+rs_0328.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored clipped blurred defocus-ring dust,G5E3,0,G5E3,0
+rs_0329.jpg,G7E6,False,< 1 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded off-axis mirrored distorted 8-bit jpeg jpeg-hard dust fibres,G7E6,0,G7E6,0
+rs_0330.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,8-bit clipped psf-anisotropic dust,G6E6,0,G6E6,0
+rs_0331.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,round,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded off-axis 8-bit clipped dust,G7E6,0,G7E6,0
+rs_0332.jpg,G6E2,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,distorted 8-bit jpeg jpeg-hard low-snr psf-anisotropic defocus-ring dust hot-pixels,G6E2,0,G6E2,0
+rs_0333.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit clipped dust hot-pixels,G2E4,-24,G6E4,0
+rs_0334.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit clipped vignetted psf-anisotropic defocus-ring fibres,G6E5,0,G6E5,0
+rs_0335.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted dark-bars 8-bit hot-pixels,G7E3,0,G7E3,0
+rs_0336.png,G5E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped illumination-gradient blurred psf-anisotropic dust fibres,G5E2,0,G5E1,-1
+rs_0337.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis clipped vignetted defocus-ring dust,G6E3,0,G5E6,-3
+rs_0338.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis distorted 8-bit clipped vignetted dust hot-pixels,G6E2,0,G6E2,0
+rs_0339.png,G6E5,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,mirrored 8-bit defocus-ring,G6E5,0,G6E3,-2
+rs_0340.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored 8-bit psf-anisotropic fibres,G6E5,0,G6E5,0
+rs_0341.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted 8-bit dust fibres,G6E3,0,G6E3,0
+rs_0342.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,12–23,yes,mirrored 8-bit vignetted dust,G7E3,0,G7E3,0
+rs_0343.png,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit illumination-gradient defocus-ring dust,G6E1,0,G6E1,0
+rs_0344.png,G5E2,False,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,limit-unbounded off-axis clipped illumination-gradient blurred dust fibres,G5E2,0,G4E6,-2
+rs_0345.jpg,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,no,> 2048 px wide,12–23,yes,mirrored 8-bit jpeg clipped,G6E4,0,G6E4,0
+rs_0346.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored illumination-gradient dust,G6E4,0,G6E4,0
+rs_0347.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored clipped dust hot-pixels,G6E2,0,G6E2,0
+rs_0348.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted 8-bit low-snr blurred fibres hot-pixels,G5E5,0,G5E5,0
+rs_0349.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,low-snr fibres,G5E3,0,G5E3,0
+rs_0350.png,G6E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis vignetted dust,G6E2,0,G6E2,0
+rs_0351.png,G6E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit dust,G6E1,0,G5E2,-5
+rs_0352.jpg,G5E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg psf-anisotropic defocus-ring,G5E6,0,crash,
+rs_0353.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit mirrored dark-bars clipped illumination-gradient vignetted dust hot-pixels,G6E4,0,G6E4,0
+rs_0354.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit low-snr psf-anisotropic dust fibres hot-pixels,G7E1,0,G7E1,0
+rs_0355.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis mirrored 8-bit vignetted psf-anisotropic dust,G5E2,-1,G5E2,-1
+rs_0356.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit illumination-gradient defocus-ring,G6E1,0,G6E1,0
+rs_0357.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted clipped illumination-gradient vignetted psf-anisotropic,G6E2,0,G6E2,0
+rs_0358.png,G7E4,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,no,≤ 1024 px wide,12–23,yes,off-axis dark-bars illumination-gradient defocus-ring,G7E4,0,G7E4,0
+rs_0359.png,G6E1,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars 8-bit vignetted defocus-ring dust,G6E1,0,G6E1,0
+rs_0360.jpg,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit jpeg illumination-gradient blurred fibres,G5E5,0,G4E1,-10
+rs_0361.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis mirrored distorted blurred,G4E3,0,none,
+rs_0362.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,psf-anisotropic dust hot-pixels,G5E5,0,G5E5,0
+rs_0363.png,G5E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,< 12,yes,few-elements off-axis mirrored distorted dark-bars 8-bit low-snr illumination-gradient blurred defocus-ring dust,G4E6,-1,crash,
+rs_0364.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,fine-limit off-axis distorted dark-bars 8-bit low-snr dust fibres hot-pixels,G6E5,0,G6E5,0
+rs_0365.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit mirrored dark-bars 8-bit clipped dust fibres,G6E5,0,G6E5,0
+rs_0366.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit low-snr vignetted blurred dust,G4E1,0,G4E1,0
+rs_0367.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,fine-limit aliased-limit 8-bit,G7E1,0,G7E1,0
+rs_0368.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,mirrored 8-bit illumination-gradient defocus-ring dust,G4E2,0,G4E2,0
+rs_0369.png,G6E6,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,off-axis clipped defocus-ring hot-pixels,G6E6,0,G6E6,0
+rs_0370.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,random-framing off-axis mirrored 8-bit vignetted defocus-ring hot-pixels,G5E1,0,G5E1,0
+rs_0371.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis clipped psf-anisotropic dust,G6E2,0,G6E2,0
+rs_0372.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,8-bit clipped dust,G6E1,0,G6E1,0
+rs_0373.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars 8-bit illumination-gradient vignetted defocus-ring fibres hot-pixels,G4E4,0,G4E4,0
+rs_0374.jpg,G4E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis distorted 8-bit jpeg clipped illumination-gradient blurred defocus-ring fibres,G4E5,0,G4E5,0
+rs_0375.png,G7E5,True,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis distorted clipped illumination-gradient defocus-ring dust fibres,G7E5,0,G7E5,0
+rs_0376.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit low-snr illumination-gradient vignetted blurred psf-anisotropic dust fibres,G4E5,0,G4E5,0
+rs_0377.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored illumination-gradient vignetted dust fibres,G6E6,0,G6E6,0
+rs_0378.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,distorted illumination-gradient defocus-ring,G5E4,0,G5E4,0
+rs_0379.jpg,G3E5,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,no,limit-unbounded distorted 8-bit jpeg vignetted blurred defocus-ring dust fibres,G3E5,0,G3E5,0
+rs_0380.png,G5E6,True,1–2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit clipped vignetted defocus-ring dust,G5E6,0,G5E6,0
+rs_0381.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped defocus-ring hot-pixels,none,,G5E5,0
+rs_0382.jpg,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit mirrored dark-bars 8-bit jpeg jpeg-hard dust,G6E6,-1,G6E6,-1
+rs_0383.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,8-bit illumination-gradient dust hot-pixels,G6E6,0,G6E6,0
+rs_0384.png,G6E6,False,1–2.5 µm/px,≥ 4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,< 12,no,few-elements limit-unbounded distorted 8-bit vignetted psf-anisotropic,G5E6,-6,G6E6,0
+rs_0385.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored low-snr blurred dust,G6E1,0,G6E1,0
+rs_0386.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit clipped vignetted defocus-ring,G6E3,-1,G6E3,-1
+rs_0387.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars blurred psf-anisotropic fibres hot-pixels,G5E5,0,G5E5,0
+rs_0388.png,G6E4,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,oblique,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored vignetted dust hot-pixels,G6E4,0,G6E4,0
+rs_0389.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored distorted dust,G6E4,0,G6E4,0
+rs_0390.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,off-axis mirrored 8-bit clipped vignetted blurred defocus-ring dust,G4E5,0,G4E5,0
+rs_0391.jpg,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored distorted 8-bit jpeg illumination-gradient dust hot-pixels,G7E3,0,G7E3,0
+rs_0392.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored distorted dark-bars 8-bit low-snr vignetted dust,G6E3,-1,G6E3,-1
+rs_0393.png,G6E6,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,distorted 8-bit clipped vignetted dust hot-pixels,G6E6,0,G6E6,0
+rs_0394.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis mirrored distorted dark-bars 8-bit illumination-gradient dust hot-pixels,G7E1,0,G7E1,0
+rs_0395.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,8-bit psf-anisotropic defocus-ring dust fibres,G4E3,0,G2E6,-9
+rs_0396.png,G7E1,True,1–2.5 µm/px,< 2 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit illumination-gradient dust,G7E1,0,G7E1,0
+rs_0397.jpg,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,random-framing off-axis mirrored 8-bit jpeg clipped defocus-ring dust hot-pixels,G6E2,0,G6E2,0
+rs_0398.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted clipped illumination-gradient vignetted blurred defocus-ring dust hot-pixels,G4E4,0,G4E4,0
+rs_0399.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis illumination-gradient dust,G5E5,-1,G5E5,-1
+rs_0400.png,G6E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis clipped vignetted dust fibres hot-pixels,G6E4,0,G6E4,0
+rs_0401.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis 8-bit illumination-gradient,G6E5,0,G6E5,0
+rs_0402.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit 8-bit low-snr psf-anisotropic hot-pixels,G7E3,0,G7E3,0
+rs_0403.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored illumination-gradient dust fibres,G7E3,0,G7E3,0
+rs_0404.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,12-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored dark-bars clipped illumination-gradient vignetted hot-pixels,G6E4,0,G6E4,0
+rs_0405.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored clipped dust,G7E1,0,G7E1,0
+rs_0406.jpg,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored dark-bars 8-bit jpeg illumination-gradient vignetted defocus-ring fibres,G6E6,-1,G6E6,-1
+rs_0407.png,G6E2,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit mirrored dark-bars 8-bit clipped illumination-gradient dust hot-pixels,G6E2,0,G6E2,0
+rs_0408.jpg,G5E1,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,yes,dark-bars,JPEG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,mirrored dark-bars 8-bit jpeg clipped vignetted dust,G5E1,0,G5E1,0
+rs_0409.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis 8-bit clipped illumination-gradient defocus-ring fibres,G4E6,0,G4E6,0
+rs_0410.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored low-snr illumination-gradient vignetted dust fibres hot-pixels,G6E6,0,G6E6,0
+rs_0411.png,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit clipped vignetted fibres,G6E4,0,G6E4,0
+rs_0412.png,G5E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,distorted dark-bars 8-bit blurred dust,G5E4,0,G5E4,0
+rs_0413.png,G6E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,no,bright-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted clipped vignetted blurred fibres,G6E2,0,G6E2,0
+rs_0414.jpg,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,no,fine-limit limit-unbounded off-axis mirrored 8-bit jpeg psf-anisotropic dust hot-pixels,G7E6,0,G7E6,0
+rs_0415.png,G6E1,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit clipped illumination-gradient vignetted defocus-ring dust fibres hot-pixels,G6E1,0,G6E1,0
+rs_0416.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit vignetted fibres hot-pixels,G5E4,0,G5E4,0
+rs_0417.jpg,G4E1,False,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,yes,≤ 1024 px wide,12–23,no,limit-unbounded off-axis dark-bars 8-bit jpeg jpeg-hard low-snr illumination-gradient vignetted blurred dust hot-pixels,G4E1,0,crash,
+rs_0418.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,mirrored dark-bars blurred defocus-ring fibres,G6E3,0,G6E3,0
+rs_0419.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit clipped psf-anisotropic dust,G6E4,0,G6E4,0
+rs_0420.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit blurred dust hot-pixels,G5E1,0,G5E1,0
+rs_0421.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,random-framing off-axis mirrored distorted dark-bars illumination-gradient dust,G5E6,0,G5E6,0
+rs_0422.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored 8-bit illumination-gradient vignetted psf-anisotropic dust hot-pixels,G6E4,0,G6E4,0
+rs_0423.png,G7E5,True,< 1 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,12–23,yes,random-framing off-axis distorted dark-bars clipped defocus-ring,G7E5,0,G7E5,0
+rs_0424.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit clipped blurred,G4E1,0,G4E1,0
+rs_0425.jpg,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,no,dark-bars,JPEG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit jpeg jpeg-hard,G6E1,0,G6E1,0
+rs_0426.png,G6E6,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis low-snr defocus-ring dust fibres,G6E6,0,G6E6,0
+rs_0427.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit dust,G5E4,0,G5E4,0
+rs_0428.jpg,G7E1,True,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit distorted 8-bit jpeg illumination-gradient,G7E1,0,G7E1,0
+rs_0429.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,no,fine-limit limit-unbounded mirrored dark-bars 8-bit dust fibres,G7E6,0,G7E2,-4
+rs_0430.jpg,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,JPEG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,fine-limit distorted 8-bit jpeg dust fibres,G6E3,0,G6E3,0
+rs_0431.png,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit psf-anisotropic hot-pixels,G5E5,0,G5E5,0
+rs_0432.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit clipped defocus-ring dust hot-pixels,G5E6,0,G5E6,0
+rs_0433.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 1024 px wide,≥ 24,yes,off-axis mirrored 8-bit clipped,G5E6,0,G5E6,0
+rs_0434.png,G5E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit,G5E3,0,G5E3,0
+rs_0435.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit mirrored distorted vignetted psf-anisotropic defocus-ring,G6E5,0,G6E5,0
+rs_0436.jpg,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored distorted 8-bit jpeg clipped blurred fibres,G7E2,0,G7E2,0
+rs_0437.jpg,G6E1,True,1–2.5 µm/px,2–4 px,≥ 2 px,round,within 10° of square,no,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,8-bit jpeg clipped illumination-gradient vignetted fibres,G6E1,0,G6E1,0
+rs_0438.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,round,oblique,no,dark-bars,16-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis distorted dark-bars clipped vignetted dust fibres hot-pixels,G7E5,0,G7E5,0
+rs_0439.png,G4E5,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,mirrored illumination-gradient blurred defocus-ring dust hot-pixels,G4E5,0,G4E5,0
+rs_0440.png,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars clipped illumination-gradient vignetted blurred dust,G5E6,0,G5E6,0
+rs_0441.jpg,G5E2,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,no,bright-bars,JPEG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,8-bit jpeg jpeg-hard low-snr illumination-gradient defocus-ring fibres hot-pixels,G5E2,0,G5E2,0
+rs_0442.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars 8-bit defocus-ring dust,G5E2,0,G5E2,0
+rs_0443.png,G6E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored 8-bit blurred dust,G6E5,0,G6E5,0
+rs_0444.png,G5E4,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars 8-bit vignetted dust hot-pixels,G5E4,0,G5E4,0
+rs_0445.png,G5E4,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis dust,G5E4,0,G5E4,0
+rs_0446.jpg,G5E5,True,≥ 2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg clipped psf-anisotropic dust,G5E5,0,G5E5,0
+rs_0447.png,G6E5,True,1–2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars clipped vignetted defocus-ring fibres,G6E5,0,G6E5,0
+rs_0448.png,G7E6,False,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,> 2048 px wide,12–23,no,limit-unbounded off-axis mirrored dark-bars clipped defocus-ring dust fibres,G7E6,0,G7E6,0
+rs_0449.jpg,G6E4,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,JPEG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis distorted 8-bit jpeg clipped vignetted defocus-ring,G6E4,0,G6E4,0
+rs_0450.png,G4E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,yes,dark-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars illumination-gradient defocus-ring,G4E1,0,G4E1,0
+rs_0451.png,G7E3,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,no,bright-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit off-axis distorted vignetted defocus-ring hot-pixels,G7E3,0,G6E6,-3
+rs_0452.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,oblique,yes,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted dark-bars 8-bit low-snr defocus-ring,G6E4,-1,G6E4,-1
+rs_0453.png,G6E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,|k1| ≥ 1 %,no,≤ 1024 px wide,12–23,yes,off-axis mirrored distorted hot-pixels,G6E1,0,G6E1,0
+rs_0454.png,G6E5,True,< 1 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,no,≤ 2048 px wide,12–23,yes,mirrored 8-bit clipped blurred hot-pixels,G6E5,0,G6E5,0
+rs_0455.jpg,G7E4,True,< 1 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,12–23,yes,mirrored distorted 8-bit jpeg clipped dust fibres hot-pixels,G7E4,0,G7E4,0
+rs_0456.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,oblique,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dust fibres hot-pixels,G5E6,0,G5E6,0
+rs_0457.png,G5E4,True,≥ 2.5 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,no,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,dark-bars clipped defocus-ring fibres,G5E4,0,G5E4,0
+rs_0458.png,G7E5,True,1–2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,12–23,yes,fine-limit defocus-ring dust,G7E5,0,G7E5,0
+rs_0459.png,G6E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit clipped illumination-gradient blurred dust fibres,G6E3,0,G6E3,0
+rs_0460.jpg,G5E4,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg clipped psf-anisotropic dust,G5E4,0,G5E4,0
+rs_0461.png,G5E2,True,≥ 2.5 µm/px,2–4 px,≥ 2 px,round,oblique,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars 8-bit clipped vignetted dust,G5E1,-1,G5E1,-1
+rs_0462.jpg,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,yes,dark-bars,JPEG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,random-framing off-axis mirrored dark-bars 8-bit jpeg jpeg-hard low-snr defocus-ring dust,G6E2,0,G6E2,0
+rs_0463.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,12-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis dark-bars blurred dust fibres,G5E1,0,G5E1,0
+rs_0464.png,G5E6,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,oblique,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 1024 px wide,≥ 24,yes,off-axis clipped vignetted defocus-ring dust hot-pixels,G5E6,0,G5E6,0
+rs_0465.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,no,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,random-framing off-axis distorted dark-bars low-snr vignetted blurred dust,G4E3,0,G4E3,0
+rs_0466.png,G5E3,True,≥ 2.5 µm/px,2–4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored low-snr defocus-ring dust hot-pixels,G5E3,0,G5E3,0
+rs_0467.png,G7E5,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis clipped illumination-gradient psf-anisotropic dust,G7E5,0,G7E5,0
+rs_0468.png,G6E2,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,illumination-gradient dust fibres,G6E2,0,G6E2,0
+rs_0469.jpg,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,bright-bars,JPEG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted 8-bit jpeg vignetted blurred dust,G5E5,0,G5E5,0
+rs_0470.png,G5E1,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit vignetted blurred dust,G5E1,0,G5E1,0
+rs_0471.png,G7E6,False,1–2.5 µm/px,< 2 px,< 1 px,elliptical,oblique,no,dark-bars,16-bit PNG,not clipped,< 1 %,no,> 2048 px wide,≥ 24,no,fine-limit limit-unbounded off-axis dark-bars low-snr illumination-gradient psf-anisotropic,G7E6,0,G7E6,0
+rs_0472.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis low-snr dust,G7E1,0,G7E1,0
+rs_0473.png,G6E6,True,≥ 2.5 µm/px,< 2 px,< 1 px,defocus disk,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit aliased-limit off-axis clipped defocus-ring dust,G6E6,0,G6E6,0
+rs_0474.png,G7E1,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,no,dark-bars,16-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit off-axis dark-bars dust fibres hot-pixels,G7E1,0,G7E1,0
+rs_0475.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis 8-bit illumination-gradient blurred defocus-ring fibres,G4E4,0,G4E4,0
+rs_0476.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,fine-limit mirrored distorted 8-bit clipped dust,G6E4,0,G6E4,0
+rs_0477.png,G5E6,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,oblique,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars 8-bit fibres,G5E6,0,G5E6,0
+rs_0478.png,G6E2,True,≥ 2.5 µm/px,< 2 px,1–2 px,elliptical,within 10° of square,no,bright-bars,16-bit PNG,not clipped,< 1 %,no,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis vignetted,G6E2,0,G6E2,0
+rs_0479.png,G7E3,True,1–2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,bright-bars,12-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,12–23,yes,off-axis mirrored fibres,G7E2,-1,G7E2,-1
+rs_0480.jpg,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,oblique,yes,bright-bars,JPEG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,off-axis mirrored 8-bit jpeg clipped dust hot-pixels,G7E1,0,G7E1,0
+rs_0481.png,G6E4,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,12-bit PNG,not clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,off-axis distorted dark-bars low-snr blurred,G6E4,0,crash,
+rs_0482.png,G6E4,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,no,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,fine-limit clipped illumination-gradient vignetted hot-pixels,G6E4,0,G6E4,0
+rs_0483.png,G6E5,True,≥ 2.5 µm/px,< 2 px,< 1 px,elliptical,within 10° of square,yes,dark-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,yes,≤ 1024 px wide,≥ 24,yes,fine-limit mirrored distorted dark-bars fibres hot-pixels,G6E5,0,G6E5,0
+rs_0484.png,G6E3,True,≥ 2.5 µm/px,< 2 px,< 1 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,fine-limit off-axis mirrored distorted 8-bit dust,G6E3,0,G6E3,0
+rs_0485.jpg,G5E3,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,mirrored 8-bit jpeg illumination-gradient defocus-ring,G5E3,0,G5E3,0
+rs_0486.png,G7E1,True,< 1 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,dark-bars 8-bit clipped psf-anisotropic defocus-ring dust,G7E1,0,G7E1,0
+rs_0487.png,G7E1,True,1–2.5 µm/px,2–4 px,1–2 px,elliptical,within 10° of square,yes,dark-bars,12-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored distorted dark-bars clipped dust hot-pixels,G7E1,0,G7E1,0
+rs_0488.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,> 2048 px wide,≥ 24,yes,distorted 8-bit clipped blurred dust hot-pixels,G5E5,0,G5E5,0
+rs_0489.jpg,G5E2,True,≥ 2.5 µm/px,≥ 4 px,1–2 px,defocus disk,within 10° of square,yes,bright-bars,JPEG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit jpeg jpeg-hard illumination-gradient defocus-ring dust hot-pixels,G5E2,0,G5E2,0
+rs_0490.png,G4E3,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,round,within 10° of square,yes,bright-bars,8-bit PNG,clipped,|k1| ≥ 1 %,no,> 2048 px wide,≥ 24,yes,mirrored distorted 8-bit clipped vignetted blurred,G4E3,0,G4E2,-1
+rs_0491.png,G4E6,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,oblique,no,bright-bars,8-bit PNG,clipped,< 1 %,no,> 2048 px wide,≥ 24,yes,off-axis 8-bit clipped blurred defocus-ring,G4E6,0,G4E5,-1
+rs_0492.png,G5E2,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,no,dark-bars,8-bit PNG,clipped,|k1| ≥ 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis distorted dark-bars 8-bit clipped blurred defocus-ring dust fibres hot-pixels,G5E2,0,G5E2,0
+rs_0493.png,G4E2,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,8-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored 8-bit blurred defocus-ring fibres,G4E2,0,G4E2,0
+rs_0494.png,G5E3,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,bright-bars,12-bit PNG,not clipped,< 1 %,yes,> 2048 px wide,≥ 24,yes,vignetted fibres hot-pixels,G5E3,0,G5E3,0
+rs_0495.png,G5E1,True,≥ 2.5 µm/px,2–4 px,1–2 px,round,within 10° of square,yes,dark-bars,8-bit PNG,not clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,mirrored dark-bars 8-bit illumination-gradient dust,G4E6,-1,G4E6,-1
+rs_0496.png,G4E4,True,≥ 2.5 µm/px,≥ 4 px,≥ 2 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,not clipped,|k1| ≥ 1 %,no,≤ 2048 px wide,≥ 24,yes,mirrored distorted illumination-gradient vignetted defocus-ring,G4E4,0,G4E4,0
+rs_0497.png,G5E5,True,1–2.5 µm/px,≥ 4 px,≥ 2 px,round,oblique,yes,dark-bars,16-bit PNG,clipped,< 1 %,yes,≤ 2048 px wide,≥ 24,yes,off-axis mirrored dark-bars clipped blurred dust fibres,G5E5,0,G5E5,0
+rs_0498.png,G7E6,False,< 1 µm/px,2–4 px,< 1 px,defocus disk,within 10° of square,yes,bright-bars,16-bit PNG,clipped,< 1 %,no,> 2048 px wide,12–23,no,limit-unbounded mirrored clipped psf-anisotropic defocus-ring,G7E6,0,G7E6,0
+rs_0499.png,G7E2,True,< 1 µm/px,≥ 4 px,≥ 2 px,elliptical,within 10° of square,no,dark-bars,8-bit PNG,not clipped,|k1| ≥ 1 %,yes,> 2048 px wide,12–23,yes,off-axis distorted dark-bars 8-bit blurred fibres,G7E2,0,G7E2,0
