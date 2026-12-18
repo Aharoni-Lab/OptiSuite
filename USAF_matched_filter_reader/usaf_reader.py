@@ -928,7 +928,7 @@ def redetect_missing(img: np.ndarray, elements: list[Element], phi: float, K0: i
         if len(best) < max(4, len(outer_sets) // 6):
             keep, t_l = register_by_light(img, outer, phi, (x0, y0, x1, y1), polarity, log=log)
             if not keep:
-                log(f"    guided search, next finer group pair: nothing consistent found")
+                log("    guided search, next finer group pair: nothing consistent found")
                 break
             elements = _merge_pair(elements, keep, P, K0, t_l, outer, phi, log)
             continue
@@ -1647,7 +1647,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         e.v = snap_predicted(img, e.v, w_px, polarity)
     extra = [e for e in extra if e not in unplaced]
     if unplaced:
-        log(f"    element 1 not found near its layout position: "
+        log("    element 1 not found near its layout position: "
             + ", ".join("G%dE%d" % k_to_ge(e.k) for e in unplaced))
     log(f"[7] located {len(extra)} undetected elements (column geometry + 1/4 self-similarity)")
     all_el = sorted(elements + extra, key=lambda e: e.k)
@@ -1701,7 +1701,6 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         cut_off = False
         H0, W0 = img0.shape
         for key, s in (("H", e.meas["H"]), ("V", e.meas["V"])):
-            axis = "y" if key == "H" else "x"
             hw = 2.5 * w_px
             corners = np.array([[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]]) + [s["cx"], s["cy"]]
             ox, oy = frame.to_original(corners[:, 0], corners[:, 1])

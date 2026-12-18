@@ -196,7 +196,6 @@ def _pair_layout(g: int, has_odd: bool, slot_w: float, slot_h: float, inner: Blo
 
     # right column: group number g+1 over elements 1..6 (mirrored)
     if has_odd:
-        wo1 = line_width_um(g + 1, 1)
         lbl_o = text_block(str(g + 1), GROUP_LABEL_SCALE * LABEL_HEIGHT * wg2)
         right = stack_label_over(lbl_o, element_column(g + 1, range(1, 7), mirrored=True), 2.0 * wg2, "center")
     else:

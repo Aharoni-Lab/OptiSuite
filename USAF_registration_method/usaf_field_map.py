@@ -37,11 +37,9 @@ import json
 import math
 from pathlib import Path
 
-import cv2
 import numpy as np
 from scipy.optimize import least_squares
 from scipy.special import erf
-from scipy.ndimage import map_coordinates
 
 import usaf_registration_reader as R
 import usaf_mtf

@@ -508,7 +508,6 @@ def kernel_shape(g, s):
     sigma along the major and minor axes (px), the major axis's angle (degrees, image x toward y), and the
     centroid's offset from the brightest cell (px; coma makes a PSF lopsided)."""
     K = g.shape[0]
-    c = (K - 1) / 2
     yy, xx = np.mgrid[0:K, 0:K]
     v = g.ravel()
     o = np.argsort(-v)

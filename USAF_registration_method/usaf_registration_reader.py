@@ -51,7 +51,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 from scipy.ndimage import map_coordinates
-from scipy.special import erf
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"

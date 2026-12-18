@@ -525,7 +525,6 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
     out = {"method": "slanted edge (ISO 12233 style) on the long edges of the largest bar sets",
            "freq_cyc_per_px": f.tolist(), "freq_lp_per_mm": (f * to_lpmm).round(3).tolist() if to_lpmm else None,
            "min_window_px": round(h_req, 2)}
-    have = False
     for tag in "HV":
         cand = []
         for v in pf.fits.values():
@@ -733,7 +732,6 @@ def slanted_edge_mtf(raw, pf, rows, sigma_px, pixel_um, polarity, sat_level=None
                                   "(ISO 12233 asks for about 5°): the sub-pixel phases come from the bars' spacing "
                                   "and the slight tilt, and uneven light along a bar shows as ripple in the LSF; "
                                   "turning the target a few degrees gives a cleaner measurement")
-        have = True
         if log:
             log(f"    slanted edge {tag}: {n_used} edges of {', '.join(out[f'bar_sets_{tag}'])} "
                 f"(lines {suit[-1][0]:.1f}-{suit[0][0]:.1f} px, window ±{h:.1f} px), {n_clip} clipped edges left out, "
