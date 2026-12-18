@@ -35,13 +35,13 @@ def job(args):
     try:
         g = SG.detect(img)
         tg = time.time() - t0
-        geo = {"centre_xy": [g.cx, g.cy], "cycles": g.cycles, "aspect": g.aspect()}
+        geo = {"center_xy": [g.cx, g.cy], "cycles": g.cycles, "aspect": g.aspect()}
     except Exception as e:
         return [{"image": Path(path).name, "method": m, "error": f"geometry: {e}"} for m in methods]
     for m in methods:
         t1 = time.time()
         try:
-            r = SM.analyse(img, m, g=g)
+            r = SM.analyze(img, m, g=g)
             r = {k: r[k] for k in ("mtf_mean", "mtf_dir", "mtf50", "mtf50_flag", "mtf10", "mtf10_flag", "mtf50_dir",
                                    "binary", "m0", "notes", "region", "margin_px", "clipped_fraction")}
             r.update(geo)

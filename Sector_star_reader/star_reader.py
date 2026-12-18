@@ -8,16 +8,16 @@ the star they fall. No input but the image is needed.
     python star_reader.py image.png --method edge           # another method (see star_mtf.py)
 
 Outputs per image (<name> = image file name without extension):
-    <name>_star.json      everything: MTF curves (mean and per direction), MTF50/MTF10, centre, spoke count,
-                          tilt, normalisation, notes
+    <name>_star.json      everything: MTF curves (mean and per direction), MTF50/MTF10, center, spoke count,
+                          tilt, normalization, notes
     <name>_star_mtf.csv   frequency (cycles/px, and lp/mm with a pixel size), mean MTF, the 8 directions
     <name>_star_mtf.png   the MTF curves, MTF50 per direction as a polar plot
     <name>_star_overlay.png  the image with the spoke region (blue), the contour where the spokes fall to 50 %
                           modulation in each direction (orange) and the ring of the mean MTF10 (red)
 
-How it works: star_geometry.py finds the star (centre from the spoke edges, number of spoke pairs, rotation,
+How it works: star_geometry.py finds the star (center from the spoke edges, number of spoke pairs, rotation,
 mirror and tilt); star_mtf.py measures the modulation of the spokes' fundamental frequency in 16 angular
-windows and every radius, and normalises it to zero frequency. See README.md.
+windows and every radius, and normalizes it to zero frequency. See README.md.
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def read(path: Path, method="fourier", pixel_size=None, cycles=None):
     img = SG.load_gray(path)
     t0 = time.time()
     g = SG.detect(img, cycles=cycles)
-    res = SM.analyse(img, method, g=g, pixel_size_um=pixel_size)
+    res = SM.analyze(img, method, g=g, pixel_size_um=pixel_size)
     res["image"] = str(path)
     res["seconds"] = round(time.time() - t0, 2)
     res["B"] = g.B.tolist()
@@ -173,7 +173,7 @@ def plot_overlay(img, g, res, path, title):
     ax.plot([g.cx], [g.cy], "+", color="yellow", ms=10, mew=1.5)
     ax.set_xlim(x0, x1)
     ax.set_ylim(y1, y0)
-    ax.set_title(f"{title}: N = {g.cycles} spoke pairs, centre ({g.cx:.1f}, {g.cy:.1f}), aspect {g.aspect():.3f}",
+    ax.set_title(f"{title}: N = {g.cycles} spoke pairs, center ({g.cx:.1f}, {g.cy:.1f}), aspect {g.aspect():.3f}",
                  fontsize=8)
     if res["mtf50"] or res["mtf10"]:
         ax.legend(fontsize=7, loc="lower right")
@@ -214,7 +214,7 @@ def main():
                         "gap": "not measured"}.get(res[k + "_flag"], "n/a")
             s = f"{v:.4f} cycles/px"
             return s + (f" = {lpmm(v, px):.1f} lp/mm" if px else "")
-        print(f"{path.name}: N = {g.cycles}, centre ({g.cx:.1f}, {g.cy:.1f}), aspect {g.aspect():.3f}; "
+        print(f"{path.name}: N = {g.cycles}, center ({g.cx:.1f}, {g.cy:.1f}), aspect {g.aspect():.3f}; "
               f"MTF50 {fmt('mtf50')}, MTF10 {fmt('mtf10')}  [{res['seconds']} s]")
         for n in res["notes"]:
             print("   ", n)

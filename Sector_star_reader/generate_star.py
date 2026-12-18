@@ -2,20 +2,20 @@
 Synthetic sector-star (Siemens star) images with an exact ground-truth MTF, for testing and benchmarking the
 readers in this folder.
 
-A sector star has N dark/bright spoke pairs ("cycles") around a centre. At radius r the spokes form a grating
-of period 2πr/N, so one image holds every spatial frequency from N/(2π r_outer) up to the centre, in every
+A sector star has N dark/bright spoke pairs ("cycles") around a center. At radius r the spokes form a grating
+of period 2πr/N, so one image holds every spatial frequency from N/(2π r_outer) up to the center, in every
 direction. That is what makes it a good MTF target, and also why the truth can be exact: the MTF is a property
 of the imaging system (optics + pixel), not of the target, so it is computed from the very kernels the image
 was rendered with.
 
 Rendering (per image):
   1. The target, in its own units (spoke radius = 1): N cycles, binary (chrome) or sinusoidal (ISO 12233 style),
-     optionally a solid centre disk, a solid outer border ring, thin scale circles, dust.
+     optionally a solid center disk, a solid outer border ring, thin scale circles, dust.
   2. The camera: target -> camera map (scale, rotation, mirror, a tilt that squeezes one axis), radial lens
-     distortion about the frame centre. The target is evaluated on a fine grid of OS x OS samples per camera
+     distortion about the frame center. The target is evaluated on a fine grid of OS x OS samples per camera
      pixel. Binary edges are anti-aliased with a linear ramp one fine sample wide (measured in the image).
   3. Optics: a kernel on the fine grid, either an elliptical Gaussian (optionally with a defocus disk), or the
-     PSF of a circular pupil with Seidel aberrations at one field point (Fourier optics, white or one colour,
+     PSF of a circular pupil with Seidel aberrations at one field point (Fourier optics, white or one color,
      optionally clipped by a second stop: a cat's-eye pupil).
   4. Pixel integration: the mean of the OS x OS fine samples.
   5. Sensor: illumination (signal level, vignetting, a gradient, a stray-light floor), shot and read noise,
@@ -29,7 +29,7 @@ transfer is the product of
     |S(f cos a, f sin a)|                       in-camera sharpening, if any
 evaluated in 8 directions (0°, 22.5°, ..., 157.5°, each averaged over its ±11.25° sector) on 0-0.5 cycles/px.
 The scalar truths are MTF50 and MTF10 (first crossing) of the mean over directions, and of each direction.
-Not modelled in the truth: noise, clipping and JPEG (nonlinear), and a PSF that changes across the star.
+Not modeled in the truth: noise, clipping and JPEG (nonlinear), and a PSF that changes across the star.
 
 Usage (a few examples; the benchmark set is made by benchmark/make_benchmark.py):
     python generate_star.py --out examples --n 4 --kind realistic
@@ -69,16 +69,16 @@ def _common(rng, W, H, bits) -> dict:
     R = diam / 2
     cx = float(rng.uniform(max(m * W, R if not cut else 0), min((1 - m) * W, W - R if not cut else W)))
     cy = float(rng.uniform(max(m * H, R if not cut else 0), min((1 - m) * H, H - R if not cut else H)))
-    if cut:                                                    # keep the centre well inside the frame
+    if cut:                                                    # keep the center well inside the frame
         cx, cy = float(np.clip(cx, 0.2 * W, 0.8 * W)), float(np.clip(cy, 0.2 * H, 0.8 * H))
     return {
         "width": int(W), "height": int(H), "bits": int(bits), "full_scale": fs,
         "cycles": N, "pattern": "sinusoidal" if sinus else "binary",
-        "radius_px": R, "centre_px": [cx, cy], "cut": bool(cut),
+        "radius_px": R, "center_px": [cx, cy], "cut": bool(cut),
         "rotation_deg": float(rng.uniform(0, 360)), "mirrored": bool(rng.random() < 0.5),
         "background": float(rng.choice([0.0, 1.0])),                      # outside the star: chrome or clear
-        "centre_disk": float(rng.uniform(0.04, 0.15)) if rng.random() < 0.5 else 0.0,   # radius, star radii
-        "centre_disk_value": float(rng.choice([0.0, 1.0])),
+        "center_disk": float(rng.uniform(0.04, 0.15)) if rng.random() < 0.5 else 0.0,   # radius, star radii
+        "center_disk_value": float(rng.choice([0.0, 1.0])),
         "border_ring": float(rng.uniform(0.01, 0.05)) if rng.random() < 0.4 else 0.0,  # width, star radii
         "scale_rings": [0.25, 0.5, 0.75] if rng.random() < 0.25 else [],
         "scale_ring_width": float(rng.uniform(0.003, 0.008)),
@@ -173,7 +173,7 @@ def _frame(p):
 
 
 def undistort(p, x, y):
-    """Distorted camera px -> ideal camera px (radial k1 about the frame centre)."""
+    """Distorted camera px -> ideal camera px (radial k1 about the frame center)."""
     k1 = p["distortion_k1"]
     if not k1:
         return x, y
@@ -196,8 +196,8 @@ def distort(p, x, y):
     return c[0] + dx * (1 + k1 * r2), c[1] + dy * (1 + k1 * r2)
 
 
-def centre_in_image(p) -> list:
-    x, y = distort(p, np.array(p["centre_px"][0]), np.array(p["centre_px"][1]))
+def center_in_image(p) -> list:
+    x, y = distort(p, np.array(p["center_px"][0]), np.array(p["center_px"][1]))
     return [float(x), float(y)]
 
 
@@ -211,7 +211,7 @@ def pattern(p: dict, X: np.ndarray, Y: np.ndarray, OS: int) -> np.ndarray:
     Ai = np.linalg.inv(A)
     AiT = Ai.T
     xu, yu = undistort(p, X, Y)
-    dx, dy = xu - p["centre_px"][0], yu - p["centre_px"][1]
+    dx, dy = xu - p["center_px"][0], yu - p["center_px"][1]
     xo = Ai[0, 0] * dx + Ai[0, 1] * dy
     yo = Ai[1, 0] * dx + Ai[1, 1] * dy
     r = np.hypot(xo, yo)
@@ -222,7 +222,7 @@ def pattern(p: dict, X: np.ndarray, Y: np.ndarray, OS: int) -> np.ndarray:
         v = 0.5 + 0.5 * np.cos(psi)
     else:
         m = np.round((psi - np.pi / 2) / np.pi)
-        the = (np.pi / 2 + m * np.pi) / N                            # nearest edge (a line through the centre)
+        the = (np.pi / 2 + m * np.pi) / N                            # nearest edge (a line through the center)
         d_obj = r * np.sin(th - the)
         nx, ny = -np.sin(the), np.cos(the)                           # its normal, target units
         sc = np.hypot(AiT[0, 0] * nx + AiT[0, 1] * ny, AiT[1, 0] * nx + AiT[1, 1] * ny)
@@ -239,9 +239,9 @@ def pattern(p: dict, X: np.ndarray, Y: np.ndarray, OS: int) -> np.ndarray:
         return v * (1 - a) + val * a
 
     bg = p["background"]
-    rd = p["centre_disk"]
+    rd = p["center_disk"]
     if rd > 0:
-        v = blend(v, p["centre_disk_value"], (rd - r) * rs)
+        v = blend(v, p["center_disk_value"], (rd - r) * rs)
     for rr in p["scale_rings"]:
         hw = p["scale_ring_width"] / 2
         v = blend(v, 1.0 - bg, (hw - np.abs(r - rr)) * rs)
@@ -300,7 +300,7 @@ def pupil_kernel(ps: dict, OS: int) -> np.ndarray:
         E = np.where(mask, np.exp(2j * np.pi * Wv * LAM0 / lam), 0)
         psf = np.fft.fftshift(np.abs(np.fft.fft2(np.fft.ifftshift(E))) ** 2)
         out = out + psf / psf.sum()
-    cc = (Nf // 2 - q // 2) // q - 1                                 # bin q x q, a bin centred on the chief ray
+    cc = (Nf // 2 - q // 2) // q - 1                                 # bin q x q, a bin centered on the chief ray
     n = 2 * cc + 1
     c0 = Nf // 2 - q // 2 - cc * q
     out = out[c0:c0 + n * q, c0:c0 + n * q].reshape(n, q, n, q).sum((1, 3))
@@ -392,7 +392,7 @@ def render(p: dict, rng: np.random.Generator):
         OS -= 1
     k = gaussian_kernel(p["psf"], OS) if p["psf"]["type"] == "gaussian" else pupil_kernel(p["psf"], OS)
     pad = int(math.ceil(k.shape[0] / 2 / OS)) + 3
-    cxd, cyd = centre_in_image(p)
+    cxd, cyd = center_in_image(p)
     x0 = max(-pad, int(math.floor(cxd - big)) - pad)
     x1 = min(W + pad, int(math.ceil(cxd + big)) + pad)
     y0 = max(-pad, int(math.floor(cyd - big)) - pad)
@@ -449,9 +449,9 @@ def truth(p: dict, k: np.ndarray, OS: int) -> dict:
     sv = np.linalg.svd(A, compute_uv=False)
     r_out = float(np.sqrt(sv[0] * sv[1]))
     N = p["cycles"]
-    r_in = p["centre_disk"] * r_out
+    r_in = p["center_disk"] * r_out
     return {
-        "centre_xy": centre_in_image(p),
+        "center_xy": center_in_image(p),
         "cycles": N,
         "pattern": p["pattern"],
         "radius_px": r_out,

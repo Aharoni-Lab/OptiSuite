@@ -10,7 +10,7 @@ Per (image, method):
                 when the truth is above it too counts as right (error 0)
   mtf10_err     the same for MTF10
   dir50_err     median |relative error| of the 8 directional MTF50s
-  centre_err    px; cycles_ok
+  center_err    px; cycles_ok
 Writes results/<set>/scores.csv and results/<set>/summary.md.
 
 Usage:
@@ -59,9 +59,9 @@ def score_one(t, r):
     f = np.array(t["freq"])
     lo, hi = max(1.15 * t["f_lo"], 0.0075), t["f_hi"]
     rng = (f >= lo) & (f <= hi)
-    if "centre_xy" not in r:                             # the star wasn't found
-        return {"centre_err": np.nan, "cycles_ok": 0, "failed": 1}
-    out = {"centre_err": math.hypot(r["centre_xy"][0] - t["centre_xy"][0], r["centre_xy"][1] - t["centre_xy"][1]),
+    if "center_xy" not in r:                             # the star wasn't found
+        return {"center_err": np.nan, "cycles_ok": 0, "failed": 1}
+    out = {"center_err": math.hypot(r["center_xy"][0] - t["center_xy"][0], r["center_xy"][1] - t["center_xy"][1]),
            "cycles_ok": int(r["cycles"] == t["cycles"])}
     if "error" in r:
         out.update(failed=1)
@@ -87,7 +87,49 @@ def score_one(t, r):
     return out
 
 
+def factors_scope(p, t):
+    """Breakdown keys for the physical-microscope set."""
+    f50 = t["mtf50"]
+    ob = p["objective"]
+    ab = p["aberrations"]
+    W, H = p["width"], p["height"]
+    lo, hi = t.get("mtf50_field_range", [0, 0])
+    spread = (hi - lo) / max(1e-6, (hi + lo) / 2)
+    return {
+        "Objective": f"{ob['magnification']}x",
+        "NA": "< 0.3" if ob["NA"] < 0.3 else "0.3-0.8" if ob["NA"] < 0.8 else "≥ 0.8",
+        "Objective class": "plan apo" if ob["plan_apo"] else "achromat",
+        "Airy radius (px)": ("< 1 (undersampled)" if p["airy_radius_px"] < 1 else "1-2" if p["airy_radius_px"] < 2
+                             else "2-4" if p["airy_radius_px"] < 4 else "4-8" if p["airy_radius_px"] < 8 else "≥ 8"),
+        "Pixel at sample (µm)": ("< 0.1" if p["pixel_size_um"] < 0.1 else "0.1-0.5" if p["pixel_size_um"] < 0.5
+                                 else "≥ 0.5"),
+        "Star radius (px)": ("< 200" if t["radius_px"] < 200 else "200-500" if t["radius_px"] < 500
+                             else "500-1000" if t["radius_px"] < 1000 else "≥ 1000"),
+        "Cut by the frame": "yes" if p["cut"] else "no",
+        "Field stop in view": "yes" if math.hypot(W, H) / 2 > 0.96 * p["field_stop_radius_px"] else "no",
+        "MTF50 change across the star": "< 5 %" if spread < 0.05 else "5-20 %" if spread < 0.2 else "≥ 20 %",
+        "Pupil vignetting": "yes" if ab["vignette_from"] is not None else "no",
+        "Slide tilt": "yes" if any(ab["tilt"]) else "no",
+        "Light": ("fluorescence, < 300 photons" if p["fluorescence"] and p["photons"] < 300 else
+                  "fluorescence, ≥ 300 photons" if p["fluorescence"] else "brightfield, " + p["spectrum"].split()[0]),
+        "Overexposed": "yes" if (p["photons"] + p["floor_e"]) / p["gain_e_per_dn"] + p["offset_dn"] > p["full_scale"] else "no",
+        "Fabrication blur of the star": "yes" if p["fab_blur_um"] > 0 else "no",
+        "Spoke pairs N": ("≤ 18" if p["cycles"] <= 18 else "24-48" if p["cycles"] <= 48 else "≥ 64"),
+        "Pattern": p["pattern"],
+        "True MTF50 (cycles/px)": ("beyond range" if f50 is None or f50 > t["f_hi"] else
+                                   "< 0.05" if f50 < 0.05 else "0.05-0.15" if f50 < 0.15 else "≥ 0.15"),
+        "Center disk": "yes" if p["center_disk"] > 0 else "no",
+        "Border ring": "yes" if p["border_ring"] > 0 else "no",
+        "Scale circles": "yes" if p["scale_rings"] else "no",
+        "Dust on the target": "yes" if p["dust"] else "no",
+        "Dust on the camera window": "yes" if p["window_dust"] else "no",
+        "Bit depth": f"{p['bits']}-bit" + (" JPEG" if p.get("jpeg_quality") else ""),
+    }
+
+
 def factors(p, t):
+    if p["kind"] == "scope":
+        return factors_scope(p, t)
     ps = p["psf"]
     f50 = t["mtf50"]
     d = {
@@ -97,7 +139,7 @@ def factors(p, t):
                                    "< 0.05" if f50 < 0.05 else "0.05-0.15" if f50 < 0.15 else "≥ 0.15"),
         "Star radius (px)": ("< 200" if t["radius_px"] < 200 else "200-500" if t["radius_px"] < 500 else "≥ 500"),
         "Cut by the frame": "yes" if p["cut"] else "no",
-        "Centre disk": "yes" if p["centre_disk"] > 0 else "no",
+        "Center disk": "yes" if p["center_disk"] > 0 else "no",
         "Scale circles": "yes" if p["scale_rings"] else "no",
         "Border ring": "yes" if p["border_ring"] > 0 else "no",
         "Dust": "yes" if p["dust"] else "no",
@@ -117,7 +159,7 @@ def factors(p, t):
                + abs(ps["W220_field_curvature"]) * (ps["field"][0] ** 2 + ps["field"][1] ** 2))
         d["Aberrations (sum of |W|, waves)"] = "< 0.25" if rms < 0.25 else "0.25-1" if rms < 1 else "≥ 1"
         d["Airy radius (px)"] = "< 2" if ps["airy_radius_px"] < 2 else "2-4" if ps["airy_radius_px"] < 4 else "≥ 4"
-        d["Light"] = "white" if len(ps["wavelengths_um"]) > 1 else "one colour"
+        d["Light"] = "white" if len(ps["wavelengths_um"]) > 1 else "one color"
         d["Cat's-eye pupil"] = "yes" if ps.get("stop_radius") else "no"
     return d
 
@@ -168,7 +210,7 @@ def main():
     by = defaultdict(list)
     for r in rows:
         by[r["method"]].append(r)
-    keys = ["image", "method", "failed", "centre_err", "cycles_ok", "coverage", "curve_rms", "dir_rms", "mtf50_err",
+    keys = ["image", "method", "failed", "center_err", "cycles_ok", "coverage", "curve_rms", "dir_rms", "mtf50_err",
             "mtf10_err", "dir50_err", "seconds"]
     with open(out / "scores.csv", "w", newline="") as fh:
         w = csv.writer(fh)
@@ -196,9 +238,9 @@ def main():
                  f"{pct([r.get('curve_rms') for r in R], 90):.3f} | "
                  f"{pct([r.get('dir50_err') for r in R], 50) * 100:.1f} % | {pct([r.get('coverage') for r in R], 50) * 100:.0f} % | "
                  f"{pct([r.get('seconds') for r in R], 50):.1f} s |")
-    ce = [r["centre_err"] for r in by[methods[0]]]
+    ce = [r["center_err"] for r in by[methods[0]]]
     co = [r["cycles_ok"] for r in by[methods[0]]]
-    L += ["", f"Geometry (shared by all methods): spoke count right on {sum(co)} of {len(co)} images; centre error median "
+    L += ["", f"Geometry (shared by all methods): spoke count right on {sum(co)} of {len(co)} images; center error median "
           f"{pct(ce, 50):.2f} px, 95th percentile {pct(ce, 95):.2f} px.", ""]
     # breakdown
     L += ["## Where each method goes wrong", "",

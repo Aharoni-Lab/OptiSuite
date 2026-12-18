@@ -1,12 +1,12 @@
 """
-Finding a sector star in an image: its centre, its number of cycles (spoke pairs), how the target's angles map
+Finding a sector star in an image: its center, its number of cycles (spoke pairs), how the target's angles map
 to the image's (rotation, mirror, tilt), and which radii hold the spokes.
 
-Centre. Every spoke edge is a straight line through the centre, and stays one under rotation, tilt and
-perspective. So each edge pixel, with its gradient direction n, says "the centre c satisfies n·(c − p) = 0".
-A Hough-style vote over those lines gives a first centre; a robust least-squares fit of the same equations
+Center. Every spoke edge is a straight line through the center, and stays one under rotation, tilt and
+perspective. So each edge pixel, with its gradient direction n, says "the center c satisfies n·(c − p) = 0".
+A Hough-style vote over those lines gives a first center; a robust least-squares fit of the same equations
 (Tukey weights, shrinking scale) refines it to a small fraction of a pixel. Edges that are not radial (the
-outer circle, a centre disk, scale circles, dust, the frame) leave the fit as outliers.
+outer circle, a center disk, scale circles, dust, the frame) leave the fit as outliers.
 
 Cycles. Around a circle the spokes give a periodic profile; after removing the slow part (illumination), the
 number of dark/bright transitions is 2N. This is counted at many radii and the most common answer wins.
@@ -48,6 +48,7 @@ class Geometry:
     psi0: float = 0.0                 # target phase offset: pattern ~ cos(N θ(φ) + psi0) bright
     edge_rms: float = 0.0             # rms misfit of the edge angles, radians of phase
     notes: list = field(default_factory=list)
+    arc_rows: int = 0                 # read from partial arcs: how many radii agreed on the spoke count
 
     def theta(self, phi):
         c, s = np.cos(phi), np.sin(phi)
@@ -71,7 +72,7 @@ class Geometry:
 
 
 # --------------------------------------------------------------------------------------------------
-# centre
+# center
 # --------------------------------------------------------------------------------------------------
 
 def _gradients(img, sigma=1.0):
@@ -81,9 +82,34 @@ def _gradients(img, sigma=1.0):
     return gx, gy
 
 
-def find_centre(img: np.ndarray, rng_seed=0):
+def find_center(img: np.ndarray, rng_seed=0):
+    """Center of the star: every strong edge pixel votes for the line through it along its edge, then a robust
+    fit. In a noisy image the strongest gradients are noise: there the vote is repeated on a smoother gradient
+    (the outer spokes are wide and keep their edges), and the result with the most consistent edges is kept."""
+    return center_candidates(img, rng_seed)[0]
+
+
+def center_candidates(img: np.ndarray, rng_seed=0):
+    """The vote at three smoothings (1, 2.5, 4 px), with the second and third peaks of the finest, and on the
+    image without its shading (a small star in a large field can lose the first peak to other edges); the
+    strongest first, near-duplicates dropped."""
+    out = []
+    # with the shading taken out: smooth vignetting gives strong gradients over the whole field and can outvote a
+    # small star
+    hp = img - ndi.gaussian_filter(img, 12.0)
+    # and votes that reach only 150 px: a small star then stands out of the noise edges spread over the field
+    for im, sigma, peaks, reach in ((img, 1.0, 3, None), (img, 2.5, 1, None), (img, 4.0, 1, None), (hp, 1.0, 2, None),
+                                    (hp, 1.0, 2, 150.0)):
+        for r in _vote_center(im, sigma, rng_seed, peaks=peaks, reach=reach):
+            if all(math.hypot(r[0] - q[0], r[1] - q[1]) > 1.0 for q in out):
+                out.append(r)
+    out = sorted(out, key=lambda r: -r[2]["inliers"])
+    return out
+
+
+def _vote_center(img: np.ndarray, sigma: float, rng_seed=0, peaks=1, reach=None):
     H, W = img.shape
-    gx, gy = _gradients(img, 1.0)
+    gx, gy = _gradients(img, sigma)
     mag = np.hypot(gx, gy)
     thr = 0.2 * np.percentile(mag, 99.7)
     ys, xs = np.nonzero(mag > thr)
@@ -97,7 +123,7 @@ def find_centre(img: np.ndarray, rng_seed=0):
     cell = max(2.0, max(W, H) / 400)
     gw, gh = int(math.ceil(W / cell)), int(math.ceil(H / cell))
     acc = np.zeros(gw * gh)
-    L = math.hypot(W, H)
+    L = math.hypot(W, H) if reach is None else reach
     u = np.arange(-L, L, cell / 2)
     for a in range(0, len(xs), 4000):
         sl = slice(a, a + 4000)
@@ -107,8 +133,20 @@ def find_centre(img: np.ndarray, rng_seed=0):
         idx = (py[ok] // cell).astype(int) * gw + (px[ok] // cell).astype(int)
         acc += np.bincount(idx, minlength=gw * gh)
     acc = ndi.gaussian_filter(acc.reshape(gh, gw), 1.0)
-    iy, ix = np.unravel_index(np.argmax(acc), acc.shape)
-    c = np.array([(ix + 0.5) * cell, (iy + 0.5) * cell])
+    # the strongest peaks, at least 15 cells apart
+    starts = []
+    a2 = acc.copy()
+    for _ in range(peaks):
+        iy, ix = np.unravel_index(np.argmax(a2), a2.shape)
+        if a2[iy, ix] <= 0:
+            break
+        starts.append(np.array([(ix + 0.5) * cell, (iy + 0.5) * cell]))
+        a2[max(0, iy - 15):iy + 16, max(0, ix - 15):ix + 16] = 0
+    return [_refine_vote(c, xs, ys, nx, ny, m, cell, sigma) for c in starts]
+
+
+def _refine_vote(c, xs, ys, nx, ny, m, cell, sigma):
+    """Robust least-squares point closest to the edge lines near c."""
     # robust refinement
     w0 = m * m
     for s in [4 * cell, 2 * cell, cell, 2.0, 1.0, 0.6, 0.4, 0.4, 0.4, 0.4]:
@@ -123,7 +161,7 @@ def find_centre(img: np.ndarray, rng_seed=0):
         c = np.linalg.solve(M, b)
     r = nx * (c[0] - xs) + ny * (c[1] - ys)
     inl = (np.abs(r) < 1.2) & (np.hypot(xs - c[0], ys - c[1]) > 4)
-    return float(c[0]), float(c[1]), {"edge_pixels": int(len(xs)), "inliers": int(inl.sum()),
+    return float(c[0]), float(c[1]), {"edge_pixels": int(len(xs)), "inliers": int(inl.sum()), "sigma": sigma,
                                       "inlier_radius_px": float(np.percentile(np.hypot(xs[inl] - c[0], ys[inl] - c[1]), 95)) if inl.sum() > 10 else 0.0}
 
 
@@ -170,6 +208,19 @@ def _transitions(phi, v, kmin=4):
     return out, float(a), d
 
 
+def band_profile(img, cx, cy, rho, band=0.3):
+    """Mean of the circle profiles over radii (1 - band)·ρ .. ρ, and how many there are. The spoke edges are lines
+    through the center (also under tilt), so they sit at the same angles at every radius: averaging over the band
+    keeps them and cuts the noise by √n."""
+    n = int(np.clip(band * rho, 1, 12))
+    M = int(max(1024, 2 ** math.ceil(math.log2(8 * math.pi * rho))))
+    acc = 0
+    for r in np.linspace(rho * (1 - band), rho, n) if n > 1 else [rho]:
+        phi, v = circle_profile(img, cx, cy, r, M)
+        acc = acc + v
+    return phi, acc / n, n
+
+
 def count_cycles(img, cx, cy, r_max, noise):
     H, W = img.shape
     r_full = min(cx, cy, W - 1 - cx, H - 1 - cy) - 2
@@ -177,9 +228,9 @@ def count_cycles(img, cx, cy, r_max, noise):
     radii = np.geomspace(max(8.0, 0.04 * r_hi), max(10.0, r_hi), 28)
     rows = []
     for rho in radii:
-        phi, v = circle_profile(img, cx, cy, rho)
+        phi, v, nb = band_profile(img, cx, cy, rho)
         tr, a, d = _transitions(phi, v)
-        if a < 6 * noise or len(tr) < 8 or len(tr) % 2:
+        if a < 6 * noise / math.sqrt(nb) or len(tr) < 8 or len(tr) % 2:
             continue
         ang = np.sort([t[0] for t in tr])
         gaps = np.diff(np.r_[ang, ang[0] + 2 * np.pi])
@@ -189,7 +240,7 @@ def count_cycles(img, cx, cy, r_max, noise):
         return None, rows
     cnt = {}
     for rho, n, a, cv, _ in rows:
-        if cv < 0.5:
+        if cv < 0.5 and n >= 8:                                  # a star has at least 8 spoke pairs
             cnt[n] = cnt.get(n, 0) + 1
     if not cnt:
         return None, rows
@@ -255,25 +306,326 @@ def fit_angle_map(phi_k, dir_k, N):
     return best
 
 
+def refine_center(img, cx, cy, N, rows, iters=5):
+    """Center from the spoke edges themselves, located on band-averaged circle profiles (robust to noise): each of
+    the 2N edges, found at several radii, is a line through the center; the center is the least-squares
+    intersection of the lines. Iterated, since the profiles are taken about the current center."""
+    good = sorted(r[0] for r in rows if r[1] == N and r[3] < 0.5)
+    if len(good) < 1:
+        return cx, cy, 0
+    H, W = img.shape
+    lo, hi = max(6.0, 0.5 * good[0]), good[-1] * 1.15
+    used = 0
+    for _ in range(iters):
+        r_full = min(cx, cy, W - 1 - cx, H - 1 - cy) - 2
+        radii = np.geomspace(lo, max(lo * 1.01, min(hi, r_full)), 12)
+        ref, pts = None, []
+        for rho in radii:
+            phi, v, nb = band_profile(img, cx, cy, rho, band=0.12)
+            tr, a, _ = _transitions(phi, v)
+            if len(tr) != 2 * N:
+                continue
+            tr = sorted(tr)
+            ang = np.array([q[0] for q in tr])
+            dr = np.array([q[1] for q in tr])
+            re = rho * 0.94
+            if ref is None:
+                ref = (ang, dr)
+                pts.append([(cx + re * math.cos(x), cy + re * math.sin(x)) for x in ang])
+                continue
+            row = []
+            for x, s in zip(*ref):
+                dd = np.angle(np.exp(1j * (ang - x)))
+                dd[dr != s] = 9
+                j = int(np.argmin(np.abs(dd)))
+                row.append((cx + re * math.cos(ang[j]), cy + re * math.sin(ang[j])) if abs(dd[j]) < np.pi / (2 * N)
+                           else (np.nan, np.nan))
+            pts.append(row)
+        if len(pts) < 2:
+            break
+        P = np.array(pts)                                       # (radii, 2N, 2)
+        A = np.zeros((2, 2))
+        bvec = np.zeros(2)
+        for k in range(P.shape[1]):
+            q = P[:, k]
+            q = q[np.isfinite(q).all(1)]
+            if len(q) < 2:
+                continue
+            m = q.mean(0)
+            _, _, vt = np.linalg.svd(q - m)
+            nrm = np.array([-vt[0, 1], vt[0, 0]])               # normal of the fitted line
+            A += len(q) * np.outer(nrm, nrm)
+            bvec += len(q) * np.outer(nrm, nrm) @ m
+        if np.linalg.cond(A) > 1e6:
+            break
+        c = np.linalg.solve(A, bvec)
+        shift = math.hypot(c[0] - cx, c[1] - cy)
+        cx, cy = float(c[0]), float(c[1])
+        used += 1
+        if shift < 0.03:
+            break
+    return cx, cy, used
+
+
+# --------------------------------------------------------------------------------------------------
+# partial arcs: a star larger than the field, whose whole circles don't reach the coarse spokes
+# --------------------------------------------------------------------------------------------------
+
+def _arc_band(img, cx, cy, rho, band=0.3):
+    """Band-averaged circle profile over the longest arc that lies inside the frame for every radius of the band.
+    Returns the angles along the arc (unwrapped, increasing), the profile, the number of radii; or None."""
+    H, W = img.shape
+    n = int(np.clip(band * rho, 1, 12))
+    M = int(max(1024, 2 ** math.ceil(math.log2(8 * math.pi * rho))))
+    phi = 2 * np.pi * np.arange(M) / M
+    acc, inside = 0, np.ones(M, bool)
+    for r in np.linspace(rho * (1 - band), rho, n) if n > 1 else [rho]:
+        x, y = cx + r * np.cos(phi), cy + r * np.sin(phi)
+        inside &= (x >= 1) & (x <= W - 2) & (y >= 1) & (y <= H - 2)
+        acc = acc + ndi.map_coordinates(img, [y, x], order=1, mode="nearest")
+    if inside.all() or not inside.any():
+        return None
+    # longest run of inside samples, around the circle
+    k0 = int(np.argmin(inside))                       # an outside sample: start there so no run wraps
+    ins = np.roll(inside, -k0)
+    best, cur, start = (0, 0), 0, 0
+    for i, b in enumerate(ins):
+        if b:
+            if cur == 0:
+                start = i
+            cur += 1
+            if cur > best[0]:
+                best = (cur, start)
+        else:
+            cur = 0
+    length, start = best
+    if length < 64:
+        return None
+    idx = (np.arange(start, start + length) + k0) % M
+    ang = phi[idx[0]] + 2 * np.pi * np.arange(length) / M
+    return ang, acc[idx] / n, n
+
+
+def _arc_transitions(ang, v):
+    """Hysteresis transitions along an open arc, after a low-order polynomial (slow shading) is removed."""
+    x = np.linspace(-1, 1, len(v))
+    deg = int(np.clip(round(8 * (ang[-1] - ang[0]) / (2 * np.pi)), 3, 8))
+    d = v - np.polynomial.legendre.legval(x, np.polynomial.legendre.legfit(x, v, deg))
+    a = 0.5 * (np.percentile(d, 95) - np.percentile(d, 5))
+    if a <= 0:
+        return [], 0.0
+    hi = 0.3 * a
+    if not np.any(np.abs(d) > hi):
+        return [], float(a)
+    i0 = int(np.argmax(np.abs(d) > hi))
+    state = 1 if d[i0] > 0 else -1
+    out, last = [], None
+    step = ang[1] - ang[0]
+    for i in range(i0 + 1, len(d)):
+        if (d[i - 1] <= 0 < d[i]) or (d[i - 1] > 0 >= d[i]):
+            last = ang[i - 1] + d[i - 1] / (d[i - 1] - d[i]) * step
+        if state < 0 and d[i] > hi and last is not None:
+            state = 1
+            out.append((last, 1))
+        elif state > 0 and d[i] < -hi and last is not None:
+            state = -1
+            out.append((last, -1))
+    return out, float(a)
+
+
+def count_cycles_arcs(img, cx, cy, noise, band=0.3):
+    """Spoke count from arcs of circles beyond the largest whole circle. Each row: radius, spoke pairs per turn
+    (from the mean spacing of the edges on the arc), amplitude, spacing cv, edges (unwrapped angle, direction)."""
+    H, W = img.shape
+    r_full = min(cx, cy, W - 1 - cx, H - 1 - cy) - 2
+    r_far = max(math.hypot(x - cx, y - cy) for x in (0, W - 1) for y in (0, H - 1))
+    lo = max(10.0, 1.02 * max(r_full, 0))
+    if 0.95 * r_far < 1.2 * lo:
+        return None, []
+    rows = []
+    for rho in np.geomspace(lo, 0.95 * r_far, 16):
+        arc = _arc_band(img, cx, cy, rho, band)
+        if arc is None:
+            continue
+        ang, v, nb = arc
+        tr, a = _arc_transitions(ang, v)
+        if a < 6 * noise / math.sqrt(nb) or len(tr) < 9:
+            continue
+        x = np.array([q[0] for q in tr])
+        gaps = np.diff(x)
+        cv = float(np.std(gaps) / np.mean(gaps))
+        rows.append((rho, np.pi * (len(x) - 1) / (x[-1] - x[0]), a, cv, tr))
+    good = [r[1] for r in rows if r[3] < 0.5]
+    if len(good) < 2:
+        return None, rows
+    N0 = float(np.median(good))
+    # pooled over the arcs that agree, so the longest arcs count most: π·(edges − 1) / span
+    agreeing = [r for r in rows if r[3] < 0.5 and abs(r[1] - N0) < max(0.6, 0.03 * N0)]
+    gaps = sum(len(r[4]) - 1 for r in agreeing)
+    span = sum(r[4][-1][0] - r[4][0][0] for r in agreeing)
+    N = int(round(np.pi * gaps / span)) if span > 0 else int(round(N0))
+    agree = sum(1 for g in good if abs(g - N) < max(0.6, 0.03 * N))
+    if N < 8 or agree < 2:
+        return None, rows
+    return N, rows
+
+
+def _arc_edges(img, cx, cy, N, rows, band=0.12, max_radii=10):
+    """The edges seen on the arcs, matched across radii: (radius, list of (angle or nan)) per radius, against
+    the reference arc with the most edges; and the reference edges' directions."""
+    good = [r for r in rows if r[3] < 0.5 and abs(r[1] - N) < max(0.6, 0.03 * N)]
+    if not good:
+        return None, None, None
+    radii = sorted(r[0] for r in good)
+    ref, out = None, []
+    for rho in np.geomspace(radii[0], radii[-1], max_radii) if len(radii) > 1 else radii:
+        arc = _arc_band(img, cx, cy, rho, band)
+        if arc is None:
+            continue
+        tr, _ = _arc_transitions(arc[0], arc[1])
+        if len(tr) < 9:
+            continue
+        x = np.array([q[0] for q in tr])
+        s = np.array([q[1] for q in tr])
+        if ref is None or len(x) > len(ref[0]):
+            ref = (x, s)
+        out.append((rho, x, s))
+    if ref is None:
+        return None, None, None
+    # keep the longest stretch of the reference with regular spacing (a missed edge breaks the count)
+    x, s = ref
+    gaps = np.diff(x)
+    okg = gaps < 1.6 * np.median(gaps)
+    best, cur, st = (0, 0), 0, 0
+    for i, b in enumerate(okg):
+        if b:
+            if cur == 0:
+                st = i
+            cur += 1
+            if cur > best[0]:
+                best = (cur, st)
+        else:
+            cur = 0
+    n, st = best
+    x, s = x[st:st + n + 1], s[st:st + n + 1]
+    pts = []
+    for rho, xa, sa in out:
+        row = []
+        for a, d in zip(x, s):
+            dd = np.angle(np.exp(1j * (xa - a)))
+            dd[sa != d] = 9
+            j = int(np.argmin(np.abs(dd)))
+            row.append(xa[j] if abs(dd[j]) < np.pi / (2 * N) else np.nan)
+        pts.append((rho, row))
+    return pts, x, s
+
+
+def detect_arcs(img, noise, candidates, cycles=None):
+    """Geometry from partial arcs. Returns a Geometry or None."""
+    best = None
+    for cx, cy, cinfo in candidates[:4]:
+        N, rows = count_cycles_arcs(img, cx, cy, noise)
+        if cycles:
+            N = cycles
+        if not N:
+            continue
+        score = sum(1 for r in rows if r[3] < 0.5 and abs(r[1] - N) < max(0.6, 0.03 * N))
+        if best is None or score > best[0]:
+            best = (score, cx, cy, cinfo, N, rows)
+    if best is None or best[0] < 2:
+        return None
+    n_rows, cx, cy, cinfo, N, rows = best
+    # center: least-squares intersection of the edge lines (each edge seen at several radii)
+    for _ in range(4):
+        pts, _, _ = _arc_edges(img, cx, cy, N, rows)
+        if not pts or len(pts) < 2:
+            break
+        A, bvec = np.zeros((2, 2)), np.zeros(2)
+        nedge = len(pts[0][1])
+        for k in range(nedge):
+            q = np.array([(cx + 0.94 * rho * math.cos(row[k]), cy + 0.94 * rho * math.sin(row[k]))
+                          for rho, row in pts if np.isfinite(row[k])])
+            if len(q) < 2:
+                continue
+            m = q.mean(0)
+            _, _, vt = np.linalg.svd(q - m)
+            nrm = np.array([-vt[0, 1], vt[0, 0]])
+            A += len(q) * np.outer(nrm, nrm)
+            bvec += len(q) * np.outer(nrm, nrm) @ m
+        if np.linalg.cond(A) > 1e6:
+            break
+        c = np.linalg.solve(A, bvec)
+        shift = math.hypot(c[0] - cx, c[1] - cy)
+        if shift > 0.05 * max(r[0] for r in rows):           # not converging: keep the voted center
+            break
+        cx, cy = float(c[0]), float(c[1])
+        if shift < 0.03:
+            break
+    N2, rows2 = count_cycles_arcs(img, cx, cy, noise)          # recounted about the refined center
+    if N2 and (not cycles or N2 == N):
+        N, rows = N2, rows2
+    pts, x, s = _arc_edges(img, cx, cy, N, rows)
+    if pts is None:
+        return None
+    # edge angles: mean over the radii, in order along the arc
+    P = np.array([row for _, row in pts])
+    with np.errstate(invalid="ignore"):
+        phi_k = np.array([np.angle(np.nanmean(np.exp(1j * P[:, k]))) if np.isfinite(P[:, k]).any() else np.nan
+                          for k in range(P.shape[1])])
+    keep = np.isfinite(phi_k)
+    phi_k = np.unwrap(phi_k[keep])
+    dir_k = s[keep]
+    if len(phi_k) < 8:
+        return None
+    fit = fit_angle_map(phi_k, dir_k, N)
+    if fit is None:
+        return None
+    B, flip, psi0, rms = fit
+    g = Geometry(cx, cy, N, B, flip, psi0, rms)
+    g.arc_rows = n_rows
+    span = math.degrees(phi_k[-1] - phi_k[0])
+    g.notes.append(f"star larger than the field: geometry from partial arcs ({span:.0f}° of the circle, "
+                   f"{len(phi_k)} edges)")
+    return g
+
+
 def detect(img: np.ndarray, noise: float | None = None, cycles: int | None = None) -> Geometry:
     H, W = img.shape
     if noise is None:
         noise = estimate_noise(img)
-    cx, cy, cinfo = find_centre(img)
-    N, rows = count_cycles(img, cx, cy, None, noise)
-    if cycles:
-        N = cycles
+    # the center candidate around which the most circles agree on one spoke count
+    best = None
+    cands = center_candidates(img)
+    for cx, cy, cinfo in cands:
+        N, rows = count_cycles(img, cx, cy, None, noise)
+        if cycles:
+            N = cycles
+        score = sum(1 for r in rows if r[1] == N and r[3] < 0.5) if N else 0
+        if best is None or score > best[0]:
+            best = (score, cx, cy, cinfo, N, rows)
+    score, cx, cy, cinfo, N, rows = best
+    if N is None or score < 5:
+        # no whole circle (or only a few) shows the spokes: a star larger than the field, read from partial arcs,
+        # if they agree on more radii
+        g = detect_arcs(img, noise, cands, cycles)
+        if g is not None and (N is None or g.arc_rows > score):
+            return g
     if N is None:
-        raise RuntimeError("no sector star found (no circle around the centre shows a regular spoke pattern)")
+        raise RuntimeError("no sector star found (no circle around the center shows a regular spoke pattern)")
     if not any(r[1] == N for r in rows):
-        raise RuntimeError(f"no circle around the centre shows {N} spoke pairs clearly")
+        raise RuntimeError(f"no circle around the center shows {N} spoke pairs clearly")
+    cx2, cy2, it = refine_center(img, cx, cy, N, rows)
+    if it and math.hypot(cx2 - cx, cy2 - cy) > 0.01:
+        N2, rows2 = count_cycles(img, cx2, cy2, None, noise)
+        if any(r[1] == N for r in rows2) and sum(r[1] == N for r in rows2) >= 0.8 * sum(r[1] == N for r in rows):
+            cx, cy, rows = cx2, cy2, rows2
     phi_k, dir_k = edge_angles(rows, N)
     fit = fit_angle_map(phi_k, dir_k, N)
     if fit is None:
         raise RuntimeError("could not fit the spoke angles")
     B, flip, psi0, rms = fit
     g = Geometry(cx, cy, N, B, flip, psi0, rms)
-    g.notes.append(f"centre from {cinfo['inliers']} radial edge pixels")
+    g.notes.append(f"center from {cinfo['inliers']} radial edge pixels")
     return g
 
 

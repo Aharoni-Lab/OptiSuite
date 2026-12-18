@@ -1,6 +1,6 @@
 """
-Worked examples: four synthetic star images (regenerated from their seeds, so they are not stored), read with
-star_reader.py, and compared with the true MTF the generator computes exactly.
+Worked examples: six synthetic star images (regenerated from their seeds, so they are not stored), read with
+star_reader.py, and compared with the true MTF the generators compute exactly.
 
     python examples/run_examples.py
 
@@ -18,6 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import generate_scope as GS  # noqa: E402
 import generate_star as G  # noqa: E402
 import star_reader as R  # noqa: E402
 
@@ -26,6 +27,8 @@ EXAMPLES = [  # (name, seed, kind, what it shows) — seeds of benchmark images
     ("astigmatic", 100104, "microscopy", "microscope off axis: astigmatism, coma, vignetted pupil; MTF50 varies with direction"),
     ("sinusoidal", 100045, "microscopy", "sinusoidal star, microscope with coma (a PSF halo)"),
     ("cut", 11, "realistic", "star larger than the frame, slight defocus, 48 spoke pairs"),
+    ("fluorescence", 200043, "scope", "40x/0.65 achromat, GFP fluorescence: field stop in view, vignetting, field-varying PSF"),
+    ("oil_100x", 200036, "scope", "100x/1.40 oil, 2.4 µm camera: a 40 µm star 2,000 px across, read from partial arcs"),
 ]
 
 
@@ -38,7 +41,10 @@ def main():
     for name, seed, kind, what in EXAMPLES:
         meta = img_dir / f"{name}.json"
         if not meta.exists():
-            G.make_one(name, img_dir, seed, kind)
+            if kind == "scope":
+                GS.make_one(name, img_dir, seed)
+            else:
+                G.make_one(name, img_dir, seed, kind)
         d = json.loads(meta.read_text())
         path = img_dir / d["image"]
         img, g, res = R.read(path)
@@ -68,7 +74,10 @@ def plot(items, path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    fig, axs = plt.subplots(1, len(items), figsize=(4.2 * len(items), 4.1))
+    ncol = 3
+    nrow = int(np.ceil(len(items) / ncol))
+    fig, axs = plt.subplots(nrow, ncol, figsize=(4.4 * ncol, 4.1 * nrow), squeeze=False)
+    axs = axs.ravel()
     import textwrap
     cols = ["tab:blue", "tab:orange", "tab:green", "tab:purple"]
     for ax, (name, what, res, t) in zip(axs, items):
@@ -83,10 +92,13 @@ def plot(items, path):
         ax.axvspan(0, t["f_lo"], color="0.92")
         ax.set_xlim(0, 0.5)
         ax.set_ylim(-0.02, 1.05)
-        ax.set_title(textwrap.fill(f"{name}: {what}", 46), fontsize=8.5)
+        ax.set_title(textwrap.fill(f"{name}: {what}", 50), fontsize=8.5)
         ax.set_xlabel("cycles / pixel")
         ax.grid(alpha=0.25)
-    axs[0].set_ylabel("MTF (lines: truth, dots: measured)")
+    for ax in axs[::ncol]:
+        ax.set_ylabel("MTF (lines: truth, dots: measured)")
+    for ax in axs[len(items):]:
+        ax.axis("off")
     axs[0].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(path, dpi=110)
