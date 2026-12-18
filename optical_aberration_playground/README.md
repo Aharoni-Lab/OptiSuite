@@ -1,11 +1,45 @@
 # Optical Aberration Playground
 
-An interactive web app for learning and checking how optical aberrations work. It links the
-classical (Seidel / Hopkins) and Zernike descriptions of a wavefront to the ray picture, the
-diffraction PSF, the MTF and the simulated image, all computed live from one pupil function.
+**An interactive textbook and laboratory for imaging optics, in the browser.**
 
-This is part of OptiSuite but separate from the USAF readers: it measures nothing. It is a
-teaching and sanity-check tool for the optics behind the measurements.
+Optics is easiest to learn by changing something and watching what happens. The playground makes that
+possible for the whole imaging chain: from a ray and a wavefront, through the pupil, aberrations and
+diffraction, to the point-spread function (PSF), the MTF, the image on a sensor and the noise in its pixels.
+Every slider recomputes the physics live, from one pupil function, so the ray picture, the wavefront, the
+PSF, the MTF and the simulated image always agree with each other.
+
+It is written for two kinds of reader:
+
+- **Learners** (students, biologists building a microscope, engineers new to optics) start in **Learn
+  optics**. Eleven chapters explain the ideas with interactive figures, worked examples and tables, at
+  three depths: Intuition, Mathematics and Advanced.
+- **Practitioners** use the **Workspace** and the specialist modules to check a design or a measurement.
+  Typical questions: what Strehl ratio a given Zernike spectrum gives, which aperture is sharpest, or
+  whether the camera pixels sample the PSF well enough.
+
+The playground is part of OptiSuite but separate from the USAF and Siemens-star readers. It measures
+nothing: it is a teaching and sanity-check tool for the optics behind those measurements. It runs entirely
+in the browser, with no server and no external services.
+
+### What you can learn here
+
+- **Rays, wavefronts and optical path:** optical path length in uniform and graded-index media, OPD, PV
+  versus RMS wavefront error, and when diffraction matters.
+- **Apertures:** stops and pupils, NA and f-number (which f and which D), and telecentricity.
+- **Aberrations:**
+  - what "third order" means;
+  - the Seidel terms one by one;
+  - Zernike polynomials from first principles, and how they relate to Seidel;
+  - how lens designers correct aberrations (lens bending, achromatic doublets).
+- **Image quality:** the Airy disk, PSF, MTF and Strehl ratio, and the aperture at which diffraction and
+  aberrations balance.
+- **Microscopy:** collecting light, objectives, infinity optics and tube lenses, Köhler illumination and
+  beam homogenizers, and confocal and light-sheet sectioning. Also label-free contrast, one- and two-photon
+  excitation and femtosecond lasers, FRET, super-resolution, deconvolution, adaptive optics and miniscopes.
+- **Specifying a system:** field of view, working distance, magnification, depth of field and depth of
+  focus, aperture, exposure time and ISO, sensor formats and crop factor, and telephoto and macro lenses.
+- **Image sensors:** pixel size versus resolution, pixels per spot and Nyquist sampling, aliasing, shot
+  noise, read noise and dark noise, SNR, and dynamic range and bit depth.
 
 ## Run it
 
@@ -23,113 +57,260 @@ npm install
 npm run dev
 ```
 
-This starts a local server on your own computer and prints its address, usually `http://localhost:5173/`.
-Open that address in a browser on the same computer while the command is still running. It is not a
-public web page: it does not work from GitHub, and it stops working once you stop `npm run dev`
-(Ctrl+C). If port 5173 is busy, Vite picks the next free port, so use the address it prints.
+This command starts a local server on your own computer and prints its address, usually
+`http://localhost:5173/`. Open that address in a browser on the same computer while the command is still
+running. It is not a public web page: it does not open from GitHub, and it stops when you stop
+`npm run dev` with Ctrl+C. If port 5173 is busy, Vite picks the next free port, so use the address it
+prints.
 
 Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm test` | Numerical validation tests (Vitest) |
-| `npm run typecheck` | TypeScript check |
-| `npm run build` | Static build in `dist/`. It can be served from any folder, because asset paths are relative. |
+| `npm test` | Runs the numerical validation tests (Vitest). |
+| `npm run typecheck` | Checks the TypeScript types. |
+| `npm run build` | Makes a static build in `dist/`. It can be served from any folder, because asset paths are relative. |
 
-## Modules
+## Where to start
+
+| If you want to… | Go to |
+|---|---|
+| Learn imaging optics from the beginning | **Learn optics** → Chapter 1, or the **Overview** of the families of optics |
+| Understand what "third-order aberration" means | **What does "order" mean?** on the landing page, then Chapter 3 |
+| Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
+| Look up a term | The **Glossary** button in the top bar (searchable on every page) |
+| See every representation of one wavefront at once | **Workspace** |
+| Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
+| Choose a lens, a camera or a microscope objective | Chapters 9, 10 and 11 |
+
+### Find a topic
+
+| Question | Chapter and section |
+|---|---|
+| What is optical path length, and how does it depend on the refractive index (uniform and graded-index media)? | 1 · Optical path length |
+| What are PV and RMS wavefront error, and which one matters? | 1 · Optical path length → PV versus RMS |
+| What are the stop, the pupils, NA and f-number? Which f and which D go into N = f/D? | 2 |
+| What is telecentricity? | 2 · Telecentricity |
+| Why is spherical aberration "third order" but Zernike n = 4? | 3, 6 |
+| How are aberrations corrected? | 4 · How aberrations are corrected |
+| What does each Zernike term do to the image? | 5 · What each aberration does to the image |
+| How do the PSF, MTF and Strehl ratio follow from the wavefront? | 7 |
+| Why can stopping down sharpen an image, and when does it stop helping? | 8 |
+| How much light does an objective collect, and why is brightness ∝ NA⁴/M²? | 9 · NA, The equations |
+| What is an infinity-corrected objective, and what does the tube lens do? | 9 · Infinity-corrected objectives |
+| How do Köhler illumination and beam homogenizers give an even field? | 9 · Köhler, Beam homogenizers |
+| How do confocal, light-sheet and two-photon microscopes section a sample? | 9 |
+| How do field of view, magnification, working distance, NA and resolution relate? | 10 · Field of view, Working distance, Spec table |
+| Does a longer focal length mean a smaller field of view, or a longer working distance? | 10 · Field of view |
+| What is the difference between depth of field and depth of focus? | 10 · Depth of field and depth of focus |
+| How do aperture, exposure time, f-number and ISO set brightness and depth of field? | 10 · Exposure |
+| What is the crop factor, and what are the sensor formats? | 10 · Sensor formats |
+| How do telephoto and macro lenses work? | 10 · Telephoto and macro |
+| How many pixels per resolved spot? What is the Nyquist rate, and what happens when you undersample? | 11 · Pixels per spot, Sampling theorem; 9 · Nyquist |
+| How do pixel size, noise and dynamic range trade off? | 11 · Noise, Dynamic range |
+
+## The learning layer (Learn optics)
+
+### Chapters
+
+| # | Chapter | Inside |
+|---|---|---|
+| 1 | Light, rays and wavefronts | Models of light; rays and wavefronts; optical path length in a glass slab and in graded-index media, with a ray tracer that shows equal optical paths at focus; PV versus RMS error; geometric versus wave optics |
+| 2 | Apertures and pupils | Aperture stop and field stop; marginal and chief rays; the pupil as a flat disk; NA and f-number; which f and which D; telecentricity, animated |
+| 3 | What does aberration order mean? | Taylor expansions; ray order, wavefront degree and Zernike order, counted with tokens; the five numbering systems |
+| 4 | Seidel aberrations | The primary wavefront polynomial term by term; why aberrations vanish on axis; correction by lens bending, achromatic doublets (Sellmeier glass data) and a table of design tools; higher-order terms |
+| 5 | Zernike polynomials from first principles | Radial × angular construction; a gallery of each aberration's PSF and image; the pyramid; orthogonality; fitting; normalization and numbering conventions |
+| 6 | Seidel versus Zernike | One wavefront, two descriptions; exact decompositions; how pupil normalization changes the coefficients |
+| 7 | From wavefront to PSF, MTF and image | The full imaging chain; same RMS but different images; resolution criteria; detector sampling; where the scalar model stops |
+| 8 | Aperture, diffraction and aberration trade-offs | Why stopping down sharpens and then blurs; how each term scales with aperture; the best aperture |
+| 9 | Microscopy: from photons to pixels | The journey of a fluorescence photon; epi-fluorescence; Köhler illumination; beam homogenizers; NA and light collection; reading an objective; infinity optics and tube lenses; Nyquist sampling; microscope types; the confocal pinhole; light sheets; label-free contrast; one- and two-photon excitation; femtosecond lasers, dispersion and peak power; filter cubes; FRET and BRET; super-resolution; detectors; deconvolution; adaptive optics; miniscopes |
+| 10 | Specifying an imaging system | Field of view versus focal length, sensor and distance; working distance; a specification table for standard objectives (WD, field, resolution, depth of field, pixel at the sample, brightness); depth of field versus depth of focus; aperture, exposure time and ISO in a rendered scene; sensor formats and crop factor; telephoto designs, perspective and macro lenses |
+| 11 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
+
+Every chapter has:
+
+- **Three depths:** Intuition, Mathematics and Advanced. The higher depths add equations, derivations and
+  worked numbers.
+- **Interactive figures and labs** computed with the same engine as the workspace, plus tables that
+  summarize trade-offs and typical values.
+- **Honest labels:** each result is tagged as an exact relation, a physical approximation, a numerical
+  result or an illustration.
+- **References** to standard texts.
+- **Explore in workspace,** a button that loads a matching configuration. A banner then lets you restore
+  your previous configuration.
+
+### Around the chapters
+
+- **Overview: the families of optics.** Paraxial, ray, scalar wave, Fourier, electromagnetic and quantum optics, and which
+  one a problem needs. It includes one slit-diffraction experiment answered five ways, a 1D Maxwell (Yee)
+  simulation, and a short look at nonlinear optics.
+- **What does "order" mean?** The landing page, its own page and Chapter 3 share one interactive picture.
+  Each Seidel term is drawn as tokens: one for each power of the field H and of the pupil ρ. Three buttons
+  count the tokens three ways:
+  - Every power of H and ρ gives the wavefront degree: 4 for all five terms.
+  - The slope ∂/∂ρ uses up one ρ, leaving the ray-aberration order: 3 for all five, hence "third order".
+  - With the object point fixed, only the powers of ρ count. This is the Zernike radial order: 4, 3, 2, 2, 1.
+
+  A disclosure adds the azimuthal order m and the OSA, Noll and Fringe indices.
+- **Common confusions.** Twenty-two questions that often trip people up, each answered with a figure and
+  a live demonstration. Examples: "Is third-order Seidel the same as Zernike n = 3?", "Which focal length
+  and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
+  focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
+  sensitive?"
+- **Glossary.** 104 terms, searchable from the top bar on every page. Each entry has a plain explanation,
+  a formal definition, equations, a figure where useful, misconceptions, related terms, its chapter and an
+  experiment. Underlined terms in the lessons open it.
+- **Equation inspector.** In the equations, any variable, exponent, coefficient or whole term can be
+  hovered or clicked (or selected with the keyboard) to show its meaning and a linked visualization. For
+  example, select ρ³ in W₁₃₁Hρ³cosθ.
+- **Contextual help.** The **?** on each workspace panel opens a drawer that covers:
+  - what the panel shows, and how to read its axes and colors;
+  - the model, and what changes the result;
+  - misconceptions and limitations;
+  - links to chapters, glossary terms and experiments.
+
+  Where useful, the drawer also shows values from the current configuration. **Learn the physics** in the
+  top bar opens the chapter for the current module.
+- **Learning companion.** A collapsible panel on the right of the workspace, collapsed by default below
+  1280 px. It explains configuration A or B from the values just computed:
+  - the regime: diffraction-limited, moderately aberrated or aberration-dominated;
+  - the diffraction scale and the largest Zernike contribution;
+  - whether the Maréchal approximation applies.
+
+  After each change it lists the inputs that changed, the results that changed (with factors), the
+  results that stayed the same, and why. The explanations are generated deterministically from the engine
+  results (`src/learn/companionLogic.ts`); no external service is used.
+- **Welcome and guided tour.** On a first visit, a welcome dialog offers a 10-step tour of the real
+  workspace, the Fundamentals, or the workspace directly. The tour goes from a perfect pupil to defocus,
+  spherical aberration, its Zernike decomposition, balancing, stopping down and an A/B comparison. Each
+  step highlights its panel, waits for you to make the change (or makes it for you), and explains the
+  result. On exit it offers to restore your configuration. Progress is remembered in `localStorage`.
+
+<p>
+  <img src="docs/screenshots/4-equation-inspector.png" alt="Equation inspector" width="48%">
+  <img src="docs/screenshots/6-learning-companion.png" alt="Learning companion" width="48%">
+</p>
+
+## The workspace and modules
 
 | Tab | What it shows |
 |---|---|
-| **Learn optics** | Fundamentals: the interactive textbook, common confusions and the glossary (see below). |
-| **Workspace** | Twelve linked panels: optical system, entrance/exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
+| **Learn optics** | The Fundamentals described above: chapters, overview, common confusions and glossary. |
+| **Workspace** | Twelve linked panels: optical system, entrance and exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
 | **Seidel ↔ Zernike** | Why the two descriptions differ (e.g. ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰), with an animated removal of piston and defocus. |
-| **Zernike** | Pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll/OSA/Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and the normalized/unnormalized toggle. |
+| **Zernike** | A pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll, OSA and Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and a normalized/unnormalized toggle. |
 | **Seidel & field** | Primary terms plus 6th- and 8th-degree terms; a draggable field map of PSFs; ray fans. |
-| **Aperture · NA · f/#** | Paraxial lab: choose what is held constant; infinite and finite conjugates; stop, entrance pupil and exit pupil; when NA ≈ 1/(2N) holds. |
-| **Aperture scaling** | Fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decenter. |
+| **Aperture · NA · f/#** | A paraxial lab: choose what is held constant; infinite and finite conjugates; stop, entrance pupil and exit pupil; when NA ≈ 1/(2N) holds. |
+| **Aperture scaling** | A fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decenter. |
 | **Pupil shapes** | Circular, annular, rectangular, elliptical, vignetted, segmented, Gaussian and uploaded masks. For each: its PSF and MTF, the Gram matrix of the Zernikes over it, and a Gram–Schmidt orthonormal basis. |
-| **Diffraction vs aberration** | Sweep the pupil diameter of a fixed lens and find the best aperture by MTF, Strehl, FWHM or EE80. |
-| **Image formation** | USAF, Siemens star, points, grid, beads, neurons, a photo, or your own image. Optional detector integration, three-wavelength RGB imaging, and field-dependent PSFs. |
+| **Diffraction vs aberration** | Sweeps the pupil diameter of a fixed lens and finds the best aperture by MTF, Strehl ratio, FWHM or EE80. |
+| **Image formation** | USAF 1951 target, Siemens star, points, grid, beads, neurons, a photo, or your own image. Optional detector integration, three-wavelength RGB imaging, and field-dependent PSFs. |
 | **Experiments** | Twelve guided experiments: predict, set up, change the parameters, then read the explanation. |
-| **Compare A/B** | Two configurations side by side on common scales. |
+| **Compare A/B** | Two configurations side by side, on common scales. |
 
-Two configurations, A and B, are edited from the top bar. The **File** menu saves and loads JSON,
-copies a share URL with the configuration in the hash, and exports the coefficients (CSV), the
-wavefront and PSF arrays (`.npy`/CSV) and the MTF (CSV).
+Configurations A and B are edited from the top bar. The **File** menu does the following:
 
-## Fundamentals and help
-
-The app also teaches the physics, for readers new to aberrations. The advanced workspace is unchanged.
-
-- **Learn optics (Fundamentals).** Eight interactive chapters, each built on the same engine:
-  1. light, rays and wavefronts;
-  2. apertures and pupils;
-  3. what aberration order means;
-  4. Seidel aberrations;
-  5. Zernike polynomials from first principles;
-  6. Seidel versus Zernike;
-  7. from wavefront to PSF, MTF and image;
-  8. aperture, diffraction and aberration trade-offs.
-
-  Each chapter offers three depths (Intuition, Mathematics, Advanced). Every result is labeled as an exact relation, a physical approximation, a numerical result or an illustration. Each chapter gives references and has an **Explore in workspace** button that loads its configuration; the previous configuration can be restored from the banner that appears.
-- **What does "order" mean?** The landing page, its own page and Chapter 3 share one interactive picture. Each Seidel term is drawn as tokens: one for each power of the field H and of the pupil ρ. Three buttons count them three ways. Every term and ρ: the wavefront degree, 4 for all five. After the slope ∂/∂ρ uses up one ρ: the ray-aberration order, 3 for all five, hence "third order". Only the ρ powers, with the object point fixed: the Zernike radial order, 4, 3, 2, 2, 1. A disclosure adds the azimuthal order m and the OSA, Noll and Fringe indices.
-- **Equation inspector.** In the equations, any variable, exponent, coefficient or whole term can be hovered or clicked (or selected with the keyboard) for its meaning and a linked visualization. For example, select ρ³ in W₁₃₁Hρ³cosθ.
-- **Common confusions.** Fifteen questions (e.g. "Is third-order Seidel the same as Zernike n = 3?", "Why can two wavefronts give the same PSF?"), each answered with a live demonstration.
-- **Glossary.** About 50 terms, searchable from the top bar on every page. Each entry has a plain explanation, a formal definition, equations, misconceptions, related terms, its chapter and an experiment. Underlined terms in the lessons open it.
-- **Contextual help.** The **?** on each panel opens a drawer describing what the panel shows, how to read its axes and colors, the model, what changes it, misconceptions, limitations, and links to chapters, terms and experiments. Where useful it also shows values from the current configuration. **Learn the physics** in the top bar opens the chapter for the current module.
-- **Learning companion.** A collapsible panel on the right of the workspace, collapsed by default below 1280 px. It explains configuration A or B from the values just computed: the regime (diffraction-limited, moderately aberrated, aberration-dominated), the diffraction scale, the largest Zernike contribution, and whether the Maréchal approximation applies. After each change it lists the inputs you changed, the results that changed (with factors), the results that stayed the same, and why. For example, it shows how NA, Airy radius and cutoff scale with the aperture, and why Strehl is unchanged in normalized aperture mode but not in physical mode. It links to the relevant chapters, glossary terms and experiments. The explanations are generated deterministically from the engine's results (`src/learn/companionLogic.ts`, tested in `tests/companion.test.ts`); no external service is used.
-- **Welcome and guided tour.** On a first visit, a welcome dialog offers a 10-step guided tour of the real workspace, the Fundamentals, or the workspace directly. The tour goes from a perfect pupil to defocus, spherical aberration, its Zernike decomposition, balancing, stopping down and an A/B comparison. Each step highlights the panel or control it concerns, waits for you to make the change (or do it for you, or skip it), and explains the result. On exit it offers to restore your configuration. The choice, tour completion and visited chapters are remembered in `localStorage`.
+- saves and loads a configuration as JSON;
+- copies a share URL with the configuration in its hash;
+- exports the coefficients (CSV), the wavefront and PSF arrays (`.npy` or CSV), and the MTF (CSV).
 
 ## Conventions
 
 All conventions and model assumptions are in [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md). In brief:
 
-- **Zernike polynomials:** OSA/ANSI ordering, θ measured counter-clockwise from +x. A normalized coefficient equals its RMS contribution; an unnormalized coefficient equals the value at the pupil edge.
-- **Classical terms:** Hopkins W<sub>klm</sub> H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>φ in vector form. W220 is the sagittal field curvature.
+- **Zernike polynomials:** OSA/ANSI ordering, θ measured counter-clockwise from +x. A normalized
+  coefficient equals its RMS contribution; an unnormalized coefficient equals the value at the pupil edge.
+- **Classical terms:** Hopkins W<sub>klm</sub> H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>φ in vector form.
+  W220 is the sagittal field curvature.
 - **Wavefront and ray errors:** OPD is in µm. The transverse ray error is ε = −∇<sub>ρ</sub>W / NA′.
-- **Diffraction:** scalar Fourier optics. Exact Debye defocus is used through focus. PSFs are normalized to unit energy, and the Strehl ratio is relative to the same pupil without aberration.
-- **Paraxial model:** a thin lens with a separate stop, either aplanatic (sine condition) or a flat thin lens. It is a schematic, not a ray-traced lens design.
+- **Diffraction:** scalar Fourier optics. Exact Debye defocus is used through focus. PSFs are normalized to
+  unit energy, and the Strehl ratio is relative to the same pupil without aberration.
+- **Paraxial model:** a thin lens with a separate stop, either aplanatic (sine condition) or a flat thin
+  lens. It is a schematic, not a ray-traced lens design.
+- **Lesson formulas** (Chapters 9–11): first-order thin-lens and paraxial relations unless a figure says
+  otherwise. Catalog values for objectives and sensors are representative, not taken from one manufacturer.
 
-## Layout
+## Code layout
 
 ```
-src/engine/   pure TypeScript numerics (FFT/MFT, Zernike, quadrature, classical terms,
-              pupil, paraxial, wavefront, Fourier optics, metrics, imaging, test targets)
-src/worker/   Web Worker entry, heavy tasks, and the client (latest-request-wins channels)
-src/state/    zustand store (configs A/B, layout, URL sharing) and the bundle hook
-src/viz/      canvas heatmaps, SVG line plots, Three.js surface, bar chart, exporters
-src/ui/       shared controls (sliders, panels, KaTeX, info tips)
-src/modules/  one file per tab
-src/learn/    Fundamentals: chapters, equation inspector, glossary, panel help,
-              common confusions, welcome dialog and guided tour
-tests/        numerical validation and interaction tests
+src/engine/        pure TypeScript numerics: FFT/MFT, Zernike, quadrature, classical terms,
+                   pupil, paraxial, wavefront, Fourier optics, metrics, imaging, test targets
+src/worker/        Web Worker entry, heavy tasks, and the client (latest-request-wins channels)
+src/state/         zustand store (configurations A/B, layout, URL sharing) and the bundle hook
+src/viz/           canvas heatmaps, SVG line plots, Three.js surface, bar chart, exporters
+src/ui/            shared controls (sliders, panels, KaTeX, info tips)
+src/modules/       one file per tab
+src/learn/         Fundamentals: lesson kit, glossary, equation inspector, panel help,
+                   common confusions, figures, learning companion, welcome dialog and tour
+src/learn/chapters/  the eleven chapters
+src/learn/micro/   microscopy labs (Chapter 9) and their physics
+src/learn/*.tsx    other lesson labs: optical path, f-number, telecentricity, Zernike gallery,
+                   aberration correction, field of view, depth of field, exposure, camera
+                   lenses, image sensors (lensMath.ts holds the shared first-order formulas)
+tests/             numerical validation and interaction tests
 ```
 
-The engine has no UI dependencies. Every heavy computation runs in a Web Worker, so the interface
-stays responsive.
+The engine has no UI dependencies. Every heavy computation runs in a Web Worker, so the interface stays
+responsive.
 
 ## Validation
 
-`tests/engine.test.ts` checks the numerics against analytic results:
+The test suite (`npm test`, 119 tests) checks the numbers, not only that the pages render.
 
-- **Zernike polynomials:** index conversions; the radial recurrence against the explicit formula up to n = 20; orthonormality to 1e-12; and the exact Seidel-to-Zernike decompositions.
-- **Diffraction:** the Airy pattern and the analytic diffraction-limited MTF; how FWHM scales with λ and NA; Strehl exact for pure defocus and close to the Maréchal estimate.
-- **Through focus and sampling:** the sinc² axial intensity through focus, and convergence of the PSF as sampling increases.
-- **Scaling and sign conventions:** aperture scaling (R<sup>l</sup>) and decentered subapertures; consistent tilt signs.
-- **Other:** energy conservation in convolution; paraxial relations; and the Gram matrix of an annulus with its Gram–Schmidt basis.
+`tests/engine.test.ts` compares the numerics with analytic results:
+
+- **Zernike polynomials:** index conversions; the radial recurrence against the explicit formula up to
+  n = 20; orthonormality to 1e-12; and the exact Seidel-to-Zernike decompositions.
+- **Diffraction:** the Airy pattern and the analytic diffraction-limited MTF; how FWHM scales with λ and
+  NA; the Strehl ratio, exact for pure defocus and close to the Maréchal estimate.
+- **Through focus and sampling:** the sinc² axial intensity through focus, and convergence of the PSF as
+  sampling increases.
+- **Scaling and signs:** aperture scaling (R<sup>l</sup>) and decentered subapertures; consistent tilt signs.
+- **Other:** energy conservation in convolution; paraxial relations; and the Gram matrix of an annulus with
+  its Gram–Schmidt basis.
+
+`tests/microscopy.test.ts` covers the microscopy physics:
+
+- light collection (NA²/4n²) and brightness ∝ NA⁴/M²;
+- reading an objective's markings;
+- GRIN pitch;
+- Nyquist sampling of two points;
+- label-free contrast;
+- deconvolution against a naive inverse filter;
+- adaptive-optics Strehl ratio and Shack–Hartmann spots;
+- Köhler illumination;
+- the confocal pinhole and light-sheet scalings;
+- two-photon pulses, FRET distances, super-resolution scalings and detector SNR.
+
+`tests/opticsOverview.test.ts` checks the slit-diffraction limits and the Yee simulation (speed c, the
+Fresnel reflection, and slowing to c/n).
 
 `tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:
 
-- **Links:** every glossary link and related term resolves.
-- **Panel help:** every workspace panel and module panel title has a help entry, and the Zernike help answers the five required questions.
-- **Chapters:** all eight chapters have Explore buttons, references and depth levels.
-- **Classification:** the Seidel table matches the classical classification.
-- **Equation inspector:** hover, click to pin, keyboard selection and whole-term selection.
-- **Help drawer:** the glossary search and the drawer's back navigation.
-- **Tour:** each tour step requires its interaction and is satisfied by "do it for me", the tour card never covers the header of the element it highlights, and exiting restores the configuration and module.
+- **Links:** every glossary link and related term resolves, and every confusion has a figure.
+- **Chapters:** all eleven chapters have an Explore button, references and depth levels.
+- **Lesson physics:**
+  - graded-index rays refocus with equal optical paths;
+  - the thin-lens field of view, depth of field, hyperfocal distance and exposure value;
+  - the objective table;
+  - pixel MTF, aliasing, SNR and dynamic range;
+  - the lens-bending optima and achromat focal powers (Sellmeier data);
+  - homogenizer uniformity.
+- **Interface:** panel help coverage, the Seidel classification, the equation inspector (hover, pin,
+  keyboard), the help drawer, and every tour step (including "do it for me", card placement and restoring
+  the configuration on exit).
+
+`tests/companion.test.ts` checks the learning companion's explanations, and `tests/testImages.test.ts`
+checks the built-in test targets.
 
 ## Limits
 
-- The model uses scalar diffraction. It applies the aplanatic (cos θ)<sup>−1/2</sup> apodization, but no vector or polarization effects, so it is approximate above NA ≈ 0.6.
-- Image formation within an isoplanatic patch is a convolution. With "field-dependent PSF" turned on, the PSF is interpolated piecewise across the field (Nagy–O'Leary).
-- Aberrations are specified directly as coefficients; no lens surfaces are traced.
+- **Scalar diffraction.** The model applies the aplanatic (cos θ)<sup>−1/2</sup> apodization but has no
+  vector or polarization effects, so it is approximate above NA ≈ 0.6.
+- **Field dependence.** Within an isoplanatic patch, image formation is a convolution. With
+  "field-dependent PSF" turned on, the PSF is interpolated piecewise across the field (Nagy–O'Leary).
+- **No lens surfaces.** Aberrations are specified directly as coefficients; no surfaces are traced.
+  The lens-bending and achromat lessons use thin-lens third-order formulas.
+- **Simplified lesson models.** Some lesson scenes are illustrations computed from the right physics with
+  simplified models: the exposure photograph, the homogenizer profiles and the microscope images. Each one
+  is labeled as such on the page.
