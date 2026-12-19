@@ -1,6 +1,7 @@
 /**
  * Diffraction versus aberration: sweep the entrance-pupil diameter of a fixed lens prescription.
  */
+import { T } from '../learn/kit';
 import { useMemo, useState } from 'react';
 import { useWorker } from '../worker/client';
 import { LinePlot } from '../viz/LinePlot';
@@ -38,7 +39,7 @@ export default function Tradeoff() {
   return (
     <div className="module">
       <h2 className="module-title">Diffraction versus aberration: the optimal aperture</h2>
-      <p className="lead">A fixed lens (its Seidel coefficients belong to a reference entrance pupil of {fmt(cfg.referenceEPD)} mm) is stopped down or opened up. Every point on these curves is a full pupil → PSF → MTF calculation; diffraction and aberration blur are not added by a formula.</p>
+      <p className="lead">A fixed lens (its <T id="seidel">Seidel</T> coefficients belong to a reference entrance pupil of {fmt(cfg.referenceEPD)} mm) is stopped down or opened up. Every point on these curves is a full <T id="pupil">pupil</T> → <T id="psf">PSF</T> → <T id="mtf">MTF</T> calculation; <T id="diffraction">diffraction</T> and aberration blur are not added by a formula.</p>
       <div className="cols cols-12">
         <Panel title="Lens prescription (at the reference pupil)" actions={<UnitsToggle />}>
           <Slider label="Reference entrance pupil Ø" value={cfg.referenceEPD} min={1} max={100} log unit="mm" onChange={(v) => update((c) => { c.referenceEPD = v; })} info="The aperture at which the coefficients below are specified. Coefficients scale as (D/D_ref)^l when the aperture changes." />

@@ -22,6 +22,7 @@ export const CHAPTERS: Chapter[] = [
   { id: 'microscopy', num: 9, title: 'Microscopy: from photons to pixels', summary: 'NA and light collection, objectives, types of microscopes, one- and two-photon excitation, FRET, super-resolution, detectors and miniscopes.', component: lazy(() => import('./Ch9Microscopy')), modules: ['aperture', 'imaging'] },
   { id: 'specs', num: 10, title: 'Specifying an imaging system', summary: 'Field of view, working distance, magnification, depth of field and depth of focus, exposure, sensor formats, telephoto and macro lenses.', component: lazy(() => import('./Ch10Specs')), modules: ['aperture'] },
   { id: 'sensors', num: 11, title: 'Image sensors: pixels, sampling and noise', summary: 'Pixel size versus optical resolution, the sampling theorem and aliasing, noise and SNR, dynamic range and bit depth.', component: lazy(() => import('./Ch11Sensors')), modules: ['imaging'] },
+  { id: 'lenses', num: 12, title: 'Lens types: spherical, aspheric, cylindrical and more', summary: 'Why spherical lenses have spherical aberration, aspheres and the conic constant, cylindrical and toric lenses, and a gallery from Fresnel lenses and axicons to freeform optics and metalenses.', component: lazy(() => import('./Ch12Lenses')), modules: ['workspace'] },
 ];
 
 export const chapterById = (id: string) => CHAPTERS.find((c) => c.id === id);

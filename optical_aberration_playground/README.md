@@ -11,7 +11,7 @@ PSF, the MTF and the simulated image always agree with each other.
 It is written for two kinds of reader:
 
 - **Learners** (students, biologists building a microscope, engineers new to optics) start in **Learn
-  optics**. Eleven chapters explain the ideas with interactive figures, worked examples and tables, at
+  optics**. Twelve chapters explain the ideas with interactive figures, worked examples and tables, at
   three depths: Intuition, Mathematics and Advanced.
 - **Practitioners** use the **Workspace** and the specialist modules to check a design or a measurement.
   Typical questions: what Strehl ratio a given Zernike spectrum gives, which aperture is sharpest, or
@@ -39,7 +39,13 @@ in the browser, with no server and no external services.
 - **Specifying a system:** field of view, working distance, magnification, depth of field and depth of
   focus, aperture, exposure time and ISO, sensor formats and crop factor, and telephoto and macro lenses.
 - **Image sensors:** pixel size versus resolution, pixels per spot and Nyquist sampling, aliasing, shot
-  noise, read noise and dark noise, SNR, and dynamic range and bit depth.
+  noise, read noise and dark noise, SNR, and dynamic range and bit depth; then other kinds of sensor: CCD
+  versus CMOS readout (animated), EMCCD gain, rolling versus global shutters (a bent propeller), event
+  cameras (a live simulation of ON/OFF events against a frame camera), and a gallery of SPAD,
+  time-of-flight, color, polarization, line-scan, SWIR, thermal and PMT detectors.
+- **Lens types:** why spherical lenses have spherical aberration, aspheres and the conic constant (an
+  exact ray-trace lab with a best-k search), cylindrical and toric lenses, and a gallery from achromats,
+  ball, Fresnel and GRIN lenses to axicons, microlens arrays, freeform optics and metalenses.
 
 ## Run it
 
@@ -127,6 +133,7 @@ Other commands:
 | 9 | Microscopy: from photons to pixels | The journey of a fluorescence photon; epi-fluorescence; Köhler illumination; beam homogenizers; NA and light collection; reading an objective; infinity optics and tube lenses; Nyquist sampling; microscope types; the confocal pinhole; light sheets; label-free contrast; one- and two-photon excitation; femtosecond lasers, dispersion and peak power; filter cubes; FRET and BRET; super-resolution; detectors; deconvolution; adaptive optics; miniscopes |
 | 10 | Specifying an imaging system | Field of view versus focal length, sensor and distance; working distance; a specification table for standard objectives (WD, field, resolution, depth of field, pixel at the sample, brightness); depth of field versus depth of focus; aperture, exposure time and ISO in a rendered scene; sensor formats and crop factor; telephoto designs, perspective and macro lenses |
 | 11 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
+| 12 | Lens types: spherical, aspheric, cylindrical and more | Spherical aberration of a spherical singlet (animated exact ray trace); the asphere sag equation and conic family; an aspheric-singlet lab with RMS spot versus k and a best-k search; one asphere versus several spheres; how aspheres are made; cylindrical lenses, line foci and crossed cylinders (Gaussian-beam footprint lab), toric lenses and diode-beam circularization; a gallery of other types; which lens when |
 
 Every chapter has:
 
@@ -144,7 +151,9 @@ Every chapter has:
 
 - **Overview: the families of optics.** Paraxial, ray, scalar wave, Fourier, electromagnetic and quantum optics, and which
   one a problem needs. It includes one slit-diffraction experiment answered five ways, a 1D Maxwell (Yee)
-  simulation, and a short look at nonlinear optics.
+  simulation, crossing beams (why two light beams pass through each other unchanged although they form
+  fringes where they overlap: superposition, and energy redistributed rather than exchanged), and a short
+  look at nonlinear optics.
 - **What does "order" mean?** The landing page, its own page and Chapter 3 share one interactive picture.
   Each Seidel term is drawn as tokens: one for each power of the field H and of the pupil ρ. Three buttons
   count the tokens three ways:
@@ -173,9 +182,13 @@ Every chapter has:
   - **Photon budget:** resolve two fluorescent spots before they bleach by choosing the objective, the camera, the exposure and the power.
 
   Best scores are kept in `localStorage`.
-- **Glossary.** 104 terms, searchable from the top bar on every page. Each entry has a plain explanation,
+- **Glossary.** 134 terms, searchable from the top bar on every page. Each entry has a plain explanation,
   a formal definition, equations, a figure where useful, misconceptions, related terms, its chapter and an
-  experiment. Underlined terms in the lessons open it.
+  experiment. Underlined terms in the lessons and in the workspace module introductions open it. Many
+  entries have an animation: orthogonality (perpendicular arrows, then a sweep that adds up the product of
+  two pupil shapes), gradient, convolution, Fourier series, pupil autocorrelation, superposition,
+  interference, coherence, conic surfaces, cylindrical and Fresnel lenses, event cameras and rolling
+  shutters.
 - **Equation inspector.** In the equations, any variable, exponent, coefficient or whole term can be
   hovered or clicked (or selected with the keyboard) to show its meaning and a linked visualization. For
   example, select ρ³ in W₁₃₁Hρ³cosθ.
@@ -258,11 +271,12 @@ src/ui/            shared controls (sliders, panels, KaTeX, info tips)
 src/modules/       one file per tab
 src/learn/         Fundamentals: lesson kit, glossary, equation inspector, panel help,
                    common confusions, figures, learning companion, welcome dialog and tour
-src/learn/chapters/  the eleven chapters
+src/learn/chapters/  the twelve chapters
 src/learn/micro/   microscopy labs (Chapter 9) and their physics
 src/learn/*.tsx    other lesson labs: optical path, f-number, telecentricity, Zernike gallery,
                    aberration correction, field of view, depth of field, exposure, camera
-                   lenses, image sensors (lensMath.ts holds the shared first-order formulas)
+                   lenses, image sensors, lens types (lensMath.ts holds the shared first-order
+                   formulas; lensTypes.ts the exact aspheric ray trace)
 tests/             numerical validation and interaction tests
 ```
 
@@ -271,7 +285,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 131 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 183 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -304,12 +318,14 @@ Fresnel reflection, and slowing to c/n).
 `tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:
 
 - **Links:** every glossary link and related term resolves, and every confusion has a figure.
-- **Chapters:** all eleven chapters have an Explore button, references and depth levels.
+- **Chapters:** all twelve chapters have an Explore button, references and depth levels.
 - **Lesson physics:**
   - graded-index rays refocus with equal optical paths;
   - the thin-lens field of view, depth of field, hyperfocal distance and exposure value;
   - the objective table;
   - pixel MTF, aliasing, SNR and dynamic range;
+  - (`tests/lensTypes.test.ts`) the asphere sag equation, the exact conic ray trace, the perfect
+    ellipsoid (k = −1/n²) and hyperboloid (k = −n²), the best-k search and cylindrical-lens footprints;
   - the lens-bending optima and achromat focal powers (Sellmeier data);
   - homogenizer uniformity.
 - **Games:** the pupil builder (marginal and chief rays through the pupils, telecentric cases); every
@@ -321,6 +337,14 @@ Fresnel reflection, and slowing to c/n).
   `tests/arcade2.test.ts` checks the Gaussian beam waist λf/(πw) and that every Buzz beam ring fits; the
   thin-lens equation, magnification and blur spot, with every subject's real image on the screen rail;
   and the array factor's steering, beam width and grating lobes.
+- **Glossary figures** (`tests/glossaryViz.test.ts`): normalized Zernikes are orthonormal under the
+  quadrature used by the animated orthogonality figure, ⟨ρ², ρ⁴⟩ = 1/4, and the conic sag.
+- **Sensor types** (`tests/sensorTypes.test.ts`): CCD and CMOS readout timing, rolling-shutter row
+  times, the event-pixel model (exact event times, ON/OFF balance, rate |∇L·v|/C), EMCCD SNR,
+  time-of-flight depth and polarization.
+- **Crossing beams** (`tests/crossingBeams.test.ts`): total − B equals A, the fringe period
+  λ/(2 sin(θ/2)), the fringe-averaged intensity I₁ + I₂, power conserved through the overlap and in
+  each beam, no fringes for perpendicular polarizations, and the linearity of the 1D Maxwell solver.
 - **Interface:** panel help coverage, the Seidel classification, the equation inspector (hover, pin,
   keyboard), the help drawer, and every tour step (including "do it for me", card placement and restoring
   the configuration on exit).

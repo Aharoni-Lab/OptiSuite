@@ -65,7 +65,7 @@ export default function Ch9() {
       </LessonBlock>
 
       <LessonBlock title="Beam homogenizers: flat illumination from any source" kind="illustrative" id="homogenizer">
-        <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and coherent (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
+        <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and <T id="coherence">coherent</T> (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
         <HomogenizerLab />
         <table className="calc-table">
           <thead><tr><th>Homogenizer</th><th>How it works</th><th>Strengths</th><th>Limits</th></tr></thead>

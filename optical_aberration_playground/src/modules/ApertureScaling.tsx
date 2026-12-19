@@ -3,6 +3,7 @@
  * decentered) aperture is described by different Zernike coefficients once the new aperture is
  * renormalized to ρ = 1.
  */
+import { T } from '../learn/kit';
 import { useMemo, useState } from 'react';
 import { evalClassical } from '../engine/classical';
 import { zernikeSum, osaToNM, zernikeName } from '../engine/zernike';
@@ -83,7 +84,7 @@ export default function ApertureScaling() {
   return (
     <div className="module">
       <h2 className="module-title">Aperture normalization and aberration scaling</h2>
-      <p className="lead">Zernike polynomials are defined on a unit circle, so their coefficients depend on which circle you normalize to. Here the underlying wavefront is the active configuration's (field H = {fmt(Math.hypot(hx, hy))}). Shrink or move the aperture and watch the decomposition change even though the physical wavefront does not.</p>
+      <p className="lead"><T id="zernike">Zernike polynomials</T> are defined on a unit circle, so their coefficients depend on which circle you <T id="normalization">normalize</T> to. Here the underlying wavefront is the active configuration's (field H = {fmt(Math.hypot(hx, hy))}). Shrink or move the aperture and watch the decomposition change even though the physical wavefront does not.</p>
       <div className="row" style={{ marginBottom: 8, gap: 16 }}>
         <Segmented value={mode} onChange={setMode} options={[{ value: 'physical', label: 'Fixed physical wavefront, changing aperture' }, { value: 'normalized', label: 'Fixed normalized coefficients, changing aperture' }]} />
         <div style={{ width: 240 }}><Slider label="Aperture ratio R/R₀" value={s} min={0.05} max={1} step={0.01} onChange={setS} /></div>

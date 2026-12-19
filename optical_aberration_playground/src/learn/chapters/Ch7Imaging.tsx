@@ -1,7 +1,7 @@
 /**
  * Chapter 7 — From wavefront to PSF, MTF and image formation.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Slider, Segmented, Tex, Kind, Toggle } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
@@ -35,14 +35,14 @@ function Stage({ i, b, cfg }: { i: number; b: Bundle; cfg: OpticalConfig }) {
   const wv = useMemo(() => b.opd.map((v) => v / lam), [b, lam]);
   const N = b.pupilN;
   const psfN = useMemo(() => b.psf.data.map((v) => v / b.psf.peakIdeal), [b]);
-  const text: [string, string][] = [
+  const text: [string, ReactNode][] = [
     ['The optical system', 'A lens forms an image of each object point. Everything about its aberrations is collected in what happens at its exit pupil.'],
     ['Pupil amplitude', 'Which part of the beam gets through: 1 inside the clear pupil, 0 outside. (Apodized or obscured pupils have other values.)'],
     ['Wavefront phase', 'The OPD W(x, y) from the reference sphere, in waves. The phase of the light is 2πW/λ.'],
     ['Complex pupil function', 'Amplitude and phase combined: P = A·exp(i2πW/λ). Shown as its real and imaginary parts: this is what diffraction acts on.'],
-    ['Diffraction → PSF', 'In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
+    ['Diffraction → PSF', <>In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D <T id="fourier-transform">Fourier transform</T> of P; its intensity is the point spread function (PSF), the image of a single point.</>],
     ['OTF and MTF', 'The Fourier transform of the PSF is the optical transfer function; its magnitude, the MTF, says how much contrast survives at each spatial frequency.'],
-    ['Image', 'For incoherent light, and within a region where the PSF does not change (isoplanatic patch), the image is the (magnified) object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
+    ['Image', <>For incoherent light, and within a region where the PSF does not change (<T id="isoplanatic">isoplanatic</T> patch), the image is the (magnified) object <T id="convolution">convolved</T> with the PSF (equivalently, the object spectrum multiplied by the OTF).</>],
   ];
   return (
     <div>
@@ -194,7 +194,7 @@ export default function Ch7() {
           <div className="eq-box"><Tex block>{"\\begin{gathered}P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\\\ \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\\\ \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\\\ I_{\\text{img}} = O * \\text{PSF}\\end{gathered}"}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>The engine samples P on an N×N grid, zero-pads it by a factor ≥ 2 and uses an FFT (or a matrix Fourier transform to zoom on the PSF). The PSF is normalized to unit energy, and the Strehl ratio is the peak relative to the same pupil without aberration. The OTF is the autocorrelation of P, computed here as the FFT of the PSF. Scalar Debye theory: polarization and vector effects (significant above NA ≈ 0.6) are ignored (Richards & Wolf 1959).</p>
+          <p>The engine samples P on an N×N grid, zero-pads it by a factor ≥ 2 and uses an FFT (or a matrix Fourier transform to zoom on the PSF). The PSF is normalized to unit energy, and the Strehl ratio is the peak relative to the same pupil without aberration. The OTF is the <T id="autocorrelation">autocorrelation</T> of P, computed here as the FFT of the PSF. Scalar Debye theory: polarization and vector effects (significant above NA ≈ 0.6) are ignored (Richards & Wolf 1959).</p>
         </AtLevel>
         <Callout kind="key">A perfect lens still produces a finite spot, the <T id="airy">Airy pattern</T>, because the pupil has a finite size: the Fourier transform of a disk is not a point.</Callout>
       </LessonBlock>
