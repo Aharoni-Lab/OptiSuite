@@ -1319,3 +1319,4 @@ svg.gm-aim { cursor: crosshair; }
 .arc-keys kbd { background: #26304a; border: 1px solid #3b4766; border-radius: 4px; padding: 1px 5px; font-family: var(--font-num, monospace); }
 @media (max-width: 560px) { .arc-overlay { padding: 8px 10px; font-size: 12px; } .arc-overlay h3 { font-size: 16px; } }
 .games-sec { font-size: 15px; margin: 18px 0 8px; color: var(--muted, #667); font-weight: 600; text-transform: none; }
+.arc-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 2px; }

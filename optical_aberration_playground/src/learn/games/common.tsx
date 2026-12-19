@@ -196,3 +196,29 @@ export function drawPopups(ctx: CanvasRenderingContext2D, pops: Popup[], dt: num
 export function ArcadeOverlay({ children }: { children: ReactNode }) {
   return <div className="arc-overlay">{children}</div>;
 }
+
+/* ------------------------------------------------------------ sounds ------------------------------------------------------------ */
+
+let audio: AudioContext | null = null;
+const soundOn = () => { try { return localStorage.getItem('oap-games-sound') !== 'off'; } catch { return true; } };
+/** A short synthesized sound: 'buzz' for a touch, 'ding' for success, 'pop' for a hit. Silent if muted or unsupported. */
+export function sfx(kind: 'buzz' | 'ding' | 'pop') {
+  if (!soundOn()) return;
+  try {
+    audio ??= new AudioContext();
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.type = kind === 'buzz' ? 'square' : 'sine';
+    o.frequency.setValueAtTime(kind === 'buzz' ? 110 : kind === 'ding' ? 880 : 520, t);
+    if (kind === 'ding') o.frequency.setValueAtTime(1320, t + 0.09);
+    g.gain.setValueAtTime(kind === 'buzz' ? 0.06 : 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (kind === 'buzz' ? 0.22 : 0.25));
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.3);
+  } catch { /* no audio */ }
+}
+export function SoundToggle() {
+  const [on, setOn] = useState(soundOn);
+  return (
+    <button className="linkbtn small" aria-pressed={on} onClick={() => { const v = !on; setOn(v); try { localStorage.setItem('oap-games-sound', v ? 'on' : 'off'); } catch { /* storage unavailable */ } }}>
+      {on ? 'Sound on' : 'Sound off'}
+    </button>
+  );
+}
