@@ -425,15 +425,23 @@ every element's contrast three ways from one read of each image:
 
 | reading | exact | within one element | mean &#124;error&#124; | against the measurement |
 |---|---|---|---|---|
-| per bar set, as it stands | 379 (76 %) | 450 (90 %) | 0.73 | -- |
-| the fitted curve alone | 371 (74 %) | 458 (92 %) | 0.68 | better on 42, worse on 50 (p = 0.47) |
-| the two blended | **396 (79 %)** | 460 (92 %) | 0.66 | better on 26, worse on 9 (p = 0.006) |
+| per bar set, as it stands | 395 (79 %) | 452 (90 %) | 0.69 | -- |
+| the fitted curve alone | 371 (74 %) | 458 (92 %) | 0.68 | better on 33, worse on 57 (p = 0.015) |
+| the two blended | **401 (80 %)** | 462 (92 %) | 0.65 | better on 22, worse on 16 (p = 0.42) |
 
-So the blend is worth about three points and the model alone is worth nothing: it is unbiased where the
+Read these against the row above them, not against the figures this section carried before `PROF_ALONG`
+was fixed. Measured against the per-bar-set measurement as it was then, the blend was worth 396 against 379
+and the gain was decisive (better on 26, worse on 9, p = 0.006). Most of that was the blend covering for a
+defect in the measurement, and once the measurement was fixed directly the blend's remaining margin is six
+images at p = 0.42 -- no longer significant, for a 48 % longer read. It is kept because it is measured and
+costs nothing when it is off, not because it is recommended.
+
+So the blend is worth about one point and the model alone now reads worse than the measurement it was
+meant to improve on, significantly so: it is unbiased where the
 measurement is not, but noisier, and it loses as many images as it wins. Sorted by how close the truth's
-own call was, the blend's gain is where it should be -- 74 % to 80 % on images whose margin is half a point
-to one point, 83 % to 91 % from one to two points, and nothing at all above two, where there was nothing to
-win.
+own call was, what is left of the blend's gain is where it should be -- 78 % to 82 % on images whose margin
+is half a point to one point, 87 % to 91 % from one to two points, and nothing above two, where there was
+nothing to win.
 
 **Where its error actually is.** `../USAF_synthetic_benchmark/diagnose_error.py` splits a reader's contrast
 error against the truth into three parts that can be measured apart: geometry, by evaluating the truth's own
@@ -472,12 +480,58 @@ quadratic stays. `MODEL_FLOOR` was a misdiagnosis of mine worth recording -- the
 `hypot(max(s, MODEL_FLOOR), mis)`, and `mis`, the measured model-against-measurement rms, was already
 flooring it near 1.2 points, so the flat 0.15 points it replaced had never been binding.
 
-**What is left.** On the widths that decide readings the measurement's own residual is 0.39 to 0.53 points
-and is neither noise (0.09) nor geometry (0.01). That, not the model, is the remaining lever. It is also
+**The lever was in the measurement.** Chasing that residual found it, and it was not in the model at all.
+A bar set's profile was averaged along the middle 60 % of the bars to beat down noise. But the contrast
+being measured belongs to one point -- the truth takes the optics kernel at the bar set's center -- and the
+optics change along a bar. At 20 px lines that 60 % reached over 60 px of field whose blur and vignetting
+differ end to end, so the average had stopped being the thing being asked for, and the error grew with line
+width instead of shrinking: 5 contrast points on the coarsest sets. Sampling the noiseless twins at the
+truth's own five points, over 587 bar sets of 2 px and wider, the whole table is in the averaging:
+
+| sampled | 2-3 px | 3-5 px | 5-8 px | over 15 px | all |
+|---|---|---|---|---|---|
+| center line only | 0.92 | 0.76 | 0.30 | 0.12 | 0.36 |
+| averaged along 60 % | 1.30 | 0.80 | 0.45 | 0.20 | 0.52 |
+| averaged along all of them | 1.36 | 1.92 | 1.87 | 4.98 | 1.95 |
+
+Narrowing it to 30 % (`PROF_ALONG`) is worth 16 images on the microscopy set, 379 to 395 exact, better on
+22 and worse on 6 (p = 0.004), for one number and no extra work. On the realistic set, whose blur barely
+varies over the field, it is exactly neutral -- 55 of 60 either way, 0.34 contrast points either way -- which
+is the shape a real fix should have: it pays where the optics vary along a bar and costs nothing where they
+do not. The interpolation kernel looked like the other half of it and was not: scipy's cubic spline
+overshoots at the bar edges and inflates contrast by 0.31 points where lanczos inflates it by 0.12, but
+once the extent is right the kernel is worth nothing (0.41 against 0.42 points, 46 of 60 either way), so
+the spline stays.
+
+**What is left.** On the widths that decide readings the measurement's own residual was 0.39 to 0.53 points
+and was neither noise (0.09) nor geometry (0.01); the averaging above was most of it. It is also
 worth knowing what no estimator can reach here: 40 % of these images have the truth itself within one
-contrast point of the 20 % threshold, so the exact rate is capped near 96 %, and 99 % is not available at
-any accuracy. Folding a Gaussian error of sd sigma through the margins gives 79 % at 0.6 points (about
-where the blend is), 87 % at 0.3 and 96 % at 0.05.
+contrast point of the 20 % threshold, so contrast accuracy alone caps the exact rate near 96 %, and 99 % is
+not available at any accuracy. Folding a Gaussian error of sd sigma through the margins gives 79 % at 0.6
+points, 87 % at 0.3 and 96 % at 0.05.
+
+**And what this benchmark in particular cannot reach.** Of the 105 images the reader still misses, 69 are
+within two elements -- those are contrast calls, and the cap above is theirs. The other 26 are structural:
+18 read a whole group or more out and 8 give no answer. Fourteen of the 18 have a fitted pixel size that is
+a clean factor of 4, 1/4 or 16 off, which is the target's own self-similarity: each group pair is an exact
+quarter-scale copy of the pair around it, so a pose four times out fits the same pixels about as well. The
+reader is built for this -- it fits every rung of the 4^n ladder and then reads the slide's printed group
+numbers to say which numbering it is looking at (`read_printed_groups`). On these images that tie-breaker
+reports nothing readable on 19 of 23 and decides on one, because the synthetic target carries no printed
+numbers at all: `make_realistic.py` draws the bar sets of groups 2-7 and no numerals, and the digit reader
+needs the slide's own element numbers as its reference glyphs. So the ambiguity is not resolvable here by
+anything but the pose score, and about 2.8 % of the set is a coin toss that a photograph of a real slide
+would not be. Tuning the pose score to win those images would be fitting to a target that is missing the
+feature the reader disambiguates with, and would likely cost accuracy on real slides, where the score only
+has to come close enough for the numbers to settle it. Counting them out, the reachable rate on
+`images_micro` is nearer 93 % than 96 %.
+
+One part of it was a real defect and is fixed. The 4^n ladder was capped so the finest pair sat exactly at
+the frame (`S_MAX_MULT`, 16 x image width / template width), but a capture framed on its own limit element
+fills the frame with it, so the pair runs off the edge and the correct rung lands just outside -- by under
+3 % on three of the 500 images, each of which then read a whole group out. At 24 the true scale is inside
+the bound on all 500 instead of 497, which recovers one of the three outright; the other two now have the
+right rung fitted and still lose on score, which is the ambiguity above rather than the bound.
 
 ## MTF
 

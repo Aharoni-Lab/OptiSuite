@@ -297,6 +297,18 @@ chosen with the centroid placement, so the seeds give the same images as before.
 (95th percentile 0.9–2.8 %) at every Airy radius. On the benchmark, both readers' contrast is within 2 % of
 it at the 95th percentile.
 
+### What the target does not carry
+
+The drawn target is the bar sets of groups 2 to 7 and nothing else: no printed group numbers, no element
+numbers, no frame. That is worth knowing before reading a reader's group errors, because a real USAF slide
+prints those numbers and a reader may use them. Each group pair on the target is an exact quarter-scale copy
+of the pair around it, so the bars alone fix the numbering only up to steps of two groups; on a photograph
+the printed numbers settle it, and here nothing can. About 2.8 % of `images_micro` is decided by that coin
+toss, and a reader that resolves scale from the numbers -- the registration reader does, through
+`read_printed_groups` -- is scored here as though it had no such thing. Adding the numerals would make the
+set a fairer test of that step, at the cost of re-rendering every image; the contrast truth would not move,
+since it is computed from the bar geometry alone.
+
 ## Fault tags
 
 The two big sets vary about twenty things at once, so a bare 69 % says a reader is right most of the time

@@ -25,7 +25,7 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    where the bar sets already found around it put it, at the bar-set scale (which, unlike the layout, is
    the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
-4. Contrast. A grid across the bars (central 60 % of their length) is mapped into the capture and sampled
+4. Contrast. A grid across the bars (the middle 30 % of their length, PROF_ALONG) is mapped into the capture and sampled
    from the raw image with cubic interpolation. Michelson contrast from the 3 bar centers and 2 gap centers,
    signed, as in the matched-filter reader. For lines under 1.25 px, where 5 interpolated samples scatter
    most, the contrast of the bars' fundamental fitted to the raw pixels instead (see fourier_fit).
@@ -617,10 +617,27 @@ FOURIER_BELOW_PX = 3.0      # Fourier contrast is reported for lines narrower th
 FOURIER_DECIDES_BELOW_PX = 1.25  # ... and decides the limit below this: there Michelson from 3 bar and 2 gap samples
                                  # is off by 8.5 points at the 90th percentile on the synthetic sets, Fourier by 4.8
 MARGINAL = 0.01             # a deciding contrast this close to the threshold is within the measurement noise: noted
+#: How a bar set's profile is sampled. PROF_ALONG is the fraction of the bars' length averaged over, and
+#: it matters more than anything else here. Averaging along the bars beats down noise, but the contrast
+#: being measured is a property of one point -- the optics change along a bar, and at 20 px lines the old
+#: 60 % reached over 60 px of a field whose blur and vignetting are visibly different end to end, so the
+#: average was no longer the thing being asked for. Measured against the truth over 60 images, with
+#: everything else held: 60 % reads 0.60 contrast points out and 42 of 60 limits exactly, 30 % reads 0.42
+#: out and 46 of 60, and 15 % gives the noise back (0.43, 45 of 60). The optimum is broad over 20 to 40 %.
+#: PROF_INTERP is the kernel: "spline3" is scipy's interpolating cubic, "lanczos" is cv2's INTER_LANCZOS4.
+#: Both overshoot at the bar edges, which inflates Michelson contrast, lanczos by less (bias +0.12 points
+#: against +0.31) -- but once the extent is right the kernel is worth nothing at all (0.41 against 0.42,
+#: 46 of 60 either way), so the spline stays and interp_loss keeps the calibration it was given. The
+#: lanczos path is kept because it cost nothing to keep and it is what showed the bias was not the cause.
+#: How far the 4^n ladder may climb, as a multiple of W / Tw: 16 puts the finest pair exactly at the
+#: frame, 24 lets it overfill by half. See the note where it is used.
+S_MAX_MULT = 24.0
+PROF_ALONG = 0.30
+PROF_INTERP = "spline3"
 
 
 def set_pixels(img: np.ndarray, M: np.ndarray, bs: BarSet):
-    """The image's own pixels over a bar set: across the bars u = 0..5 line widths, along them the central 60 %.
+    """The image's own pixels over a bar set: across the bars u = 0..5 line widths, along them the middle PROF_ALONG.
     Returns (u, v, value) with u, v in line widths, or None. No interpolation, so nothing is blurred or damped."""
     H, W = img.shape
     w = bs.w_t
@@ -1091,16 +1108,26 @@ def coverage(cap: Pyramid, pf: PartsFit, with_outer: bool = False) -> float:
 # --------------------------------------------------------------------------------------------------
 
 def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
-    """Profile across a bar set (u in line widths, 0..5), averaged along the central 60 % of the bars."""
+    """Profile across a bar set (u in line widths, 0..5), averaged along the middle of the bars.
+
+    How far along, and with which kernel, is PROF_ALONG and PROF_INTERP -- see their note above."""
     x0, y0 = bs.box[0], bs.box[1]
     w = bs.w_t
     n_across = max(41, int(5 * w * scale_of(M) * 4))
     u = np.linspace(0, 5 * w, n_across)
-    v = np.linspace(0.2, 0.8, n_along) * 5 * w
+    half = max(PROF_ALONG, 0.0) / 2.0
+    v = np.linspace(0.5 - half, 0.5 + half, n_along) * 5 * w
     U, V = np.meshgrid(u, v)
     pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
     c = apply(M, pts.reshape(-1, 2))
-    vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=3, mode="nearest").reshape(U.shape)
+    if PROF_INTERP == "lanczos":
+        # the maps go in with the grid's own shape: cv2.remap caps either side at 32767, and a bar set
+        # can hold more points than that in one strip
+        vals = cv2.remap(img.astype(np.float32), c[:, 0].astype(np.float32).reshape(U.shape),
+                         c[:, 1].astype(np.float32).reshape(U.shape), cv2.INTER_LANCZOS4,
+                         borderMode=cv2.BORDER_REPLICATE).astype(float)
+    else:
+        vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=3, mode="nearest").reshape(U.shape)
     return u / w, vals.mean(0)
 
 
@@ -1136,6 +1163,8 @@ def interp_loss(M: np.ndarray, bs: BarSet) -> float:
     w_c = bs.w_t * float(np.linalg.norm(d))
     f = 1.0 / (2 * w_c) if w_c > 0 else 0.5
     dh = np.abs(d) / max(float(np.linalg.norm(d)), 1e-12)
+    if PROF_INTERP == "lanczos":
+        return 1.0      # measured near unbiased without one; this correction is for the cubic spline
     return float(max(spline_response(f * dh[0]) * spline_response(f * dh[1]), 0.6))
 
 
@@ -1263,7 +1292,13 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # --- step 1: pose search (template 1/8 to 2x the image width), then its self-similar siblings
     Tw = tpl.shape[1]
     t = time.time()
-    s_min, s_max = 0.12 * W / Tw, 16.0 * W / Tw          # whole template >= 1/8 image; finest pair <= image
+    # whole template >= 1/8 image; finest pair up to 1.5x the image. The cap used to put the finest pair
+    # exactly at the frame, but a capture framed on its own limit element deliberately fills the frame with
+    # it, so the pair runs off the edge and the right rung of the 4^n ladder lands just outside a cap of
+    # 16 -- near enough that three of the 500 microscopy images lost their true scale by under 3 %, and all
+    # three then read a whole group out. The pose search itself still stops at 2x the image width; this only
+    # sets how far the ladder may climb from what it finds.
+    s_min, s_max = 0.12 * W / Tw, S_MAX_MULT * W / Tw
     poses = pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
     say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
 
@@ -2064,7 +2099,7 @@ def draw_mtf(rows, result, path):
 
 def draw_scanlines(rows, scans, result, path):
     """One panel per measured bar set: the raw center scan line (nearest pixels) against the reader's profile
-    (averaged along the central 60 % of the bars), with the ideal bar positions shaded."""
+    (averaged along the middle PROF_ALONG of the bars), with the ideal bar positions shaded."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
