@@ -11,6 +11,8 @@ python usaf_registration_reader.py my_image.png                    # 20 % contra
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
 python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
+python usaf_registration_reader.py my_image.png --forward-model    # + contrast from one fit to all bar sets
+python usaf_registration_reader.py my_image.png --limit-from blend # ... and read the limit off it
 python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # + Seidel aberrations (2-10 min)
 python run_benchmark.py                                            # all benchmark images, see below
 ```
@@ -20,6 +22,7 @@ python run_benchmark.py                                            # all benchma
 | `USAF1951_G2-G7_0.5um_px.png` | The template: ideal slide, groups 2–7, 0.5 µm/px, bright bars (from `../USAF_matched_filter_reader/generate_usaf_target.py`) |
 | `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
 | `usaf_registration_reader.py` | The reader |
+| `usaf_model_fit.py` | Every element's contrast from one forward model fitted to all the bar sets at once, instead of each on its own pixels (see [Forward model](#forward-model)) |
 | `usaf_mtf.py` | The system's PSF and MTF from the registered bars, near the limit (see [MTF](#mtf)) |
 | `usaf_aberrations.py` | The lens's aberrations (defocus, spherical, coma, astigmatism, field curvature) from a wavefront fitted to the bars across the field (see [Aberrations](#aberrations)) |
 | `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
@@ -348,6 +351,133 @@ registration is ahead.**
 - Also run the matched filter when registration warns about another pose, when the slide's layout is
   unusual, or when you need a dark-frame correction.
 - If the two differ by more than one element, treat the result as uncertain and give `--pixel-size`.
+
+## Forward model
+
+`usaf_model_fit.py`, switched on with `--forward-model`. Every element's contrast comes from one model
+fitted to all the bar sets at once, instead of being measured on each bar set's own pixels.
+
+**Why.** The limit is the finest element whose contrast reaches the threshold, and near that crossing the
+contrast falls only a few points from one element to the next: a median of 8.2 points on the synthetic
+benchmark's realistic set and 5.4 on its microscopy set, where aberrations flatten the curve. The threshold
+therefore lands anywhere inside that step, and on 40 % of the microscopy images the truth is decided by
+under one point of contrast. Measuring a bar set on its own pixels cannot settle those: near the limit a bar
+set is about 7 x 5 px, and shot noise over its ~35 pixels alone puts a floor of about 0.2 points on its
+contrast, before anything else goes wrong.
+
+**The model.** Every bar set in the frame is a picture of the same three-bar object through the same optics:
+
+```
+pixel value  =  A(x, y) . B(u ; w, LSF)  +  C(x, y)
+```
+
+`B` is the three-bar indicator (bars at u = 0..1, 2..3, 4..5 line widths) convolved with the system's line
+spread function across the bars and averaged over the pixel's own square projected on the bar normal; `w` is
+that set's line width in capture px, from the registered pose; `A` is the clear-slide signal and `C` the
+floor, both low-order polynomials over the image (vignetting, illumination gradient, stray light). The LSF is
+a mixture of one to four Gaussians chosen by BIC, with its log width free to drift quadratically over the
+field, fitted separately across the horizontal and the vertical lines so astigmatism comes out as two
+different LSFs. The fit is robust (Huber, iteratively reweighted, and bar sets whose pixels scatter more than
+shot noise allows are down-weighted), and bar sets far from the limit count for less, since an aberrated
+objective's optics there are not the optics that decide.
+
+Each bar set's pixels are first collapsed into a profile across the bars, which is the same least-squares
+problem on a fiftieth of the rows and takes the fit from minutes to seconds.
+
+**What it buys.**
+
+- A fine element's contrast no longer rests on its own ~35 noisy pixels. The LSF is pinned by every bar edge
+  in the frame, most of them on the large, high-contrast sets, the way the slanted-edge method gets the MTF
+  past Nyquist from one well-sampled edge. `A` and `C` come from the whole frame too, so a bar set too faint
+  to measure still has a signal and a floor, and a contrast can be predicted for elements the reader cannot
+  measure at all.
+- It is the same expression the benchmark's generators evaluate for the truth, so the five points it is read
+  at are the truth's own. Below 1.25 px lines the per-set measurement reports the bars' fundamental instead,
+  which is a different quantity (off by 4.8 points at the 90th percentile).
+- The reading is continuous and carries an error bar: the curve crosses the threshold at a frequency, with a
+  span that says how well that crossing is known, rather than at a whole element.
+
+A bar set whose pose is uncertain is left out of the fit but still predicted: `B` is defined relative to that
+set's own box, so the five points are self-consistent whatever the pose error, while a mislocated set would
+corrupt the shared LSF.
+
+**What it cannot do.** A positive mixture of Gaussians has a positive transfer function, so it cannot
+represent contrast reversal (spurious resolution past the first zero of a badly defocused system). Those
+elements are far below the threshold anyway. The width drift over the field is a scaling, not a change of
+shape, so it follows field curvature and defocus better than it follows coma. Both gaps have been closed
+and measured -- `ASYM` makes the spread lopsided and `PHYS` replaces it with a diffraction pupil that does
+stop dead at a cutoff and does reverse -- and both are off, because neither changed a reading; see below.
+
+**Reading the limit off it.** `--limit-from model` reads the limit from the fitted curve, `--limit-from
+blend` from the fitted curve and the per-set measurement combined by inverse variance, and the default
+`measured` leaves the reading as it was. All three are reported either way, under `forward_model` in the
+JSON, along with the fitted LSF and the threshold crossing.
+
+**Pictures.** `<stem>_registration_model_ctf.png` is the contrast curve: the measurement with its error bars,
+the fitted model as a continuous line with a band, the threshold, and where each crosses it.
+`<stem>_registration_model_profiles.png` is the fit itself, bar set by bar set around the limit -- the
+capture's own pixels, the profile they average to, the fitted model through them, and the five crosses the
+contrast is read at. `<stem>_registration_model_lsf.png` is the fitted line spread function and its MTF,
+with the elements' own frequencies marked.
+
+**What it is worth.** On the 500-image microscopy benchmark (`images_micro`, aberrated optics), reading
+every element's contrast three ways from one read of each image:
+
+| reading | exact | within one element | mean &#124;error&#124; | against the measurement |
+|---|---|---|---|---|
+| per bar set, as it stands | 379 (76 %) | 450 (90 %) | 0.73 | -- |
+| the fitted curve alone | 371 (74 %) | 458 (92 %) | 0.68 | better on 42, worse on 50 (p = 0.47) |
+| the two blended | **396 (79 %)** | 460 (92 %) | 0.66 | better on 26, worse on 9 (p = 0.006) |
+
+So the blend is worth about three points and the model alone is worth nothing: it is unbiased where the
+measurement is not, but noisier, and it loses as many images as it wins. Sorted by how close the truth's
+own call was, the blend's gain is where it should be -- 74 % to 80 % on images whose margin is half a point
+to one point, 83 % to 91 % from one to two points, and nothing at all above two, where there was nothing to
+win.
+
+**Where its error actually is.** `../USAF_synthetic_benchmark/diagnose_error.py` splits a reader's contrast
+error against the truth into three parts that can be measured apart: geometry, by evaluating the truth's own
+profile at the reader's sample points instead of its own; noise, by re-rendering each image twice from its
+stored parameters, once as the sensor is and once with the sensor made noiseless; and what is left. Over 30
+images and 1,293 bar sets, in median absolute contrast points:
+
+| line width | measured | the model | geometry | noise |
+|---|---|---|---|---|
+| under 1 px | 1.19 | **0.27** | 0.15 | 0.24 |
+| 1 - 2 px | 0.91 | **0.39** | 0.04 | 0.28 |
+| 2 - 4 px | 0.58 | 0.58 | 0.02 | 0.16 |
+| over 4 px | **0.38** | 0.85 | 0.01 | 0.09 |
+
+Registration is not the limit: the reader puts its bar sets a median of 0.003 line widths off in phase,
+0.6 % off in line width and 0.4 degrees off in angle, which costs 0.01 points on a well-resolved set. Noise
+is not the limit. Nor is the truth an unfair target -- it models a whole bar set with one kernel taken at
+its center, and taking the kernel at the set's corners instead moves it by 0.10 points.
+
+**Why more model does not help.** The element that decides a reading has a median line width of 4.47 px;
+only 16 % of images are decided under 2 px. The model beats the measurement only below about 2.5 px, so on
+most images the blend is already the measurement, and anything that sharpens the model at the fine end
+cannot reach the other 84 %. Four changes were measured and none moved a single reading:
+
+| tried | what it did to the contrast | readings changed |
+|---|---|---|
+| a lopsided line spread, for coma (`ASYM`) | 0.75 -> 0.73 pts | 0 of 24 |
+| a diffraction pupil with a hard cutoff (`PHYS`) | 0.75 -> 0.76 pts | 0 of 24 |
+| a line-width-dependent model floor (`MODEL_FLOOR`) | moved 17,741 of 22,598 | 0 of 500 |
+| a linear illumination field (`POLY = 3`) | 2.09 -> 1.59 pts under 2 px | 0 of 60 |
+
+BIC preferred both richer line spreads, so the bins really do want them; the contrast did not follow. The
+two field terms are the clearest case of the same thing: a linear field is a quarter better than the
+quadratic on lines under 2 px and worse above 4 px, and because readings are decided above 4 px the
+quadratic stays. `MODEL_FLOOR` was a misdiagnosis of mine worth recording -- the model's sigma is
+`hypot(max(s, MODEL_FLOOR), mis)`, and `mis`, the measured model-against-measurement rms, was already
+flooring it near 1.2 points, so the flat 0.15 points it replaced had never been binding.
+
+**What is left.** On the widths that decide readings the measurement's own residual is 0.39 to 0.53 points
+and is neither noise (0.09) nor geometry (0.01). That, not the model, is the remaining lever. It is also
+worth knowing what no estimator can reach here: 40 % of these images have the truth itself within one
+contrast point of the 20 % threshold, so the exact rate is capped near 96 %, and 99 % is not available at
+any accuracy. Folding a Gaussian error of sd sigma through the margins gives 79 % at 0.6 points (about
+where the blend is), 87 % at 0.3 and 96 % at 0.05.
 
 ## MTF
 

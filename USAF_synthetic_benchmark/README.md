@@ -24,14 +24,32 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 | Obstructed (400) | Matched filter | 203 (51 %) | 279 (70 %) | 47 (12 %) | 35 | 3.3 % | 40 s |
 | Case matrix (108) | Registration | **107 (99 %)** | 107 (99 %) | 1 (1 %) | 0 | 3.5 % | 40 s |
 | Case matrix (108) | Matched filter | 106 (98 %) | **108 (100 %)** | 0 (0 %) | 0 | 1.4 % | 38 s |
+| Realistic (500) | YOLO | 4 (1 %) | 8 (2 %) | 88 (18 %) | 370 | – | 8 s |
+| Realistic (500) | SIFT (auto warp) | 1 (0 %) | 3 (1 %) | 52 (10 %) | 438 | – | 16 s |
+| Realistic (500) | SIFT (forced) | 2 (0 %) | 3 (1 %) | 42 (8 %) | 452 | – | 13 s |
+| Microscopy (500) | YOLO | 1 (0 %) | 8 (2 %) | 50 (10 %) | 431 | – | 9 s |
+| Microscopy (500) | SIFT (auto warp) | 1 (0 %) | 2 (0 %) | 40 (8 %) | 456 | – | 12 s |
+| Microscopy (500) | SIFT (forced) | 2 (0 %) | 2 (0 %) | 18 (4 %) | 475 | – | 11 s |
+| Obstructed (400) | YOLO | 2 (0 %) | 6 (2 %) | 30 (8 %) | 358 | – | 22 s |
+| Obstructed (400) | SIFT (auto warp) | 0 (0 %) | 0 (0 %) | 27 (7 %) | 370 | – | 22 s |
+| Obstructed (400) | SIFT (forced) | 0 (0 %) | 1 (0 %) | 18 (4 %) | 379 | – | 22 s |
+| Case matrix (108) | YOLO | 0 (0 %) | 0 (0 %) | 0 (0 %) | 108 | – | 8 s |
+| Case matrix (108) | SIFT (auto warp) | 2 (2 %) | 4 (4 %) | 25 (23 %) | 72 | – | 18 s |
+| Case matrix (108) | SIFT (forced) | 0 (0 %) | 1 (1 %) | 13 (12 %) | 93 | – | 12 s |
 
 \* several reads at a time on a laptop, so slower than on an idle machine.
 
 The four sets answer four different questions, and the drop down the table is the point: the realistic set
 asks whether a reader works, the microscopy set what aberrations cost it, the obstructed set whether it
 knows when it cannot measure, and the case matrix whether it is right when nothing is wrong with the
-capture at all. Both readers are near perfect on the last of those and lose a third of their accuracy on
-the third. `yolo` and the two SIFT readers have not been run over these sets yet.
+capture at all. The two merged readers are near perfect on the last of those and lose a third of their
+accuracy on the third.
+
+`yolo` and the two SIFT readers answer on between 0 % and 33 % of the frames of a set, and across all
+1,508 they read 15 exactly right. That is not a verdict on the readers so much as on what they expect to
+be handed: see
+[What the outside readers need](#what-the-outside-readers-need). They take no contrast curve and no pixel
+size, so the contrast column is empty for them.
 
 **Latest changes** (both readers, scored on the same 1,000 images before and after). The figures in these
 notes are from the run that was current when each change landed, so they do not match the table above,
@@ -414,8 +432,10 @@ generator prints them, so a return to the knife edge shows up in the first line 
 - **Title:** the image's settings (format, pixel size, rotation, polarity, Airy radius, aberrations,
   vignetting).
 
-Eight of them per set are committed in `results/<set>/examples/`: four that both readers read right, and
-four where one of them doesn't.
+Eight of them per set are committed in `results/<set>/examples/`: four that both merged readers read
+right, and four where one of them doesn't. "Both right" means `reg` and `mf`, not every reader in the run
+— with the branch readers scored, almost nothing is exact for all five. The case matrix has seven, because
+only three of its 108 are a miss for either reader.
 
 [![rm_0001: both readers right](results/images_micro/examples/rm_0001.jpg)](results/images_micro/examples/rm_0001.jpg)
 
@@ -435,9 +455,69 @@ each needs and whether it can run here:
 | `yolo` | OmniTargetReader, from `origin/OmniTargetReader` | limit | – |
 | `sift:auto` | SIFT + YOLO classifier, from `origin/usaf_target`, its own warp choice | limit | – |
 | `sift:sift` | the same, forced onto the SIFT warp | limit | – |
+| `regm` | template registration, as the working tree has it | limit, contrast per bar set, pixel size | pixel size |
+| `regfm` | the same read, contrast from the forward model instead | limit, contrast per bar set, pixel size | pixel size |
+| `regfmb` | the same read, the two combined by inverse variance | limit, contrast per bar set, pixel size | pixel size |
 
 A reader that names only the limit is simply absent from the contrast and pixel-size tables; everything
 else scores it like the rest.
+
+The last three come out of one read, so `run_models.py` would do the same work three times over. Use
+`run_forward_model.py` instead: one read per image, all three rows, resumable, and it writes to its own
+`results_forward_model.jsonl` rather than the shared results. `regm` is there because `reg` in the shared
+results was read by a committed version of the reader; comparing a new reading against it would mix a
+change in the forward model with whatever else moved in between.
+
+Two scripts go with them. `score_margin.py` scores readers by how close the truth's own call was -- the
+single most useful cut of this benchmark, because a reader's exact rate is mostly decided by how many
+images sit within a contrast point of the threshold, and that is a property of the images, not the reader.
+`diagnose_error.py` splits a contrast error into geometry, noise and what is left, by evaluating the truth
+at the reader's own sample points and by re-rendering each image with its sensor made noiseless; it is what
+says whether a reader is worth improving and where.
+
+### What the outside readers need
+
+The three readers from the other branches answer rarely and are almost never right, and the reason is one
+thing, not a general weakness: **OmniTargetReader calibrates its coordinates from a white square.**
+`find_square_corners` thresholds the frame with Otsu, takes every 4-sided contour, and keeps those whose
+sides agree within 10 %, whose corners sit within 5° of a right angle, and **at least 70 % of whose
+interior is brighter than pixel value 200**. The group and element numbering is then laid out from that
+square. Our slides render the bar pattern and nothing else, so there is no such fiducial to find.
+
+Running that test on its own, without the network, settles it across all 1,508 images: a frame that holds
+no acceptable square is **never** read — 0 answers in 1,226 such frames, across all four sets — and the
+41 frames that hold one but still fail do so in a later stage. The case matrix is the clean end of the
+benchmark and it fares worst of all: those renders sit right on the threshold, peaking between 200 and
+203, so no contour has 70 % of its interior above it, none of the 108 holds a square, and `yolo` answers
+on none of them.
+
+That also explains the shape of the failure rather than just its size:
+
+- **It never reads a dark-bars frame.** For `yolo` the square test says why: on a dark-bars capture the
+  only large bright region is the background, whose contour is the frame itself, and an oblong frame fails
+  the 10 % side test. All three readers happen to share the outcome — 0 answers in 603 dark-bars frames,
+  every set — but only `yolo`'s cause is established here; the SIFT readers fail further upstream.
+- **Where it does answer, it has found an accidental square** — a saturated blob that happens to look
+  square. On the realistic set the frames it answers on have a median 8.3 % of pixels above 200; the ones
+  it passes over have 0.000 %.
+- **So its answers are anchored to nothing.** Errors spread from −29 to +12 elements with no spike at −6,
+  −12 or −24, so this is not a numbering convention that could be mapped back.
+
+Inverting the 60 dark-bars frames it refused makes it answer on 49 of them and read 3 right: normalizing
+polarity buys confident wrong answers, not reads, which is worse in the field than silence. The honest fix
+is to render the slide's calibration square, which is a change to the generators rather than to the reader.
+
+The SIFT readers fail earlier and for their own reasons. Of their 2,735 failures over the four sets, 1,580
+give up without raising, in the pattern-crop stage, with `Pattern crop classifier unresolved`. The other
+1,155 are the reader falling over: 982 an unhandled `ValueError: not enough values to unpack`, 122 the
+helper process dying without printing anything at all, 33 an `UnboundLocalError` on an unset `center_x`,
+13 a `NoneType` subtraction, and 5 odder still. Inverting polarity moves them barely at all (0 of 60 to
+5 of 60). The install is sound: the same reader
+returns G7E3 in 3.9 s on the demo image shipped in its own `test_img/`.
+
+Both helpers used to record a bare `no result` for these, because the readers say why on stdout and return
+nothing. They now capture that line, so a future run names the reason in `runs/<set>/results.jsonl` and in
+the summary's failure table. The runs already recorded predate that and still read `no result`.
 
 **The two branch readers need exporting first.** They were never merged, so `setup_models.py` pulls the
 few files each needs out of its branch with `git archive`, into `external/`, which is not committed:

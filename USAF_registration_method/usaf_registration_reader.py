@@ -27,9 +27,12 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
 4. Contrast. A grid across the bars (central 60 % of their length) is mapped into the capture and sampled
    from the raw image with cubic interpolation. Michelson contrast from the 3 bar centers and 2 gap centers,
-   signed, as in the matched-filter reader.
+   signed, as in the matched-filter reader. For lines under 1.25 px, where 5 interpolated samples scatter
+   most, the contrast of the bars' fundamental fitted to the raw pixels instead (see fourier_fit).
 5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
-   threshold before the first one that doesn't. Elements outside the image are skipped.
+   threshold before the first one that doesn't. Elements outside the image are skipped. Also reported:
+   the limit between elements (where the weaker direction's contrast crosses the threshold, interpolated
+   between the limit element and the one that ended it) and how close the call was.
 
 Feature matching (SIFT/ORB + RANSAC) was tried for step 1 and does not work on this target: the bars are all
 alike and the real slide's digits use a different font from the template's.
@@ -154,6 +157,7 @@ class BarSet:
 
 
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
+HINT_SETS_SCALE = False     # see read_usaf: a --pixel-size hint picks the nesting level, not the exact scale
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
@@ -610,6 +614,9 @@ def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.
 PHASE_MAX_LW = 0.3          # phase re-centring moves a bar set at most this far across its bars (line widths)
 PHASE_BELOW_PX = 5.0        # ... and only bar sets with lines narrower than this (larger ones already sit to ~0.01 lw)
 FOURIER_BELOW_PX = 3.0      # Fourier contrast is reported for lines narrower than this (above, harmonics matter)
+FOURIER_DECIDES_BELOW_PX = 1.25  # ... and decides the limit below this: there Michelson from 3 bar and 2 gap samples
+                                 # is off by 8.5 points at the 90th percentile on the synthetic sets, Fourier by 4.8
+MARGINAL = 0.01             # a deciding contrast this close to the threshold is within the measurement noise: noted
 
 
 def set_pixels(img: np.ndarray, M: np.ndarray, bs: BarSet):
@@ -636,7 +643,7 @@ def fourier_fit(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1, d_max=PH
     """The bars' fundamental (period 2 line widths) with its phase free, fitted by least squares to the raw pixels:
     value = a0 + a1 cos(pi(u - 1/2)) + b1 sin(pi(u - 1/2)) + a slope along u and along v (uneven illumination;
     over 2.5 periods a slope would otherwise leak into the sine term).
-    Returns (contrast, d): d = where the bars' centres sit relative to the box, in line widths (+ = further along
+    Returns (contrast, d): d = where the bars' centers sit relative to the box, in line widths (+ = further along
     u), limited to +-d_max; contrast = amplitude / mean at that phase, i.e. the Michelson contrast of a sinusoid.
     Within the window the amplitude's noise bias (|z|^2 = |z0|^2 + variance) is taken off. At the window's edge
     the contrast is the projection on that phase.
@@ -666,13 +673,13 @@ def fourier_fit(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1, d_max=PH
     return amp / a0, d, d_raw, snr
 
 
-PHASE_MIN_SNR = 3.0         # re-centre only on a clearly detected fundamental
+PHASE_MIN_SNR = 3.0         # re-center only on a clearly detected fundamental
 
 
 def phase_polish(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1):
-    """Centre a bar set across its bars on the phase of its fundamental. Near the limit a bar set is a soft ripple,
+    """Center a bar set across its bars on the phase of its fundamental. Near the limit a bar set is a soft ripple,
     and NCC/ECC can settle 0.05-0.2 line widths off. That reads several points of contrast low, since the bar and
-    gap centres are sampled off their peaks. The phase finds the offset to ~0.01 line widths (benchmark: 0.14 ->
+    gap centers are sampled off their peaks. The phase finds the offset to ~0.01 line widths (benchmark: 0.14 ->
     0.02 lw at 1.5-2 px lines, 95th pct). A bar set blurred to noise, or with its pattern inverted (spurious
     resolution), has no phase to trust and is left where it is.
     Returns (M, d in line widths or nan if not moved, whether d hit the window's edge)."""
@@ -1229,13 +1236,18 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
               return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
-              airy_radius_px=None, na=None):
+              airy_radius_px=None, na=None, forward_model=False, limit_from="measured"):
     """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
     scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
     mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit.
     aberrations: fit a Seidel wavefront to PSFs across the field (usaf_aberrations.py; about a minute).
     wavelengths_um: the light's wavelengths (equal weights); airy_radius_px: 0.61 lambda / NA in px at 0.55 µm,
-    if known (else fitted); na: the objective's numerical aperture, which gives it (with the pixel size)."""
+    if known (else fitted); na: the objective's numerical aperture, which gives it (with the pixel size).
+    forward_model: also read every element's contrast from one model fitted to all the bar sets at once
+    (usaf_model_fit.py), which is steadier than measuring each set on its own few pixels near the limit.
+    limit_from: which contrast the limit is read off -- "measured" (each bar set's own, the default),
+    "model" (the forward model's) or "blend" (the two combined by inverse variance). The other two are
+    reported either way, under "forward_model"."""
     t_start = time.time()
     image_path = Path(image_path)
     raw = load_capture(image_path) - float(black_level)
@@ -1303,7 +1315,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
 
     # --- steps 2-3 per candidate; keep the best
     t = time.time()
-    hint = tpl.pixel_um / pixel_size if pixel_size else None
+    # the pixel size only picks the nesting level (the candidates above, within a factor of 2); the bar-set
+    # scale is still measured from the image, so a hint that is 10-50 % off (a wrong tube lens or adapter
+    # factor) still reads. HINT_SETS_SCALE = True uses it as the exact scale instead (the earlier behavior).
+    hint = tpl.pixel_um / pixel_size if pixel_size and HINT_SETS_SCALE else None
     fitsl = []
     for c in cands:
         pf = fit_parts(cap, tpl, c, hint)
@@ -1399,7 +1414,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if v.how == "matched":
             v.M = along_polish(cap, v.M, v.bs, pf.pose.polarity, sigma)
             v.M = across_polish(cap, v.M, v.bs, pf.pose.polarity)
-    # across the bars, centre each small matched set on the phase of its fundamental (see phase_polish); after
+    # across the bars, center each small matched set on the phase of its fundamental (see phase_polish); after
     # across_polish, which places every set from its outer edges: this refines the small ones, where the edges
     # have softened, and it measures the offset of wherever the set now sits, so the two do not compound
     phase = {}                  # key -> (offset applied in line widths, hit the +-PHASE_MAX_LW window)
@@ -1451,20 +1466,28 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                                     and sf.how == "matched"):
                 u, p = bar_profile(raw, sf.M, sf.bs)
                 # the spline loses some of the finest bars' modulation: put it back (see interp_loss)
-                r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(sf.M, sf.bs), 4)
+                mich = michelson(u, p, pol) / interp_loss(sf.M, sf.bs)
+                # second opinion for small bar sets: the fundamental fitted to the raw pixels (no interpolation);
+                # under FOURIER_DECIDES_BELOW_PX it is the one the limit is decided on
+                w_set = sf.bs.w_t * scale_of(sf.M)
+                four = float(fourier_fit(raw, sf.M, sf.bs, pol)[0]) if 1.0 <= w_set < FOURIER_BELOW_PX \
+                    else float("nan")
+                use_f = w_set < FOURIER_DECIDES_BELOW_PX and np.isfinite(four)
+                r[f"contrast_{tag}"] = round(four if use_f else mich, 4)
+                r[f"michelson_contrast_{tag}"] = round(mich, 4)
+                r[f"fourier_contrast_{tag}"] = round(four, 4)
+                r[f"contrast_method_{tag}"] = "fourier" if use_f else "michelson"
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
                 su, sv, sxy = scan_line(raw, sf.M, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
-                # second opinion for small bar sets: the fundamental fitted to the raw pixels (no interpolation)
-                w_set = sf.bs.w_t * scale_of(sf.M)
-                r[f"fourier_contrast_{tag}"] = round(float(fourier_fit(raw, sf.M, sf.bs, pol)[0]), 4) \
-                    if 1.0 <= w_set < FOURIER_BELOW_PX else float("nan")
                 scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
                                       "bar": float(np.interp([0.5, 2.5, 4.5], su, sv).mean()),
                                       "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
-                r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
+                r[f"contrast_{tag}"] = r[f"michelson_contrast_{tag}"] = float("nan")
                 r[f"fourier_contrast_{tag}"] = float("nan")
+                r[f"contrast_method_{tag}"] = ""
+                r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
             d, edge = phase.get(name + tag, (float("nan"), False))
             r[f"phase_shift_lw_{tag}"] = round(d, 4)
             r[f"phase_at_limit_{tag}"] = edge
@@ -1475,7 +1498,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # --- step 5: limit
     # coarse to fine; one isolated failure (the next measurable element passes again) is stepped over, as in
     # the matched-filter reader (--skip-isolated): a single element under dust or damage shouldn't end it
-    limit = finest = None
+    limit = finest = stop = None
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
     # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
@@ -1510,7 +1533,20 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 and not nxt["above_nyquist"]:
             skipped.append(f"G{r['group']}E{r['element']}")
             continue
+        stop = r
         break
+    # how close the call was, and the limit between elements: where the weaker direction's contrast crosses
+    # the threshold between the limit element and the one that ended it (linear in contrast, log in lp/mm)
+    margin = margin_at = interp = None
+    if limit is not None:
+        weak = lambda r: min(r["contrast_H"], r["contrast_V"])
+        margin, margin_at = weak(limit) - contrast, limit
+        if stop is not None and np.isfinite(weak(stop)):
+            cl, cn = weak(limit), weak(stop)
+            if abs(cn - contrast) < abs(margin):
+                margin, margin_at = cn - contrast, stop
+            fr = min(max((cl - contrast) / (cl - cn), 0.0), 1.0) if cl > cn else 0.5
+            interp = limit["lp_per_mm"] * (stop["lp_per_mm"] / limit["lp_per_mm"]) ** fr
     for r in rows:
         if r["passes"]:
             finest = r
@@ -1539,6 +1575,11 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 if r[f"phase_at_limit_{tag}"]:
                     notes.append(f"G{r['group']}E{r['element']} {tag}: its bars sit {PHASE_MAX_LW} line widths or more "
                                  f"from where it was matched; it may be misplaced, check the scan zoom")
+        if margin is not None and abs(margin) < MARGINAL:
+            nm = f"G{margin_at['group']}E{margin_at['element']}"
+            alt = "the limit may be one element coarser" if margin_at is limit else f"the limit may be {nm}"
+            notes.append(f"marginal call: {nm} reads {contrast + margin:.1%} in its weaker direction, within the "
+                         f"measurement noise of the {contrast:.0%} threshold; {alt}")
     if digits is not None and digits["shift"] is not None:
         notes.append(f"group numbers read from the printed numbers on the slide ({digits['readable']} read clearly)"
                      + (f"; the groups are relabeled by {goff:+d} from the template's 2-7 (a slide past group 7)"
@@ -1650,12 +1691,71 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         else:
             say(f"aberrations: not measured (fewer than two field points with a usable PSF) ({time.time() - t:.1f}s)")
 
+    # --- step 7: contrast from one forward model fitted to every bar set at once (usaf_model_fit.py)
+    fm = fm_res = None
+    if forward_model:
+        t = time.time()
+        import usaf_model_fit
+        top = float(raw.max())
+        sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
+        try:
+            with np.errstate(all="ignore"):
+                fm = usaf_model_fit.fit_model(raw, tpl, pf, rows, polarity=pol, threshold=contrast,
+                                              sat_level=sat_level)
+        except Exception as e:
+            say(f"forward model: failed ({type(e).__name__}: {e})")
+        if fm is not None:
+            byk = {(r["group"], r["element"]): r for r in rows}
+            for mr in fm.rows:
+                r = byk.get((mr["group"], mr["element"]))
+                if r is None:
+                    continue
+                for q in ("model_contrast", "model_sigma", "blend_contrast", "blend_sigma"):
+                    for tag in "HV":
+                        r[f"{q}_{tag}"] = mr.get(f"{q}_{tag}")
+            nm = lambda r: f"G{r['group']}E{r['element']}" if r else None
+            fm_res = {
+                "result_model": nm(fm.limit), "result_blended": nm(fm.limit_blend),
+                "crossing": fm.crossing, "seconds": fm.seconds,
+                "lines": {tag: (None if f is None else {
+                    "gaussians": int(f.n_gauss),
+                    "sigma_px": [round(float(v), 4) for v in f.sigmas],
+                    "fraction": [round(float(v), 4) for v in f.fracs],
+                    "field_log_width": [round(float(v), 4) for v in f.field],
+                    "placement_lw": round(float(f.shift), 4),
+                    "bar_sets_in_fit": int(f.n_sets), "bins": int(f.n_bins),
+                    "residual_rms": round(float(f.resid_rms), 4),
+                    "vs_measurement_rms": round(float(f.model_rms), 4)}) for tag, f in fm.fits.items()}}
+            for nt in fm.notes:
+                notes.append(nt)
+            say(f"forward model: limit {fm_res['result_model']} (blended {fm_res['result_blended']})"
+                + (f", crossing {fm.crossing['lp_per_mm']} lp/mm "
+                   f"+-{fm.crossing['elements_uncertain']} elements" if fm.crossing else "")
+                + f" ({time.time() - t:.1f}s)")
+            if limit_from in ("model", "blend"):
+                # read the limit off the fitted curve instead of each bar set's own measurement
+                key = "model_contrast" if limit_from == "model" else "blend_contrast"
+                pick = fm.limit if limit_from == "model" else fm.limit_blend
+                limit = byk.get((pick["group"], pick["element"])) if pick else None
+                def weak(r):
+                    h, v = r.get(f"{key}_H"), r.get(f"{key}_V")
+                    return min(h if h is not None else float("nan"), v if v is not None else float("nan"))
+                finest = None
+                for r in rows:
+                    if r["in_image"] and r["located"] and not r["above_nyquist"] and weak(r) >= contrast:
+                        finest = r
+                margin = (weak(limit) - contrast) if limit is not None else None
+                margin_at = limit
+                interp = fm.crossing["lp_per_mm"] if fm.crossing else None
+
     name = lambda r: f"G{r['group']}E{r['element']}" if r else None
     result = {
         "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
         "contrast_threshold": contrast,
         "result": name(limit), "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
         "limit_lp_per_mm": limit["lp_per_mm"] if limit else None,
+        "limit_lp_per_mm_interpolated": round(interp, 2) if interp else None,
+        "limit_margin": round(margin, 4) if margin is not None else None,
         "pixel_size_um_from_fit": round(tpl.pixel_um / pf.s_size / 2 ** goff, 4),
         "pixel_size_um_given": pixel_size,
         "rotation_deg": round(math.degrees(pf.pose.th) % 360, 3), "mirrored": pf.pose.mirror,
@@ -1672,6 +1772,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "elements": rows,
         "mtf": mtf_res,
         "mtf_slanted_edge": se_res,
+        "limit_from": limit_from,
+        "forward_model": fm_res,
     }
     if aberrations:
         result["aberrations"] = ab_res
@@ -1693,6 +1795,13 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             draw_scanlines(rows, scans, result, out_dir / f"{stem}_registration_scanlines{plot_ext}")
             if mtf_res is not None or (se_res or {}).get("freq_cyc_per_px"):
                 draw_mtf(rows, result, out_dir / f"{stem}_registration_mtf.png")
+            if fm is not None:
+                usaf_model_fit.draw_model_ctf(fm, result, out_dir / f"{stem}_registration_model_ctf.png",
+                                              threshold=contrast, polarity=pol, sat=sat_level)
+                usaf_model_fit.draw_model_profiles(fm, result,
+                                                   out_dir / f"{stem}_registration_model_profiles.png",
+                                                   polarity=pol, sat=sat_level)
+                usaf_model_fit.draw_model_lsf(fm, result, out_dir / f"{stem}_registration_model_lsf.png")
             if se_full is not None and se_full.get("freq_cyc_per_px"):
                 usaf_mtf.draw_slanted_edge(raw, se_full, image_path.name,
                                            out_dir / f"{stem}_registration_slanted_edge.png")
@@ -1730,7 +1839,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                             wr.writerow([r["group"], r["element"], tag, "reader_profile", round(u, 4), um(u),
                                          round(v + black_level, 4), "", ""])
     if verbose:
-        print(f"limit at {contrast:.0%} contrast: {result['result']}  (finest passing: {result['result_finest_pass']}); "
+        between = f", {interp:.1f} lp/mm between elements" if interp else ""
+        print(f"limit at {contrast:.0%} contrast: {result['result']}{between}  (finest passing: {result['result_finest_pass']}); "
               f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px; {result['seconds']} s")
         for n in notes:
             print("note:", n)
@@ -2029,6 +2139,11 @@ def main():
                     help="wavelengths of the light in µm (default: white, 0.47 0.55 0.63)")
     ap.add_argument("--airy-radius", type=float, default=None,
                     help="0.61 lambda / NA in camera px at 0.55 µm, if known (else fitted)")
+    ap.add_argument("--forward-model", action="store_true",
+                    help="also fit one forward model to every bar set at once and read each element's contrast "
+                         "off it (usaf_model_fit.py): steadier than each set's own few pixels near the limit")
+    ap.add_argument("--limit-from", choices=["measured", "model", "blend"], default="measured",
+                    help="which contrast the limit is read off (implies --forward-model for model/blend)")
     ap.add_argument("--na", type=float, default=None,
                     help="the objective's numerical aperture: gives the Airy radius (with the measured pixel size), "
                          "which makes the aberration fit much better determined")
@@ -2041,7 +2156,8 @@ def main():
         out = Path(a.out) if a.out else Path(img).resolve().parent / "registration_results"
         read_usaf(img, tpl, a.contrast, a.pixel_size, a.polarity, a.black_level, out, not a.no_plots,
                   skip_isolated=a.skip_isolated, mtf=not a.no_mtf, aberrations=a.aberrations,
-                  wavelengths_um=a.wavelengths, airy_radius_px=a.airy_radius, na=a.na)
+                  wavelengths_um=a.wavelengths, airy_radius_px=a.airy_radius, na=a.na,
+                  forward_model=a.forward_model or a.limit_from != "measured", limit_from=a.limit_from)
 
 
 if __name__ == "__main__":

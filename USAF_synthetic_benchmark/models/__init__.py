@@ -15,9 +15,9 @@ ultralytics, a template build or an exported branch.
 from __future__ import annotations
 
 from .base import HINTS, Model
-from . import mf, reg, sift, yolo
+from . import mf, reg, regfm, sift, yolo
 
-_ADAPTERS = (reg, mf, yolo, sift)
+_ADAPTERS = (reg, mf, regfm, yolo, sift)
 
 #: name -> Model, in the order the tables should show them
 REGISTRY: dict[str, Model] = {m.name: m for mod in _ADAPTERS for m in mod.MODELS}
