@@ -253,7 +253,8 @@ def _pair_fits(pairs: dict, swap: bool):
 
 
 def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
-                       candidates: list[int], single: bool = False) -> dict:
+                       candidates: list[int], single: bool = False,
+                       force_swap: bool | None = None) -> dict:
     """
     Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
     numbers. `elements` carry relative indices r and detected H/V bar-set centers (.h/.v
@@ -296,11 +297,14 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             tot += _fit_err(src, dst, _fit_affine(src, dst, np.ones(len(src)))) / float(np.median(ws))
         cost[swap] = tot
     lo_, hi_ = sorted(cost.values())
-    if hi_ < MIN_TRANSPOSE_RATIO * lo_:
+    if force_swap is None and hi_ < MIN_TRANSPOSE_RATIO * lo_:
+        # neither assignment of the bar sets to the slide's axes fits much better: nothing read here
+        # would mean anything. The caller may come back with force_swap to read it both ways and let
+        # what is found settle the axes instead, which does not depend on this fit being decisive.
         out = dict(empty)
         out["transposed"] = "undecided"
         return out
-    swap = cost[True] < cost[False]
+    swap = cost[True] < cost[False] if force_swap is None else bool(force_swap)
     fits = _pair_fits(pairs, swap)
 
     refs: dict[int, list[np.ndarray]] = {}

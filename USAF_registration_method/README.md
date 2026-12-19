@@ -523,12 +523,31 @@ small. On an image the reader gets right the tie-breaker does its job -- two or 
 every vote for the numbering it already has. On these it reads nothing on 19 of 23 and abstains, so the
 pose score decides alone, and about 2.8 % of the set turns on a coin toss it should not have to.
 
-Why so few digits read under a badly wrong pose is the open question, and there is at least one case where
-the evidence was there and was thrown away: rm_0041, read two groups coarse, had exactly one readable digit
-and that digit voted for the +2 groups that would have corrected it. One vote is not enough to decide and
-the reading stood. Whether the threshold should move, or more digits should be readable in the first place,
-wants measuring before either is touched -- a tie-breaker that fires on one glyph can also move a reading
-that was already right.
+Why so few digits read under a badly wrong pose had two answers, and the first one was a gate the reader
+never got past. Before it can look for a single numeral it has to decide which bar set is the slide's
+horizontal one, which it does by fitting the printed layout both ways round and asking that one fit beat the
+other by `MIN_TRANSPOSE_RATIO`. Under a wrong nesting level the layout fits badly either way, so the test is
+inconclusive and the whole reading is abandoned: that happens on 14 of the 23 misses against 3 of 40 images
+the reader gets right. The reading was not failing for want of legible digits; it was never attempted.
+
+The question also answers itself one step further on. Forcing each assignment in turn, the slide's element
+numbers are found where one of them predicts them and nowhere at all under the other -- 4 to 12 reference
+glyphs against exactly 0, on every one of the 17 undecided images measured. The evidence that settles the
+axes sits just past the gate that suppresses it. So `BOTH_WAYS` reads it both ways and lets the references
+pick the side: `MIN_AXIS_REFS` of them found one way round and none the other settles it, and only then are
+the group numbers read. One judgement is folded in here that `MIN_VOTES` would normally forbid -- a single
+group number is allowed to decide, but only when the axes came from the references and that number is the
+only hypothesis with any vote at all, nothing having been read against it. On the four images where this
+reaches a vote the shift it asks for is the one the reading needed, four times out of four, and on the one
+of those that was already right it votes for no change. Across 150 microscopy images it costs nothing -- median contrast error identical at 0.41 points and
+119 exact readings against 118, the one gain being an image whose sibling pose the numerals confirm.
+
+What stays open is the second answer: on the rest of the misses the group numerals still do not read even
+once the axes are known. rm_0013 is the clean example -- six element numbers read, no group number, so the
+reader abstains honestly rather than guessing. And rm_0041, read two groups coarse, had exactly one readable
+digit voting for the +2 groups that would have corrected it; `MIN_VOTES` wants two and the reading stood.
+Whether that threshold should move is still a question for measurement rather than for taste, because a
+tie-breaker that fires on one glyph can also move a reading that was already right.
 
 One part of it was a real defect and is fixed. The 4^n ladder was capped so the finest pair sat exactly at
 the frame (`S_MAX_MULT`, 16 x image width / template width), but a capture framed on its own limit element

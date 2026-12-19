@@ -631,6 +631,14 @@ MARGINAL = 0.01             # a deciding contrast this close to the threshold is
 #: lanczos path is kept because it cost nothing to keep and it is what showed the bias was not the cause.
 #: How far the 4^n ladder may climb, as a multiple of W / Tw: 16 puts the finest pair exactly at the
 #: frame, 24 lets it overfill by half. See the note where it is used.
+#: When the digit reader cannot tell which bar set is the slide's horizontal one it reads nothing at all.
+#: BOTH_WAYS reads it under both assignments instead and keeps the answer only if they agree. See
+#: read_printed_groups.
+#: When the digit reader cannot tell which bar set is the slide's horizontal one it reads nothing at all.
+#: BOTH_WAYS reads it both ways instead and lets the element numbers pick the side: MIN_AXIS_REFS of them
+#: found one way round and none the other settles it. See read_printed_groups.
+BOTH_WAYS = True
+MIN_AXIS_REFS = 3
 S_MAX_MULT = 24.0
 PROF_ALONG = 0.30
 PROF_INTERP = "spline3"
@@ -1254,6 +1262,58 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
         if log:
             log(f"printed group numbers not read ({type(e).__name__}: {e})")
         return None
+    if dg.get("transposed") == "undecided" and BOTH_WAYS:
+        # Which bar set is the slide's horizontal one is a question about the capture's orientation, not
+        # about its numbering, and the digit reader settles it before reading anything, giving up on the
+        # whole reading when the layout fits about as badly either way round. That is what happens under a
+        # wrong nesting level: on the microscopy set, 14 of the 23 images whose nesting level is wrong end
+        # here against 3 of 40 that read right. But the question answers itself a step later -- the slide's
+        # element numbers are found where one assignment predicts them and nowhere at all under the other
+        # (4 to 12 references against 0, on every one of the 17 images measured). So read it both ways and
+        # let the references pick the side.
+        two = []
+        for fs in (False, True):
+            try:
+                d2 = group_digits.read_group_numbers(img, els, 0, float(pf.pose.polarity),
+                                                     [6 * d for d in shifts], single=len(pairs) == 1,
+                                                     force_swap=fs)
+            except Exception:
+                d2 = None
+            if d2 is not None:
+                two.append((fs, d2, sum((d2.get("references") or {}).values())))
+        strong = [(fs, d2, n) for fs, d2, n in two if n >= MIN_AXIS_REFS]
+        blank = [(fs, d2, n) for fs, d2, n in two if n == 0]
+        if len(strong) == 1 and len(blank) == 1:
+            fs, d2, n = strong[0]
+            votes = {k: v for k, v in (d2.get("votes") or {}).items() if v}
+            if d2.get("best") is not None:
+                dg = d2
+                dg["transposed"] = fs
+                if log:
+                    log(f"printed group numbers: the bar sets' axes were undecided; {n} element numbers "
+                        f"read with them one way round and none the other, so that way: "
+                        f"{d2['readable']} readable, votes {votes}")
+            elif len(votes) == 1:
+                # One group number read and nothing read against it. Two votes are wanted when the axes are
+                # known and several numbers are in view; here the axes came from the references and this is
+                # every number that could be read, so it stands alone. Measured on the four images where it
+                # fires, its shift is the one the reading needed every time, and on the one of those that
+                # was already right it votes for no change.
+                only = next(iter(votes))
+                dg = dict(d2)
+                dg["best"] = 6 * int(only.split()[0])
+                dg["transposed"] = fs
+                dg["decided_by"] = "one number, the axes from the element numbers"
+                if log:
+                    log(f"printed group numbers: the bar sets' axes were undecided; {n} element numbers "
+                        f"read one way round and none the other, and the one group number read there says "
+                        f"{only}, with nothing read against it")
+            elif log:
+                log(f"printed group numbers: the axes were undecided; {n} element numbers read one way "
+                    f"round, but no group number did, so nothing is read")
+        elif log:
+            log("printed group numbers: the axes were undecided and the element numbers do not pick a "
+                "side, so nothing is read")
     dg["shift"] = None if dg["best"] is None else dg["best"] // 6
     if dg["shift"] is None and not dg.get("transposed") == "undecided":
         dg["shift"], how = group_digits.shift_with_mismatches(dg)
