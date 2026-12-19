@@ -2,7 +2,7 @@
  * Shared pieces of the optics games: best scores and practice memory in localStorage, the game header,
  * and small canvas renderers for PSFs, camera frames and wavefront maps.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Segmented } from '../../ui/controls';
 import { LEVEL_NAMES, type GameLevel, type WFn } from './logic';
 
@@ -54,13 +54,13 @@ export function Pop({ children, k }: { children: ReactNode; k: string | number }
   return <span key={k} className="gm-pop">{children}</span>;
 }
 
-export function FinalCard({ score, max, best, onAgain, children }: { score: number; max: number; best: boolean; onAgain: () => void; children?: ReactNode }) {
+export function FinalCard({ score, max, best, onAgain, children, goal }: { score: number; max: number; best: boolean; onAgain: () => void; children?: ReactNode; goal?: boolean }) {
   const frac = score / max;
   const stars = frac >= 0.9 ? 3 : frac >= 0.65 ? 2 : frac >= 0.35 ? 1 : 0;
   return (
     <div className="gm-final">
       <div className="gm-stars" aria-label={`${stars} of 3 stars`}>{[0, 1, 2].map((i) => <span key={i} className={i < stars ? 'on' : ''}>★</span>)}</div>
-      <div className="gm-final-score">{score} <span className="muted">/ {max}</span></div>
+      <div className="gm-final-score">{score} <span className="muted">{goal ? `· 3 stars at ${Math.round(max * 0.9)}` : `/ ${max}`}</span></div>
       {best && <div className="gm-best">New best score</div>}
       {children}
       <button className="btn primary" onClick={onAgain}>Play again</button>
@@ -118,4 +118,81 @@ export function WaveCanvas({ W, size = 110, n = 64 }: { W: WFn; size?: number; n
     ctx.putImageData(im, 0, 0);
   }, [data, n]);
   return <canvas ref={ref} className="gm-canvas wave" style={{ width: size, height: size }} role="img" aria-label="wavefront map" />;
+}
+
+/* ------------------------------------------------------------ arcade games ------------------------------------------------------------ */
+
+/** requestAnimationFrame loop while `running`; dt in seconds, capped so a background tab does not jump. */
+export function useLoop(running: boolean, step: (dt: number, t: number) => void) {
+  const ref = useRef(step);
+  useLayoutEffect(() => { ref.current = step; });
+  useEffect(() => {
+    if (!running) return;
+    let raf = 0, last = performance.now(), t = 0;
+    const f = (now: number) => {
+      const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now); t += dt;
+      ref.current(dt, t); raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(raf);
+  }, [running]);
+}
+
+/** A crisp canvas with a fixed logical size (w×h) that scales to its container; returns logical pointer coordinates. */
+export function useArcadeCanvas(w: number, h: number) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = w * dpr; c.height = h * dpr;
+    c.getContext('2d')!.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }, [w, h]);
+  const ctx = () => ref.current?.getContext('2d') ?? null;
+  const point = (e: { clientX: number; clientY: number }) => {
+    const r = ref.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h };
+  };
+  return { ref, ctx, point };
+}
+
+/** Keys currently held down (lowercase `key` values), active only while `on`. */
+export function useKeys(on: boolean, onPress?: (k: string) => void) {
+  const keys = useRef(new Set<string>());
+  const press = useRef(onPress);
+  useLayoutEffect(() => { press.current = onPress; });
+  useEffect(() => {
+    if (!on) return;
+    const game = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ']);
+    const down = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+      const k = e.key.toLowerCase();
+      if (game.has(k)) e.preventDefault();
+      if (!keys.current.has(k)) press.current?.(k);
+      keys.current.add(k);
+    };
+    const up = (e: KeyboardEvent) => keys.current.delete(e.key.toLowerCase());
+    const blur = () => keys.current.clear();
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); keys.current.clear(); };
+  }, [on]);
+  return keys;
+}
+
+/** Floating score texts on a canvas. */
+export interface Popup { x: number; y: number; text: string; t: number; color: string }
+export function drawPopups(ctx: CanvasRenderingContext2D, pops: Popup[], dt: number) {
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i]; p.t += dt; p.y -= 30 * dt;
+    if (p.t > 1.2) { pops.splice(i, 1); continue; }
+    ctx.globalAlpha = Math.max(0, 1 - p.t / 1.2);
+    ctx.fillStyle = p.color; ctx.font = 'bold 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.text, p.x, p.y);
+  }
+  ctx.globalAlpha = 1; ctx.textAlign = 'left';
+}
+
+/** The start / game-over overlay shown over an arcade canvas. */
+export function ArcadeOverlay({ children }: { children: ReactNode }) {
+  return <div className="arc-overlay">{children}</div>;
 }

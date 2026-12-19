@@ -78,7 +78,7 @@ Other commands:
 | Learn imaging optics from the beginning | **Learn optics** → Chapter 1, or the **Overview** of the families of optics |
 | Understand what "third-order aberration" means | **What does "order" mean?** on the landing page, then Chapter 3 |
 | Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
-| Practice and test yourself | **Learn optics** → **Optics games** (four games, three levels each) |
+| Practice and test yourself | **Learn optics** → **Optics games** (seven games, three levels each) |
 | Look up a term | The **Glossary** button in the top bar (searchable on every page) |
 | See every representation of one wavefront at once | **Workspace** |
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
@@ -158,7 +158,12 @@ Every chapter has:
   and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
   focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
   sensitive?"
-- **Optics games.** Four replayable games, each at Beginner, Intermediate and Advanced level, that ask for a decision before showing the answer:
+- **Optics games.** Seven replayable games, each at Beginner, Intermediate and Advanced level. Three are arcade games played in real time with the mouse, keyboard or touch:
+  - **Snell shooter:** aim a laser through water, glass blocks, prisms and a lens at moving targets; at Advanced the only ways past the wall are total internal reflection (a right-angle prism and a light pipe) or a periscope mirror.
+  - **Seidel detective:** aberrations keep creeping into a telescope; recognize the culprit from the live diffraction image of a star and cancel it with correction pads (defocus, astigmatism, coma, spherical), like adaptive optics.
+  - **Achromat runner:** keep every color focused on a moving camera by setting the lens power and the crown/flint balance of a doublet made of real Schott glasses; glasses get swapped, and at Advanced the secondary spectrum decides which pair wins.
+
+  Four are challenges that ask for a decision before showing the answer:
   - **Name that blur:** identify the aberration from the point image, the blurred star target, or a mix of two. Missed aberrations come back more often.
   - **Find the stop:** pick the aperture stop of a two-lens system and click where the pupils are; the pupil builder then constructs the answer.
   - **Focus in few shots:** bracket the focus with a few pictures of a star, with defocus, spherical aberration and astigmatism; the reveal shows the Strehl curve, the paraxial and the best focus.
@@ -263,7 +268,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 119 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 128 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -304,6 +309,12 @@ Fresnel reflection, and slowing to c/n).
   - pixel MTF, aliasing, SNR and dynamic range;
   - the lens-bending optima and achromat focal powers (Sellmeier data);
   - homogenizer uniformity.
+- **Games:** the pupil builder (marginal and chief rays through the pupils, telecentric cases); every
+  challenge's round generator; best focus with spherical aberration; and the photon-budget trade-offs.
+  `tests/arcade.test.ts` checks the arcade physics: the 2D ray tracer against Snell's law, total internal
+  reflection and mirrors; that every Snell shooter target can be reached (and, at Advanced, not by a
+  straight shot); the real-time PSF against the Strehl ratio; and the glass indices, Abbe numbers and
+  achromat condition, with every Achromat runner level winnable and no singlet scoring.
 - **Interface:** panel help coverage, the Seidel classification, the equation inspector (hover, pin,
   keyboard), the help drawer, and every tour step (including "do it for me", card placement and restoring
   the configuration on exit).
