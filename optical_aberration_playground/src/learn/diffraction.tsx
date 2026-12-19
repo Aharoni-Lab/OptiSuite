@@ -16,6 +16,7 @@ import {
   effectiveResolvingPower, fresnelNumber, fresnelSlit, freeSpectralRange, gratingFarField, gratingOrders, littrowIncidence,
   missingOrders, nSlitIntensity, periodUm, profileEfficiency, regime, sawtoothEfficiency, slitCenters, slitEnvelope, slitEnvelope2D,
   slitField, snell, wavelengthCss, wavelengthRGB, type Profile,
+  DMD_N, DMD_PERIOD, dmdPattern, filterMask, fourierFilter, orderPixel, orderPower, type DmdPattern, type FourierFilter,
 } from './diffractionLogic';
 
 /* ------------------------------------------------------------------ shared helpers */
@@ -99,19 +100,19 @@ function stripFromPattern(s: ArrayLike<number>, I: ArrayLike<number>, color: [nu
 const pct = (v: number) => (v < 1e-9 ? '0%' : `${fmt(100 * v, 3)}%`);
 
 /** Order efficiencies as bars from 0 to 100%, with the percentage written above each bar. */
-function EffBars({ bars }: { bars: { label: string; value: number; color?: string; title?: string }[] }) {
+function EffBars({ bars, max = 1 }: { bars: { label: string; value: number; color?: string; title?: string }[]; max?: number }) {
   const W = 300, H = 150, l = 30, b = 22, t = 14, pw = W - l - 6, ph = H - b - t, bw = pw / bars.length;
-  const Y = (v: number) => t + ph * (1 - v);
+  const Y = (v: number) => t + ph * (1 - v / max);
   return (
     <figure className="df-fig">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Efficiency of each diffraction order">
-        {[0, 0.5, 1].map((v) => <g key={v}><line x1={l} x2={W - 6} y1={Y(v)} y2={Y(v)} className="df-gridline" /><text x={l - 4} y={Y(v) + 3} textAnchor="end" className="df-tiny">{v * 100}%</text></g>)}
+        {[0, 0.5, 1].map((f) => f * max).map((v) => <g key={v}><line x1={l} x2={W - 6} y1={Y(v)} y2={Y(v)} className="df-gridline" /><text x={l - 4} y={Y(v) + 3} textAnchor="end" className="df-tiny">{+(v * 100).toFixed(1)}%</text></g>)}
         {bars.map((q, i) => {
-          const x = l + i * bw, v = Math.max(0, Math.min(1, q.value));
+          const x = l + i * bw, v = Math.max(0, Math.min(max, q.value));
           return (
             <g key={i}>
               <title>{q.title ?? q.label}</title>
-              <rect x={x + bw * 0.18} width={bw * 0.64} y={Y(v)} height={Math.max(0.5, ph * v)} fill={q.color ?? 'var(--accent)'} />
+              <rect x={x + bw * 0.18} width={bw * 0.64} y={Y(v)} height={Math.max(0.5, (ph * v) / max)} fill={q.color ?? 'var(--accent)'} />
               {v >= 0.0005 && <text x={x + bw / 2} y={Y(v) - 3} textAnchor="middle" className="df-tiny">{v >= 0.1 ? Math.round(100 * v) : fmt(100 * v, 2)}%</text>}
               <text x={x + bw / 2} y={H - 8} textAnchor="middle" className="df-small">{q.label}</text>
             </g>
@@ -737,21 +738,33 @@ export function DmdLab() {
   const [tilt, setTilt] = useState<'12' | '17'>('12');
   const [nm, setNm] = useState(532);
   const [inc, setInc] = useState(24);
-  const [state, setState] = useState<'on' | 'off'>('on');
+  const [ang, setAng] = useState(12);
+  const [flip, setFlip] = useState(false);
+  const flipT = useRef(0);
   const [light, setLight] = useState<'laser' | 'led'>('laser');
   const gid = useId().replace(/:/g, '');
-  const lam = nm / 1000, tiltDeg = Number(tilt);
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box);
+  const T = Number(tilt), lam = nm / 1000;
+  // continuous tilt: the sign says ON (+) or OFF (−); the flip animation swings OFF → ON → OFF
+  useLoop(flip && inView, (dt) => { flipT.current += dt; setAng(-T * Math.cos((Math.PI * flipT.current) / 3)); });
+  const state: 'on' | 'off' = ang >= 0 ? 'on' : 'off', tiltDeg = Math.abs(ang);
+  const setTiltKind = (v: '12' | '17') => { setTilt(v); setAng((a) => (a >= 0 ? 1 : -1) * Number(v) * Math.min(1, Math.abs(a) / T)); };
   const opts = { pitch, tiltDeg, lambda: lam, incDeg: inc, state };
   const r = useMemo(() => dmdOrders(opts), [pitch, tiltDeg, lam, inc, state]); // eslint-disable-line react-hooks/exhaustive-deps
   const g = dmdGeometry(opts);
-  const offG = dmdGeometry({ ...opts, state: 'off' }), onG = dmdGeometry({ ...opts, state: 'on' });
+  const offG = dmdGeometry({ ...opts, tiltDeg: T, state: 'off' }), onG = dmdGeometry({ ...opts, tiltDeg: T, state: 'on' });
   const blz = dmdBlazeWavelengths({ pitch, tiltDeg, incDeg: inc, state }, 0.4, 1.1);
-  const top4 = [...r.orders].sort((a, b) => b.eta - a.eta).slice(0, 4);
   const col = wavelengthCss(nm, 0.9);
+  const ranked = [...r.orders].sort((a, b) => b.eta - a.eta);
+  const top4 = ranked.slice(0, 4), top6 = ranked.slice(0, 6);
+  const totalProp = r.orders.reduce((a, o) => a + o.eta, 0);
+  const bars = [...top6.map((o) => ({ label: `${o.mx},${o.my}`, value: o.eta, color: col, title: `order (${o.mx}, ${o.my}): ${fmt(100 * o.eta, 3)}% of the power` })),
+    { label: 'rest', value: Math.max(0, totalProp - top6.reduce((a, o) => a + o.eta, 0)), color: 'var(--muted)', title: 'all other propagating orders together' }];
   const mis = r.alpha[0] - Math.round(r.alpha[0]);
   // side view in the diagonal plane
   const W = 460, H = 200, cx = 230, cy = 170, L = 140;
-  const tb = (state === 'on' ? 1 : -1) * tiltDeg * DEG;
+  const tb = ang * DEG;
   const mirrors = Array.from({ length: 7 }, (_, i) => {
     const mx = cx + (i - 3) * 40, hw = 17;
     return [[mx - hw * Math.cos(tb), cy - hw * Math.sin(tb)], [mx + hw * Math.cos(tb), cy + hw * Math.sin(tb)]] as [number, number][];
@@ -772,12 +785,16 @@ export function DmdLab() {
   const [bx, by] = P(r.sSpec[0], r.sSpec[1]);
   const envR = gs * (lam / pitch);
   return (
-    <div className="demo">
+    <div className="demo" ref={box}>
       <div className="row tight">
         <Segmented value={light} onChange={setLight} options={[{ value: 'laser', label: 'laser (coherent)' }, { value: 'led', label: 'LED (incoherent, broadband)' }]} />
-        <Segmented value={state} onChange={setState} options={[{ value: 'on', label: 'mirrors ON' }, { value: 'off', label: 'mirrors OFF' }]} />
-        <Segmented value={tilt} onChange={setTilt} options={[{ value: '12', label: '±12°' }, { value: '17', label: '±17°' }]} />
+        <Segmented value={tilt} onChange={setTiltKind} options={[{ value: '12', label: '±12°' }, { value: '17', label: '±17°' }]} />
+        <button className={`btn ${ang <= -T + 1e-9 && !flip ? 'primary' : ''}`} onClick={() => { setFlip(false); setAng(-T); }}>mirrors OFF</button>
+        <button className={`btn ${ang >= T - 1e-9 && !flip ? 'primary' : ''}`} onClick={() => { setFlip(false); setAng(T); }}>mirrors ON</button>
+        <button className="btn" onClick={() => { if (!flip) flipT.current = Math.acos(Math.max(-1, Math.min(1, -ang / T))) * 3 / Math.PI; setFlip(!flip); }}>{flip ? '❚❚ Stop' : '▶ Flip the mirrors slowly'}</button>
       </div>
+      <Slider label="Mirror tilt now (− = OFF side, + = ON side)" value={+ang.toFixed(1)} min={-T} max={T} step={0.1} unit="°" onChange={(v) => { setFlip(false); setAng(v); }} />
+      <p className="note">Real mirrors snap between −{T}° and +{T}° in a few microseconds; the slider and the slow flip show what happens on the way, so you can watch the blaze envelope (+) slide across the fixed grid of orders and the power hop from order to order.</p>
       <div className="cols cols-2">
         <Slider label="Wavelength" value={nm} min={400} max={1100} step={1} unit="nm" onChange={setNm} color={col} />
         <Slider label="Incidence angle (diagonal plane)" value={inc} min={0} max={50} step={0.1} unit="°" onChange={setInc} />
@@ -793,12 +810,12 @@ export function DmdLab() {
         <line x1={incS[0]} y1={incS[1]} x2={cx} y2={cy} className="df-beam-under" />
         <line x1={incS[0]} y1={incS[1]} x2={cx} y2={cy} className="df-beam df-flow" stroke={light === 'laser' ? col : 'var(--fg)'} />
         {light === 'laser'
-          ? diag.map((o) => { const e = ray(o.th); return <line key={o.m} x1={cx} y1={cy} x2={e[0]} y2={e[1]} stroke={col} strokeWidth={0.8 + 4 * o.eta} opacity={0.25 + 0.75 * Math.sqrt(o.eta)} className="df-order" />; })
+          ? diag.map((o) => { const e = ray(o.th), t2 = ray(o.th, L - 30); return <g key={o.m}><line x1={cx} y1={cy} x2={e[0]} y2={e[1]} stroke={col} strokeWidth={0.8 + 4 * o.eta} opacity={0.25 + 0.75 * Math.sqrt(o.eta)} className="df-order" />{o.eta > 0.04 && <text x={t2[0] + (o.th <= g.specDeg ? -6 : 6)} y={t2[1]} textAnchor={o.th <= g.specDeg ? 'end' : 'start'} className="df-tiny df-olabel">({o.m},{o.m}) {Math.round(100 * o.eta)}%</text>}</g>; })
           : <path d={`M ${cx} ${cy} L ${ray(g.specDeg - 4)[0]} ${ray(g.specDeg - 4)[1]} L ${ray(g.specDeg + 4)[0]} ${ray(g.specDeg + 4)[1]} Z`} className="df-ledcone" />}
         <line x1={cx} y1={cy} x2={ray(g.specDeg, L + 10)[0]} y2={ray(g.specDeg, L + 10)[1]} className="df-specline" />
         <text x={ray(g.specDeg, L + 16)[0]} y={ray(g.specDeg, L + 16)[1]} textAnchor="middle" className="df-tiny">mirror reflection ({fmt(g.specDeg, 3)}°)</text>
         <text x={incS[0]} y={incS[1] - 6} textAnchor="middle" className="df-tiny">incident ({fmt(inc, 3)}°)</text>
-        <text x={8} y={H - 6} className="df-tiny">{state === 'on' ? 'ON' : 'OFF'}: mirrors tilted {state === 'on' ? '+' : '−'}{tiltDeg}° about the diagonal</text>
+        <text x={8} y={H - 6} className="df-tiny">{Math.abs(ang) < 0.05 ? 'mirrors flat (0°): the array acts like a plain mirror plus a grid' : `${state === 'on' ? 'ON side' : 'OFF side'}: mirrors tilted ${ang > 0 ? '+' : '−'}${fmt(Math.abs(ang), 3)}° about the diagonal`}</text>
       </Fig>
         <Fig grid w={G + 20} h={G + 20} label="Two-dimensional grid of diffraction orders of the DMD in direction-cosine space with the blaze envelope" scale="Direction cosines (sx, sy); circle = 90°.">
           <defs><radialGradient id={`df-g-${gid}`}><stop offset="0%" stopColor={col} stopOpacity={0.85} /><stop offset="100%" stopColor={col} stopOpacity={0} /></radialGradient></defs>
@@ -810,11 +827,36 @@ export function DmdLab() {
             const big = o.eta > 0.01;
             return <circle key={`${o.mx},${o.my}`} cx={x} cy={y} r={light === 'laser' ? (big ? 1 + 7 * Math.sqrt(o.eta) : 0.7) : 0.6} fill={light === 'laser' && big ? col : 'var(--muted)'} opacity={light === 'laser' ? 1 : 0.35} />;
           })}
+          {(() => { const [x, y] = P(r.sIn[0], r.sIn[1]); return <g><circle cx={x} cy={y} r={4} className="df-zero" /><text x={x + 6} y={y + 12} className="df-tiny">(0,0): flat-mirror direction</text></g>; })()}
           {light === 'laser' && <circle cx={P(r.best.sx, r.best.sy)[0]} cy={P(r.best.sx, r.best.sy)[1]} r={11} className="df-best" />}
           <path d={`M ${bx - 6} ${by} L ${bx + 6} ${by} M ${bx} ${by - 6} L ${bx} ${by + 6}`} className="df-cross" />
           <text x={6} y={14} className="df-tiny">{light === 'laser' ? 'dots: orders (area ∝ efficiency)' : 'orders smeared: the light follows the mirrors'}</text>
           <text x={6} y={G + 16} className="df-tiny">+ = mirror (blaze) direction</text>
         </Fig>
+        {light === 'laser' && (() => {
+          const Z = 260, top = 18, zc = Z / 2, sp = 58; // pixels per order
+          const step = lam / pitch;
+          const Q = (sx: number, sy: number): [number, number] => [zc + ((sx - r.sSpec[0]) / step) * sp, top + zc - ((sy - r.sSpec[1]) / step) * sp];
+          const near = r.orders.filter((o) => { const [x, y] = Q(o.sx, o.sy); return x > 14 && x < Z - 14 && y > top + 10 && y < top + Z - 30; });
+          const [ex, ey] = Q(r.sSpec[0], r.sSpec[1]);
+          return (
+            <Fig grid w={Z} h={Z + 2 * top} label="Zoom on the brightest orders of the DMD, with the share of power in each" scale="Zoom on the blaze envelope; dot area ∝ power.">
+              <rect x={0} y={top} width={Z} height={Z} className="df-screen" />
+              <circle cx={ex} cy={ey} r={sp * 0.9} className="df-env" />
+              {near.map((o) => {
+                const [x, y] = Q(o.sx, o.sy), rr = 1.2 + 22 * Math.sqrt(o.eta);
+                return <g key={`z${o.mx},${o.my}`}>
+                  <circle cx={x} cy={y} r={rr} fill={col} opacity={0.3 + 0.7 * Math.min(1, Math.sqrt(o.eta) * 1.5)} />
+                  <text x={x} y={y + Math.max(rr, 4) + 10} textAnchor="middle" className="df-tiny df-zlab">({o.mx},{o.my})</text>
+                  {o.eta >= 0.005 && <text x={x} y={y + Math.max(rr, 4) + 20} textAnchor="middle" className="df-tiny df-zlab df-olabel">{o.eta >= 0.1 ? Math.round(100 * o.eta) : fmt(100 * o.eta, 2)}%</text>}
+                </g>;
+              })}
+              <path d={`M ${ex - 7} ${ey} L ${ex + 7} ${ey} M ${ex} ${ey - 7} L ${ex} ${ey + 7}`} className="df-cross" />
+              <text x={0} y={12} className="df-tiny">Each dot: order (mx, my) and its share of the power</text>
+              <text x={0} y={Z + top + 13} className="df-tiny">+ and dashed circle: blaze envelope (main lobe)</text>
+            </Fig>
+          );
+        })()}
         <table className="calc-table">
           <tbody>
             <tr><td>Blaze parameter along each mirror edge (αx = αy)</td><td><b>{fmt(r.alpha[0], 4)}</b></td><td className="muted">{Math.abs(mis) < 0.1 ? 'close to an integer: blazed' : Math.abs(mis) > 0.4 ? 'near a half-integer: worst case, light split over four orders' : 'between orders: light split'}</td></tr>
@@ -824,8 +866,164 @@ export function DmdLab() {
             <tr><td>ON / OFF beam directions</td><td colSpan={2}>{fmt(onG.specDeg, 3)}° / {fmt(offG.specDeg, 3)}° from the normal, in the diagonal plane</td></tr>
           </tbody>
         </table>
+      {light === 'laser' && <>
+        <h4>Where the power goes</h4>
+        <EffBars bars={bars} />
+        <p className="note">Share of the reflected power in the six brightest orders (mx, my) and in all the others together; hover a bar for its exact value. Flip the mirrors and watch the bars: at each instant only the orders under the blaze envelope get light.</p>
+      </>}
       <p className="note">Scalar model: every mirror a flat tilted reflector filling its pitch, so the order efficiencies are sinc²[π(mx − αx)]·sinc²[π(my − αy)] and sum to 100%. Real devices lose a further 10–30% to the gaps between mirrors (fill factor about 90%), the window and the aluminum reflectivity.</p>
     </div>
   );
 }
 
+
+/* ------------------------------------------------------------------ 7. what each order carries: a DMD pattern in a 4f system */
+
+/** Draws a gray-scale N×N (or cropped) array into a small canvas shown with crisp, enlarged pixels. */
+function PixelCanvas({ data, N, crop = N, map, label }: { data: Float64Array; N: number; crop?: number; map: (v: number) => number; label: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    c.width = crop; c.height = crop;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    const img = ctx.createImageData(crop, crop), o = (N - crop) / 2;
+    for (let y = 0; y < crop; y++) for (let x = 0; x < crop; x++) {
+      const g = Math.round(255 * clamp(map(data[(y + o) * N + x + o]), 0, 1)), k = 4 * (y * crop + x);
+      img.data[k] = g; img.data[k + 1] = g; img.data[k + 2] = g; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, [data, N, crop, map]);
+  return <canvas ref={ref} className="ff-canvas" role="img" aria-label={label} />;
+}
+
+const FILTERS_PERIODIC: { value: FourierFilter; label: string }[] = [
+  { value: 'all', label: 'keep all' },
+  { value: 'block0', label: 'block order 0' },
+  { value: 'only0', label: 'only order 0' },
+  { value: 'pm1', label: 'only ±1' },
+  { value: '0pm1', label: '0 and ±1' },
+  { value: 'lowpass', label: 'iris (low-pass)' },
+];
+const FILTERS_LETTER: { value: FourierFilter; label: string }[] = [
+  { value: 'all', label: 'keep all' },
+  { value: 'block0', label: 'block order 0' },
+  { value: 'only0', label: 'only order 0' },
+  { value: 'lowpass', label: 'iris (low-pass)' },
+  { value: 'highpass', label: 'stop (high-pass)' },
+];
+
+function filterStory(kind: DmdPattern, f: FourierFilter, nBlocked: number, iris: number): ReactNode {
+  if (nBlocked && f === 'all') return 'You blocked orders by hand. Each order is one plane wave leaving the pattern; removing it removes one spatial frequency (one set of fringes) from the image. Blocking only +1 (and not −1) leaves an asymmetric spectrum, which shifts and distorts the bars: the image needs both partners of a pair.';
+  if (kind === 'letter') {
+    switch (f) {
+      case 'all': return 'Every order passes, so the image is a perfect copy of the pattern. The letter and the bars are not periodic, so their light spreads over a continuous spectrum: coarse features near the center, fine features (the bars, the sharp edges) far out.';
+      case 'block0': return 'A tiny stop on the center removes the average brightness. Large uniform areas go dark and only the edges glow: the principle of dark-field and Schlieren imaging.';
+      case 'only0': return 'Only the center passes: a nearly uniform haze. The center of the spectrum says how much light there is, not where it is.';
+      case 'lowpass': return `An iris of radius ${iris} frequency units, like the aperture (NA) of an objective. Fine detail lives far from the center, so it goes first: shrink the iris and the fine bars wash out before the letter does, and every edge rings. This is why resolution is set by the aperture.`;
+      default: return `Only frequencies beyond radius ${iris}: the smooth parts vanish and the edges and fine bars remain, like a sharpening filter taken to the extreme.`;
+    }
+  }
+  const lines = kind === 'lines';
+  switch (f) {
+    case 'all': return 'All orders pass: the image is a perfect copy of the pattern. Each spot in the middle panel is one plane wave; together, with their exact strengths and phases, they rebuild the sharp-edged pattern.';
+    case 'block0': return lines
+      ? 'Order 0 is the average of the field (0.5 here). Without it the field becomes +0.5 on the bars and −0.5 between them. The camera records |field|², which is 0.25 on both, so the bars disappear: the pattern is still in the light, but only in its phase. Phase-contrast microscopy undoes exactly this. In practice, order 0 is blocked to remove the strong undiffracted background.'
+      : 'Without order 0 the average is removed; the dots and the gaps between them now have the same sign problem as the bars, and the image turns into a grid of bright edges and lines, not the dots you displayed.';
+    case 'only0': return `Only the average survives: a uniform gray at ${lines ? '25%' : '6.25%'} of full brightness (the fraction of ON mirrors, squared). Order 0 carries how much light there is, never where it is.`;
+    case 'pm1': return lines
+      ? 'Only the two first orders: two plane waves crossing at a small angle, which interfere into pure cos² fringes with HALF the period of the bars. DMD structured illumination (SIM) uses this on purpose: block order 0 and every higher order, keep ±1, and get a clean, high-contrast sinusoid at the sample.'
+      : 'Only the four first orders: two crossed pairs of beams. Their interference makes a smooth egg-crate pattern with half the period along each axis, plus a checkerboard of cross terms.';
+    case '0pm1': return 'Orders 0 and ±1 give a smooth sinusoid at the period of the pattern: its coarse shape without sharp edges. The sharp edges live in the higher orders (±3, ±5, …), which the mask removes.';
+    default: return `An iris of radius ${iris} frequency units passes the orders inside it, like a lens aperture. With only order 0 inside you see uniform gray; once the first orders fit, the bars appear as a sinusoid; more orders sharpen the edges.`;
+  }
+}
+
+export function DmdFourierLab() {
+  const [kind, setKind] = useState<DmdPattern>('lines');
+  const [f, setF] = useState<FourierFilter>('all');
+  const [iris, setIris] = useState(12);
+  const [blocked, setBlocked] = useState<[number, number][]>([]);
+  const N = DMD_N, CROP = 64, f0 = N / DMD_PERIOD, periodic = kind !== 'letter';
+  const t = useMemo(() => dmdPattern(kind), [kind]);
+  const mask = useMemo(() => filterMask(f, kind, blocked, iris), [f, kind, blocked, iris]);
+  const res = useMemo(() => fourierFilter(t, mask), [t, mask]);
+  const full = useMemo(() => fourierFilter(t, null), [t]);
+  const imgMax = Math.max(1e-12, ...res.image);
+  const onFrac = full.passed;
+  // spectrum shown with a log scale, the blocked region darkened
+  const spec = useMemo(() => {
+    const out = new Float64Array(N * N);
+    for (let i = 0; i < N * N; i++) out[i] = (Math.log10(res.spectrum[i] + 1e-9) + 6) / 6 * (mask[i] ? 1 : 0.18);
+    return out;
+  }, [res, mask, N]);
+  const ident = useMemo(() => (v: number) => v, []);
+  const imgMap = useMemo(() => (v: number) => v / imgMax, [imgMax]);
+  const S = 256, sc = S / CROP, o = (N - CROP) / 2;
+  const orders: [number, number][] = [];
+  if (periodic) for (let oy = -3; oy <= 3; oy++) for (let ox = -3; ox <= 3; ox++) {
+    if (orderPower(full.spectrum, ox, oy) > 1e-6) orders.push([ox, oy]);
+  }
+  const isBlocked = (ox: number, oy: number) => { const [u, v] = orderPixel(ox, oy); return !mask[Math.round(v) * N + Math.round(u)]; };
+  const toggle = (ox: number, oy: number) => setBlocked((b) => (b.some(([a, c]) => a === ox && c === oy) ? b.filter(([a, c]) => !(a === ox && c === oy)) : [...b, [ox, oy]]));
+  const click = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (!periodic) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const u = o + ((e.clientX - r.left) / r.width) * CROP, v = o + ((e.clientY - r.top) / r.height) * CROP;
+    const ox = Math.round((u - N / 2) / f0), oy = Math.round((v - N / 2) / f0);
+    if (Math.abs(ox) <= 3 && Math.abs(oy) <= 3) { setF('all'); toggle(ox, oy); }
+  };
+  const barOrders = periodic ? (kind === 'lines' ? [-3, -2, -1, 0, 1, 2, 3].map((m) => [m, 0] as [number, number]) : orders.filter(([a, b]) => Math.abs(a) <= 1 && Math.abs(b) <= 1)) : [];
+  const bars = barOrders.map(([a, b]) => ({ label: kind === 'lines' ? `${a}` : `${a},${b}`, value: orderPower(full.spectrum, a, b), color: isBlocked(a, b) ? 'var(--muted)' : 'var(--accent)', title: `order (${a}, ${b}): ${fmt(100 * orderPower(full.spectrum, a, b), 3)}% of the light on the DMD${isBlocked(a, b) ? ' (blocked)' : ''}` }));
+  const pick = (k: DmdPattern) => { setKind(k); setBlocked([]); setF('all'); };
+  return (
+    <div className="demo">
+      <div className="row tight">
+        <Segmented value={kind} onChange={pick} options={[{ value: 'lines', label: 'bars' }, { value: 'grid', label: 'dot grid' }, { value: 'letter', label: 'letter + fine bars' }]} />
+      </div>
+      <div className="row tight">
+        <Segmented value={f} onChange={(v) => { setF(v); setBlocked([]); }} options={periodic ? FILTERS_PERIODIC : FILTERS_LETTER} />
+      </div>
+      {(f === 'lowpass' || f === 'highpass') && <Slider label="Iris radius" value={iris} min={1} max={32} step={1} unit=" px" onChange={setIris} />}
+      <div className="ff-row">
+        <figure className="ff-panel">
+          <div className="ff-box"><PixelCanvas data={t} N={N} crop={periodic ? CROP : N} map={ident} label="Binary pattern displayed on the DMD" /></div>
+          <figcaption><b>1. On the DMD</b><br />white = mirror ON (light sent into the optics); black = OFF (light sent to the beam dump)</figcaption>
+        </figure>
+        <figure className="ff-panel">
+          <div className="ff-box">
+            <PixelCanvas data={spec} N={N} crop={CROP} map={ident} label="Fourier plane: the diffraction orders of the pattern, log scale" />
+            <svg viewBox={`0 0 ${S} ${S}`} className="ff-over" onClick={click} style={{ cursor: periodic ? 'pointer' : 'default' }} aria-label="Click an order to block or unblock it">
+              {periodic && orders.map(([ox, oy]) => {
+                const [u, v] = orderPixel(ox, oy), x = (u - o + 0.5) * sc, y = (v - o + 0.5) * sc, bl = isBlocked(ox, oy);
+                if (x < 0 || y < 0 || x > S || y > S) return null;
+                return <g key={`${ox},${oy}`}>
+                  <circle cx={x} cy={y} r={0.45 * f0 * sc} className={bl ? 'ff-stop' : 'ff-ring'} />
+                  {bl && <path d={`M ${x - 6} ${y - 6} L ${x + 6} ${y + 6} M ${x + 6} ${y - 6} L ${x - 6} ${y + 6}`} className="ff-x" />}
+                  {(kind === 'lines' ? oy === 0 : Math.abs(ox) + Math.abs(oy) <= 1) && <text x={x} y={y + 0.45 * f0 * sc + 10} textAnchor="middle" className="df-tiny ff-lab">{kind === 'lines' ? (ox > 0 ? `+${ox}` : ox) : `${ox},${oy}`}</text>}
+                </g>;
+              })}
+              {!periodic && (f === 'lowpass' || f === 'highpass') && <circle cx={S / 2 + sc / 2} cy={S / 2 + sc / 2} r={iris * sc} className="ff-iris" />}
+            </svg>
+          </div>
+          <figcaption><b>2. Fourier plane (orders)</b><br />{periodic ? 'click a spot to block or unblock that order; dimmed = blocked' : 'continuous spectrum; dimmed = blocked'}</figcaption>
+        </figure>
+        <figure className="ff-panel">
+          <div className="ff-box"><PixelCanvas data={res.image} N={N} crop={periodic ? CROP : N} map={imgMap} label="Image after the spatial filter" /></div>
+          <figcaption><b>3. Image</b><br />brightest point = {fmt(100 * imgMax, 3)}% of an unfiltered ON mirror{imgMax < 0.6 ? ' (display brightened)' : imgMax > 1.05 ? ' (ringing: edges overshoot when orders are cut)' : ''}</figcaption>
+        </figure>
+      </div>
+      <p className="ff-story">{filterStory(kind, f, blocked.length, iris)}</p>
+      <table className="calc-table">
+        <tbody>
+          <tr><td>Light falling on the DMD</td><td><b>100%</b></td><td className="muted">a uniform coherent beam</td></tr>
+          <tr><td>Sent into the optics by ON mirrors</td><td><b>{fmt(100 * onFrac, 3)}%</b></td><td className="muted">the rest ({fmt(100 * (1 - onFrac), 3)}%) goes to the OFF beam dump (in the blazed order of the mirror grid, ideal mirrors)</td></tr>
+          <tr><td>Passing your filter</td><td><b>{fmt(100 * res.passed, 3)}%</b></td><td className="muted">{fmt((100 * res.passed) / onFrac, 3)}% of the light the ON mirrors sent</td></tr>
+        </tbody>
+      </table>
+      {periodic && <>
+        <EffBars bars={bars} max={Math.max(0.05, Math.ceil(Math.max(...bars.map((b) => b.value)) * 20) / 20)} />
+        <p className="note">Power in each order of the displayed pattern, as a share of all the light on the DMD; gray bars are blocked. For 50% bars: order 0 gets (½)² = 25%, each first order (1/π)² ≈ 10%, the even orders nothing, and the third orders (1/3π)² ≈ 1.1% for ideal bars (1.3% here, because each bar is exactly eight mirrors wide and the sharp mirror steps add a little to the higher orders).</p>
+      </>}
+    </div>
+  );
+}

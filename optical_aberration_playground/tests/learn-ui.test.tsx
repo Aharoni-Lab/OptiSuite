@@ -323,3 +323,17 @@ describe('Chapter 9: microscopy', () => {
     HTMLCanvasElement.prototype.getContext = orig;
   });
 });
+
+describe('diffraction chapter DMD labs', () => {
+  it('the DMD lab and the spatial-filtering lab render, and blocking an order changes the passed power', async () => {
+    const { DmdLab, DmdFourierLab } = await import('../src/learn/diffraction');
+    render(<DmdLab />);
+    expect(screen.getByText('Where the power goes')).toBeTruthy();
+    cleanup();
+    const { container } = render(<DmdFourierLab />);
+    const passed = () => container.querySelectorAll('.calc-table tr')[2].textContent;
+    expect(passed()).toContain('50.0%');
+    fireEvent.click(screen.getByText('only ±1'));
+    expect(passed()).toContain('20.');
+  });
+});

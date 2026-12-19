@@ -27,7 +27,9 @@ in the browser, with no server and no external services.
   versus RMS wavefront error, and when diffraction matters.
 - **Diffraction and gratings:** Huygens' principle animated (open space, a slit, refraction), one, two
   and N slits, the grating equation and its orders, blazed gratings and groove profiles, coherent
-  versus incoherent light on a grating, and a DMD as a two-dimensional blazed grating.
+  versus incoherent light on a grating, and a DMD as a two-dimensional blazed grating: the power in each
+  order as the mirrors tilt, which order is blocked and why, and a 4f lab that blocks orders of a DMD
+  pattern and shows the image that is left.
 - **Apertures:** stops and pupils, NA and f-number (which f and which D), and telecentricity.
 - **Aberrations:**
   - what "third order" means;
@@ -265,7 +267,7 @@ Every chapter has:
 | **Diffraction vs aberration** | Sweeps the pupil diameter of a fixed lens and finds the best aperture by MTF, Strehl ratio, FWHM or EE80. |
 | **Image formation** | USAF 1951 target, Siemens star, points, grid, beads, neurons, a photo, or your own image. Optional detector integration, three-wavelength RGB imaging, and field-dependent PSFs. |
 | **Experiments** | Twelve guided experiments: predict, set up, change the parameters, then read the explanation. |
-| **Compare A/B** | Two configurations side by side, on common scales. |
+| **Compare A/B** | Two configurations side by side, on common scales. Hovering the Config A / Config B switch in the top bar explains the two configurations and summarizes what each holds. |
 
 Configurations A and B are edited from the top bar. The **File** menu does the following:
 
@@ -315,7 +317,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 268 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 276 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -362,7 +364,8 @@ Fresnel reflection, and slowing to c/n).
     the MTF;
   - (`tests/diffraction.test.ts`) the grating equation and which orders exist, dispersion and resolving
     power, N-slit peaks and missing orders, blaze envelopes and groove-profile efficiencies (40.5% for a
-    binary π phase grating), incoherent broadening, Fresnel integrals and DMD order selection;
+    binary π phase grating), incoherent broadening, Fresnel integrals, DMD order selection, and the 4f filtering of DMD patterns
+    (Parseval, 25% and 1/π² in orders 0 and ±1 of 50% bars, cos² fringes at half the period with ±1 only);
   - (`tests/rayFans.test.ts`) every fan against the analytic derivative of each Seidel term, coma's 3:1
     ratio, best focus for spherical aberration (−4/3 W040 for the smallest RMS spot) and the color model;
   - (`tests/correcting.test.ts`) surface Seidel sums against Welford's thin-lens formulas, the stop-shift
