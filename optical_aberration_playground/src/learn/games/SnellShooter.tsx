@@ -2,6 +2,7 @@
  * Snell shooter: an arcade game. Aim a laser through water, glass blocks, prisms and a lens to hit moving
  * targets before the clock runs out. The beam is traced with Snell's law and total internal reflection.
  */
+import { chNum } from '../chapters';
 import { useRef, useState } from 'react';
 import { useLearn } from '../learnStore';
 import { ArcadeOverlay, FinalCard, GameHead, drawPopups, recordScore, useArcadeCanvas, useKeys, useLoop, type Popup } from './common';
@@ -184,7 +185,7 @@ export function SnellShooter() {
           </ArcadeOverlay>
         )}
       </div>
-      <p className="note">At each surface n₁ sin θ₁ = n₂ sin θ₂ (θ from the normal). Going from glass or water into air beyond the critical angle sin θc = 1/n (48.8° for water, 41.8° for n = 1.5) no light leaves: it is totally reflected. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter 1</button>.</p>
+      <p className="note">At each surface n₁ sin θ₁ = n₂ sin θ₂ (θ from the normal). Going from glass or water into air beyond the critical angle sin θc = 1/n (48.8° for water, 41.8° for n = 1.5) no light leaves: it is totally reflected. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter {chNum('wavefronts')}</button>.</p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * MTF versus resolution: pure math for the Chapter 7 section "MTF versus resolution".
+ * MTF versus resolution: pure math for the Chapter 9 section "MTF versus resolution".
  *
  * Two physically meaningful systems are built from real point spread functions:
  *  - System A: a diffraction-limited lens (Airy PSF). Its MTF is the circular-pupil autocorrelation.

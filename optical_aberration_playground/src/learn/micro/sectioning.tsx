@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 3: types of microscopes as answers to one problem — light from out-of-focus planes.
+ * Chapter 15, part 3: types of microscopes as answers to one problem — light from out-of-focus planes.
  * The same thick sample of beads is imaged by each modality: which depths are excited, which are
  * detected, the resulting image, and the signal from a thin layer versus defocus.
  */

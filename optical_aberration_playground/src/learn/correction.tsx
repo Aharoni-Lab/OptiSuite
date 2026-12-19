@@ -147,7 +147,7 @@ const TOOLS: { tool: string; how: string; fix: string }[] = [
   { tool: 'Stopping down', how: 'smaller aperture: spherical ∝ ρ⁴ falls fastest; costs light and resolution', fix: '●◐◐◐··' },
   { tool: 'Refocusing (balancing)', how: 'choose the best focus: a little defocus cancels part of spherical or astigmatism', fix: '◐·◐◐··' },
   { tool: 'Software', how: 'remap pixels after capture', fix: '····●◐' },
-  { tool: 'Adaptive optics, deconvolution', how: 'measure and undo errors from the sample or the atmosphere (Chapter 9)', fix: '●●●◐··' },
+  { tool: 'Adaptive optics, deconvolution', how: 'measure and undo errors from the sample or the atmosphere (see the microscopy chapter)', fix: '●●●◐··' },
 ];
 
 export function CorrectionTable() {

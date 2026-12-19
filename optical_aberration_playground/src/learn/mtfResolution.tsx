@@ -1,7 +1,8 @@
 /**
- * MTF versus resolution (Chapter 7): what contrast and spatial frequency mean, two systems with the
+ * MTF versus resolution (Chapter 9): what contrast and spatial frequency mean, two systems with the
  * same "resolution" and very different images, and how to specify a system properly.
  */
+import { chNum } from './chapters';
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { Kind, Segmented, Slider, Toggle, useAnimation } from '../ui/controls';
 import { Heatmap, type Overlay } from '../viz/Heatmap';
@@ -323,7 +324,7 @@ export function MtfResolutionMini() {
         </div>
       </div>
       <p className="note">Both reach 20% contrast at 200 lp/mm, so both "resolve 200 lp/mm". A keeps 57% contrast at 100 lp/mm, B only 35%, and B's halo grays the shadows. <Kind k="numerical" /></p>
-      <button className="btn explore" onClick={go}>Open the full section in Chapter 7 →</button>
+      <button className="btn explore" onClick={go}>Open the full section in Chapter {chNum('imaging')} →</button>
     </div>
   );
 }

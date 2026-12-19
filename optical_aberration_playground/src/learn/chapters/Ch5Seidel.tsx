@@ -1,13 +1,12 @@
 /**
- * Chapter 4 — Understanding Seidel aberrations (interactive equation).
+ * Chapter 5 — Understanding Seidel aberrations (interactive equation).
  */
 import { useState, type ReactNode } from 'react';
 import { Slider, Kind, Tex } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { EquationInspector, type EqPart, type EqInfo } from '../EquationInspector';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
-import { AchromatLab, BendingLab, CorrectionTable } from '../correction';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, References, REFS, T, useLessonConfig } from '../kit';
 import { SeidelGallery } from '../figures';
 import { MiniMap } from '../maps';
 import { FieldPupilFigure } from '../figures';
@@ -217,23 +216,10 @@ export default function Ch4() {
           <p>Stop-shift equations (Welford): moving the stop changes the chief ray, measured by the eccentricity E = Ā/A. The new sums are S<sub>I</sub>* = S<sub>I</sub>, S<sub>II</sub>* = S<sub>II</sub> + E S<sub>I</sub>, S<sub>III</sub>* = S<sub>III</sub> + 2E S<sub>II</sub> + E² S<sub>I</sub>, S<sub>IV</sub>* = S<sub>IV</sub>, S<sub>V</sub>* = S<sub>V</sub> + E(3S<sub>III</sub> + S<sub>IV</sub>) + 3E²S<sub>II</sub> + E³S<sub>I</sub>. Spherical aberration and the Petzval sum never depend on the stop; coma does only if there is spherical aberration. That is how a landscape lens corrects coma with a stop in front of it.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="How aberrations are corrected" kind="exact" id="correction">
-        <p>A single lens cannot be free of aberrations, but it has free parameters that do not change its focal length: its shape, its glass, the position of the stop. Lens design is the art of using those parameters, and adding elements, so that the aberrations of different surfaces cancel. Because each Seidel sum is a <i>sum over surfaces</i>, a surface with negative spherical aberration can cancel one with positive spherical aberration elsewhere in the system.</p>
-        <h4>Bending: the same lens in different shapes</h4>
-        <BendingLab />
-        <h4>Two glasses: the achromatic doublet</h4>
-        <AchromatLab />
-        <h4>The designer's toolbox</h4>
-        <CorrectionTable />
-        <Callout kind="key" title="Why good lenses have many elements">Each element adds degrees of freedom (curvatures, thicknesses, spacings, glasses). A cemented doublet can correct spherical aberration, coma and color on axis; a Cooke triplet (three elements) has just enough freedom for all five Seidel terms plus two colors at a moderate field; a fast wide-angle lens or a microscope objective needs 8–15 elements to hold the higher orders down over a large aperture and field.</Callout>
-        <AtLevel min="math">
-          <div className="eq-box"><Tex block>{"\\begin{gathered}S_I=\\frac{y^4K^3}{4}\\Big[\\Big(\\frac{n}{n-1}\\Big)^2+\\frac{n+2}{n(n-1)^2}B^2+\\frac{4(n+1)}{n(n-1)}BC+\\frac{3n+2}{n}C^2\\Big],\\\\ S_{II}=-\\frac{y^2K^2\\mathcal H}{2}\\Big[\\frac{n+1}{n(n-1)}B+\\frac{2n+1}{n}C\\Big],\\qquad \\frac{\\phi_1}{V_1}+\\frac{\\phi_2}{V_2}=0\\ \\text{(achromat)}\\end{gathered}"}</Tex></div>
-          <p>Thin lens of power K in air, stop at the lens, marginal-ray height y and Lagrange invariant 𝓗 (Welford §7.4). Setting ∂S<sub>I</sub>/∂B = 0 gives the best form B = −2(n² − 1)C/(n + 2), 0.74 for n = 1.517 and an object at infinity; S<sub>II</sub> = 0 at B = −(2n + 1)(n − 1)C/(n + 1), 0.83. The achromat condition splits the total power φ into φ₁ = φV₁/(V₁ − V₂) and φ₂ = −φV₂/(V₁ − V₂).</p>
-        </AtLevel>
-        <AtLevel min="advanced">
-          <p>Modern design is numerical: a merit function (RMS spot or wavefront error over several fields and wavelengths) is minimized over all the variables by damped least squares, with the Seidel sums used to choose a good starting point and to understand the result. Correcting the third-order sums leaves fifth- and higher-order residuals, which are balanced against each other rather than removed; this is why a design is optimized for a specific aperture, field and conjugate and degrades outside them. Tolerancing then checks how manufacturing errors (decenters, tilts, thickness and index errors) add aberrations that were not in the nominal design.</p>
-        </AtLevel>
-        <MoreAt level="math" what="the thin-lens Seidel formulas" />
+      <LessonBlock title="How aberrations are corrected: a preview" kind="illustrative" id="correction">
+        <p>A single lens cannot be free of aberrations, but it has free parameters that do not change its focal length: its shape (bending), its glass, and the position of the stop. Lens design uses those parameters, and adds elements, so that the aberrations of different surfaces cancel. Each Seidel term responds to different levers: spherical aberration to bending and to splitting the power over several lenses, coma, astigmatism and distortion to the stop position and to symmetry, the Petzval curvature only to the Petzval sum (power divided by index), and color to the choice of glasses.</p>
+        <Callout kind="key" title="Why good lenses have many elements">Each element adds degrees of freedom (curvatures, thicknesses, spacings, glasses). A cemented doublet can correct spherical aberration, coma and color on axis; a Cooke triplet (three elements) is the simplest lens that can correct all five Seidel terms and color at once.</Callout>
+        <p>Before correcting an aberration you have to recognize it; <ChapterRef id="ray-fans" /> shows how to read it from ray fans. The levers themselves, with a lab for each, are in <ChapterRef id="correcting" />.</p>
       </LessonBlock>
       <AtLevel min="math">
         <LessonBlock title="Higher-order classical terms (wavefront degree 6, ray order 5)" kind="exact">

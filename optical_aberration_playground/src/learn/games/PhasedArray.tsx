@@ -4,6 +4,7 @@
  * burn them. More antennas make a narrower, stronger beam; spacing wider than λ/2 adds grating lobes that
  * can hit your own satellites. The wave field is computed live from the antennas.
  */
+import { chNum } from '../chapters';
 import { useMemo, useRef, useState } from 'react';
 import { useLearn } from '../learnStore';
 import { ArcadeOverlay, FinalCard, GameHead, SoundToggle, drawPopups, recordScore, sfx, useArcadeCanvas, useKeys, useLoop, type Popup } from './common';
@@ -181,7 +182,7 @@ export function PhasedArray() {
           </ArcadeOverlay>
         )}
       </div>
-      <p className="note">The waves from N antennas spaced d apart add in phase where 2πd·sin θ/λ + φ = 0 (mod 2π), so a phase step φ = −2πd·sin θ₀/λ points the beam at θ₀. The array factor |sin(Nψ/2)/(N sin(ψ/2))|² has a main lobe about 0.89λ/(Nd) wide, and with d &gt; λ/2 it repeats as grating lobes. The same physics shapes diffraction gratings, radar and ultrasound arrays, and spatial light modulators. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter 1</button>.</p>
+      <p className="note">The waves from N antennas spaced d apart add in phase where 2πd·sin θ/λ + φ = 0 (mod 2π), so a phase step φ = −2πd·sin θ₀/λ points the beam at θ₀. The array factor |sin(Nψ/2)/(N sin(ψ/2))|² has a main lobe about 0.89λ/(Nd) wide, and with d &gt; λ/2 it repeats as grating lobes. The same physics shapes diffraction gratings, radar and ultrasound arrays, and spatial light modulators. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter {chNum('wavefronts')}</button>.</p>
     </div>
   );
 }

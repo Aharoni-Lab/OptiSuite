@@ -1,5 +1,5 @@
 /**
- * Chapter 14 — Reading ray-intercept curves (ray fans).
+ * Chapter 6 — Reading ray-intercept curves (ray fans).
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';

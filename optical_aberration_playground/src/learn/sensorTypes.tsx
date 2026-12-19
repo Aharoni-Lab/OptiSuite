@@ -1,5 +1,5 @@
 /**
- * Chapter 11, other kinds of image sensors: CCD versus CMOS readout (animated), rolling versus global
+ * Chapter 14, other kinds of image sensors: CCD versus CMOS readout (animated), rolling versus global
  * shutter (simulated propeller), event cameras (a live DVS simulation next to a frame camera and an
  * x–t plot), and a gallery of special sensors. The math lives in sensorTypesLogic.ts (tested).
  */

@@ -1,5 +1,5 @@
 /**
- * Pure math behind the "other image sensors" lessons of Chapter 11: CCD charge transfer versus CMOS
+ * Pure math behind the "other image sensors" lessons of Chapter 14: CCD charge transfer versus CMOS
  * row readout, rolling-shutter row timing, the event-camera (DVS) pixel model, data rates, EMCCD SNR
  * and time-of-flight depth. No DOM here, so everything is unit tested.
  */

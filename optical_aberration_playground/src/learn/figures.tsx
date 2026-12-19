@@ -420,7 +420,7 @@ export function PointVsAiryFig() {
   );
 }
 
-/** Chapter 4: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
+/** Chapter 5: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
 export function ComaFig() {
   const C: P = [120, 150], k = 30;
   const zones = [0.25, 0.45, 0.65, 0.85, 1];
@@ -445,7 +445,7 @@ export function ComaFig() {
   );
 }
 
-/** Chapter 4: barrel and pincushion distortion. */
+/** Chapter 5: barrel and pincushion distortion. */
 export function DistortionFig() {
   return (
     <figure className="fig">
@@ -458,7 +458,7 @@ export function DistortionFig() {
   );
 }
 
-/** Chapter 4: what each primary term does to the image. */
+/** Chapter 5: what each primary term does to the image. */
 export function SeidelGallery() {
   return (
     <div className="fig-grid">
@@ -467,7 +467,7 @@ export function SeidelGallery() {
   );
 }
 
-/** Chapter 5: polar pupil coordinates in the Zernike convention. */
+/** Chapter 7: polar pupil coordinates in the Zernike convention. */
 export function PolarPupilFig() {
   const c: P = [120, 84], R = 64, rho = 0.75, th = (50 * Math.PI) / 180;
   const p: P = [c[0] + R * rho * Math.cos(th), c[1] - R * rho * Math.sin(th)];
@@ -500,7 +500,7 @@ export function PolarPupilFig() {
   );
 }
 
-/** Chapter 6: stopping down rescales ρ, so the same wavefront gets new coefficients. */
+/** Chapter 8: stopping down rescales ρ, so the same wavefront gets new coefficients. */
 export function PupilRescaleFig() {
   const s = 0.6, X = (r: number) => 170 + 130 * r, Y = (w: number) => 112 - 82 * w;
   const rs = Array.from({ length: 81 }, (_, i) => -1 + i / 40);
@@ -525,7 +525,7 @@ export function PupilRescaleFig() {
   );
 }
 
-/** Chapter 7: pupil → PSF → MTF. */
+/** Chapter 9: pupil → PSF → MTF. */
 export function ImagingChainFig() {
   const nu = Array.from({ length: 41 }, (_, i) => i / 40);
   return (
@@ -553,7 +553,7 @@ export function ImagingChainFig() {
   );
 }
 
-/** Chapter 7: Rayleigh criterion with two Airy patterns. */
+/** Chapter 9: Rayleigh criterion with two Airy patterns. */
 export function RayleighFig() {
   const sep = 3.8317;
   const vs = Array.from({ length: 201 }, (_, i) => -7 + ((sep + 14) * i) / 200);
@@ -577,7 +577,7 @@ export function RayleighFig() {
   );
 }
 
-/** Chapter 8: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
+/** Chapter 10: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
 export function ApertureTradeoffFig() {
   const ds = Array.from({ length: 81 }, (_, i) => -1 + i / 40); // log10 D, relative
   const diff = (d: number) => 10 ** -d, ab = (d: number) => 0.25 * 10 ** (3 * d), tot = (d: number) => Math.hypot(diff(d), ab(d));

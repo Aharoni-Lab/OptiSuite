@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 6: getting past the diffraction limit. STED (switch off the rim of the spot), single-
+ * Chapter 15, part 6: getting past the diffraction limit. STED (switch off the rim of the spot), single-
  * molecule localization (find the center of each blink), SIM (shift high frequencies into the passband)
  * and expansion (make the sample bigger).
  */

@@ -1,5 +1,5 @@
 /**
- * Chapter 5 — Zernike polynomials from first principles.
+ * Chapter 7 — Zernike polynomials from first principles.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select, useAnimation } from '../../ui/controls';

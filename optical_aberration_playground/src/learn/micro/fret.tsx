@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 5: FRET and BRET as a molecular ruler. Move the acceptor away from the donor and watch
+ * Chapter 15, part 5: FRET and BRET as a molecular ruler. Move the acceptor away from the donor and watch
  * the transfer efficiency 1/(1 + (r/R₀)⁶) and the two emission colors trade places.
  */
 import { useMemo, useState } from 'react';

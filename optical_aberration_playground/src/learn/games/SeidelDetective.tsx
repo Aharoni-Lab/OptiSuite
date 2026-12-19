@@ -3,6 +3,7 @@
  * image, work out which Seidel aberration is to blame, and cancel it with the correction pads before the
  * image quality runs out. A real-time diffraction PSF (one FFT per frame) is the only clue at Advanced.
  */
+import { chNum } from '../chapters';
 import { useMemo, useRef, useState } from 'react';
 import { useLearn } from '../learnStore';
 import { ArcadeOverlay, FinalCard, GameHead, drawPopups, recordScore, useArcadeCanvas, useKeys, useLoop, type Popup } from './common';
@@ -203,7 +204,7 @@ export function SeidelDetective() {
           </ArcadeOverlay>
         )}
       </div>
-      <p className="note">Each pad adds the opposite Zernike mode (normalized, up to ±{RANGE} waves RMS), like a deformable mirror in adaptive optics. The modes are orthogonal, so the Strehl ratio is about exp(−(2πσ)²) with σ the RMS of what is left. Learn the shapes in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'seidel' })}>Chapter 4</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'zernike' })}>Chapter 5</button>.</p>
+      <p className="note">Each pad adds the opposite Zernike mode (normalized, up to ±{RANGE} waves RMS), like a deformable mirror in adaptive optics. The modes are orthogonal, so the Strehl ratio is about exp(−(2πσ)²) with σ the RMS of what is left. Learn the shapes in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'seidel' })}>Chapter {chNum('seidel')}</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'zernike' })}>Chapter {chNum('zernike')}</button>.</p>
     </div>
   );
 }

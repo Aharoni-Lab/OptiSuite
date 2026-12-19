@@ -1,11 +1,12 @@
 /**
  * Chapter 1 — Light, rays and wavefronts.
  */
+import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
 import { OpdFig, PointVsAiryFig, RayModelFig, RayWavefrontFig, SlopeErrorFig, WaveModelFig } from '../figures';
 import { CourseModels } from '../OpticsOverview';
 import { MiniMap, wrapPhase } from '../maps';
@@ -128,7 +129,7 @@ function PropagationDemo() {
           profile: 'The OPD along a line through the pupil center. Its height is how far (in wavelengths of path) the real wave is ahead of or behind the ideal sphere.',
           opd: 'The same OPD over the whole pupil. A 3D plot of this map is a picture of the OPD, not the literal shape of the traveling wave: the real wavefront is a sphere of radius ≈ the image distance with these tiny deviations on top.',
           phase: 'Interferometers and the diffraction calculation see the phase 2πW/λ. One fringe (one color cycle) is one wavelength of OPD.',
-          pupil: 'The pupil function is P = A·exp(i2πW/λ): an amplitude (which light gets through) and a phase (the wavefront). Here the amplitude is uniform; Chapter 2 explains which surface sets the edge.',
+          pupil: 'The pupil function is P = A·exp(i2πW/λ): an amplitude (which light gets through) and a phase (the wavefront). Here the amplitude is uniform; the chapter on apertures and pupils explains which surface sets the edge.',
         }[rep]}</p>
       </div>
     </div>
@@ -197,7 +198,7 @@ export default function Ch1() {
 
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
-        <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter 2). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
+        <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter {chNum('apertures')}). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
         <div className="fig-grid"><RayWavefrontFig /><OpdFig /></div>
         <PropagationDemo />
         <SlopeErrorFig />
@@ -231,16 +232,16 @@ export default function Ch1() {
           <p>The last equation is the ray equation: in a homogeneous medium ∇n = 0 and rays are straight; otherwise they curve toward increasing n. For an index that depends only on the height y it becomes y″ = (1 + y′²)(∂n/∂y)/n, which the graded-index view integrates. A parabolic profile n = n₀(1 − g²r²/2) gives, for paraxial rays, y(z) = y₀cos(gz) + (y′₀/g)sin(gz): every ray from an axial point returns to the axis after a half pitch π/g. For steep rays the parabola focuses slightly short (it has spherical aberration); the profile n₀ sech(gr), which the demonstration uses and which equals the parabola near the axis, focuses every meridional ray exactly.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter 9 use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
+          <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter {chNum('microscopy')} use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
         </AtLevel>
         <h4 id="rms-opd">Summarizing a wavefront: peak-to-valley and RMS</h4>
         <p>The OPD W is a whole map over the pupil. Two numbers are used to summarize it. The <T id="peak-to-valley">peak-to-valley</T> (PV) is the highest point minus the lowest. The <T id="rms-wavefront-error">RMS wavefront error</T> σ is the standard deviation of W over the pupil area. Change the shape and the amount below and compare them.</p>
         <RmsOpdLab />
         <PvRmsTable />
-        <Callout kind="misconception" title="“λ/4 peak-to-valley” and “λ/14 RMS” are the same criterion">Only for pure defocus, where PV/RMS = 3.5. For coma or for higher-order and random errors the ratio is larger, so a λ/4 PV specification can be stricter or looser than λ/14 RMS. The image quality (Strehl ratio, Chapter 7) follows the RMS, which is why modern specifications quote RMS, with PV kept to catch sharp defects.</Callout>
+        <Callout kind="misconception" title="“λ/4 peak-to-valley” and “λ/14 RMS” are the same criterion">Only for pure defocus, where PV/RMS = 3.5. For coma or for higher-order and random errors the ratio is larger, so a λ/4 PV specification can be stricter or looser than λ/14 RMS. The image quality (Strehl ratio, Chapter {chNum('imaging')}) follows the RMS, which is why modern specifications quote RMS, with PV kept to catch sharp defects.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\sigma^2=\\frac{1}{\\pi}\\int_0^{2\\pi}\\!\\!\\int_0^1 \\big(W-\\bar W\\big)^2\\rho\\,d\\rho\\,d\\theta=\\sum_{j\\ge 2} c_j^2\\ \\text{(normalized Zernike)},\\qquad S\\approx e^{-(2\\pi\\sigma/\\lambda)^2}"}</Tex></div>
-          <p>The ρ in the integral is the area weighting: the outer rim of the pupil counts more than the center. With normalized Zernike coefficients (Chapter 5) the RMS is just the root-sum-square of the coefficients, piston excluded; tilt is usually excluded too, because it moves the image without blurring it.</p>
+          <p>The ρ in the integral is the area weighting: the outer rim of the pupil counts more than the center. With normalized Zernike coefficients (Chapter {chNum('zernike')}) the RMS is just the root-sum-square of the coefficients, piston excluded; tilt is usually excluded too, because it moves the image without blurring it.</p>
         </AtLevel>
         <AtLevel min="advanced">
           <p>Interferometer reports often give PV and RMS after removing piston, tilt and power (focus), since those come from the alignment of the test, not from the surface. A PV measured on noisy data grows with the number of pixels (it is an extreme value), so robust variants such as PVr = PV of a 36-term Zernike fit + 3 × RMS of the residual are used for specifications. For a surface measured in reflection, the wavefront error is twice the surface error; in transmission it is (n − 1) times the thickness error.</p>
@@ -258,6 +259,7 @@ export default function Ch1() {
         <AtLevel min="advanced">
           <p>The ray spot is computed from the same wavefront by ε = −∇W/NA′ on a grid of pupil points; the PSF is |FT{'{'}A·e<sup>i2πW/λ</sup>{'}'}|² with the scalar Debye model. The two converge in the limit of large aberration (stationary-phase approximation of the diffraction integral) — a geometric-optics regime that is never reached for W of a fraction of a wave.</p>
         </AtLevel>
+        <p>Where the spreading of light comes from, how it makes the bright and dark orders of a grating, and how coherence changes it, is the subject of the next chapter, <ChapterRef id="diffraction" />.</p>
         <ExploreButton what="balanced spherical aberration" preset={(A) => { A.classical.W040 = 2 * A.wavelength; A.classical.W020 = -2 * A.wavelength; }} />
       </LessonBlock>
 
