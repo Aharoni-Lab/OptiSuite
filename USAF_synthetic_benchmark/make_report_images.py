@@ -287,7 +287,9 @@ def main():
         for f in ex_dir.glob("*.jpg"):
             f.unlink()
         a_, b_ = (mods + mods)[:2]                           # the first two models, or one model twice
-        both_ok = [n for n in rows if all(err(n, rd) == 0 for rd in mods)]
+        # the two readers under development, not every reader scored: with the branch readers in the
+        # run almost nothing is exact for all of them, which would empty the "both right" half
+        both_ok = [n for n in rows if all(err(n, rd) == 0 for rd in (a_, b_))]
         reg_bad = [n for n in rows if err(n, a_) != 0]
         mf_bad = [n for n in rows if err(n, b_) != 0 and err(n, a_) == 0]
         def spread(lst, k):                                  # k picks spread over the list, not its head

@@ -8,6 +8,9 @@
 |---|---|---|---|---|---|---|---|
 | Registration | 500 | 379 (76 %) | 450 (90 %) | 18 (4 %) | 8 | 0.73 | -0.10 |
 | Matched filter | 500 | 335 (67 %) | 402 (80 %) | 46 (9 %) | 28 | 1.44 | -0.19 |
+| YOLO (OmniTargetReader) | 500 | 1 (0 %) | 8 (2 %) | 50 (10 %) | 431 | 11.81 | -10.48 |
+| SIFT (auto warp) | 500 | 1 (0 %) | 2 (0 %) | 40 (8 %) | 456 | 12.57 | -12.25 |
+| SIFT (forced) | 500 | 2 (0 %) | 2 (0 %) | 18 (4 %) | 475 | 12.04 | -11.88 |
 
 ### Images whose limit is bounded (the next finer element is in view)
 
@@ -15,6 +18,9 @@
 |---|---|---|---|---|---|---|---|
 | Registration | 426 | 322 (76 %) | 389 (91 %) | 11 (3 %) | 7 | 0.62 | -0.06 |
 | Matched filter | 426 | 289 (68 %) | 351 (82 %) | 32 (8 %) | 21 | 1.23 | -0.15 |
+| YOLO (OmniTargetReader) | 426 | 1 (0 %) | 8 (2 %) | 42 (10 %) | 365 | 11.10 | -9.59 |
+| SIFT (auto warp) | 426 | 1 (0 %) | 2 (0 %) | 39 (9 %) | 383 | 12.67 | -12.35 |
+| SIFT (forced) | 426 | 2 (0 %) | 2 (0 %) | 15 (4 %) | 404 | 11.95 | -11.77 |
 
 ### Two models at a time (within 1 element counts as right)
 
@@ -23,6 +29,15 @@ Where both answered. The last column is how often the two give the same answer, 
 | Models | Images | Both right | Only the first | Only the second | Both wrong | Same answer |
 |---|---|---|---|---|---|---|
 | Registration vs Matched filter | 500 | 388 (78 %) | 62 | 14 | 36 (7 %) | 390 (78 %), of which exact 316 (81 %) |
+| Registration vs YOLO (OmniTargetReader) | 500 | 8 (2 %) | 442 | 0 | 50 (10 %) | 1 (0 %), of which exact 1 (100 %) |
+| Registration vs SIFT (auto warp) | 500 | 2 (0 %) | 448 | 0 | 50 (10 %) | 1 (0 %), of which exact 1 (100 %) |
+| Registration vs SIFT (forced) | 500 | 2 (0 %) | 448 | 0 | 50 (10 %) | 2 (0 %), of which exact 2 (100 %) |
+| Matched filter vs YOLO (OmniTargetReader) | 500 | 6 (1 %) | 396 | 2 | 96 (19 %) | 2 (0 %), of which exact 1 (50 %) |
+| Matched filter vs SIFT (auto warp) | 500 | 2 (0 %) | 400 | 0 | 98 (20 %) | 1 (0 %), of which exact 1 (100 %) |
+| Matched filter vs SIFT (forced) | 500 | 2 (0 %) | 400 | 0 | 98 (20 %) | 2 (0 %), of which exact 2 (100 %) |
+| YOLO (OmniTargetReader) vs SIFT (auto warp) | 500 | 0 (0 %) | 8 | 2 | 490 (98 %) | 1 (0 %), of which exact 0 (0 %) |
+| YOLO (OmniTargetReader) vs SIFT (forced) | 500 | 0 (0 %) | 8 | 2 | 490 (98 %) | 1 (0 %), of which exact 0 (0 %) |
+| SIFT (auto warp) vs SIFT (forced) | 500 | 0 (0 %) | 2 | 2 | 496 (99 %) | 1 (0 %), of which exact 0 (0 %) |
 
 ### Contrast and pixel size (images where the reader numbers the groups right)
 
@@ -39,179 +54,179 @@ Share of images read exactly right / within 1 element, by property of the image.
 
 **Airy radius (diffraction)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| 1.5–4 px | 207 | 71 % / 87 % / 6 % | 63 % / 79 % / 10 % |
-| < 1.5 px | 114 | 77 % / 91 % / 2 % | 71 % / 85 % / 6 % |
-| ≥ 4 px | 179 | 81 % / 92 % / 2 % | 69 % / 79 % / 11 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| 1.5–4 px | 207 | 71 % / 87 % / 6 % | 63 % / 79 % / 10 % | 0 % / 0 % / 10 % | 0 % / 0 % / 8 % | 0 % / 0 % / 2 % |
+| < 1.5 px | 114 | 77 % / 91 % / 2 % | 71 % / 85 % / 6 % | 1 % / 3 % / 10 % | 0 % / 0 % / 8 % | 1 % / 1 % / 4 % |
+| ≥ 4 px | 179 | 81 % / 92 % / 2 % | 69 % / 79 % / 11 % | 0 % / 2 % / 10 % | 1 % / 1 % / 8 % | 0 % / 0 % / 5 % |
 
 **Line width at the limit**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| 2–4 px | 144 | 80 % / 92 % / 3 % | 77 % / 90 % / 4 % |
-| < 2 px | 78 | 79 % / 97 % / 1 % | 72 % / 91 % / 5 % |
-| ≥ 4 px | 278 | 73 % / 87 % / 5 % | 60 % / 72 % / 13 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| 2–4 px | 144 | 80 % / 92 % / 3 % | 77 % / 90 % / 4 % | 0 % / 2 % / 9 % | 0 % / 0 % / 12 % | 0 % / 0 % / 6 % |
+| < 2 px | 78 | 79 % / 97 % / 1 % | 72 % / 91 % / 5 % | 1 % / 3 % / 13 % | 0 % / 0 % / 10 % | 3 % / 3 % / 3 % |
+| ≥ 4 px | 278 | 73 % / 87 % / 5 % | 60 % / 72 % / 13 % | 0 % / 1 % / 10 % | 0 % / 1 % / 5 % | 0 % / 0 % / 3 % |
 
 **Largest aberration**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| astigmatism | 71 | 79 % / 94 % / 4 % | 73 % / 90 % / 10 % |
-| coma | 49 | 86 % / 96 % / 0 % | 67 % / 76 % / 14 % |
-| defocus | 7 | 100 % / 100 % / 0 % | 86 % / 86 % / 14 % |
-| field curvature | 183 | 76 % / 88 % / 5 % | 71 % / 81 % / 7 % |
-| none ≥ ¼ wave | 21 | 95 % / 95 % / 0 % | 86 % / 95 % / 0 % |
-| spherical | 169 | 68 % / 88 % / 4 % | 57 % / 75 % / 11 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| astigmatism | 71 | 79 % / 94 % / 4 % | 73 % / 90 % / 10 % | 0 % / 0 % / 8 % | 0 % / 0 % / 14 % | 0 % / 0 % / 4 % |
+| coma | 49 | 86 % / 96 % / 0 % | 67 % / 76 % / 14 % | 0 % / 4 % / 18 % | 2 % / 2 % / 10 % | 2 % / 2 % / 4 % |
+| defocus | 7 | 100 % / 100 % / 0 % | 86 % / 86 % / 14 % | 0 % / 0 % / 0 % | 0 % / 0 % / 0 % | 0 % / 0 % / 0 % |
+| field curvature | 183 | 76 % / 88 % / 5 % | 71 % / 81 % / 7 % | 1 % / 1 % / 11 % | 0 % / 0 % / 8 % | 1 % / 1 % / 4 % |
+| none ≥ ¼ wave | 21 | 95 % / 95 % / 0 % | 86 % / 95 % / 0 % | 0 % / 0 % / 5 % | 0 % / 0 % / 5 % | 0 % / 0 % / 5 % |
+| spherical | 169 | 68 % / 88 % / 4 % | 57 % / 75 % / 11 % | 0 % / 2 % / 8 % | 0 % / 1 % / 6 % | 0 % / 0 % / 2 % |
 
 **Field curvature (edge, waves)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| < ½ | 290 | 80 % / 91 % / 4 % | 67 % / 80 % / 11 % |
-| ½–1 | 113 | 70 % / 89 % / 4 % | 66 % / 83 % / 8 % |
-| ≥ 1 | 97 | 71 % / 88 % / 2 % | 67 % / 79 % / 6 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| < ½ | 290 | 80 % / 91 % / 4 % | 67 % / 80 % / 11 % | 0 % / 2 % / 10 % | 0 % / 1 % / 8 % | 0 % / 0 % / 4 % |
+| ½–1 | 113 | 70 % / 89 % / 4 % | 66 % / 83 % / 8 % | 0 % / 1 % / 11 % | 0 % / 0 % / 7 % | 0 % / 0 % / 3 % |
+| ≥ 1 | 97 | 71 % / 88 % / 2 % | 67 % / 79 % / 6 % | 1 % / 2 % / 9 % | 0 % / 0 % / 9 % | 1 % / 1 % / 4 % |
 
 **Astigmatism (edge, waves)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| < ½ | 385 | 77 % / 90 % / 3 % | 67 % / 79 % / 10 % |
-| ≥ ½ | 115 | 72 % / 91 % / 4 % | 67 % / 85 % / 8 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| < ½ | 385 | 77 % / 90 % / 3 % | 67 % / 79 % / 10 % | 0 % / 1 % / 11 % | 0 % / 1 % / 8 % | 1 % / 1 % / 4 % |
+| ≥ ½ | 115 | 72 % / 91 % / 4 % | 67 % / 85 % / 8 % | 0 % / 3 % / 8 % | 0 % / 0 % / 8 % | 0 % / 0 % / 3 % |
 
 **Coma (edge, waves)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| < ½ | 414 | 75 % / 90 % / 4 % | 67 % / 81 % / 9 % |
-| ≥ ½ | 86 | 78 % / 92 % / 1 % | 65 % / 78 % / 9 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| < ½ | 414 | 75 % / 90 % / 4 % | 67 % / 81 % / 9 % | 0 % / 1 % / 10 % | 0 % / 0 % / 8 % | 0 % / 0 % / 4 % |
+| ≥ ½ | 86 | 78 % / 92 % / 1 % | 65 % / 78 % / 9 % | 0 % / 2 % / 12 % | 0 % / 0 % / 7 % | 1 % / 1 % / 2 % |
 
 **Spherical (waves)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| < ½ | 272 | 85 % / 93 % / 3 % | 76 % / 86 % / 8 % |
-| ≥ ½ | 228 | 65 % / 86 % / 4 % | 56 % / 73 % / 11 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| < ½ | 272 | 85 % / 93 % / 3 % | 76 % / 86 % / 8 % | 0 % / 1 % / 12 % | 0 % / 0 % / 8 % | 0 % / 0 % / 4 % |
+| ≥ ½ | 228 | 65 % / 86 % / 4 % | 56 % / 73 % / 11 % | 0 % / 2 % / 7 % | 0 % / 0 % / 8 % | 0 % / 0 % / 3 % |
 
 **Mechanical vignetting**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| no | 143 | 73 % / 90 % / 5 % | 64 % / 83 % / 6 % |
-| yes | 357 | 77 % / 90 % / 3 % | 68 % / 80 % / 10 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| no | 143 | 73 % / 90 % / 5 % | 64 % / 83 % / 6 % | 1 % / 2 % / 13 % | 0 % / 1 % / 6 % | 0 % / 0 % / 3 % |
+| yes | 357 | 77 % / 90 % / 3 % | 68 % / 80 % / 10 % | 0 % / 1 % / 9 % | 0 % / 0 % / 9 % | 1 % / 1 % / 4 % |
 
 **Light**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| one colour | 222 | 75 % / 87 % / 5 % | 64 % / 78 % / 13 % |
-| white | 278 | 77 % / 92 % / 3 % | 69 % / 82 % / 6 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| one colour | 222 | 75 % / 87 % / 5 % | 64 % / 78 % / 13 % | 0 % / 2 % / 10 % | 0 % / 0 % / 7 % | 0 % / 0 % / 4 % |
+| white | 278 | 77 % / 92 % / 3 % | 69 % / 82 % / 6 % | 0 % / 1 % / 10 % | 0 % / 1 % / 9 % | 0 % / 0 % / 3 % |
 
 **Rotation**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| oblique | 182 | 77 % / 91 % / 3 % | 66 % / 78 % / 12 % |
-| within 10° of square | 318 | 75 % / 90 % / 4 % | 68 % / 82 % / 8 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| oblique | 182 | 77 % / 91 % / 3 % | 66 % / 78 % / 12 % | 0 % / 1 % / 10 % | 1 % / 1 % / 5 % | 0 % / 0 % / 5 % |
+| within 10° of square | 318 | 75 % / 90 % / 4 % | 68 % / 82 % / 8 % | 0 % / 2 % / 10 % | 0 % / 0 % / 10 % | 1 % / 1 % / 3 % |
 
 **Mirrored**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| no | 270 | 76 % / 89 % / 3 % | 67 % / 80 % / 10 % |
-| yes | 230 | 76 % / 92 % / 4 % | 67 % / 81 % / 9 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| no | 270 | 76 % / 89 % / 3 % | 67 % / 80 % / 10 % | 0 % / 2 % / 10 % | 0 % / 0 % / 6 % | 0 % / 0 % / 4 % |
+| yes | 230 | 76 % / 92 % / 4 % | 67 % / 81 % / 9 % | 0 % / 1 % / 10 % | 0 % / 0 % / 10 % | 0 % / 0 % / 3 % |
 
 **Polarity**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| bright-bars | 257 | 70 % / 88 % / 4 % | 64 % / 79 % / 8 % |
-| dark-bars | 243 | 82 % / 92 % / 4 % | 70 % / 82 % / 10 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| bright-bars | 257 | 70 % / 88 % / 4 % | 64 % / 79 % / 8 % | 0 % / 3 % / 19 % | 0 % / 1 % / 16 % | 1 % / 1 % / 7 % |
+| dark-bars | 243 | 82 % / 92 % / 4 % | 70 % / 82 % / 10 % | 0 % / 0 % / 0 % | 0 % / 0 % / 0 % | 0 % / 0 % / 0 % |
 
 **Bit depth / format**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| 12-bit PNG | 85 | 75 % / 85 % / 11 % | 74 % / 85 % / 11 % |
-| 16-bit PNG | 95 | 76 % / 93 % / 2 % | 64 % / 79 % / 11 % |
-| 8-bit PNG | 235 | 76 % / 89 % / 3 % | 66 % / 80 % / 9 % |
-| JPEG | 85 | 76 % / 94 % / 1 % | 65 % / 79 % / 7 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| 12-bit PNG | 85 | 75 % / 85 % / 11 % | 74 % / 85 % / 11 % | 0 % / 0 % / 0 % | 0 % / 1 % / 6 % | 0 % / 0 % / 1 % |
+| 16-bit PNG | 95 | 76 % / 93 % / 2 % | 64 % / 79 % / 11 % | 0 % / 0 % / 13 % | 0 % / 0 % / 6 % | 0 % / 0 % / 3 % |
+| 8-bit PNG | 235 | 76 % / 89 % / 3 % | 66 % / 80 % / 9 % | 0 % / 2 % / 11 % | 0 % / 0 % / 8 % | 0 % / 0 % / 5 % |
+| JPEG | 85 | 76 % / 94 % / 1 % | 65 % / 79 % / 7 % | 0 % / 4 % / 13 % | 0 % / 0 % / 12 % | 1 % / 1 % / 2 % |
 
 **Elements in frame (G2–G7)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| 12–23 | 180 | 77 % / 92 % / 2 % | 66 % / 83 % / 10 % |
-| < 12 | 55 | 56 % / 67 % / 20 % | 53 % / 58 % / 18 % |
-| ≥ 24 | 265 | 79 % / 93 % / 2 % | 71 % / 83 % / 7 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| 12–23 | 180 | 77 % / 92 % / 2 % | 66 % / 83 % / 10 % | 0 % / 0 % / 9 % | 0 % / 1 % / 7 % | 1 % / 1 % / 2 % |
+| < 12 | 55 | 56 % / 67 % / 20 % | 53 % / 58 % / 18 % | 0 % / 0 % / 4 % | 2 % / 2 % / 0 % | 0 % / 0 % / 4 % |
+| ≥ 24 | 265 | 79 % / 93 % / 2 % | 71 % / 83 % / 7 % | 0 % / 3 % / 12 % | 0 % / 0 % / 11 % | 0 % / 0 % / 5 % |
 
 **Limit bounded (next element in view)**
 
-| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
-|---|---|---|---|
-| no | 74 | 77 % / 82 % / 9 % | 62 % / 69 % / 19 % |
-| yes | 426 | 76 % / 91 % / 3 % | 68 % / 82 % / 8 % |
+| Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
+|---|---|---|---|---|---|---|
+| no | 74 | 77 % / 82 % / 9 % | 62 % / 69 % / 19 % | 0 % / 0 % / 11 % | 0 % / 0 % / 1 % | 0 % / 0 % / 4 % |
+| yes | 426 | 76 % / 91 % / 3 % | 68 % / 82 % / 8 % | 0 % / 2 % / 10 % | 0 % / 0 % / 9 % | 0 % / 0 % / 4 % |
 
 ## Which faults cost the most
 
 Every image carries the fault tags `faults.py` derives from its own truth sidecar, so a tag says what the capture was, not what a reader thought of it. Each cell is the share read exactly right **with** the fault / **without** it / the difference in percentage points. A negative difference is a fault the model is worse under; tags are ranked by the mean drop across the models. A tag needs 8 images on both sides to appear, and the faults overlap, so a drop is the cost of that condition and whatever travels with it, not of that condition alone.
 
-| Fault | Images | Registration: with / without / Δpt | Matched filter: with / without / Δpt |
-|---|---|---|---|
-| `random-framing` | 42 | 64% / 77% / -13 | 43% / 69% / -26 |
-| `few-elements` | 73 | 60% / 78% / -18 | 58% / 69% / -11 |
-| `spherical` | 149 | 64% / 81% / -16 | 59% / 70% / -11 |
-| `fibres` | 121 | 69% / 78% / -10 | 62% / 69% / -7 |
-| `field-curvature` | 170 | 69% / 79% / -11 | 64% / 69% / -5 |
-| `jpeg-hard` | 24 | 79% / 76% / +4 | 54% / 68% / -13 |
-| `hot-pixels` | 142 | 76% / 76% / +0 | 63% / 69% / -6 |
-| `astigmatism` | 115 | 72% / 77% / -5 | 67% / 67% / -0 |
-| `clipped` | 159 | 72% / 77% / -5 | 67% / 67% / +0 |
-| `dust` | 305 | 75% / 77% / -2 | 66% / 69% / -3 |
-| `limit-unbounded` | 74 | 77% / 76% / +1 | 62% / 68% / -6 |
-| `coma` | 168 | 75% / 76% / -1 | 65% / 68% / -2 |
-| `8-bit` | 320 | 76% / 76% / +0 | 66% / 69% / -3 |
-| `jpeg` | 85 | 76% / 76% / +1 | 65% / 67% / -3 |
-| `vignetted` | 125 | 75% / 76% / -1 | 66% / 67% / -1 |
-| `mirrored` | 230 | 76% / 76% / -0 | 67% / 67% / -1 |
-| `low-snr` | 66 | 76% / 76% / -0 | 67% / 67% / -0 |
-| `illumination-gradient` | 140 | 76% / 76% / -0 | 68% / 67% / +1 |
-| `off-axis` | 262 | 79% / 73% / +6 | 66% / 68% / -2 |
-| `aliased-limit` | 33 | 85% / 75% / +10 | 64% / 67% / -4 |
-| `fine-limit` | 78 | 79% / 75% / +4 | 72% / 66% / +6 |
-| `cats-eye` | 157 | 80% / 74% / +6 | 70% / 66% / +4 |
-| `defocus` | 116 | 80% / 74% / +6 | 72% / 66% / +6 |
-| `blurred` | 179 | 81% / 73% / +8 | 69% / 66% / +4 |
-| `dark-bars` | 243 | 82% / 70% / +12 | 70% / 64% / +7 |
+| Fault | Images | Registration: with / without / Δpt | Matched filter: with / without / Δpt | YOLO (OmniTargetReader): with / without / Δpt | SIFT (auto warp): with / without / Δpt | SIFT (forced): with / without / Δpt |
+|---|---|---|---|---|---|---|
+| `random-framing` | 42 | 64% / 77% / -13 | 43% / 69% / -26 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 0% / -0 |
+| `spherical` | 149 | 64% / 81% / -16 | 59% / 70% / -11 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 1% / -1 |
+| `few-elements` | 73 | 60% / 78% / -18 | 58% / 69% / -11 | 0% / 0% / -0 | 1% / 0% / +1 | 1% / 0% / +1 |
+| `fibres` | 121 | 69% / 78% / -10 | 62% / 69% / -7 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 1% / -1 |
+| `field-curvature` | 170 | 69% / 79% / -11 | 64% / 69% / -5 | 1% / 0% / +1 | 0% / 0% / -0 | 1% / 0% / +0 |
+| `jpeg-hard` | 24 | 79% / 76% / +4 | 54% / 68% / -13 | 0% / 0% / -0 | 0% / 0% / -0 | 4% / 0% / +4 |
+| `hot-pixels` | 142 | 76% / 76% / +0 | 63% / 69% / -6 | 1% / 0% / +1 | 0% / 0% / -0 | 0% / 1% / -1 |
+| `astigmatism` | 115 | 72% / 77% / -5 | 67% / 67% / -0 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 1% / -1 |
+| `limit-unbounded` | 74 | 77% / 76% / +1 | 62% / 68% / -6 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 0% / -0 |
+| `dust` | 305 | 75% / 77% / -2 | 66% / 69% / -3 | 0% / 1% / -1 | 0% / 0% / +0 | 1% / 0% / +1 |
+| `clipped` | 159 | 72% / 77% / -5 | 67% / 67% / +0 | 1% / 0% / +1 | 0% / 0% / -0 | 1% / 0% / +0 |
+| `coma` | 168 | 75% / 76% / -1 | 65% / 68% / -2 | 0% / 0% / -0 | 1% / 0% / +1 | 1% / 0% / +0 |
+| `vignetted` | 125 | 75% / 76% / -1 | 66% / 67% / -1 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 1% / -1 |
+| `mirrored` | 230 | 76% / 76% / -0 | 67% / 67% / -1 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 0% / +0 |
+| `jpeg` | 85 | 76% / 76% / +1 | 65% / 67% / -3 | 0% / 0% / -0 | 0% / 0% / -0 | 1% / 0% / +1 |
+| `low-snr` | 66 | 76% / 76% / -0 | 67% / 67% / -0 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 0% / -0 |
+| `8-bit` | 320 | 76% / 76% / +0 | 66% / 69% / -3 | 0% / 0% / +0 | 0% / 0% / +0 | 1% / 0% / +1 |
+| `illumination-gradient` | 140 | 76% / 76% / -0 | 68% / 67% / +1 | 0% / 0% / -0 | 0% / 0% / -0 | 1% / 0% / +1 |
+| `off-axis` | 262 | 79% / 73% / +6 | 66% / 68% / -2 | 0% / 0% / -0 | 0% / 0% / +0 | 1% / 0% / +1 |
+| `aliased-limit` | 33 | 85% / 75% / +10 | 64% / 67% / -4 | 0% / 0% / -0 | 0% / 0% / -0 | 3% / 0% / +3 |
+| `blurred` | 179 | 81% / 73% / +8 | 69% / 66% / +4 | 0% / 0% / -0 | 1% / 0% / +1 | 0% / 1% / -1 |
+| `cats-eye` | 157 | 80% / 74% / +6 | 70% / 66% / +4 | 0% / 0% / -0 | 1% / 0% / +1 | 1% / 0% / +1 |
+| `fine-limit` | 78 | 79% / 75% / +4 | 72% / 66% / +6 | 1% / 0% / +1 | 0% / 0% / -0 | 3% / 0% / +3 |
+| `defocus` | 116 | 80% / 74% / +6 | 72% / 66% / +6 | 1% / 0% / +1 | 0% / 0% / -0 | 2% / 0% / +2 |
+| `dark-bars` | 243 | 82% / 70% / +12 | 70% / 64% / +7 | 0% / 0% / -0 | 0% / 0% / -0 | 0% / 1% / -1 |
 
-Worst for each: Registration loses most to `few-elements` (-18 pt); Matched filter loses most to `random-framing` (-26 pt).
+Worst for each: Registration loses most to `few-elements` (-18 pt); Matched filter loses most to `random-framing` (-26 pt); YOLO (OmniTargetReader) loses most to `dust` (-1 pt); SIFT (auto warp) loses most to `dark-bars` (-0 pt); SIFT (forced) loses most to `dark-bars` (-1 pt).
 
 What each tag means:
 
 - `random-framing` — the frame was placed at random rather than around the limit element
-- `few-elements` — 12 or fewer elements in frame: little context to fix the group numbering from
 - `spherical` — spherical aberration of 0.75 waves or more (W040)
+- `few-elements` — 12 or fewer elements in frame: little context to fix the group numbering from
 - `fibres` — fibres somewhere in the frame (never on the G2-G7 bar sets)
 - `field-curvature` — field curvature of 0.6 waves or more (W220): sharp centre, soft edge
 - `jpeg-hard` — JPEG quality 80 or below, where the artefacts reach the bar contrast
 - `hot-pixels` — stuck bright pixels
 - `astigmatism` — astigmatism of half a wave or more (W222): one axis resolves further
-- `clipped` — floor + signal is past full scale, so the bright bars saturate and flatten
-- `dust` — dust somewhere in the frame (never on the G2-G7 bar sets)
 - `limit-unbounded` — the finest element in frame still passes, so the true limit is only a lower bound
+- `dust` — dust somewhere in the frame (never on the G2-G7 bar sets)
+- `clipped` — floor + signal is past full scale, so the bright bars saturate and flatten
 - `coma` — coma of a quarter wave or more (W131): H and V blur unequally
-- `8-bit` — 8 bits per pixel: the coarsest quantisation of the three
-- `jpeg` — saved as JPEG, so the bars carry block and ringing artefacts
 - `vignetted` — 25 % or more light lost at the corner (realistic: vignetting; microscopy: cos^4)
 - `mirrored` — the image is mirrored, so the group numbering runs the other way
+- `jpeg` — saved as JPEG, so the bars carry block and ringing artefacts
 - `low-snr` — signal below 80 times the read noise
+- `8-bit` — 8 bits per pixel: the coarsest quantisation of the three
 - `illumination-gradient` — a brightness slope of 17 % or more across the frame
 - `off-axis` — rotated more than 5 degrees from a multiple of 90
 - `aliased-limit` — under 1.4 px: at or past the Nyquist limit of the sensor, where bars can alias
-- `fine-limit` — the truth limit's lines are under 2.0 px: the answer sits where sampling starts to bite
-- `cats-eye` — a mechanical stop cuts half a pupil radius or more off axis (cat's eye): the PSF turns asymmetric
-- `defocus` — defocus of a quarter wave or more (W020)
 - `blurred` — a wide PSF (realistic: sigma 2.5 px or more; microscopy: Airy radius 4 px or more)
+- `cats-eye` — a mechanical stop cuts half a pupil radius or more off axis (cat's eye): the PSF turns asymmetric
+- `fine-limit` — the truth limit's lines are under 2.0 px: the answer sits where sampling starts to bite
+- `defocus` — defocus of a quarter wave or more (W020)
 - `dark-bars` — the bars are dark on a bright field, so the contrast is signed the other way
 
 ## Failures by kind
@@ -241,4 +256,38 @@ Its warning that another pose fits almost as well flags 12 of the 18 group-level
 | crash: Could not identify groups from the layout; please pass --pixel | 13 | rm_0013.png (G7E2→crash), rm_0015.png (G6E4→crash), rm_0049.jpg (G6E6→crash), rm_0073.jpg (G2E1→crash) |
 | crash: Could not pair horizontal/vertical bar sets into elements. | 9 | rm_0034.jpg (G7E6→crash), rm_0255.png (G4E1→crash), rm_0276.jpg (G7E3→crash), rm_0277.png (G4E5→crash) |
 | no answer | 6 | rm_0093.jpg (G4E5→none), rm_0148.png (G4E5→none), rm_0426.png (G7E1→none), rm_0440.png (G6E6→none) |
+
+**YOLO (OmniTargetReader)**
+
+| Kind | Images | Examples |
+|---|---|---|
+| crash: no result | 431 | rm_0002.jpg (G7E6→crash), rm_0003.png (G5E6→crash), rm_0004.jpg (G7E1→crash), rm_0005.png (G3E1→crash) |
+| off by another whole group or more | 43 | rm_0001.png (G6E5→G5E2), rm_0006.png (G7E6→G6E3), rm_0022.jpg (G6E4→G5E2), rm_0033.jpg (G6E6→G5E4) |
+| other small error (2–5 elements, or +1) | 12 | rm_0041.png (G4E5→G5E1), rm_0102.png (G6E4→G6E6), rm_0108.png (G5E1→G5E3), rm_0115.jpg (G6E3→G5E5) |
+| off by 2 groups (the self-similar nesting) | 7 | rm_0000.png (G6E6→G5E1), rm_0082.png (G5E2→G3E1), rm_0150.png (G4E6→G6E6), rm_0185.png (G5E3→G3E3) |
+| one element coarser | 6 | rm_0009.png (G6E2→G6E1), rm_0061.jpg (G3E5→G3E4), rm_0118.png (G5E3→G5E2), rm_0160.png (G3E2→G3E1) |
+
+**SIFT (auto warp)**
+
+| Kind | Images | Examples |
+|---|---|---|
+| crash: no result | 226 | rm_0000.png (G6E6→crash), rm_0001.png (G6E5→crash), rm_0006.png (G7E6→crash), rm_0008.png (G7E1→crash) |
+| crash: ValueError: not enough values to unpack (expected 4, got 0) | 221 | rm_0002.jpg (G7E6→crash), rm_0005.png (G3E1→crash), rm_0007.png (G7E4→crash), rm_0012.png (G7E5→crash) |
+| off by another whole group or more | 35 | rm_0003.png (G5E6→G2E3), rm_0004.jpg (G7E1→G4E2), rm_0010.png (G7E1→G5E3), rm_0022.jpg (G6E4→G5E3) |
+| crash: UnboundLocalError: cannot access local variable 'center_x' where it is not a | 7 | rm_0073.jpg (G2E1→crash), rm_0077.png (G5E4→crash), rm_0113.png (G7E2→crash), rm_0170.jpg (G4E5→crash) |
+| off by 2 groups (the self-similar nesting) | 5 | rm_0020.png (G6E4→G4E3), rm_0040.png (G7E1→G5E2), rm_0052.png (G7E2→G5E2), rm_0264.png (G6E2→G4E2) |
+| crash: TypeError: unsupported operand type(s) for -: 'NoneType' and 'int' | 2 | rm_0158.png (G7E6→crash), rm_0268.png (G7E1→crash) |
+| other small error (2–5 elements, or +1) | 2 | rm_0309.png (G5E6→G5E2), rm_0484.png (G6E1→G5E5) |
+| one element coarser | 1 | rm_0373.png (G7E2→G7E1) |
+
+**SIFT (forced)**
+
+| Kind | Images | Examples |
+|---|---|---|
+| crash: no result | 247 | rm_0001.png (G6E5→crash), rm_0003.png (G5E6→crash), rm_0004.jpg (G7E1→crash), rm_0006.png (G7E6→crash) |
+| crash: ValueError: not enough values to unpack (expected 4, got 0) | 221 | rm_0002.jpg (G7E6→crash), rm_0005.png (G3E1→crash), rm_0007.png (G7E4→crash), rm_0012.png (G7E5→crash) |
+| off by another whole group or more | 17 | rm_0000.png (G6E6→G4E2), rm_0022.jpg (G6E4→G5E2), rm_0067.png (G4E5→G2E2), rm_0087.png (G7E1→G4E2) |
+| crash: UnboundLocalError: cannot access local variable 'center_x' where it is not a | 7 | rm_0073.jpg (G2E1→crash), rm_0077.png (G5E4→crash), rm_0113.png (G7E2→crash), rm_0170.jpg (G4E5→crash) |
+| other small error (2–5 elements, or +1) | 5 | rm_0015.png (G6E4→G6E2), rm_0019.png (G6E5→G6E2), rm_0157.png (G5E3→G4E4), rm_0202.png (G6E3→G6E5) |
+| off by 2 groups (the self-similar nesting) | 1 | rm_0431.png (G6E5→G4E4) |
 
