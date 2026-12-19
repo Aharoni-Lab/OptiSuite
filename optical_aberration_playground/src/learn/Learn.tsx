@@ -12,6 +12,7 @@ import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
 import { FieldPupilFigure } from './figures';
 import { OrderCounter } from './OrderCounter';
+import { GamesPage } from './games/GamesPage';
 
 export default function Learn() {
   const page = useLearn((s) => s.page);
@@ -31,6 +32,8 @@ export default function Learn() {
         {CHAPTERS.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
           <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
           visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
+        <div className="learn-nav-head">Practice</div>
+        {navItem(page.kind === 'games', <span>Optics games <span className="muted">(4)</span></span>, () => go({ kind: 'games' }))}
         <div className="learn-nav-head">Reference</div>
         {navItem(page.kind === 'confusions', <span>Common confusions <span className="muted">({CONFUSIONS.length})</span></span>, () => go({ kind: 'confusions' }))}
         {navItem(page.kind === 'glossary', <span>Glossary</span>, () => go({ kind: 'glossary' }))}
@@ -42,6 +45,7 @@ export default function Learn() {
         {page.kind === 'chapter' && <ChapterPage id={page.id} />}
         {page.kind === 'confusions' && <><h1 className="learn-title">Common confusions</h1><ConfusionsPage focus={page.id} /></>}
         {page.kind === 'glossary' && <GlossaryPage id={page.id} />}
+        {page.kind === 'games' && <GamesPage key={page.id ?? 'hub'} id={page.id} />}
       </div>
     </div>
   );
@@ -133,6 +137,7 @@ function Home() {
         <button className="btn primary" onClick={() => go({ kind: 'chapter', id: CHAPTERS[0].id })}>Start with Chapter 1</button>
         <button className="btn" onClick={() => startTour()}>Take the guided tour of the workspace</button>
         <button className="btn" onClick={() => go({ kind: 'confusions' })}>Common confusions</button>
+        <button className="btn" onClick={() => go({ kind: 'games' })}>Play the optics games</button>
       </div>
       <section className="featured" aria-labelledby="featured-title">
         <h2 id="featured-title">Start here: one word, three meanings</h2>
