@@ -516,15 +516,19 @@ within two elements -- those are contrast calls, and the cap above is theirs. Th
 a clean factor of 4, 1/4 or 16 off, which is the target's own self-similarity: each group pair is an exact
 quarter-scale copy of the pair around it, so a pose four times out fits the same pixels about as well. The
 reader is built for this -- it fits every rung of the 4^n ladder and then reads the slide's printed group
-numbers to say which numbering it is looking at (`read_printed_groups`). On these images that tie-breaker
-reports nothing readable on 19 of 23 and decides on one, because the synthetic target carries no printed
-numbers at all: `make_realistic.py` draws the bar sets of groups 2-7 and no numerals, and the digit reader
-needs the slide's own element numbers as its reference glyphs. So the ambiguity is not resolvable here by
-anything but the pose score, and about 2.8 % of the set is a coin toss that a photograph of a real slide
-would not be. Tuning the pose score to win those images would be fitting to a target that is missing the
-feature the reader disambiguates with, and would likely cost accuracy on real slides, where the score only
-has to come close enough for the numbers to settle it. Counting them out, the reachable rate on
-`images_micro` is nearer 93 % than 96 %.
+numbers to say which numbering it is looking at (`read_printed_groups`), using the slide's own element
+numbers as reference glyphs. The target does carry those numerals and the benchmark draws them: 60 printed
+strings, of which 8 to 37 fall inside the frame on each of these images and none is dropped for being too
+small. On an image the reader gets right the tie-breaker does its job -- two or three digits readable and
+every vote for the numbering it already has. On these it reads nothing on 19 of 23 and abstains, so the
+pose score decides alone, and about 2.8 % of the set turns on a coin toss it should not have to.
+
+Why so few digits read under a badly wrong pose is the open question, and there is at least one case where
+the evidence was there and was thrown away: rm_0041, read two groups coarse, had exactly one readable digit
+and that digit voted for the +2 groups that would have corrected it. One vote is not enough to decide and
+the reading stood. Whether the threshold should move, or more digits should be readable in the first place,
+wants measuring before either is touched -- a tie-breaker that fires on one glyph can also move a reading
+that was already right.
 
 One part of it was a real defect and is fixed. The 4^n ladder was capped so the finest pair sat exactly at
 the frame (`S_MAX_MULT`, 16 x image width / template width), but a capture framed on its own limit element

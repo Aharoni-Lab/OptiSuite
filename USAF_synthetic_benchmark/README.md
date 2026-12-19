@@ -297,17 +297,14 @@ chosen with the centroid placement, so the seeds give the same images as before.
 (95th percentile 0.9–2.8 %) at every Airy radius. On the benchmark, both readers' contrast is within 2 % of
 it at the 95th percentile.
 
-### What the target does not carry
+### The printed numbers
 
-The drawn target is the bar sets of groups 2 to 7 and nothing else: no printed group numbers, no element
-numbers, no frame. That is worth knowing before reading a reader's group errors, because a real USAF slide
-prints those numbers and a reader may use them. Each group pair on the target is an exact quarter-scale copy
-of the pair around it, so the bars alone fix the numbering only up to steps of two groups; on a photograph
-the printed numbers settle it, and here nothing can. About 2.8 % of `images_micro` is decided by that coin
-toss, and a reader that resolves scale from the numbers -- the registration reader does, through
-`read_printed_groups` -- is scored here as though it had no such thing. Adding the numerals would make the
-set a fairer test of that step, at the cost of re-rendering every image; the contrast truth would not move,
-since it is computed from the bar geometry alone.
+The slide carries its group and element numbers and the images have them: `make_realistic.py` draws the
+layout's 60 printed strings with the target generator's own text renderer, skipping only those outside the
+frame or under three sub-pixels tall. Typically 8 to 37 of them are in view. This matters for reading a
+reader's group errors, because each group pair on the target is an exact quarter-scale copy of the pair
+around it, so the bars alone fix the numbering only up to steps of two groups and the printed numbers are
+what settle it.
 
 ## Fault tags
 
