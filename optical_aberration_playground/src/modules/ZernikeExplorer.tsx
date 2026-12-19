@@ -1,6 +1,7 @@
 /**
  * Zernike pyramid, polynomial details, combinations, orthogonality and progressive reconstruction.
  */
+import { T } from '../learn/kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../state/store';
 import type { OpticalConfig } from '../engine/config';
@@ -130,7 +131,7 @@ export default function ZernikeExplorer() {
   return (
     <div className="module">
       <h2 className="module-title">Zernike polynomials</h2>
-      <p className="lead">The pyramid is organized by radial order n (rows) and azimuthal frequency m (columns; m &lt; 0 = sine terms). Each map is computed from the polynomial on the unit circle. Click a polynomial for its mathematics, PSF and MTF; add it to the active configuration to combine terms.</p>
+      <p className="lead">The <T id="zernike">Zernike</T> pyramid is organized by radial <T id="aberration-order">order</T> n (rows) and azimuthal frequency m (columns; m &lt; 0 = sine terms). Every map is <T id="orthogonality">orthogonal</T> to every other one. Each map is computed from the polynomial on the unit circle. Click a polynomial for its mathematics, PSF and MTF; add it to the active configuration to combine terms.</p>
       <div className="cols cols-2">
         <Panel title="Zernike pyramid" info="OSA/ANSI convention, θ counter-clockwise from +x. Orange underline: term present in the active configuration." actions={<><span className="small muted">n max</span><input type="range" min={4} max={14} step={1} value={nMax} onChange={(e) => setNMax(Number(e.target.value))} style={{ width: 80 }} /><span className="small">{nMax}</span></>}>
           <div style={{ overflowX: 'auto' }}><div className="pyramid">{rows}</div></div>

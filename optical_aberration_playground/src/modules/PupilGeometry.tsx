@@ -1,6 +1,7 @@
 /**
  * Pupil geometry: shapes, illumination, custom masks; their PSF/MTF and the loss of Zernike orthogonality.
  */
+import { T } from '../learn/kit';
 import { useRef, useState } from 'react';
 import { useBundle } from '../state/useBundle';
 import { useWorker } from '../worker/client';
@@ -42,7 +43,7 @@ export default function PupilGeometry() {
   return (
     <div className="module">
       <h2 className="module-title">Pupil geometry</h2>
-      <p className="lead">The pupil amplitude A(x, y) shapes diffraction directly: the PSF is |F{'{A·e^{i2πW/λ}}'}|² and the MTF is the normalized autocorrelation of the pupil. Standard Zernikes are orthogonal only over a uniformly weighted full circle; on other pupils their Gram matrix is no longer the identity.</p>
+      <p className="lead">The <T id="pupil">pupil</T> amplitude A(x, y) shapes <T id="diffraction">diffraction</T> directly: the <T id="psf">PSF</T> is |<T id="fourier-transform">F</T>{'{A·e^{i2πW/λ}}'}|² and the <T id="mtf">MTF</T> is the normalized <T id="autocorrelation">autocorrelation</T> of the pupil. Standard <T id="zernike">Zernikes</T> are <T id="orthogonality">orthogonal</T> only over a uniformly weighted full circle; on other pupils their <T id="orthogonality">Gram matrix</T> is no longer the identity.</p>
       <div className="cols cols-12">
         <Panel title="Pupil">
           <PupilControls />

@@ -1,6 +1,7 @@
 /**
  * Image formation: incoherent convolution of test objects or uploaded images with the PSF.
  */
+import { T } from '../learn/kit';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeTestImage, TEST_IMAGES, type TestImageId } from '../engine/testImages';
 import { useWorker } from '../worker/client';
@@ -119,7 +120,7 @@ export default function ImageSimulation() {
   return (
     <div className="module">
       <h2 className="module-title">Image formation</h2>
-      <p className="lead">Incoherent imaging of an intensity object: image = object ⊛ PSF (isoplanatic), sampled at the chosen image-plane pixel pitch. The object is treated as already magnified to the image plane. Uses configuration {cfg.name}: λ = {fmt(cfg.wavelength * 1000)} nm, NA′ = {fmt(sol.naImage)}.</p>
+      <p className="lead">Incoherent imaging of an <T id="intensity">intensity</T> object: image = object <T id="convolution">⊛</T> <T id="psf">PSF</T> (<T id="isoplanatic">isoplanatic</T>), sampled at the chosen image-plane <T id="pixel-pitch">pixel pitch</T>. The object is treated as already magnified to the image plane. Uses configuration {cfg.name}: λ = {fmt(cfg.wavelength * 1000)} nm, <T id="na">NA′</T> = {fmt(sol.naImage)}.</p>
       <div className="cols cols-12">
         <Panel title="Object and sampling">
           <Select label="Object" value={source} onChange={setSource} options={[...TEST_IMAGES.map((t) => ({ value: t.id as Source, label: t.label })), { value: 'photo', label: 'Natural photograph (OptiSuite plate)' }, { value: 'upload', label: upload ? 'Your image' : 'Upload your own image…' }]} />

@@ -201,7 +201,7 @@ export default function Ch1() {
         <div className="fig-grid"><RayWavefrontFig /><OpdFig /></div>
         <PropagationDemo />
         <SlopeErrorFig />
-        <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <i>gradient</i> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
+        <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <T id="gradient">gradient</T> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'\\begin{gathered}\\text{OPL} = \\int n\\,ds,\\\\ W(\\rho) = \\text{OPL}(\\text{chief ray} \\to \\text{ref. sphere}) - \\text{OPL}(\\text{ray at } \\rho \\to \\text{ref. sphere}),\\\\ \\varepsilon \\approx -\\frac{1}{NA\'}\\,\\frac{\\partial W}{\\partial \\rho}\\end{gathered}'}</Tex></div>
           <p>Here ρ is the normalized pupil coordinate (0 at the center, 1 at the edge), NA′ the image-side <T id="na">numerical aperture</T> and ε the transverse ray error in the image plane (same length unit as W). Positive W means the real wave is ahead of the reference sphere (closer to the image) at that pupil point.</p>
@@ -216,7 +216,7 @@ export default function Ch1() {
       <LessonBlock title="Optical path length: why the refractive index matters" kind="exact" id="opl">
         <p>Light moves more slowly in glass than in air: at speed c/n, where n is the <T id="refractive-index">refractive index</T>. The <T id="opl">optical path length</T> (OPL) converts that slowness into a distance: it is the length light would have covered in vacuum in the same time. In a <b>homogeneous</b> medium (n the same everywhere) it is just n × the geometric length. In an <b>inhomogeneous</b> medium (n changes from place to place, as in a GRIN lens, hot air or a cell) you add up n along the path: OPL = ∫ n ds.</p>
         <OplLab />
-        <Callout kind="key" title="Three things the optical path explains">(1) Phase: a wave that has traveled an OPL of L has a phase 2πL/λ, so two paths interfere according to the difference of their OPLs. (2) Refraction: a wavefront is a surface of equal OPL, so where n is higher the wavefront lags and turns, and the ray bends toward the higher index (Snell's law is the special case of a sharp boundary). (3) Imaging: a perfect image point is one that every ray reaches with the same OPL (Fermat's principle); the OPD W is how much a real ray's OPL differs from that.</Callout>
+        <Callout kind="key" title="Three things the optical path explains">(1) Phase: a wave that has traveled an OPL of L has a phase 2πL/λ, so two paths <T id="interference">interfere</T> according to the difference of their OPLs. (2) Refraction: a wavefront is a surface of equal OPL, so where n is higher the wavefront lags and turns, and the ray bends toward the higher index (Snell's law is the special case of a sharp boundary). (3) Imaging: a perfect image point is one that every ray reaches with the same OPL (Fermat's principle); the OPD W is how much a real ray's OPL differs from that.</Callout>
         <table className="calc-table">
           <thead><tr><th>Example (λ = 550 nm)</th><th>n</th><th>Geometric length</th><th>Extra optical path (n − 1)L</th></tr></thead>
           <tbody>

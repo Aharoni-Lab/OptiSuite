@@ -5,6 +5,7 @@ import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { AliasingDemo, DynamicRangeLab, NoiseLab, SamplingLab, SensorTable } from '../sensor';
 import { PixelChainFig, PixelsPerSpotFig } from '../figures2';
+import { SENSOR_TYPE_REFS, SensorTypeSections } from '../sensorTypes';
 
 export default function Ch11() {
   return (
@@ -104,7 +105,9 @@ export default function Ch11() {
         <MoreAt level="math" what="the noise and dynamic-range formulas" />
       </LessonBlock>
 
-      <AtLevel min="advanced"><References items={[REFS.janesick, REFS.holst, REFS.shannon, REFS.inoue, REFS.boreman]} /></AtLevel>
+      <SensorTypeSections />
+
+      <AtLevel min="advanced"><References items={[REFS.janesick, REFS.holst, REFS.shannon, REFS.inoue, REFS.boreman, ...SENSOR_TYPE_REFS]} /></AtLevel>
       <ExploreButton module="imaging" label="See pixel sampling in the workspace" preset={(A) => { A.detector = { enabled: true, pixelPitch: 2 }; A.sampling.psfFovAiry = 6; }} />
     </>
   );

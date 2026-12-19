@@ -2,6 +2,7 @@
  * Classical aberration explorer: Seidel (and optional 5th/7th order) terms, field map, ray fans,
  * distortion grid and PSFs across the field.
  */
+import { T } from '../learn/kit';
 import { useMemo, useState } from 'react';
 import { evalClassical, classicalTerms } from '../engine/classical';
 import { solveSystem } from '../engine/paraxial';
@@ -86,7 +87,7 @@ export default function SeidelExplorer() {
   return (
     <div className="module">
       <h2 className="module-title">Seidel aberrations and the field</h2>
-      <p className="lead">The primary Seidel polynomial <Tex>{'W = W_{040}\\rho^4 + W_{131}H\\rho^3\\cos\\phi + W_{222}H^2\\rho^2\\cos^2\\phi + W_{220}H^2\\rho^2 + W_{311}H^3\\rho\\cos\\phi'}</Tex> depends on two different coordinates: the <b>field</b> H (which object point) and the <b>pupil</b> ρ, θ (which ray of its beam). Drag the field point and watch the pupil wavefront, ray fans, PSF and image position change.</p>
+      <p className="lead">The primary <T id="seidel">Seidel</T> polynomial <Tex>{'W = W_{040}\\rho^4 + W_{131}H\\rho^3\\cos\\phi + W_{222}H^2\\rho^2\\cos^2\\phi + W_{220}H^2\\rho^2 + W_{311}H^3\\rho\\cos\\phi'}</Tex> depends on two different coordinates: the <b><T id="field-coordinate">field</T></b> H (which object point) and the <b><T id="pupil-coordinates">pupil</T></b> ρ, θ (which ray of its beam). Drag the field point and watch the pupil <T id="wavefront">wavefront</T>, <T id="ray-fan">ray fans</T>, <T id="psf">PSF</T> and image position change.</p>
       <div className="cols cols-12">
         <Panel title="Coefficients (at full field, full pupil)" actions={<UnitsToggle />}>
           <SeidelControls advanced={advanced} range={range} />
