@@ -764,7 +764,7 @@ table.data tr[data-row] { cursor: pointer; }
   .fam-dl dd { margin-bottom: 4px; }
 }
 
-/* ───── Chapter 9: microscopy ───── */
+/* ───── Chapter 15: microscopy ───── */
 .micro { --blue: #2b7bd6; --green: #22a35a; --ir: #b0303a; --ink: var(--fg); }
 [data-theme="dark"] .micro { --blue: #6fb0ff; --green: #4fd18a; --ir: #ff7a85; }
 .micro .row.tight { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
@@ -1182,7 +1182,7 @@ table.calc-table.eq-table td:last-child { color: var(--fg); }
 .fig .inf-beam2.clip { stroke: #b94a2a; stroke-dasharray: 3 2; }
 .fv-frame-fig svg { max-width: 300px !important; }
 
-/* Pupil builder (Chapter 2) */
+/* Pupil builder (Chapter 3) */
 .pb-fig svg { max-width: 760px; touch-action: none; user-select: none; font-size: 11px; }
 .pb-fig svg.dragging { cursor: grabbing; }
 .pb-bar { align-items: center; gap: 10px; }
@@ -1356,7 +1356,7 @@ svg.gm-aim { cursor: crosshair; }
 @media (max-width: 560px) { .cb-demo .cols-2 { grid-template-columns: 1fr; } }
 .cb-step-head .mx-num { flex: none; margin-top: 1px; }
 
-/* Chapter 11: sensor types */
+/* Chapter 14: sensor types */
 .st-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 14px; align-items: start; }
 .st-fig { margin: 4px 0; }
 .st-fig svg { max-width: 100%; }
@@ -1424,7 +1424,7 @@ svg.gm-aim { cursor: crosshair; }
 @media (max-width: 560px) { .st-table td:first-child { white-space: normal; } .st-card-icon, .st-icon { width: 60px; } .st-tri { font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .fig .st-area, .fig .st-reg { transition: none; } }
 
-/* Chapter 12: lens types */
+/* Chapter 11: lens types */
 .lt-fig { margin: 10px 0; }
 .lt-fig svg { width: 100%; max-width: 520px; height: auto; display: block; overflow: visible; color: var(--fg); font: 10px var(--font-ui); }
 .lt-fig.lt-wide svg { max-width: 640px; }
@@ -1524,7 +1524,7 @@ svg.gm-aim { cursor: crosshair; }
 .mr-imgs.two > div { flex: 1 1 140px; max-width: 200px; }
 @media (max-width: 480px) { .mr-imgs > div { flex-basis: 100%; max-width: none; } .mr-imgs.two > div { flex-basis: 45%; } }
 
-/* Chapter 14: ray fans */
+/* Chapter 6: ray fans */
 .rf-lab { --rf-t: #7b5cc4; --rf-s: #1a9e57; margin: 10px 0; }
 [data-theme="dark"] .rf-lab, [data-theme="dark"] .rf-gallery, [data-theme="dark"] .rf-quiz { --rf-t: #b79cff; --rf-s: #4fd18a; }
 .rf-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
@@ -1611,7 +1611,7 @@ svg.gm-aim { cursor: crosshair; }
 .rf-checklist { font-size: 13px; line-height: 1.55; padding-left: 22px; }
 .rf-checklist li { margin: 4px 0; }
 
-/* Chapter 13: diffraction */
+/* Chapter 2: diffraction */
 .df-fig { margin: 10px 0; min-width: 0; }
 .df-fig svg { width: 100%; max-width: 520px; height: auto; display: block; overflow: visible; color: var(--fg); font: 10px var(--font-ui); }
 .df-fig.df-wide svg { max-width: 640px; }
@@ -1670,7 +1670,7 @@ svg.gm-aim { cursor: crosshair; }
 .df-fig.df-square svg { max-width: 320px; margin: 0 auto; }
 .df-fig.df-square figcaption { text-align: center; max-width: none; }
 
-/* Chapter 15: correcting */
+/* Chapter 12: correcting */
 .cx-fig { margin: 8px 0; min-width: 0; }
 .cx-fig svg { width: 100%; max-width: 560px; height: auto; display: block; overflow: hidden; color: var(--fg); font: 10px var(--font-ui); background: var(--panel2); border-radius: 6px; }
 .cx-fig figcaption { font-size: 12px; line-height: 1.45; margin-top: 4px; max-width: 620px; }
@@ -1730,3 +1730,7 @@ svg.gm-aim { cursor: crosshair; }
   .cx-play-detail dl { grid-template-columns: 1fr; }
   .cx-cards { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 }
+
+/* Chapter list: parts of the course */
+.learn-nav-part { font-size: 11px; font-weight: 600; color: var(--fg); margin: 8px 6px 2px; opacity: 0.8; }
+.home-part { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 16px 0 2px; }

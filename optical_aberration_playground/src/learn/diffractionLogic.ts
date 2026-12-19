@@ -1,5 +1,5 @@
 /**
- * Pure physics behind Chapter 13 (diffraction, Huygens’ principle and gratings): the grating equation
+ * Pure physics behind Chapter 2 (diffraction, Huygens’ principle and gratings): the grating equation
  * and which orders exist, dispersion and resolving power, the N-slit far field and missing orders,
  * a Huygens–Fresnel wavelet sum for the near field behind slits, the Fresnel diffraction of a slit,
  * scalar efficiencies of blazed, sinusoidal and binary gratings, coherent versus incoherent

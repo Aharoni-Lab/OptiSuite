@@ -3,6 +3,7 @@
  * Fourier, ray, paraxial), how they nest, which one a problem needs, one experiment answered by each,
  * and an interactive tour of Maxwell's equations.
  */
+import { chNum } from './chapters';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Kind, Segmented, Slider, Tex } from '../ui/controls';
 import { FIGURES } from './figures';
@@ -332,15 +333,15 @@ function SlitExperiment({ model, setModel }: { model: Model; setModel: (m: Model
 
 /** Where each model is used in this course. */
 const IN_COURSE: Record<FamilyId, string> = {
-  quantum: 'Not used for computing here; it explains the photon (shot) noise of real detectors (Chapter 7).',
-  em: 'Not computed here: the PSF ignores polarization, which is accurate below NA ≈ 0.6 (Chapter 7).',
-  wave: 'The wavefront W, OPD and Zernike polynomials (Chapters 1, 5 and 6).',
-  fourier: 'The PSF, MTF and simulated images (Chapters 7 and 8).',
-  ray: 'Ray errors, ray fans and spot diagrams, and the Seidel aberrations (Chapters 3 and 4).',
-  paraxial: 'Focal length, stop, pupils, NA and f-number (Chapter 2).',
+  quantum: `Not used for computing here; it explains the photon (shot) noise of real detectors (Chapter ${chNum('sensors')}).`,
+  em: `Not computed here: the PSF ignores polarization, which is accurate below NA ≈ 0.6 (Chapter ${chNum('imaging')}).`,
+  wave: `The wavefront W, OPD, diffraction, gratings and Zernike polynomials (Chapters ${chNum('wavefronts')}, ${chNum('diffraction')}, ${chNum('zernike')} and ${chNum('seidel-zernike')}).`,
+  fourier: `The PSF, MTF and simulated images (Chapters ${chNum('imaging')} and ${chNum('tradeoffs')}).`,
+  ray: `Ray errors, ray fans and spot diagrams, and the Seidel aberrations (Chapters ${chNum('orders')}, ${chNum('seidel')} and ${chNum('ray-fans')}).`,
+  paraxial: `Focal length, stop, pupils, NA and f-number (Chapter ${chNum('apertures')}).`,
 };
 
-/** The nested map with the selected model's figure: the opening of Chapter 1. */
+/** The nested map with the selected model's figure: the opening of the first chapter. */
 export function CourseModels() {
   const [sel, setSel] = useState<FamilyId>('wave');
   const openOverview = useOpenOverview();

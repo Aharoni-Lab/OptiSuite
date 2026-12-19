@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 2: reading an objective. Click each part of its engraving; every number the
+ * Chapter 15, part 2: reading an objective. Click each part of its engraving; every number the
  * microscope depends on (focal length, back aperture, field of view, resolution, brightness, the camera
  * pixel needed for Nyquist sampling) follows from it and the tube lens.
  */

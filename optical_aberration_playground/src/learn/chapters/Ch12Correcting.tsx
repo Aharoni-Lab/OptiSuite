@@ -1,5 +1,5 @@
 /**
- * Chapter 15 — Correcting aberrations: the engineer’s toolbox.
+ * Chapter 12 — Correcting aberrations: the engineer’s toolbox.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';

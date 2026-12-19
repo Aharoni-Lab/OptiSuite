@@ -3,6 +3,7 @@
  * means (the polarization stops following the field), the new frequencies that appear, and a gallery of
  * the processes that matter in practice, each drawn as a photon-energy diagram.
  */
+import { chNum } from './chapters';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Kind, Segmented, Slider, Tex } from '../ui/controls';
 import { LinePlot } from '../viz/LinePlot';
@@ -91,7 +92,7 @@ const PROCESSES: { name: string; order: string; fig: ReactNode; what: ReactNode;
   { name: 'Kerr effect and self-focusing', order: 'χ⁽³⁾', fig: <svg viewBox="0 0 90 82" className="nlo-fig" role="img" aria-label="An intense beam raises the refractive index where it is brightest and focuses itself"><defs><linearGradient id="nlo-kerr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={RED} stopOpacity="0.1" /><stop offset="0.5" stopColor={RED} stopOpacity="0.85" /><stop offset="1" stopColor={RED} stopOpacity="0.1" /></linearGradient></defs><path d="M6,22 C40,24 60,38 84,40 L84,42 C60,44 40,58 6,60 Z" fill="url(#nlo-kerr)" /><text x={45} y={76} textAnchor="middle" fontSize={8} className="nlo-t">n = n₀ + n₂I</text></svg>,
     what: <>The index rises where the light is brightest, n = n₀ + n₂I: the beam's own center acts as a lens, and a pulse chirps its own phase.</>, where: <>Kerr-lens mode locking of Ti:sapphire femtosecond lasers; self-phase modulation and supercontinuum "white-light" lasers; damage limits.</> },
   { name: 'Two- and three-photon absorption', order: 'χ⁽³⁾ (Im)', fig: <EnergyFig label="two infrared photons absorbed together, one visible photon emitted" real={[2, 1.75]} virtual={[1]} arrows={[{ x: 22, from: 0, to: 1, c: IR }, { x: 22, from: 1, to: 2, c: IR }, { x: 58, from: 2, to: 1.75, c: '#999' }, { x: 58, from: 1.75, to: 0, c: GREEN }]} />,
-    what: <>Two photons are absorbed together through a virtual state; the rate goes as I², so it happens only at a focus.</>, where: <>Two- and three-photon microscopy deep in tissue (Chapter 9); 3D lithography.</> },
+    what: <>Two photons are absorbed together through a virtual state; the rate goes as I², so it happens only at a focus.</>, where: <>Two- and three-photon microscopy deep in tissue (Chapter {chNum('microscopy')}); 3D lithography.</> },
   { name: 'Coherent Raman (CARS / SRS)', order: 'χ⁽³⁾', fig: <EnergyFig label="pump up, Stokes down to a vibrational level, pump up again, anti-Stokes photon out" real={[0.4]} virtual={[1.4, 1.8]} arrows={[{ x: 16, from: 0, to: 1.4, c: RED }, { x: 32, from: 1.4, to: 0.4, c: IR }, { x: 48, from: 0.4, to: 1.8, c: RED }, { x: 68, from: 1.8, to: 0, c: VIOLET }]} />,
     what: <>Two beams whose frequency difference matches a molecular vibration drive it coherently, and a new color appears.</>, where: <>Label-free chemical imaging of lipids, proteins and drugs in cells and tissue.</> },
 ];

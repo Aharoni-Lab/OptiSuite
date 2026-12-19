@@ -2,6 +2,7 @@
  * Name that blur: recognize an aberration from its point-spread function (or from the blurred image of a
  * star target). Missed aberrations come back later in the game and more often in later games.
  */
+import { chNum } from '../chapters';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { convolve } from '../../engine/imaging';
 import { useLearn } from '../learnStore';
@@ -133,7 +134,7 @@ export function NameThatBlur() {
           </div>
         </div>
       )}
-      <p className="note">Diffraction PSFs computed from Zernike wavefronts (normalized, RMS in waves), with random orientation and sign. Learn the shapes in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'zernike' })}>Chapter 5: what each aberration does to the image</button>.</p>
+      <p className="note">Diffraction PSFs computed from Zernike wavefronts (normalized, RMS in waves), with random orientation and sign. Learn the shapes in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'zernike' })}>Chapter {chNum('zernike')}: what each aberration does to the image</button>.</p>
     </div>
   );
 }

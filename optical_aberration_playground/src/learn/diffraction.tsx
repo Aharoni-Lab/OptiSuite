@@ -1,5 +1,5 @@
 /**
- * Figures, animations and interactive labs for Chapter 13 (diffraction, Huygens’ principle and
+ * Figures, animations and interactive labs for Chapter 2 (diffraction, Huygens’ principle and
  * gratings): the Huygens construction (plane wave, slit, refraction), the Fresnel-number regimes,
  * a wavelet-sum wave field behind 1…N slits with its far field, the grating equation with order
  * beams and white-light spectra, blazed and other groove profiles, coherent versus incoherent

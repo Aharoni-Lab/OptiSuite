@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 7: detectors. The same dim fluorescent scene recorded by a PMT, an sCMOS, an EMCCD, a
+ * Chapter 15, part 7: detectors. The same dim fluorescent scene recorded by a PMT, an sCMOS, an EMCCD, a
  * SPAD array and a miniscope CMOS, with noise simulated from each device's quantum efficiency, read
  * noise, gain noise and dark signal; SNR curves; and a sketch of how each one turns a photon into a number.
  */

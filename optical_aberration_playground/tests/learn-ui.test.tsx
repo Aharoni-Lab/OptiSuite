@@ -3,7 +3,7 @@
 import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { EquationInspector } from '../src/learn/EquationInspector';
-import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Ch4Seidel';
+import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Ch5Seidel';
 import { Panel, registerHelp } from '../src/ui/controls';
 import { useLearn } from '../src/learn/learnStore';
 import { resolveHelpId } from '../src/learn/panelHelp';
@@ -301,7 +301,7 @@ describe('Chapter 9: microscopy', () => {
     const ctx2d = new Proxy({}, { get: (_t, k) => (k === 'createImageData' || k === 'getImageData' ? (a: number, b: number, c?: number, d?: number) => img(c ?? a, d ?? b) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
     const orig = HTMLCanvasElement.prototype.getContext;
     (HTMLCanvasElement.prototype as any).getContext = () => ctx2d;
-    const { default: Ch9 } = await import('../src/learn/chapters/Ch9Microscopy');
+    const { default: Ch9 } = await import('../src/learn/chapters/Ch15Microscopy');
     useLearn.setState({ level: 'advanced' });
     const { container } = render(<Ch9 />);
     expect(container.querySelectorAll('.lesson-block, section').length).toBeGreaterThan(5);

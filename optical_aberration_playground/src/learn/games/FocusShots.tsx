@@ -3,6 +3,7 @@
  * commit to the sharpest position. Teaches the sign ambiguity of defocus, the asymmetric through-focus
  * blur of spherical aberration, best focus versus paraxial focus, and the circle of least confusion.
  */
+import { chNum } from '../chapters';
 import { useMemo, useState } from 'react';
 import { Slider } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
@@ -103,7 +104,7 @@ export function FocusShots() {
           </div>
         </div>
       </>}
-      <p className="note">NA 0.25, λ = 550 nm: 1 µm of sensor travel adds {fmt(setup.k)} waves of defocus (W₀₂₀ = Δz·NA²/2λ). Diffraction PSFs; brightness on a fixed scale. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'tradeoffs' })}>Chapter 8</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'seidel' })}>Chapter 4</button>.</p>
+      <p className="note">NA 0.25, λ = 550 nm: 1 µm of sensor travel adds {fmt(setup.k)} waves of defocus (W₀₂₀ = Δz·NA²/2λ). Diffraction PSFs; brightness on a fixed scale. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'tradeoffs' })}>Chapter {chNum('tradeoffs')}</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'seidel' })}>Chapter {chNum('seidel')}</button>.</p>
     </div>
   );
 }

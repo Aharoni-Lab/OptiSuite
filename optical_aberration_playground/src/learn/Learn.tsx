@@ -1,9 +1,9 @@
 /**
  * Fundamentals ("Learn optics"): an interactive textbook built on the computation engine.
  */
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { useLearn, LEVELS } from './learnStore';
-import { CHAPTERS, chapterById } from './chapters';
+import { CHAPTERS, PARTS, chapterById, chNum } from './chapters';
 import { ConfusionsPage, CONFUSIONS } from './Confusions';
 import { GlossarySearch, TermView } from './HelpDrawer';
 import { glossaryById } from './glossary';
@@ -29,9 +29,14 @@ export default function Learn() {
         {navItem(page.kind === 'home', <span>Overview</span>, () => go({ kind: 'home' }))}
         {navItem(page.kind === 'order', <span><span className="star" aria-hidden>★</span> What does “order” mean?</span>, () => go({ kind: 'order' }))}
         <div className="learn-nav-head">Chapters</div>
-        {CHAPTERS.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
-          <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
-          visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
+        {PARTS.map((pt) => (
+          <Fragment key={pt.name}>
+            <div className="learn-nav-part">{pt.name}</div>
+            {pt.chapters.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
+              <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
+              visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
+          </Fragment>
+        ))}
         <div className="learn-nav-head">Practice</div>
         {navItem(page.kind === 'games', <span>Optics games <span className="muted">(10)</span></span>, () => go({ kind: 'games' }))}
         <div className="learn-nav-head">Reference</div>
@@ -143,11 +148,14 @@ function Home() {
         <h2 id="featured-title">Start here: one word, three meanings</h2>
         <p className="small">“Third-order”, “fourth-degree” and “Zernike order 4” are three different counts of the same equation. Count the powers yourself:</p>
         <OrderCounter compact />
-        <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter 3 →</button>
+        <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter {chNum('orders')} →</button>
       </section>
       <h2 className="home-h2">Chapters</h2>
-      <ol className="chapter-cards">
-        {CHAPTERS.map((c) => (
+      {PARTS.map((pt) => (
+      <Fragment key={pt.name}>
+      <h3 className="home-part">{pt.name}</h3>
+      <ol className="chapter-cards" start={pt.chapters[0].num}>
+        {pt.chapters.map((c) => (
           <li key={c.id}>
             <button className={`chapter-card ${visited.includes(c.id) ? 'seen' : ''}`} onClick={() => go({ kind: 'chapter', id: c.id })}>
               <span className="num">{c.num}</span>
@@ -158,6 +166,8 @@ function Home() {
           </li>
         ))}
       </ol>
+      </Fragment>
+      ))}
       <p className="note">Legend used throughout: <span className="kind kind-exact">exact relation</span> <span className="kind kind-approx">physical approximation</span> <span className="kind kind-numerical">numerical result</span> <span className="kind kind-illustrative">illustrative / schematic</span>. Underlined terms open the glossary.</p>
     </div>
   );
@@ -172,7 +182,7 @@ function OrderPage() {
       <FieldPupilFigure />
       <OrderCounter />
       <div className="row tight">
-        <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter 3: the full explanation →</button>
+        <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter {chNum('orders')}: the full explanation →</button>
         <button className="btn" onClick={() => go({ kind: 'confusions', id: 'third-n3' })}>Related confusion: is third order Zernike n = 3?</button>
       </div>
     </article>

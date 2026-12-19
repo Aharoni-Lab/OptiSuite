@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 1: how much light does an objective collect? An emitter sends photons in random 3D
+ * Chapter 15, part 1: how much light does an objective collect? An emitter sends photons in random 3D
  * directions; each one is drawn at its true polar angle θ from the optical axis (azimuth folded into
  * left/right), so a photon is collected exactly when it is drawn inside the cone θ ≤ α.
  */

@@ -1,5 +1,5 @@
 /**
- * Chapter 12 — Lens types: spherical, aspheric, cylindrical and more.
+ * Chapter 11 — Lens types: spherical, aspheric, cylindrical and more.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';

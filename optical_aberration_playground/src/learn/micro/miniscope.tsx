@@ -1,5 +1,5 @@
 /**
- * Chapter 9, part 8: the head-mounted miniature microscope. A clickable cross-section that follows blue
+ * Chapter 15, part 8: the head-mounted miniature microscope. A clickable cross-section that follows blue
  * excitation from the LED into the brain and green fluorescence back to the CMOS sensor, and a design
  * calculator: field of view, pixel size at the sample, optical resolution and Nyquist sampling.
  */

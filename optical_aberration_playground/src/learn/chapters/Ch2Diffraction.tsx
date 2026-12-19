@@ -1,5 +1,5 @@
 /**
- * Chapter 13 — Diffraction, Huygens’ principle and gratings.
+ * Chapter 2 — Diffraction, Huygens’ principle and gratings.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';

@@ -6,6 +6,7 @@ import { useStore, type ModuleId } from '../state/store';
 import { defaultConfig, type OpticalConfig } from '../engine/config';
 import { useLearn, levelRank, type Level } from './learnStore';
 import { Kind } from '../ui/controls';
+import { chapterById } from './chapters';
 
 /** Content shown only at or above a depth level. */
 export function AtLevel({ min, children }: { min: Level; children: ReactNode }) {
@@ -37,6 +38,16 @@ export function Callout({ kind = 'note', title, children }: { kind?: 'note' | 'k
 export function T({ id, children }: { id: string; children?: ReactNode }) {
   const open = useLearn((s) => s.openDrawer);
   return <button className="term" data-term-link={id} onClick={(e) => { e.stopPropagation(); open({ kind: 'term', id }); }}>{children ?? id}</button>;
+}
+
+/** A link to another chapter by id; the label shows its current number, so reordering chapters never breaks the text. */
+export function ChapterRef({ id, children }: { id: string; children?: ReactNode }) {
+  const go = useLearn((s) => s.go);
+  const setModule = useStore((s) => s.setModule);
+  const close = useLearn((s) => s.openDrawer);
+  const c = chapterById(id);
+  if (!c) return <>{children}</>;
+  return <button className="linkbtn" onClick={() => { go({ kind: 'chapter', id }); setModule('learn'); close(null); }}>{children ?? `Chapter ${c.num}: ${c.title}`}</button>;
 }
 
 /** Section of a lesson with an optional label of what kind of result it shows. */

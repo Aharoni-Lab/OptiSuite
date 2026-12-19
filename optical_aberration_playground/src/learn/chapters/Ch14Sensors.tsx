@@ -1,5 +1,5 @@
 /**
- * Chapter 11 — Image sensors: pixels, sampling and noise.
+ * Chapter 14 — Image sensors: pixels, sampling and noise.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';

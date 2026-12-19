@@ -2,6 +2,7 @@
  * Photon budget: image two fluorescent spots before they bleach. Choose the objective, the camera, the
  * exposure time and the excitation power; every test picture also bleaches the sample.
  */
+import { chNum } from '../chapters';
 import { useMemo, useState } from 'react';
 import { Select, Slider } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
@@ -108,7 +109,7 @@ export function PhotonBudget() {
           </div>
         </div>
       )}
-      <p className="note">Model: emission {EMISSION_UM * 1000} nm, Gaussian PSF (σ = 0.21λ/NA), collection (1 − cos θ)/2, 80% transmission, camera QE; shot noise (doubled variance for the EMCCD's gain), read noise, a weak background; each fluorophore bleaches after about 10⁵ photons. "Resolved" means a dip between the spots of at least 10% that is 3× larger than the noise. Background: <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'microscopy' })}>Chapter 9</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'sensors' })}>Chapter 11</button>.</p>
+      <p className="note">Model: emission {EMISSION_UM * 1000} nm, Gaussian PSF (σ = 0.21λ/NA), collection (1 − cos θ)/2, 80% transmission, camera QE; shot noise (doubled variance for the EMCCD's gain), read noise, a weak background; each fluorophore bleaches after about 10⁵ photons. "Resolved" means a dip between the spots of at least 10% that is 3× larger than the noise. Background: <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'microscopy' })}>Chapter {chNum('microscopy')}</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'sensors' })}>Chapter {chNum('sensors')}</button>.</p>
     </div>
   );
 }

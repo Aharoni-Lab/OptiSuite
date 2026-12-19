@@ -1,6 +1,7 @@
 /**
- * Chapter 2 — Apertures and pupils.
+ * Chapter 3 — Apertures and pupils.
  */
+import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind } from '../../ui/controls';
 import { RayDiagram } from '../../modules/RayDiagram';
@@ -123,7 +124,7 @@ function SameBasis() {
         {map(D2, `system 2: Ø ${fmt(D2)} mm`)}
         {map(null, 'both, in normalized coordinates')}
       </div>
-      <p className="note">The same coefficients (0.6 Z₂² + 0.4 Z₃⁻¹) describe both wavefronts, because the coordinates are divided by each pupil's own radius: ρ = r / r<sub>pupil</sub>. A Zernike coefficient therefore always refers to a specific pupil size; Chapter 6 shows what happens when that size changes. <Kind k="exact" /></p>
+      <p className="note">The same coefficients (0.6 Z₂² + 0.4 Z₃⁻¹) describe both wavefronts, because the coordinates are divided by each pupil's own radius: ρ = r / r<sub>pupil</sub>. A Zernike coefficient therefore always refers to a specific pupil size; Chapter {chNum('seidel-zernike')} shows what happens when that size changes. <Kind k="exact" /></p>
     </div>
   );
 }
@@ -162,7 +163,7 @@ export default function Ch2() {
         <p>Light from an object point fills a cone. The opening that limits that cone is the <T id="aperture-stop">aperture stop</T>, which need not be the lens rim. What you see of the stop from the front is the <T id="entrance-pupil">entrance pupil</T>; from the back, the <T id="exit-pupil">exit pupil</T>. Aberrations are described on the exit pupil.</p>
         <PupilAnatomy />
         <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
-        <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter 3 on, are exactly how real rays depart from it.</p>
+        <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter {chNum('orders')} on, are exactly how real rays depart from it.</p>
         <ParaxialFig />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\frac{1}{s'}-\\frac{1}{s}=\\frac{1}{f'},\\qquad m=\\frac{s'}{s},\\qquad \\text{entrance pupil}=\\text{stop imaged by the elements in front of it}"}</Tex></div>

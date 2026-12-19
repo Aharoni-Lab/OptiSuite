@@ -1,5 +1,5 @@
 /**
- * Chapter 7 — From wavefront to PSF, MTF and image formation.
+ * Chapter 9 — From wavefront to PSF, MTF and image formation.
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import { Slider, Segmented, Tex, Kind, Toggle } from '../../ui/controls';

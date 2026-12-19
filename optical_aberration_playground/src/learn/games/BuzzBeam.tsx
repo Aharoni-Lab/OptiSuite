@@ -3,6 +3,7 @@
  * to finish without letting the beam touch the ring. The beam is a Gaussian beam: lenses squeeze it to a
  * waist and it spreads again, so where it is wide there is little room for a shaky hand.
  */
+import { chNum } from '../chapters';
 import { useMemo, useRef, useState } from 'react';
 import { useLearn } from '../learnStore';
 import { ArcadeOverlay, FinalCard, GameHead, SoundToggle, drawPopups, recordScore, sfx, useArcadeCanvas, useLoop, type Popup } from './common';
@@ -164,7 +165,7 @@ export function BuzzBeam() {
           </ArcadeOverlay>
         )}
       </div>
-      <p className="note">The band is the beam's 1/e² radius w(z), from Gaussian-beam (ABCD) propagation through thin lenses: a waist w₀ spreads as w = w₀√(1 + (z/z_R)²) with Rayleigh range z_R = πw₀²/λ, and a lens of focal length f focuses a beam of radius w to w₀ ≈ λf/(πw). The wavelength is drawn about 100× too large so the waists show. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter 1</button>.</p>
+      <p className="note">The band is the beam's 1/e² radius w(z), from Gaussian-beam (ABCD) propagation through thin lenses: a waist w₀ spreads as w = w₀√(1 + (z/z_R)²) with Rayleigh range z_R = πw₀²/λ, and a lens of focal length f focuses a beam of radius w to w₀ ≈ λf/(πw). The wavelength is drawn about 100× too large so the waists show. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'wavefronts' })}>Chapter {chNum('wavefronts')}</button>.</p>
     </div>
   );
 }

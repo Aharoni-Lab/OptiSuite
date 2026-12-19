@@ -2,6 +2,7 @@
  * Find the stop: look at a two-lens system, decide which opening limits the light, then click where you
  * think the entrance (and exit) pupil is. The pupil builder then constructs the answer.
  */
+import { chNum } from '../chapters';
 import { useMemo, useRef, useState, type MouseEvent } from 'react';
 import { fmt } from '../../viz/format';
 import { useLearn } from '../learnStore';
@@ -127,7 +128,7 @@ export function FindTheStop() {
           </>
         )}
       </>}
-      <p className="note">Paraxial thin lenses; heights drawn larger than lengths. The construction is explained in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'apertures' })}>Chapter 2: building the pupils, step by step</button>.</p>
+      <p className="note">Paraxial thin lenses; heights drawn larger than lengths. The construction is explained in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'apertures' })}>Chapter {chNum('apertures')}: building the pupils, step by step</button>.</p>
     </div>
   );
 }

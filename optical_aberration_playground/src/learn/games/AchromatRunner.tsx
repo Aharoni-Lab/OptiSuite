@@ -3,6 +3,7 @@
  * focused on it. Move the mouse left/right to set the lens power and up/down to mix in flint glass: a
  * singlet can focus only one color at a time, a crown + flint doublet can bring several together.
  */
+import { chNum } from '../chapters';
 import { useEffect, useRef, useState } from 'react';
 import { useLearn } from '../learnStore';
 import { ArcadeOverlay, FinalCard, GameHead, drawPopups, recordScore, useArcadeCanvas, useKeys, useLoop, type Popup } from './common';
@@ -176,7 +177,7 @@ export function AchromatRunner() {
           </ArcadeOverlay>
         )}
       </div>
-      <p className="note">Thin lenses in contact: 1/f(λ) = φ₁(n₁(λ) − 1)/(n₁d − 1) + φ₂(n₂(λ) − 1)/(n₂d − 1), with Sellmeier indices of real Schott glasses. Blue and red meet when φ₂/φ = −V₂/(V₁ − V₂). Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'seidel' })}>Chapter 4: correcting aberrations</button>.</p>
+      <p className="note">Thin lenses in contact: 1/f(λ) = φ₁(n₁(λ) − 1)/(n₁d − 1) + φ₂(n₂(λ) − 1)/(n₂d − 1), with Sellmeier indices of real Schott glasses. Blue and red meet when φ₂/φ = −V₂/(V₁ − V₂). Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'correcting' })}>Chapter {chNum('correcting')}: correcting aberrations</button>.</p>
     </div>
   );
 }
