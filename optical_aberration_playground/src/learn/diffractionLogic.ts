@@ -16,6 +16,8 @@
  * mλ = d (sin α + sin β) is the same equation with α = −θi, β = θm.
  */
 
+import { fft2d } from '../engine/fft';
+
 export const DEG = Math.PI / 180;
 
 /** sin(x)/x with the limit 1 at x = 0. */
@@ -475,4 +477,115 @@ export function dmdBlazeWavelengths(o: Omit<DmdOpts, 'lambda'>, lo: number, hi: 
   if (D === 0) return out;
   for (let m = 1; m < 200; m++) { const l = D / m; if (l < lo) break; if (l <= hi) out.push({ m, lambda: l }); }
   return out;
+}
+
+/* ------------------------------------------------------------------ a DMD pattern in a 4f system: what each order carries */
+
+/** Binary patterns shown on the DMD in the spatial-filtering lab (1 = mirror ON, 0 = OFF). */
+export type DmdPattern = 'lines' | 'grid' | 'letter';
+export const DMD_N = 128;
+export const DMD_PERIOD = 16;
+
+/**
+ * An N×N binary amplitude pattern, row-major (index y·N + x). "lines": vertical bars, 50% duty;
+ * "grid": square dots on a square lattice (25% of the mirrors ON); "letter": a letter F next to a
+ * group of fine bars (period 6), a non-periodic object with a continuous spectrum.
+ */
+export function dmdPattern(kind: DmdPattern, N = DMD_N, period = DMD_PERIOD): Float64Array {
+  const t = new Float64Array(N * N), half = period / 2;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let on = false;
+    if (kind === 'lines') on = x % period < half;
+    else if (kind === 'grid') on = x % period < half && y % period < half;
+    else {
+      const s = N / 128, X = x / s, Y = y / s;
+      const F = (X >= 22 && X < 34 && Y >= 28 && Y < 100) || (X >= 22 && X < 72 && Y >= 28 && Y < 40) || (X >= 22 && X < 62 && Y >= 58 && Y < 68);
+      const bars = X >= 84 && X < 108 && Y >= 28 && Y < 100 && Math.floor((X - 84) / 3) % 2 === 0;
+      on = F || bars;
+    }
+    t[y * N + x] = on ? 1 : 0;
+  }
+  return t;
+}
+
+export interface FourierResult {
+  /** |spectrum|², zero frequency at (N/2, N/2), as a fraction of the power falling on the whole DMD (sums to the ON fraction). */
+  spectrum: Float64Array;
+  /** Image intensity after the filter; 1 = an ON mirror imaged with nothing blocked. */
+  image: Float64Array;
+  /** Fraction of the incident power that passes the filter. */
+  passed: number;
+}
+
+/**
+ * Coherent 4f imaging of a binary DMD pattern: the first lens forms the Fourier transform (the
+ * pattern's diffraction orders) in its back focal plane, the mask keeps (1) or blocks (0) each point
+ * there, and the second lens transforms back to the image. `mask` uses the same centered
+ * coordinates as `spectrum`; null keeps everything.
+ */
+export function fourierFilter(t: Float64Array, mask: Uint8Array | null, N = DMD_N): FourierResult {
+  const re = Float64Array.from(t), im = new Float64Array(N * N), h = N / 2, N4 = N ** 4;
+  fft2d(re, im, N, -1);
+  const spectrum = new Float64Array(N * N);
+  let passed = 0;
+  for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) {
+    const j = ((v + h) % N) * N + ((u + h) % N), i = v * N + u;
+    const p = (re[j] ** 2 + im[j] ** 2) / N4;
+    spectrum[i] = p;
+    if (mask && !mask[i]) { re[j] = 0; im[j] = 0; } else passed += p;
+  }
+  fft2d(re, im, N, 1);
+  const image = new Float64Array(N * N), N2 = N * N;
+  for (let i = 0; i < N2; i++) image[i] = (re[i] / N2) ** 2 + (im[i] / N2) ** 2;
+  return { spectrum, image, passed };
+}
+
+/** Filters offered in the lab. "pm1" keeps only the first orders; for the letter, low- and high-pass use a round iris. */
+export type FourierFilter = 'all' | 'block0' | 'only0' | 'pm1' | '0pm1' | 'lowpass' | 'highpass';
+
+/** Pixel position (centered coordinates) of pattern order (ox, oy) of a periodic pattern. */
+export const orderPixel = (ox: number, oy: number, N = DMD_N, period = DMD_PERIOD): [number, number] => [N / 2 + (ox * N) / period, N / 2 + (oy * N) / period];
+
+/**
+ * The mask for a preset filter plus any orders blocked by hand (list of [ox, oy]). For periodic
+ * patterns the orders are spots spaced N/period apart and each stop is a disk of radius 0.45 of that
+ * spacing; `iris` is the radius (pixels) of the low/high-pass iris and of the zero-order stop for the letter.
+ */
+export function filterMask(f: FourierFilter, kind: DmdPattern, blocked: [number, number][] = [], iris = 8, N = DMD_N, period = DMD_PERIOD): Uint8Array {
+  const m = new Uint8Array(N * N), h = N / 2, f0 = N / period, rb = 0.45 * f0;
+  const blockedSet = new Set(blocked.map(([a, b]) => `${a},${b}`));
+  for (let v = 0; v < N; v++) for (let u = 0; u < N; u++) {
+    const du = u - h, dv = v - h, r = Math.hypot(du, dv);
+    const ox = Math.round(du / f0), oy = Math.round(dv / f0);
+    const near = Math.hypot(du - ox * f0, dv - oy * f0) <= rb;
+    const ord = Math.abs(ox) + Math.abs(oy);
+    let keep = true;
+    if (kind === 'letter') {
+      if (f === 'block0') keep = r > 2.5;
+      else if (f === 'only0') keep = r <= 2.5;
+      else if (f === 'lowpass') keep = r <= iris;
+      else if (f === 'highpass') keep = r > iris;
+    } else {
+      if (f === 'block0') keep = !(near && ord === 0);
+      else if (f === 'only0') keep = near && ord === 0;
+      else if (f === 'pm1') keep = near && ord === 1;
+      else if (f === '0pm1') keep = near && ord <= 1;
+      else if (f === 'lowpass') keep = r <= iris;
+      else if (f === 'highpass') keep = r > iris;
+      if (keep && near && blockedSet.has(`${ox},${oy}`)) keep = false;
+    }
+    m[v * N + u] = keep ? 1 : 0;
+  }
+  return m;
+}
+
+/** Power in pattern order (ox, oy) of a periodic pattern, as a fraction of the power on the DMD. */
+export function orderPower(spectrum: Float64Array, ox: number, oy: number, N = DMD_N, period = DMD_PERIOD): number {
+  const [cu, cv] = orderPixel(ox, oy, N, period), rb = 0.45 * (N / period);
+  let s = 0;
+  for (let v = Math.ceil(cv - rb); v <= cv + rb; v++) for (let u = Math.ceil(cu - rb); u <= cu + rb; u++) {
+    if (u < 0 || v < 0 || u >= N || v >= N || Math.hypot(u - cu, v - cv) > rb) continue;
+    s += spectrum[v * N + u];
+  }
+  return s;
 }

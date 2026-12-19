@@ -3,7 +3,7 @@
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
-import { BlazeLab, CoherenceLab, DmdLab, FresnelLab, GratingLab, GroovePathFig, HuygensAnim, ProfileCompare, SlitLab } from '../diffraction';
+import { BlazeLab, CoherenceLab, DmdFourierLab, DmdLab, FresnelLab, GratingLab, GroovePathFig, HuygensAnim, ProfileCompare, SlitLab } from '../diffraction';
 
 export default function Ch13() {
   return (
@@ -128,6 +128,7 @@ export default function Ch13() {
         <p>A <T id="dmd">digital micromirror device</T> (DMD) is a chip covered with up to a few million aluminum micromirrors, each 5.4 to 13.7 µm across, that tilt to about +12° (ON) or −12° (OFF) about their diagonal; some newer devices tilt by ±17°. In a projector, light from a lamp or an LED comes in at twice the tilt angle (24°); ON mirrors reflect it along the device normal into the projection lens and OFF mirrors throw it away to 48°.</p>
         <p>With a laser, the same chip is something else as well: a periodic array of tilted mirrors, which is exactly a <b>blazed grating</b>, in two dimensions. The light leaves in discrete orders on a square grid of directions, spaced by λ/p (about 4° for green light and a 7.6 µm pitch). The mirror tilt fixes the blaze envelope, centered on the mirror-reflection direction. Most of the light goes into one order only if an order happens to sit at the center of that envelope: the <b>DMD blaze condition</b>. Otherwise the light is shared between up to four orders, and the "ON beam" is split.</p>
         <DmdLab />
+        <p>Use <b>Flip the mirrors slowly</b> to see the far-field pattern change as the mirrors rotate. The grid of dots never moves: its positions are set only by the pitch and the wavelength. What moves is the blaze envelope (+), which follows the mirror-reflection direction. When the mirrors are flat, all the light goes into order (0, 0), the direction a plain mirror would send it. As they tilt, the envelope slides along the diagonal, and the power hops from one diagonal order to the next: (0, 0), (1, 1), (2, 2) and so on. At any instant, an order is bright only if it sits under the envelope.</p>
         <ul>
           <li>Move the wavelength slider: the order grid shrinks or expands around the incident direction, while the blaze cross (set by the mirror tilt and the incidence angle) stays put. Efficiency into the brightest order swings between about 100% (α an integer) and 16% (α halfway between integers, light shared by four orders) in the scalar model with ideal mirrors.</li>
           <li>For a 7.56 µm pitch, ±12° tilt and 24° incidence, the blazed wavelengths are about 725, 544 and 435 nm (orders 3, 4, 5). A 532 nm laser is close to blazed (95%); a 633 nm laser is not (26% in the best order).</li>
@@ -141,6 +142,34 @@ export default function Ch13() {
         </AtLevel>
         <AtLevel min="advanced">
           <p>Because the tilt axis is the mirror diagonal, the blazed orders lie on the diagonal (m, m) of the order grid, in the plane of incidence; the array period along that diagonal is p/√2. Real efficiencies are lower than the scalar model: the fill factor is about 90%, the window adds reflections, and the mirror edges and gaps add their own weak diffraction. The displayed binary pattern is itself a second, coarser grating, which DMD-based structured illumination, holography (Lee holograms) and wavefront shaping use deliberately, picking out one of its orders with a spatial filter.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Which order is blocked, and why" kind="illustrative" id="dmd-blocking">
+        <p>A DMD sends light into many orders at once, but an optical system wants one beam. Something in the optics (an aperture, an iris or a small stop) passes the useful light and blocks the rest. Which order gets blocked depends on what the DMD is used for:</p>
+        <ul>
+          <li><b>Projectors and maskless lithography (images of the mirrors).</b> The projection lens accepts only the cone around the ON direction. The OFF light goes into a black beam dump. The flat-state light is also blocked: this is order (0, 0) of the mirror grid, reflected by the window, the gaps between mirrors and the mirror hinges, which all act like a flat mirror. If it reached the screen it would add a gray veil over the black areas and ruin the contrast.</li>
+          <li><b>Holography, structured illumination and beam shaping (the DMD as a programmable grating).</b> Here the displayed pattern is itself a grating, and its order 0 is the strong undiffracted beam: it holds the average brightness and none of the pattern. It is almost always blocked, along with the unwanted twin order (−1 when +1 is used) and the higher orders, so that only the designed beam remains. In DMD structured illumination, the stop keeps exactly the ±1 orders: they interfere at the sample into a clean sinusoid.</li>
+        </ul>
+        <Callout kind="key" title="Two grids, two sets of orders">The light is split twice. The mirror pitch (about 8 µm) makes widely spaced orders, several degrees apart; the blaze picks one of them, and each one carries a complete copy of the image. The pattern you display (period tens of mirrors) makes finely spaced orders around that copy, a fraction of a degree apart. Spatial filters act on the second set: the lab below shows what each of those orders contributes to the image.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="What each order carries: block orders and watch the image" kind="numerical" id="dmd-filtering">
+        <p>Put a lens one focal length after the DMD. In its back focal plane, each diffraction order of the displayed pattern comes to a focus as a separate spot: the lens performs a Fourier transform. A second lens transforms back and forms the image. This is the 4f system. Anything placed in the middle plane (a stop, an iris, a slit) removes some orders and keeps the others, and the image changes in a predictable way. This is Abbe's theory of image formation: an image is built from the diffraction orders that the optics let through.</p>
+        <DmdFourierLab />
+        <ul>
+          <li><b>Order 0</b> is the average brightness. Blocking it removes the background: the bars vanish, because both bars and gaps end up with the same brightness (the pattern survives only as a phase), and the letter turns into its glowing edges.</li>
+          <li><b>The first orders (±1)</b> carry the period of the pattern. With order 0 they rebuild the pattern as a smooth sinusoid; without it, the two beams interfere at twice the frequency.</li>
+          <li><b>The higher orders</b> carry the sharp edges. An iris that cuts them off rounds the bars and blurs the letter; the fine bars disappear first. A microscope objective's NA is exactly such an iris, which is why it limits resolution.</li>
+          <li>Block <b>+1 without −1</b> to see why orders come in pairs: the image loses its symmetry and the bars shift.</li>
+        </ul>
+        <AtLevel min="math">
+          <p>For coherent light the field at the DMD is t(x, y) (1 for ON, 0 for OFF), the field in the Fourier plane is T(f<sub>x</sub>, f<sub>y</sub>) = ℱ{'{'}t{'}'}, and the image intensity after a mask M is</p>
+          <div className="eq-box"><Tex block>{"I(x,y)=\big|\mathcal F^{-1}\{M\,T\}\big|^2,\qquad \text{bars of duty }D:\ \ |c_0|^2=D^2,\ \ |c_m|^2=\Big(\frac{\sin\pi mD}{\pi m}\Big)^2"}</Tex></div>
+          <p>For D = ½ that is 25% in order 0, 1/π² ≈ 10.1% in each first order and nothing in the even orders, out of the 50% of the light that the ON mirrors reflect. Keeping only ±1 gives I = 4|c<sub>1</sub>|² cos²(2πx/Λ), fringes of period Λ/2 and peak 4/π² ≈ 41%.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>A binary amplitude hologram (Lee hologram) uses this: it displays a carrier grating whose local shift and duty encode the phase and amplitude of a target field; the +1 order then carries that field, and a stop in the Fourier plane removes order 0 and −1. The price is efficiency: at most about 10% of the light (typically a few percent) ends up in the +1 order. Phase-only spatial light modulators (liquid crystal) avoid most of that loss, but switch at hundreds of hertz, against tens of kilohertz for a DMD.</p>
         </AtLevel>
       </LessonBlock>
 

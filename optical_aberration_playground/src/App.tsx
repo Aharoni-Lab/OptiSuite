@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { ConfigSwitch } from './ui/ConfigSwitch';
 import { useStore, shareUrl, type ModuleId } from './state/store';
 import { Workspace } from './modules/Workspace';
 import { exportEnvelope, mergeConfig, type OpticalConfig } from './engine/config';
@@ -48,8 +49,6 @@ export default function App() {
   const setModule = useStore((s) => s.setModule);
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
-  const active = useStore((s) => s.active);
-  const setActive = useStore((s) => s.setActive);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
     <div className="app">
@@ -62,9 +61,7 @@ export default function App() {
         </nav>
         <div className="top-right">
           <LearnButtons module={module} />
-          <div className="segmented small" title="Configuration being edited">
-            {(['A', 'B'] as const).map((id) => <button key={id} className={active === id ? 'on' : ''} onClick={() => setActive(id)}>Config {id}</button>)}
-          </div>
+          <ConfigSwitch />
           <FileMenu />
           <button className="icon" title="Toggle light/dark theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button>
         </div>

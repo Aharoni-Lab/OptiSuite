@@ -1,4 +1,4 @@
-/** Chapter 13: grating equation, N-slit far field, Fresnel slit, blazed and binary gratings, incoherent broadening, DMD orders. */
+/** Diffraction chapter: grating equation, N-slit far field, Fresnel slit, blazed and binary gratings, incoherent broadening, DMD orders. */
 import { describe, it, expect } from 'vitest';
 import * as D from '../src/learn/diffractionLogic';
 
@@ -237,5 +237,54 @@ describe('Fresnel integral', () => {
   it('very large Fresnel numbers stay accurate (geometric shadow)', () => {
     const I = D.fresnelSlit(1e5, [0, 0.5, 1.5]);
     expect(I[0]).toBeCloseTo(1, 1); expect(I[2]).toBeLessThan(1e-3);
+  });
+});
+
+import { dmdPattern, fourierFilter, filterMask, orderPower, DMD_N } from '../src/learn/diffractionLogic';
+
+describe('DMD pattern in a 4f system', () => {
+  const lines = dmdPattern('lines');
+  const full = fourierFilter(lines, null);
+  it('conserves power: the spectrum sums to the ON fraction (Parseval)', () => {
+    const sum = full.spectrum.reduce((a, b) => a + b, 0);
+    expect(sum).toBeCloseTo(0.5, 6);
+    expect(full.passed).toBeCloseTo(0.5, 6);
+  });
+  it('a 50% bar pattern puts 25% in order 0, about 10% in each first order and nothing in even orders', () => {
+    expect(orderPower(full.spectrum, 0, 0)).toBeCloseTo(0.25, 6);
+    expect(orderPower(full.spectrum, 1, 0)).toBeCloseTo(1 / (16 * Math.sin(Math.PI / 16)) ** 2, 6);
+    expect(Math.abs(orderPower(full.spectrum, 1, 0) - 1 / Math.PI ** 2)).toBeLessThan(0.002);
+    expect(orderPower(full.spectrum, 2, 0)).toBeLessThan(1e-12);
+    expect(orderPower(full.spectrum, 0, 1)).toBeLessThan(1e-12);
+  });
+  it('with nothing blocked the image is the pattern', () => {
+    let err = 0;
+    for (let i = 0; i < lines.length; i++) err = Math.max(err, Math.abs(full.image[i] - lines[i]));
+    expect(err).toBeLessThan(1e-9);
+  });
+  it('keeping only the ±1 orders gives cos² fringes at half the period', () => {
+    const r = fourierFilter(lines, filterMask('pm1', 'lines'));
+    const row = Array.from({ length: DMD_N }, (_, x) => r.image[64 * DMD_N + x]);
+    // period 16 → intensity period 8
+    for (let x = 0; x < DMD_N - 8; x++) expect(row[x + 8]).toBeCloseTo(row[x], 9);
+    // peak 4|c1|²; the samples sit half a pixel from the peaks and zeros of the fringe
+    const peak = 4 * orderPower(full.spectrum, 1, 0);
+    expect(Math.max(...row)).toBeLessThanOrEqual(peak + 1e-12);
+    expect(Math.max(...row)).toBeGreaterThan(peak * Math.cos(Math.PI / 8) ** 2 - 1e-9);
+    expect(Math.min(...row)).toBeLessThan(peak * Math.sin(Math.PI / 8) ** 2 + 1e-9);
+  });
+  it('keeping only order 0 gives a uniform field at the mean amplitude squared', () => {
+    const r = fourierFilter(lines, filterMask('only0', 'lines'));
+    expect(Math.min(...r.image)).toBeCloseTo(0.25, 9);
+    expect(Math.max(...r.image)).toBeCloseTo(0.25, 9);
+  });
+  it('blocking an order by hand removes exactly its power', () => {
+    const r = fourierFilter(lines, filterMask('all', 'lines', [[1, 0]]));
+    expect(r.passed).toBeCloseTo(0.5 - orderPower(full.spectrum, 1, 0), 9);
+  });
+  it('the dot lattice has 25% of the mirrors ON and 1/16 of the power in order 0', () => {
+    const g = fourierFilter(dmdPattern('grid'), null);
+    expect(g.passed).toBeCloseTo(0.25, 9);
+    expect(orderPower(g.spectrum, 0, 0)).toBeCloseTo(1 / 16, 9);
   });
 });
