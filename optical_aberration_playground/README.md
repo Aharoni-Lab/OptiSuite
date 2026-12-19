@@ -78,7 +78,7 @@ Other commands:
 | Learn imaging optics from the beginning | **Learn optics** → Chapter 1, or the **Overview** of the families of optics |
 | Understand what "third-order aberration" means | **What does "order" mean?** on the landing page, then Chapter 3 |
 | Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
-| Practice and test yourself | **Learn optics** → **Optics games** (seven games, three levels each) |
+| Practice and test yourself | **Learn optics** → **Optics games** (ten games, three levels each) |
 | Look up a term | The **Glossary** button in the top bar (searchable on every page) |
 | See every representation of one wavefront at once | **Workspace** |
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
@@ -158,10 +158,13 @@ Every chapter has:
   and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
   focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
   sensitive?"
-- **Optics games.** Seven replayable games, each at Beginner, Intermediate and Advanced level. Three are arcade games played in real time with the mouse, keyboard or touch:
+- **Optics games.** Ten replayable games, each at Beginner, Intermediate and Advanced level. Six are arcade games played in real time with the mouse, keyboard or touch:
   - **Snell shooter:** aim a laser through water, glass blocks, prisms and a lens at moving targets; at Advanced the only ways past the wall are total internal reflection (a right-angle prism and a light pipe) or a periscope mirror.
   - **Seidel detective:** aberrations keep creeping into a telescope; recognize the culprit from the live diffraction image of a star and cancel it with correction pads (defocus, astigmatism, coma, spherical), like adaptive optics.
   - **Achromat runner:** keep every color focused on a moving camera by setting the lens power and the crown/flint balance of a doublet made of real Schott glasses; glasses get swapped, and at Advanced the secondary spectrum decides which pair wins.
+  - **Buzz beam:** the buzz-wire game with a laser beam as the wire: steer a ring along a folded Gaussian beam without touching it, through a lens relay, a ×3 beam expander and a tight focus (the beam width comes from ABCD propagation).
+  - **Image catcher:** slide the screen to where a lens forms the image and snap it before the subject leaves; subjects inside the focal length need a "magnifier" call instead. The reveal draws the principal rays.
+  - **Phased-array defender:** steer the beam of an antenna array by its phase step and burn falling meteors, in a live interference field; more antennas narrow the beam, and wide spacing adds grating lobes that can hit your own satellites.
 
   Four are challenges that ask for a decision before showing the answer:
   - **Name that blur:** identify the aberration from the point image, the blurred star target, or a mix of two. Missed aberrations come back more often.
@@ -268,7 +271,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 128 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 131 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -315,6 +318,9 @@ Fresnel reflection, and slowing to c/n).
   reflection and mirrors; that every Snell shooter target can be reached (and, at Advanced, not by a
   straight shot); the real-time PSF against the Strehl ratio; and the glass indices, Abbe numbers and
   achromat condition, with every Achromat runner level winnable and no singlet scoring.
+  `tests/arcade2.test.ts` checks the Gaussian beam waist λf/(πw) and that every Buzz beam ring fits; the
+  thin-lens equation, magnification and blur spot, with every subject's real image on the screen rail;
+  and the array factor's steering, beam width and grating lobes.
 - **Interface:** panel help coverage, the Seidel classification, the equation inspector (hover, pin,
   keyboard), the help drawer, and every tour step (including "do it for me", card placement and restoring
   the configuration on exit).

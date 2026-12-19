@@ -33,7 +33,7 @@ export default function Learn() {
           <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
           visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
         <div className="learn-nav-head">Practice</div>
-        {navItem(page.kind === 'games', <span>Optics games <span className="muted">(7)</span></span>, () => go({ kind: 'games' }))}
+        {navItem(page.kind === 'games', <span>Optics games <span className="muted">(10)</span></span>, () => go({ kind: 'games' }))}
         <div className="learn-nav-head">Reference</div>
         {navItem(page.kind === 'confusions', <span>Common confusions <span className="muted">({CONFUSIONS.length})</span></span>, () => go({ kind: 'confusions' }))}
         {navItem(page.kind === 'glossary', <span>Glossary</span>, () => go({ kind: 'glossary' }))}
