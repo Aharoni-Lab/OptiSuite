@@ -253,7 +253,7 @@ export function Welcome() {
             <b>I am new to optical aberrations</b><span>A 10-step guided experiment on the real workspace (about 5 minutes), then the Fundamentals chapters.</span>
           </button>
           <button onClick={() => choose(() => { go({ kind: 'home' }); setModule('learn'); })} data-choice="basics">
-            <b>I understand the basics and want to explore</b><span>Open Fundamentals: twelve interactive chapters, common confusions and the glossary.</span>
+            <b>I understand the basics and want to explore</b><span>Open Fundamentals: fifteen interactive chapters, common confusions and the glossary.</span>
           </button>
           <button onClick={() => choose(() => setModule('workspace'))} data-choice="advanced">
             <b>Take me directly to the advanced workspace</b><span>Help (?) icons on every panel and the glossary stay one click away.</span>

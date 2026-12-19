@@ -11,7 +11,7 @@ PSF, the MTF and the simulated image always agree with each other.
 It is written for two kinds of reader:
 
 - **Learners** (students, biologists building a microscope, engineers new to optics) start in **Learn
-  optics**. Twelve chapters explain the ideas with interactive figures, worked examples and tables, at
+  optics**. Fifteen chapters explain the ideas with interactive figures, worked examples and tables, at
   three depths: Intuition, Mathematics and Advanced.
 - **Practitioners** use the **Workspace** and the specialist modules to check a design or a measurement.
   Typical questions: what Strehl ratio a given Zernike spectrum gives, which aperture is sharpest, or
@@ -46,6 +46,20 @@ in the browser, with no server and no external services.
 - **Lens types:** why spherical lenses have spherical aberration, aspheres and the conic constant (an
   exact ray-trace lab with a best-k search), cylindrical and toric lenses, and a gallery from achromats,
   ball, Fresnel and GRIN lenses to axicons, microlens arrays, freeform optics and metalenses.
+- **MTF versus resolution:** why two systems with the same limiting resolution can produce very different
+  images. Two real MTF curves cross a contrast threshold at the same frequency, with the threshold, the
+  sensor's Nyquist frequency and application bands to adjust, and the same scenes rendered through both.
+- **Diffraction and gratings:** Huygens' principle animated (open space, a slit, refraction), one, two
+  and N slits, the grating equation and its orders, blazed gratings and groove profiles, coherent
+  versus incoherent light on a grating, and a DMD as a two-dimensional blazed grating.
+- **Reading ray-intercept curves:** ray fans built live next to the rays, tangential versus sagittal,
+  the signature of every aberration (with a quiz), focus and best focus, a real multi-field,
+  multi-wavelength design plot, and OPD fans next to ray fans.
+- **Correcting aberrations:** the design loop (diagnose, choose a lever, optimize, tolerance,
+  compensate), labs for bending, splitting power, stop position, symmetry, glass choice, field
+  flattening, aspheres, balancing and vignetting, a playbook for each aberration, a damped-least-squares
+  optimizer, Monte Carlo tolerancing, and correction after the fact (adaptive optics, correction collars,
+  software).
 
 ## Run it
 
@@ -134,6 +148,9 @@ Other commands:
 | 10 | Specifying an imaging system | Field of view versus focal length, sensor and distance; working distance; a specification table for standard objectives (WD, field, resolution, depth of field, pixel at the sample, brightness); depth of field versus depth of focus; aperture, exposure time and ISO in a rendered scene; sensor formats and crop factor; telephoto designs, perspective and macro lenses |
 | 11 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
 | 12 | Lens types: spherical, aspheric, cylindrical and more | Spherical aberration of a spherical singlet (animated exact ray trace); the asphere sag equation and conic family; an aspheric-singlet lab with RMS spot versus k and a best-k search; one asphere versus several spheres; how aspheres are made; cylindrical lenses, line foci and crossed cylinders (Gaussian-beam footprint lab), toric lenses and diode-beam circularization; a gallery of other types; which lens when |
+| 13 | Diffraction, Huygens' principle and gratings | Huygens wavelets and the Fresnel number; one, two and N slits as a live wave field; the grating equation, orders, dispersion and resolving power; blazed gratings and groove profiles; coherent versus incoherent illumination; the DMD as a 2D blazed grating |
+| 14 | Reading ray-intercept curves | Ray fans built ray by ray; tangential and sagittal fans; the signature of each aberration with spot diagrams, PSFs and a quiz; focus and best focus; a real design plot with color; OPD fans versus ray fans |
+| 15 | Correcting aberrations: the engineer's toolbox | The design loop; bending, splitting, stop shift, symmetry, glass choice, field flatteners, aspheres, balancing and vignetting, each with a lab; a per-aberration playbook; optimization; tolerancing; adaptive optics, correction collars and software correction |
 
 Every chapter has:
 
@@ -162,7 +179,7 @@ Every chapter has:
   - With the object point fixed, only the powers of ρ count. This is the Zernike radial order: 4, 3, 2, 2, 1.
 
   A disclosure adds the azimuthal order m and the OSA, Noll and Fringe indices.
-- **Common confusions.** Twenty-two questions that often trip people up, each answered with a figure and
+- **Common confusions.** Twenty-three questions that often trip people up, each answered with a figure and
   a live demonstration. Examples: "Is third-order Seidel the same as Zernike n = 3?", "Which focal length
   and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
   focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
@@ -182,7 +199,7 @@ Every chapter has:
   - **Photon budget:** resolve two fluorescent spots before they bleach by choosing the objective, the camera, the exposure and the power.
 
   Best scores are kept in `localStorage`.
-- **Glossary.** 134 terms, searchable from the top bar on every page. Each entry has a plain explanation,
+- **Glossary.** 155 terms, searchable from the top bar on every page. Each entry has a plain explanation,
   a formal definition, equations, a figure where useful, misconceptions, related terms, its chapter and an
   experiment. Underlined terms in the lessons and in the workspace module introductions open it. Many
   entries have an animation: orthogonality (perpendicular arrows, then a sweep that adds up the product of
@@ -271,7 +288,7 @@ src/ui/            shared controls (sliders, panels, KaTeX, info tips)
 src/modules/       one file per tab
 src/learn/         Fundamentals: lesson kit, glossary, equation inspector, panel help,
                    common confusions, figures, learning companion, welcome dialog and tour
-src/learn/chapters/  the twelve chapters
+src/learn/chapters/  the fifteen chapters
 src/learn/micro/   microscopy labs (Chapter 9) and their physics
 src/learn/*.tsx    other lesson labs: optical path, f-number, telecentricity, Zernike gallery,
                    aberration correction, field of view, depth of field, exposure, camera
@@ -285,7 +302,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 183 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 268 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -318,7 +335,7 @@ Fresnel reflection, and slowing to c/n).
 `tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:
 
 - **Links:** every glossary link and related term resolves, and every confusion has a figure.
-- **Chapters:** all twelve chapters have an Explore button, references and depth levels.
+- **Chapters:** all fifteen chapters have an Explore button, references and depth levels.
 - **Lesson physics:**
   - graded-index rays refocus with equal optical paths;
   - the thin-lens field of view, depth of field, hyperfocal distance and exposure value;
@@ -327,6 +344,17 @@ Fresnel reflection, and slowing to c/n).
   - (`tests/lensTypes.test.ts`) the asphere sag equation, the exact conic ray trace, the perfect
     ellipsoid (k = −1/n²) and hyperboloid (k = −n²), the best-k search and cylindrical-lens footprints;
   - the lens-bending optima and achromat focal powers (Sellmeier data);
+  - (`tests/mtfResolution.test.ts`) valid MTFs built from real PSFs that cross the threshold at the same
+    frequency, limiting resolution and MTF50, the pixel-sinc cascade, and rendered-image contrast against
+    the MTF;
+  - (`tests/diffraction.test.ts`) the grating equation and which orders exist, dispersion and resolving
+    power, N-slit peaks and missing orders, blaze envelopes and groove-profile efficiencies (40.5% for a
+    binary π phase grating), incoherent broadening, Fresnel integrals and DMD order selection;
+  - (`tests/rayFans.test.ts`) every fan against the analytic derivative of each Seidel term, coma's 3:1
+    ratio, best focus for spherical aberration (−4/3 W040 for the smallest RMS spot) and the color model;
+  - (`tests/correcting.test.ts`) surface Seidel sums against Welford's thin-lens formulas, the stop-shift
+    equations, power splitting, the Petzval sum, a symmetric pair canceling coma and distortion, the
+    optimizer and the Monte Carlo statistics;
   - homogenizer uniformity.
 - **Games:** the pupil builder (marginal and chief rays through the pupils, telecentric cases); every
   challenge's round generator; best focus with spherical aberration; and the photon-budget trade-offs.

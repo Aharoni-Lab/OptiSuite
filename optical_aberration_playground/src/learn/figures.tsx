@@ -8,6 +8,7 @@ import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
 import { MORE_FIGURES } from './figures2';
+import { designPair, mtfOf } from './mtfResolutionLogic';
 
 type P = [number, number];
 const AX = 80; // optical axis height in the 340 × 160 side views
@@ -778,7 +779,32 @@ export function MaxwellLoopFig() {
   );
 }
 
+export function MtfCrossingFig() {
+  const { A, B } = designPair();
+  const nus = Array.from({ length: 121 }, (_, i) => (i / 120) * 300);
+  const X = (nu: number) => 40 + (nu / 300) * 280, Y = (m: number) => 130 - m * 110;
+  const pts = (f: (nu: number) => number) => nus.map((nu) => `${X(nu).toFixed(1)},${Y(f(nu)).toFixed(1)}`).join(' ');
+  return (
+    <Fig h={168} label="Two MTF curves that cross the 20 percent line at the same frequency" caption={<>Two systems with the same <b>limiting resolution</b> (200 lp/mm at 20% contrast) but different <b>MTF curves</b>. System A (solid) keeps high contrast for coarse and medium detail; System B (dashed) loses contrast early to a haze of scattered light but holds a long tail. One number hides that difference; the whole curve shows it.</>}>
+      <line x1={40} y1={130} x2={322} y2={130} className="axis-solid" />
+      <line x1={40} y1={130} x2={40} y2={16} className="axis-solid" />
+      <line x1={40} y1={Y(0.2)} x2={322} y2={Y(0.2)} className="dim" strokeDasharray="4 3" />
+      <polyline points={pts((nu) => mtfOf(A, nu))} className="wf" fill="none" />
+      <polyline points={pts((nu) => mtfOf(B, nu))} className="wf" fill="none" strokeDasharray="5 3" />
+      <circle cx={X(200)} cy={Y(0.2)} r={4} fill="#d6483c" />
+      <text x={X(200) + 6} y={Y(0.2) - 6} className="lbl">same "resolution"</text>
+      <text x={X(60)} y={Y(mtfOf(A, 60)) - 6} className="lbl">A</text>
+      <text x={X(40)} y={Y(mtfOf(B, 40)) + 14} className="lbl">B</text>
+      <text x={34} y={Y(0.2) + 4} className="lbl" textAnchor="end">20%</text>
+      <text x={34} y={Y(1) + 4} className="lbl" textAnchor="end">100%</text>
+      <text x={181} y={150} className="lbl" textAnchor="middle">spatial frequency (lp/mm) →</text>
+      {[0, 100, 200, 300].map((v) => <text key={v} x={X(v)} y={142} className="lbl" textAnchor="middle">{v}</text>)}
+    </Fig>
+  );
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
+  'mtf-crossing': () => <MtfCrossingFig />,
   'chief-marginal': () => <ChiefMarginalFig />,
   telecentric: () => <TelecentricFig />,
   pupils: () => <PupilsFig />,

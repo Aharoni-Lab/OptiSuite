@@ -64,15 +64,15 @@ describe('panel help', () => {
 });
 
 describe('chapters', () => {
-  it('are the twelve chapters, numbered in order, each linked from at least one module', () => {
-    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it('are the fifteen chapters, numbered in order, each linked from at least one module', () => {
+    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
     const modules: ModuleId[] = ['workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
     for (const m of modules) expect(chapterById(chapterForModule(m)), m).toBeTruthy();
     for (const c of CHAPTERS) expect(modules.some((m) => chapterForModule(m) === c.id) || c.modules.length > 0).toBe(true);
   });
   it('every chapter offers Explore in workspace and references', () => {
     const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/Ch\d/.test(f));
-    expect(chs.length).toBe(12);
+    expect(chs.length).toBe(15);
     for (const [f, s] of chs) {
       expect(s.includes('<ExploreButton'), f).toBe(true);
       expect(s.includes('<References'), f).toBe(true);

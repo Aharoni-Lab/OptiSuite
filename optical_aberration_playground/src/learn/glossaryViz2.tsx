@@ -637,3 +637,78 @@ export function RollingShutterAnim() {
     </div>
   );
 }
+
+/* ---------- Huygens' principle ---------- */
+
+export function HuygensAnim() {
+  const [slit, setSlit] = useState(true);
+  const { t, on, toggle } = useClock(0.35);
+  const ph = t % 1;
+  const wallX = 90, gap = 22, cy = 70, R = ph * 70;
+  const ys = slit ? linspace(cy - gap, cy + gap, 6) : linspace(8, 132, 14);
+  const front = slit
+    ? `M${wallX},${cy - gap - R}A${R},${R} 0 0 1 ${wallX + R},${cy - gap}L${wallX + R},${cy + gap}A${R},${R} 0 0 1 ${wallX},${cy + gap + R}`
+    : `M${wallX + R},4L${wallX + R},136`;
+  return (
+    <div className="gv-block">
+      <svg viewBox="0 0 280 140" className="gv-svg" role="img" aria-label="Secondary wavelets from points of a wavefront and their envelope">
+        {[0, 1, 2, 3].map((k) => <line key={k} x1={wallX - 70 + ((ph * 70 + k * 23) % 70)} x2={wallX - 70 + ((ph * 70 + k * 23) % 70)} y1={8} y2={132} stroke="var(--accent)" strokeWidth={1.4} opacity={0.6} />)}
+        {slit && <><rect x={wallX - 3} y={0} width={6} height={cy - gap - 4} fill="var(--muted)" /><rect x={wallX - 3} y={cy + gap + 4} width={6} height={140 - cy - gap - 4} fill="var(--muted)" /></>}
+        {ys.map((y) => <g key={y}><circle cx={wallX} cy={y} r={Math.max(0.1, R)} fill="none" stroke="var(--accent2)" strokeWidth={0.8} opacity={0.55} /><circle cx={wallX} cy={y} r={2} fill="var(--accent2)" /></g>)}
+        <path d={front} fill="none" stroke="var(--fg)" strokeWidth={2.4} />
+        <text x={200} y={14} className="gv-t">new wavefront =</text>
+        <text x={200} y={26} className="gv-t">envelope of wavelets</text>
+      </svg>
+      <div className="row tight">
+        <button className={`chip ${!slit ? 'on' : ''}`} onClick={() => setSlit(false)}>open space</button>
+        <button className={`chip ${slit ? 'on' : ''}`} onClick={() => setSlit(true)}>through a slit</button>
+        <PlayBtn on={on} toggle={toggle} />
+      </div>
+      <Caption>Each point of a wavefront (orange dots) sends out a small spherical wavelet. Where the wavelets line up, they build the next wavefront (black). In open space the envelope is again flat. Behind a slit only the wavelets from the opening survive, and those at the edges are not canceled by neighbors, so the wave bends around the edges: diffraction.</Caption>
+    </div>
+  );
+}
+
+/* ---------- grating orders ---------- */
+
+/** Approximate sRGB color of a visible wavelength in nm. */
+export function wavelengthColor(nm: number): string {
+  let r = 0, g = 0, b = 0;
+  if (nm < 440) { r = (440 - nm) / 60; b = 1; } else if (nm < 490) { g = (nm - 440) / 50; b = 1; } else if (nm < 510) { g = 1; b = (510 - nm) / 20; } else if (nm < 580) { r = (nm - 510) / 70; g = 1; } else if (nm < 645) { r = 1; g = (645 - nm) / 65; } else r = 1;
+  const f = nm < 420 ? 0.4 + (0.6 * (nm - 380)) / 40 : nm > 700 ? 0.4 + (0.6 * (780 - nm)) / 80 : 1;
+  const c = (v: number) => Math.round(255 * Math.pow(Math.max(0, v * f), 0.8));
+  return `rgb(${c(r)},${c(g)},${c(b)})`;
+}
+
+/** Angles (radians) of the existing transmitted orders at normal incidence: sin θ = mλ/d. */
+export function gratingOrders(linesPerMm: number, nm: number, mMax = 4): { m: number; theta: number }[] {
+  const d = 1e6 / linesPerMm; // nm
+  const out: { m: number; theta: number }[] = [];
+  for (let m = -mMax; m <= mMax; m++) { const s = (m * nm) / d; if (Math.abs(s) <= 1) out.push({ m, theta: Math.asin(s) }); }
+  return out;
+}
+
+export function GratingOrdersViz() {
+  const [lpmm, setLpmm] = useState(600);
+  const [nm, setNm] = useState(532);
+  const orders = gratingOrders(lpmm, nm);
+  const col = wavelengthColor(nm);
+  const gx = 90, cy = 75, L = 150;
+  return (
+    <div className="gv-block">
+      <svg viewBox="0 0 280 150" className="gv-svg" role="img" aria-label="A grating splits a beam into diffraction orders">
+        <line x1={10} y1={cy} x2={gx} y2={cy} stroke={col} strokeWidth={3} />
+        <line x1={gx} y1={10} x2={gx} y2={140} stroke="var(--fg)" strokeWidth={2} strokeDasharray="2 2" />
+        {orders.map(({ m, theta }) => {
+          const x2 = gx + L * Math.cos(theta), y2 = cy - L * Math.sin(theta);
+          return <g key={m}><line x1={gx} y1={cy} x2={x2} y2={y2} stroke={col} strokeWidth={m === 0 ? 2.6 : 1.8} opacity={m === 0 ? 0.9 : 0.8} /><text x={gx + 118 * Math.cos(theta) + 6} y={cy - 118 * Math.sin(theta) + 3} className="gv-t">m = {m > 0 ? `+${m}` : m}</text></g>;
+        })}
+        <text x={gx - 4} y={146} className="gv-t" textAnchor="middle">grating</text>
+      </svg>
+      <Slider label="Groove density" value={lpmm} min={100} max={1800} step={50} unit="lines/mm" onChange={setLpmm} />
+      <Slider label="Wavelength" value={nm} min={400} max={700} step={5} unit="nm" onChange={setNm} />
+      <div className="small">{orders.length} orders exist; first order at {orders.find((o) => o.m === 1) ? `${((orders.find((o) => o.m === 1)!.theta * 180) / Math.PI).toFixed(1)}°` : 'none (d < λ)'}</div>
+      <Caption>Light from neighboring grooves adds in step only where its path difference is a whole number m of wavelengths: d sin θ = mλ. Finer grooves or longer wavelengths spread the orders wider; orders with |sin θ| &gt; 1 cannot exist.</Caption>
+    </div>
+  );
+}

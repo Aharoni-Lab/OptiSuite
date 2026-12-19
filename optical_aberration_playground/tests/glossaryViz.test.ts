@@ -1,6 +1,6 @@
 /** Math behind the animated glossary figures: function orthogonality on the disk and conic sag. */
 import { describe, expect, it } from 'vitest';
-import { conicSag, polarProducts } from '../src/learn/glossaryViz2';
+import { conicSag, gratingOrders, polarProducts } from '../src/learn/glossaryViz2';
 import { zernike } from '../src/engine/zernike';
 
 const Z = (n: number, m: number) => (r: number, t: number) => zernike(n, m, r, t, 'normalized');
@@ -33,5 +33,14 @@ describe('conic sag', () => {
   });
   it('returns NaN beyond the edge of a closed surface', () => {
     expect(conicSag(60, 1 / 50, 0)).toBeNaN();
+  });
+});
+
+describe('grating orders figure', () => {
+  it('follows sin θ = mλ/d and drops orders beyond 90°', () => {
+    const o = gratingOrders(600, 500); // d = 1666.7 nm → |m| ≤ 3
+    expect(o.map((x) => x.m)).toEqual([-3, -2, -1, 0, 1, 2, 3]);
+    expect(Math.sin(o.find((x) => x.m === 1)!.theta)).toBeCloseTo(0.3, 10);
+    expect(gratingOrders(2400, 532).map((x) => x.m)).toEqual([0]);
   });
 });
