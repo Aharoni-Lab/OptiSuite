@@ -3,6 +3,7 @@
  * coordinate H or the pupil coordinates (ρ, θ) look like. These are drawings, not ray traces; each
  * one says so in its caption. Colors follow the theme through CSS classes (.fig …).
  */
+import { MagnificationTypesFig } from './planes';
 import { useState, type ReactNode } from 'react';
 import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
@@ -805,6 +806,7 @@ export function MtfCrossingFig() {
 
 export const FIGURES: Record<string, () => ReactNode> = {
   'mtf-crossing': () => <MtfCrossingFig />,
+  'magnification-types': () => <MagnificationTypesFig />,
   'chief-marginal': () => <ChiefMarginalFig />,
   telecentric: () => <TelecentricFig />,
   pupils: () => <PupilsFig />,

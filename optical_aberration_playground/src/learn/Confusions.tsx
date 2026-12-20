@@ -1,6 +1,7 @@
 /**
  * Common confusions: each question answered with a live demonstration.
  */
+import { MagnificationLab } from './planes';
 import { useState, type ReactNode } from 'react';
 import { Slider, Toggle, Kind } from '../ui/controls';
 import { Heatmap } from '../viz/Heatmap';
@@ -119,6 +120,7 @@ export const CONFUSIONS: Confusion[] = [
   { id: 'pixels-sharp', q: 'Do smaller pixels, or more megapixels, always give a sharper image?', a: <>Only until the pixels are about half the size of the finest detail the optics can pass (the Nyquist size, λN<sub>w</sub>/2 at the sensor, or λ/(4NA) at a microscope sample). Beyond that they add no detail; each pixel catches fewer photons, so the image gets noisier. Larger pixels than that lose detail and produce aliasing.</>, demo: () => <SamplingLab /> },
   { id: 'pv-rms', q: 'Why are peak-to-valley and RMS wavefront errors so different, and which one matters?', a: <>PV is the distance between the two extreme points of the wavefront; RMS is the spread of all points over the pupil area. For smooth shapes PV is 3.5–6 times the RMS, and a single small defect can make PV large while barely changing the RMS. The image quality (Strehl ratio ≈ e<sup>−(2πσ)²</sup>) follows the RMS.</>, demo: () => <RmsOpdLab /> },
   { id: 'same-resolution', q: 'Two lenses have the same resolution. Why do their images look different?', a: <>"Resolution" is one point read off the <T id="mtf">MTF</T> curve: the frequency where contrast falls to a chosen threshold, often 10–20%. Two curves can pass through that same point and differ everywhere else. A lens that keeps high contrast at low and middle frequencies looks crisp; one that loses contrast early (for example to a glare halo) looks hazy, even if both reach the threshold at the same frequency. Compare MTF at the frequencies that matter for the sensor and the task, such as Nyquist/2 and Nyquist.</>, demo: () => <MtfResolutionMini /> },
+  { id: 'magnifications', q: 'Lateral, transverse, longitudinal, angular, radial: how many magnifications are there?', a: <>Three first-order ones, plus two that only matter with distortion. <b>Lateral</b> and <b>transverse</b> are the same thing: <T id="magnification">m = h′/h</T>, sizes across the axis. <b>Longitudinal</b> (axial) magnification is about distances along the axis and equals m² (times n′/n): a 40× objective stretches depth 1600×. <b>Angular</b> magnification is about ray angles and equals 1/m between conjugate points; telescopes are rated by it. <b>Radial</b> and <b>tangential</b> magnification are the local magnifications along and around the radius far from the axis; they differ only when there is <T id="distortion">distortion</T>. Use lateral for sizes, longitudinal for focus and depth, angular for telescopes and beam expanders.</>, demo: () => <MagnificationLab /> },
   { id: 'iso-light', q: 'Does raising the ISO make the sensor more sensitive to light?', a: <>No. ISO is a gain applied after the light is collected. The number of photons, and so the shot noise, is set by the aperture, the exposure time and the pixel area. A dark scene at high ISO is correctly bright but noisy; the same brightness reached with a wider aperture or a longer exposure is cleaner, at the cost of depth of field or motion blur.</>, demo: () => <ExposureLab /> },
 ];
 
@@ -128,7 +130,7 @@ export const CONFUSION_FIGS: Record<string, string> = {
   higher: 'pupil-powers', 'spherical-only': 'polar-pupil', 'surface-pupil': 'pupils', 'lens-pupil': 'pupils',
   'coeff-change': 'pupil-rescale', 'larger-lens': 'lens-apertures', 'na-fnum': 'na-fnum', 'diffraction-dominant': 'point-airy',
   'same-psf': 'imaging-chain', 'zero-error': 'rayleigh', distortion: 'distortion', telecentric: 'telecentric', 'which-f': 'na-fnum',
-  'longer-f': 'fov-focal', 'dof-focus': 'dof-focus', 'pixels-sharp': 'pixels-per-spot', 'pv-rms': 'pv-rms', 'iso-light': 'pixel-chain', 'same-resolution': 'mtf-crossing',
+  'longer-f': 'fov-focal', 'dof-focus': 'dof-focus', 'pixels-sharp': 'pixels-per-spot', 'pv-rms': 'pv-rms', 'iso-light': 'pixel-chain', 'same-resolution': 'mtf-crossing', magnifications: 'magnification-types',
 };
 
 export function ConfusionsPage({ focus }: { focus?: string }) {

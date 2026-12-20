@@ -205,6 +205,7 @@ export default function Ch4() {
       <LessonBlock title="What each primary term does to the light" kind="illustrative">
         <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
         <SeidelGallery />
+        <p className="note">Astigmatism and field curvature are differences between the <T id="tangential-sagittal">tangential and sagittal</T> foci; distortion is a magnification that changes with field, so the radial and tangential magnifications differ. Both ideas are shown in <ChapterRef id="apertures" />.</p>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}\\varepsilon=-\\frac{1}{NA'}\\nabla_{\\!\\rho}W:\\quad \\text{spherical } \\varepsilon\\propto\\rho^3;\\\\ \\text{coma } \\varepsilon_y\\propto H\\rho^2(2+\\cos2\\theta),\\ \\varepsilon_x\\propto H\\rho^2\\sin2\\theta;\\\\ \\text{astigmatism } \\varepsilon_y\\propto H^2\\rho\\cos\\theta;\\\\ \\text{distortion } \\varepsilon\\propto H^3\\end{gathered}"}</Tex></div>
           <p>The coma formula is why its spot is a comet: each ring of the pupil (fixed ρ) maps to a circle of radius ρ² whose center is shifted by 2ρ², and θ goes around that circle twice. The circles fill a 60° wedge three units long and two wide.</p>
