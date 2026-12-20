@@ -9,6 +9,7 @@ import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
 import { MORE_FIGURES } from './figures2';
+import { SPACE_FIGURES } from './space/spaceFigures';
 import { designPair, mtfOf } from './mtfResolutionLogic';
 
 type P = [number, number];
@@ -840,4 +841,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'model-quantum': () => <QuantumModelFig />,
   'maxwell-loop': () => <MaxwellLoopFig />,
   ...MORE_FIGURES,
+  ...SPACE_FIGURES,
 };
