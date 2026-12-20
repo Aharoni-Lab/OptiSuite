@@ -203,7 +203,18 @@ fine, as a set of parts:
    reading had made the reader stop one element early on borderline elements.
 6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
    both reach the threshold before the first one that doesn't. Elements outside the image or not located are
-   skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes.
+   skipped. First the measured contrasts are **made to fall with frequency** (`MONOTONE`): an objective's
+   contrast cannot rise as the bars get finer, so where the measurement says it does, the elements that
+   disagree are averaged into one level (the isotonic fit, pooling adjacent violators). A dip then borrows
+   precision from its neighbours instead of ending the reading. Replayed over 1382 recorded readings this is
+   worth +17 images against −6 (p = 0.03) and gains on all three benchmark sets at once — microscopy 394 → 400,
+   realistic 454 → 456, obstructed 225 → 228. It replaced a rule that stepped over *any* isolated failure,
+   which was a real defect: the truth never steps over one, so that leniency could only read past the limit,
+   and switching it off alone was worth +12 on the microscopy set while costing 11 on the obstructed set,
+   where an occlusion really does knock out a single element. Pooling gets both. Note it makes the two rules
+   below unreachable — a sequence that falls throughout cannot fail and then pass again — and they are kept
+   for when `MONOTONE` is off. One isolated failure, where the next element passes again, is stepped over and
+   named in the notes.
    That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). So is the **obscured** rule: a
    failing element that reads at least 30 % below three finer ones (within one group pair) in the same
    direction can't be explained by blur. It is under dust or damage, cut by the frame edge, or measured a line

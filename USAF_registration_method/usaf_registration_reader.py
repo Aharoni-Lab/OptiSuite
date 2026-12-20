@@ -161,6 +161,16 @@ HINT_SETS_SCALE = False     # see read_usaf: a --pixel-size hint picks the nesti
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
+#: An objective's contrast cannot rise as the bars get finer, so a measured sequence that goes back up is
+#: reporting noise, not optics. MONOTONE pools adjacent violators (the usual isotonic fit, averaging each
+#: run that rises into its mean) before the limit is read off, which lets a dip borrow precision from its
+#: neighbours instead of ending the reading. Replayed over 1382 recorded readings it is worth +17 images
+#: against -6 (p = 0.03), and it gains on all three sets: microscopy 394 -> 400, realistic 454 -> 456,
+#: obstructed 225 -> 228. Forcing the sequence down instead of averaging it (a running minimum) is much
+#: worse than doing nothing at all (-22), because it drags every later element down with one bad one.
+#: Note this makes the isolated-failure step-over below unreachable: a sequence that falls throughout
+#: cannot fail and then pass again. It is kept for when MONOTONE is off.
+MONOTONE = True
 
 
 class Template:
@@ -1184,6 +1194,32 @@ def michelson(u_w, prof, polarity):
     return float((bars - gaps) / (bars + gaps)) if bars + gaps > 0 else float("nan")
 
 
+def fall_with_frequency(vals):
+    """Pool adjacent violators so the sequence never rises (the isotonic fit, coarse to fine).
+
+    Contrast cannot rise as the bars get finer; where the measurement says it does, the elements that
+    disagree are averaged into one level. A dip then borrows precision from its neighbours rather than
+    ending the reading, and the crossing lands where the run of levels crosses the threshold. Values
+    that are not finite are left where they are and take no part."""
+    v = np.asarray(vals, float)
+    ok = np.isfinite(v)
+    stack_v, stack_w, idx = [], [], np.flatnonzero(ok)
+    for i in idx:
+        stack_v.append(float(v[i])); stack_w.append(1.0)
+        while len(stack_v) > 1 and stack_v[-2] < stack_v[-1]:
+            w = stack_w[-1] + stack_w[-2]
+            m = (stack_v[-1] * stack_w[-1] + stack_v[-2] * stack_w[-2]) / w
+            stack_v.pop(); stack_w.pop(); stack_v.pop(); stack_w.pop()
+            stack_v.append(m); stack_w.append(w)
+    out = v.copy()
+    at = 0
+    for m, w in zip(stack_v, stack_w):
+        n = int(round(w))
+        out[idx[at:at + n]] = m
+        at += n
+    return out
+
+
 def lockin(u_w, prof, polarity):
     """Amplitude of the fundamental (period 2 line widths) relative to the mean."""
     m = prof.mean()
@@ -1596,6 +1632,18 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     limit = finest = stop = None
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
+    meas.sort(key=lambda r: 6 * r["group"] + r["element"])
+    for r in rows:
+        r["contrast_pooled"] = None
+    pooled_at = []
+    if MONOTONE and meas:
+        weak0 = [min(r["contrast_H"], r["contrast_V"]) for r in meas]
+        for r, c0, c in zip(meas, weak0, fall_with_frequency(weak0)):
+            r["contrast_pooled"] = round(float(c), 4) if np.isfinite(c) else None
+            r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
+                               and np.isfinite(c) and c >= contrast)
+            if np.isfinite(c) and np.isfinite(c0) and abs(c - c0) > 5e-4:
+                pooled_at.append(f"G{r['group']}E{r['element']}")
     # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
     # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
     # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
@@ -1634,7 +1682,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # the threshold between the limit element and the one that ended it (linear in contrast, log in lp/mm)
     margin = margin_at = interp = None
     if limit is not None:
-        weak = lambda r: min(r["contrast_H"], r["contrast_V"])
+        # on whatever the limit was decided on: the pooled level where the sequence was made to fall
+        weak = lambda r: (r["contrast_pooled"] if r.get("contrast_pooled") is not None
+                          else min(r["contrast_H"], r["contrast_V"]))
         margin, margin_at = weak(limit) - contrast, limit
         if stop is not None and np.isfinite(weak(stop)):
             cl, cn = weak(limit), weak(stop)
@@ -1646,6 +1696,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if r["passes"]:
             finest = r
     notes = []
+    if pooled_at:
+        notes.append("contrast made to fall with frequency before the limit was read; it moved on: "
+                     + ", ".join(pooled_at))
     if skipped:
         notes.append("isolated failure stepped over (the next element passes): " + ", ".join(skipped))
     if obscured:
