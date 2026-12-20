@@ -12,6 +12,8 @@ import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
 import { FieldPupilFigure } from './figures';
 import { OrderCounter } from './OrderCounter';
+import { AberrationIntro } from './aberrationIntro';
+import { T } from './kit';
 import { GamesPage } from './games/GamesPage';
 
 export default function Learn() {
@@ -144,8 +146,17 @@ function Home() {
         <button className="btn" onClick={() => go({ kind: 'confusions' })}>Common confusions</button>
         <button className="btn" onClick={() => go({ kind: 'games' })}>Play the optics games</button>
       </div>
+      <section className="ab-section" aria-labelledby="ab-title">
+        <h2 id="ab-title">First: what is an aberration?</h2>
+        <p>A perfect lens turns the light from one object point into a spherical wave that collapses onto a single image point: every ray arrives at the same place. An <T id="aberration">aberration</T> is any departure from that. The real wavefront is not quite a sphere, so the rays miss the point and the image blurs. Aberrations come from the lens itself, not from defects in manufacturing: spherical surfaces and the bending of light by refraction simply do not bring every ray to one point, and the error grows with the aperture and the field.</p>
+        <p>Optical designers describe the error with one function, the <T id="wavefront-error">wavefront error</T> W: the distance, usually in waves, between the real wavefront and the ideal sphere at each point of the pupil. The rays travel perpendicular to the wavefront, so where W is steep, the rays go astray; the ray error is the slope of W.</p>
+        <h3>From aberrations to orders</h3>
+        <p>W depends smoothly on where a ray crosses the pupil (ρ) and where the object point sits in the field (H), so it can be written as a sum of powers of ρ and H. Sorting the terms by their total power, the <i>degree</i>, gives a ladder. Each rung is usually smaller in a real lens, and harder to correct. Pick a term:</p>
+        <AberrationIntro />
+        <p>Because the ray error is the slope of W, it has one power less: the degree-4 Seidel terms make ray errors that grow as the cube of the aperture, which is why they are called <i>third-order</i> aberrations. That is the first of three different counts of “order”.</p>
+      </section>
       <section className="featured" aria-labelledby="featured-title">
-        <h2 id="featured-title">Start here: one word, three meanings</h2>
+        <h2 id="featured-title">Then: one word, three meanings</h2>
         <p className="small">“Third-order”, “fourth-degree” and “Zernike order 4” are three different counts of the same equation. Count the powers yourself:</p>
         <OrderCounter compact />
         <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter {chNum('orders')} →</button>
