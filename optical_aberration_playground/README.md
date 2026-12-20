@@ -102,7 +102,7 @@ Other commands:
 | Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
 | Practice and test yourself | **Learn optics** → **Optics games** (ten games, three levels each) |
 | Look up a term | The **Glossary** button in the top bar (searchable on every page) |
-| See every representation of one wavefront at once | **Workspace** |
+| See every representation of one wavefront at once | **Workspace** The optical system drawing is interactive: drag its handles to change the aperture, the stop position, the field point and the focal length, and the rays take the color of the wavelength (dashed in the ultraviolet and infrared). |
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
 | Choose a lens, a camera or a microscope objective | Chapters 11, 13, 14 and 15 |
 | Read ray fans, or fix an aberration in a design | Chapters 6 and 12 |
@@ -257,7 +257,7 @@ Every chapter has:
 | Tab | What it shows |
 |---|---|
 | **Learn optics** | The Fundamentals described above: chapters, overview, common confusions and glossary. |
-| **Workspace** | Twelve linked panels: optical system, entrance and exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
+| **Workspace** | Opens with a short start-here guide (pick a starting aberration, change one thing, watch what it does) and an **Essentials** view of five panels: optical system, wavefront, PSF, MTF and image. **All panels** shows twelve linked panels: optical system, entrance and exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
 | **Seidel ↔ Zernike** | Why the two descriptions differ (e.g. ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰), with an animated removal of piston and defocus. |
 | **Zernike** | A pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll, OSA and Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and a normalized/unnormalized toggle. |
 | **Seidel & field** | Primary terms plus 6th- and 8th-degree terms; a draggable field map of PSFs; ray fans. |
@@ -317,7 +317,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 276 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 278 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 

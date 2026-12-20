@@ -337,3 +337,24 @@ describe('diffraction chapter DMD labs', () => {
     expect(passed()).toContain('20.');
   });
 });
+
+describe('workspace: ray colors and starting points', () => {
+  it('rays take the wavelength color, dashed outside the visible range', async () => {
+    const { rayStyle } = await import('../src/modules/RayDiagram');
+    expect(rayStyle(0.45)).toMatchObject({ band: 'visible', dashed: false });
+    expect(rayStyle(0.45).color).not.toBe(rayStyle(0.65).color);
+    expect(rayStyle(0.355)).toMatchObject({ band: 'uv', dashed: true });
+    expect(rayStyle(1.064)).toMatchObject({ band: 'ir', dashed: true });
+  });
+  it('each starting point sets one wave of one aberration and clears the rest', async () => {
+    const { START_PRESETS } = await import('../src/modules/WorkspaceGuide');
+    const { defaultConfig } = await import('../src/engine/config');
+    const c = defaultConfig('A');
+    c.classical.W040 = 0.3; c.zernike = { 4: 0.1 };
+    START_PRESETS.find((p) => p.id === 'coma')!.apply(c);
+    expect(c.classical.W131).toBeCloseTo(c.wavelength, 12);
+    expect(c.classical.W040).toBe(0);
+    expect(c.zernike).toEqual({});
+    expect(Math.hypot(c.field.hx, c.field.hy)).toBe(1);
+  });
+});

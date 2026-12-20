@@ -8,9 +8,10 @@ import { Heatmap } from '../viz/Heatmap';
 import { LinePlot } from '../viz/LinePlot';
 import { Surface3D } from '../viz/Surface3D';
 import { BarChart } from '../viz/BarChart';
-import { Segmented, Stat, Info, Toggle, Kind } from '../ui/controls';
+import { Segmented, Slider, Stat, Info, Toggle, Kind } from '../ui/controls';
 import { fmt } from '../viz/format';
-import { RayDiagram } from './RayDiagram';
+import { RayDiagram, rayStyle, type RayDiagramEdit } from './RayDiagram';
+import { solveSystem } from '../engine/paraxial';
 import { buildModel } from '../engine/wavefront';
 import { classicalTerms } from '../engine/classical';
 import { osaToNM, zernikeName, normFactor, nollIndex } from '../engine/zernike';
@@ -44,7 +45,36 @@ export function useRayFan(cfg: OpticalConfig) {
 export function RayPanel({ b, cfg }: PanelProps) {
   const fan = useRayFan(cfg);
   const H = Math.hypot(cfg.field.hx, cfg.field.hy);
-  return <RayDiagram spec={cfg.system} sol={b.sys} field={H} rayError={fan.tangential} height={250} />;
+  const update = useStore((st) => st.update);
+  const lams = cfg.polychromatic ? cfg.wavelengths.map((w) => w.lambda) : [cfg.wavelength];
+  const edit: RayDiagramEdit = {
+    onAperture: (h) => update((c) => {
+      const s = c.system, k = s.apertureKind, r = h / Math.max(1e-9, solveSystem(s).stopDiameter / 2);
+      const v = k === 'fnum' ? s.apertureValue / r : s.apertureValue * r;
+      const [lo, hi] = k === 'fnum' ? [0.5, 32] : k === 'EPD' ? [0.5, 100] : k === 'NAimg' ? [0.01, 0.95 * s.nImage] : [0.005, 0.95 * s.nObject];
+      s.apertureValue = Math.min(hi, Math.max(lo, v));
+    }),
+    onStop: (z) => update((c) => { c.system.stopPosition = Math.round(z * 10) / 10; }),
+    onField: (h) => update((c) => {
+      const cur = Math.hypot(c.field.hx, c.field.hy), ang = cur > 1e-9 ? Math.atan2(c.field.hy, c.field.hx) : Math.PI / 2;
+      c.field = { hx: h * Math.cos(ang), hy: h * Math.sin(ang) };
+    }),
+    onFocus: (sp) => update((c) => {
+      const s = c.system;
+      const fNew = s.conjugate === 'infinity' ? sp : (s.objectDistance * sp) / (s.objectDistance + sp);
+      s.focalLength = Math.min(500, Math.max(2, fNew));
+      if (s.conjugate === 'finite' && s.objectDistance < s.focalLength * 1.02) s.objectDistance = s.focalLength * 1.02;
+    }),
+  };
+  return (
+    <div>
+      <RayDiagram spec={cfg.system} sol={b.sys} field={H} rayError={fan.tangential} height={250} wavelengths={lams} edit={edit} />
+      <div className="rd-quick">
+        <Slider label="Wavelength λ" value={cfg.wavelength * 1000} min={350} max={1100} step={1} unit="nm" color={rayStyle(cfg.wavelength).color}
+          onChange={(v) => update((c) => { c.wavelength = v / 1000; })} />
+      </div>
+    </div>
+  );
 }
 
 export function PupilPanel({ b, cfg }: PanelProps) {
