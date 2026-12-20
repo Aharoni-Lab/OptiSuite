@@ -1861,3 +1861,21 @@ svg.gm-aim { cursor: crosshair; }
 .ab-ladder .chip { margin: 2px 4px 2px 0; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 12px; }
 .ab-ladder .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (max-width: 560px) { .ab-ladder th:nth-child(3), .ab-ladder td:nth-child(3) { display: none; } }
+
+/* Space telescopes (Chapter 16) */
+.sp-pair { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin: 8px 0; }
+.sp-pair figure { margin: 0; flex: 0 1 auto; min-width: 180px; }
+.sp-pair figcaption { font-size: 12px; color: var(--muted); margin-top: 3px; max-width: 300px; }
+.sp-stages { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.sp-stages .chip, .ab-ladder .chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 12px; }
+.sp-stages .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sp-bar, .sp-spots, .sp-whisk { width: 100%; max-width: 620px; height: auto; display: block; color: var(--fg); font: 10px var(--font-ui); overflow: visible; }
+.sp-bar text, .sp-spots text, .sp-whisk text { fill: currentColor; }
+.demo .sp-tiny { font-size: 9px; fill: var(--muted); }
+.demo .sp-small { font-size: 11px; }
+.sp-cell { fill: var(--bg); stroke: var(--border); }
+.sp-airy { fill: none; stroke: #e07a1f; stroke-dasharray: 3 2; }
+.sp-det { fill: color-mix(in srgb, var(--accent) 6%, transparent); stroke: var(--border); }
+.sp-story { background: color-mix(in srgb, var(--accent) 7%, transparent); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+.sp-seidel td, .sp-seidel th { text-align: center; }
+.sp-seidel td:first-child, .sp-seidel th:first-child { text-align: left; }
