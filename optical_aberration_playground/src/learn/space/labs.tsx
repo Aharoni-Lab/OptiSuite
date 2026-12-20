@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import { Segmented, Slider, Toggle } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
+import { T } from '../kit';
 import { fmt } from '../../viz/format';
 import {
   STAGES, alignedOffsets, annulusMean, circlePupil, coronagraphImage, diffractionArcsec, dmCorrect, jwstPupil, marechal,
@@ -38,7 +39,7 @@ export function SeeingCalc() {
       <div className="cols cols-3">
         <Slider label="Mirror diameter D" value={d} min={0.1} max={10} step={0.1} unit="m" log onChange={setD} />
         <Slider label="Wavelength λ" value={lam} min={0.4} max={5} step={0.05} unit="µm" log onChange={setLam} />
-        <Slider label="Atmospheric seeing" value={seeing} min={0.3} max={2} step={0.05} unit="″" onChange={setSeeing} />
+        <Slider label={<T id="seeing">Atmospheric seeing</T>} value={seeing} min={0.3} max={2} step={0.05} unit="″" onChange={setSeeing} />
       </div>
       <svg viewBox={`0 0 ${W} 86`} className="sp-bar" role="img" aria-label="Diffraction limit versus seeing on a logarithmic angle scale">
         <line x1={20} x2={W - 20} y1={46} y2={46} stroke="var(--muted)" />
@@ -66,7 +67,7 @@ export function StrehlBudget() {
       </div>
       <table className="calc-table">
         <tbody>
-          <tr><td>Strehl ratio (Maréchal) exp[−(2πσ/λ)²]</td><td><b>{fmt(S, 3)}</b></td><td className="muted">{S >= 0.8 ? 'diffraction limited (≥ 0.8)' : 'not diffraction limited'}</td></tr>
+          <tr><td><T id="strehl">Strehl ratio</T> (<T id="marechal">Maréchal</T>) exp[−(2πσ/λ)²]</td><td><b>{fmt(S, 3)}</b></td><td className="muted">{S >= 0.8 ? 'diffraction limited (≥ 0.8)' : 'not diffraction limited'}</td></tr>
           <tr><td>Largest error for Strehl 0.8 at this λ</td><td><b>{fmt(lim, 3)} nm</b></td><td className="muted">≈ λ/13. Shared equally among 10 independent sources, each may have {fmt(lim / Math.sqrt(10), 2)} nm (errors add as the root of the sum of squares)</td></tr>
         </tbody>
       </table>
@@ -316,7 +317,7 @@ export function CoronagraphLab() {
           <tr><td>After the deformable mirror</td><td><b>{sci(after)}</b></td></tr>
         </tbody>
       </table>
-      <p className="note">An ideal coronagraph removes all the light of a perfect star image. What is left are <b>speckles</b>: light scattered by the wavefront error, with brightness growing as its square. Speckles look just like planets. A deformable mirror can cancel the wavefront errors up to a spatial frequency of half its actuator count, which clears a <b>dark hole</b> of that radius in λ/D. Simplified: clear circular pupil, phase errors only (a real system also needs amplitude control, which takes a second mirror), λ = 575 nm.</p>
+      <p className="note">An ideal coronagraph removes all the light of a perfect star image. What is left are <b><T id="speckle">speckles</T></b>: light scattered by the wavefront error, with brightness growing as its square. Speckles look just like planets. A <T id="deformable-mirror">deformable mirror</T> can cancel the wavefront errors up to a spatial frequency of half its actuator count, which clears a <b>dark hole</b> of that radius in λ/D. Simplified: clear circular pupil, phase errors only (a real system also needs amplitude control, which takes a second mirror), λ = 575 nm.</p>
     </div>
   );
 }
