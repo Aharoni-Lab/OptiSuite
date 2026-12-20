@@ -358,3 +358,16 @@ describe('workspace: ray colors and starting points', () => {
     expect(Math.hypot(c.field.hx, c.field.hy)).toBe(1);
   });
 });
+
+describe('top bar navigation', () => {
+  it('reaches every module exactly once, with the labs ordered like the chapters', async () => {
+    const { NAV_ENTRIES, LAB_GROUPS, LAB_IDS } = await import('../src/ui/TopNav');
+    const { chapterById, chapterForModule } = await import('../src/learn/chapters');
+    const all = ['learn', 'workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
+    const reached = [...NAV_ENTRIES.filter((e) => e.id !== 'labs').map((e) => e.id), ...LAB_IDS];
+    expect([...reached].sort()).toEqual([...all].sort());
+    const nums = LAB_GROUPS.flatMap((g) => g.items).map((i) => chapterById(chapterForModule(i.id))!.num);
+    expect(nums).toEqual([...nums].sort((a, b) => a - b));
+    expect(NAV_ENTRIES.filter((e) => e.step).map((e) => e.step)).toEqual([1, 2, 3, 4]);
+  });
+});
