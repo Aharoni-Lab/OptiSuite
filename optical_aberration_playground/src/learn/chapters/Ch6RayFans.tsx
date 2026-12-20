@@ -2,7 +2,7 @@
  * Chapter 6 — Reading ray-intercept curves (ray fans).
  */
 import { Tex } from '../../ui/controls';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { DesignPlot, FanBuilder, FanQuizGame, FocusLab, OpdVsRay, SignatureGallery, TanSagFig, TanSagPlots } from '../rayFans';
 
 export default function Ch14() {
@@ -27,7 +27,7 @@ export default function Ch14() {
       </LessonBlock>
 
       <LessonBlock title="Tangential and sagittal fans" kind="exact" id="tan-sag">
-        <p>One line across the pupil is not enough, because an off-axis object point breaks the circular symmetry. By convention two fans are traced, at right angles (see <T id="tangential-sagittal">tangential and sagittal</T>):</p>
+        <p>One line across the pupil is not enough, because an off-axis object point breaks the circular symmetry. By convention two fans are traced, at right angles (see <T id="tangential-sagittal">tangential and sagittal</T>; the two planes are shown in 3D in <ChapterRef id="apertures" />):</p>
         <ul>
           <li>the <b>tangential</b> (meridional) fan lies in the plane that contains the optical axis and the object point. With the field point on the y axis it is the line ρ<sub>x</sub> = 0 of the pupil, and the plot shows <b>ε<sub>y</sub> against ρ<sub>y</sub></b>;</li>
           <li>the <b>sagittal</b> fan crosses it at right angles, the line ρ<sub>y</sub> = 0, and the plot shows <b>ε<sub>x</sub> against ρ<sub>x</sub></b>.</li>

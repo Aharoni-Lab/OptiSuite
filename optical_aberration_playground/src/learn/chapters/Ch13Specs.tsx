@@ -4,7 +4,7 @@
  */
 import { chNum } from '.';
 import { Tex } from '../../ui/controls';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { FovLab, SpecTable } from '../specs';
 import { DofFig, DofLab } from '../dof';
 import { ExposureLab } from '../exposure';
@@ -54,6 +54,7 @@ export default function Ch10() {
       <LessonBlock title="Magnification, NA, f-number, field and resolution: one table" kind="exact" id="spec-table">
         <p>These quantities are tied together, so you cannot choose them freely. For a microscope objective on a camera: the field is the sensor size ÷ M; the resolution is 0.61λ/NA; the image-side cone has a working f-number M/(2NA); the pixel at the sample is the camera pixel ÷ M; the depth of field goes as 1/NA². The table computes them for common objectives; set your own in the last row.</p>
         <SpecTable />
+        <p className="note">M here is the lateral magnification. Distances along the axis scale by M², not M (a 40× objective maps 1 µm of sample depth to 1.6 mm at the camera); the kinds of magnification and when to use each are in <ChapterRef id="apertures" />.</p>
         <Callout kind="key" title="Reading the table">Moving down the table, magnification buys a smaller field and smaller pixels at the sample; NA buys resolution and brightness but costs depth of field and working distance. The image-side f-number M/(2NA) links the two worlds: it is what the camera sees, and it sets which pixel size samples the image correctly (Chapter {chNum('sensors')}). A 60×/1.4 objective presents an f/21 cone to the camera.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}\\text{FOV}=\\frac{d_{\\text{sensor}}}{M},\\qquad r=\\frac{0.61\\lambda}{NA},\\qquad N_w=\\frac{1}{2NA'}=\\frac{M}{2NA},\\\\ \\text{DoF}=\\frac{\\lambda n}{NA^2}+\\frac{n\\,e}{M\\,NA},\\qquad \\text{brightness (epi)}\\propto\\frac{NA^4}{M^2}\\end{gathered}"}</Tex></div>

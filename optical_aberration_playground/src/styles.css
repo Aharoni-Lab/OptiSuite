@@ -1815,3 +1815,21 @@ svg.gm-aim { cursor: crosshair; }
 .labs-item-s { display: block; font-size: 11.5px; color: var(--muted); }
 .labs-item-ch { display: block; font-size: 10.5px; color: var(--accent); margin-top: 1px; }
 @media (prefers-reduced-motion: reduce) { .nav-float { animation: none; } }
+
+/* Meridional/sagittal planes and magnification (Chapter 3) */
+.pl-fig { margin: 10px 0; min-width: 0; }
+.pl-fig svg { width: 100%; max-width: 420px; height: auto; display: block; overflow: visible; color: var(--fg); font: 10px var(--font-ui); }
+.pl-fig.pl-wide svg { max-width: 700px; }
+.pl-fig figcaption { font-size: 12px; line-height: 1.45; margin-top: 4px; max-width: 640px; }
+.pl-fig text { fill: currentColor; }
+.pl-fig .pl-tiny { font-size: 8.5px; fill: var(--muted); }
+.pl-fig .pl-small { font-size: 10px; }
+.pl-fig .pl-axis { stroke: var(--muted); stroke-dasharray: 6 3 1 3; stroke-width: 0.8; }
+.pl-fig .pl-lens { fill: rgba(120, 170, 230, 0.2); stroke: #5d8fcf; stroke-width: 1.2; }
+.pl-fig .pl-inset { fill: rgba(120, 170, 230, 0.12); stroke: #5d8fcf; }
+.pl-fig .pl-obj { fill: rgba(47, 111, 219, 0.35); stroke: #2f6fdb; stroke-width: 1.2; }
+.pl-fig .pl-img { fill: rgba(224, 122, 31, 0.35); stroke: #e07a1f; stroke-width: 1.2; }
+.pl-fig .pl-img.virt { stroke-dasharray: 4 3; fill: rgba(224, 122, 31, 0.18); }
+.pl-fig .pl-grid { fill: none; stroke: var(--muted); stroke-width: 0.7; opacity: 0.7; }
+.pl-story { background: color-mix(in srgb, var(--accent) 7%, transparent); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 4px; font-size: 13px; }
+@media (max-width: 480px) { .pl-fig .pl-tiny { font-size: 10px; } .pl-fig .pl-small { font-size: 11px; } }

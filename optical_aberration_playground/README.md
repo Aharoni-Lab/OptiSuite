@@ -114,6 +114,8 @@ Other commands:
 | What is optical path length, and how does it depend on the refractive index (uniform and graded-index media)? | 1 · Optical path length |
 | What are PV and RMS wavefront error, and which one matters? | 1 · Optical path length → PV versus RMS |
 | What are the stop, the pupils, NA and f-number? Which f and which D go into N = f/D? | 3 |
+| What are the meridional (tangential) and sagittal planes? | 3 · Meridional and sagittal planes |
+| Lateral, transverse, longitudinal, angular, radial magnification: which is which, and when do I use each? | 3 · Magnification |
 | What is telecentricity? | 3 · Telecentricity |
 | Why is spherical aberration "third order" but Zernike n = 4? | 4, 8 |
 | How are aberrations corrected? | 12 (5 · a preview) |
@@ -149,7 +151,7 @@ Other commands:
 | | **Foundations** | |
 | 1 | Light, rays and wavefronts | Models of light; rays and wavefronts; optical path length in a glass slab and in graded-index media, with a ray tracer that shows equal optical paths at focus; PV versus RMS error; geometric versus wave optics |
 | 2 | Diffraction, Huygens' principle and gratings | Huygens wavelets and the Fresnel number; one, two and N slits as a live wave field; the grating equation, orders, dispersion and resolving power; blazed gratings and groove profiles; coherent versus incoherent illumination; the DMD as a 2D blazed grating |
-| 3 | Apertures and pupils | Aperture stop and field stop; marginal and chief rays; the pupil as a flat disk; NA and f-number; which f and which D; telecentricity, animated |
+| 3 | Apertures, pupils and magnification | Aperture stop and field stop; marginal and chief rays; meridional (tangential) and sagittal planes in 3D, with the two line foci of astigmatism; lateral, longitudinal and angular magnification with a wiggling-object lab; radial versus tangential magnification under distortion; afocal telescopes and magnifying power; a which-magnification-when table; the pupil as a flat disk; NA and f-number; which f and which D; telecentricity, animated |
 | | **Describing aberrations** | |
 | 4 | What does aberration order mean? | Taylor expansions; ray order, wavefront degree and Zernike order, counted with tokens; the five numbering systems |
 | 5 | Seidel aberrations | The primary wavefront polynomial term by term; why aberrations vanish on axis; a preview of how each term is corrected |
@@ -322,7 +324,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 279 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 290 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
