@@ -254,18 +254,23 @@ Every chapter has:
 
 ## The workspace and modules
 
-| Tab | What it shows |
+The top bar has five entries, in the order a newcomer would use them: **Learn optics** (the ideas) → **Workspace** (one lens, every view) → **Labs** (eight focused tools, one topic each) → **Experiments** (test yourself), plus **Compare A/B** at any time. Hovering an entry says what it is for and where it sits in that path. The **Labs** menu groups the tools in the same order as the chapters and says which chapter each one goes with. On the right, the help buttons (**Learn the physics** for the current page, **Glossary**, **Tour**) are kept apart from the configuration controls (**Config A / B**, **File**), which are hidden on the Learn pages, where they do nothing.
+
+| Entry | What it shows |
 |---|---|
 | **Learn optics** | The Fundamentals described above: chapters, overview, common confusions and glossary. |
 | **Workspace** | Opens with a short start-here guide (pick a starting aberration, change one thing, watch what it does) and an **Essentials** view of five panels: optical system, wavefront, PSF, MTF and image. **All panels** shows twelve linked panels: optical system, entrance and exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
-| **Seidel ↔ Zernike** | Why the two descriptions differ (e.g. ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰), with an animated removal of piston and defocus. |
-| **Zernike** | A pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll, OSA and Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and a normalized/unnormalized toggle. |
-| **Seidel & field** | Primary terms plus 6th- and 8th-degree terms; a draggable field map of PSFs; ray fans. |
+| *Labs: apertures and pupils* | |
 | **Aperture · NA · f/#** | A paraxial lab: choose what is held constant; infinite and finite conjugates; stop, entrance pupil and exit pupil; when NA ≈ 1/(2N) holds. |
-| **Aperture scaling** | A fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decenter. |
+| *Labs: describing aberrations* | |
+| **Seidel & field** | Primary terms plus 6th- and 8th-degree terms; a draggable field map of PSFs; ray fans. |
+| **Zernike** | A pyramid up to n = 10 (extendable). For each term: its equation, radial and angular parts, Noll, OSA and Fringe indices, 3D view, PSF and MTF. Also combining terms, an orthogonality demo, progressive reconstruction, and a normalized/unnormalized toggle. |
 | **Pupil shapes** | Circular, annular, rectangular, elliptical, vignetted, segmented, Gaussian and uploaded masks. For each: its PSF and MTF, the Gram matrix of the Zernikes over it, and a Gram–Schmidt orthonormal basis. |
-| **Diffraction vs aberration** | Sweeps the pupil diameter of a fixed lens and finds the best aperture by MTF, Strehl ratio, FWHM or EE80. |
+| **Seidel ↔ Zernike** | Why the two descriptions differ (e.g. ρ⁴ = ⅙Z₄⁰ + ½Z₂⁰ + ⅓Z₀⁰), with an animated removal of piston and defocus. |
+| **Aperture scaling** | A fixed physical wavefront versus fixed normalized coefficients; how the Zernike decomposition changes with aperture size and decenter. |
+| *Labs: image quality* | |
 | **Image formation** | USAF 1951 target, Siemens star, points, grid, beads, neurons, a photo, or your own image. Optional detector integration, three-wavelength RGB imaging, and field-dependent PSFs. |
+| **Diffraction vs aberration** | Sweeps the pupil diameter of a fixed lens and finds the best aperture by MTF, Strehl ratio, FWHM or EE80. |
 | **Experiments** | Twelve guided experiments: predict, set up, change the parameters, then read the explanation. |
 | **Compare A/B** | Two configurations side by side, on common scales. Hovering the Config A / Config B switch in the top bar explains the two configurations and summarizes what each holds. |
 
@@ -317,7 +322,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 278 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 279 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
