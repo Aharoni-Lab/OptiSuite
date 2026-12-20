@@ -119,6 +119,16 @@ export function Stepper({ steps, children, initial = 0 }: { steps: string[]; chi
 }
 
 export const REFS = {
+  hubbleFailure: 'L. Allen et al., The Hubble Space Telescope Optical Systems Failure Report, NASA TM-103443 (1990).',
+  wilsonTelescope: 'R. N. Wilson, Reflecting Telescope Optics I: Basic Design Theory and its Historical Development, 2nd ed., Springer (2004).',
+  korsch: 'D. Korsch, "Closed form solution for three-mirror telescopes, corrected for spherical aberration, coma, astigmatism, and field curvature," Appl. Opt. 11, 2986–2987 (1972); D. Korsch, Reflective Optics, Academic Press (1991).',
+  lightsey: 'P. A. Lightsey et al., "James Webb Space Telescope: large deployable cryogenic telescope in space," Opt. Eng. 51, 011003 (2012).',
+  acton: 'D. S. Acton et al., "Wavefront sensing and controls for the James Webb Space Telescope," Proc. SPIE 8442, 84422H (2012).',
+  rigby: 'J. Rigby et al., "The science performance of JWST as characterized in commissioning," Publ. Astron. Soc. Pac. 135, 048001 (2023).',
+  roman: 'D. Spergel et al., "Wide-Field InfrarRed Survey Telescope–Astrophysics Focused Telescope Assets WFIRST-AFTA 2015 Report," arXiv:1503.03757 (2015).',
+  massey: 'R. Massey et al., "Origins of weak lensing systematics, and requirements on future instrumentation (or knowledge of instrumentation)," Mon. Not. R. Astron. Soc. 429, 661–678 (2013).',
+  malbet: 'F. Malbet, J. W. Yu and M. Shao, "High-dynamic-range imaging using a deformable mirror for space coronography," Publ. Astron. Soc. Pac. 107, 386–398 (1995).',
+  traub: 'W. A. Traub and B. R. Oppenheimer, "Direct imaging of exoplanets," in Exoplanets, S. Seager, ed., University of Arizona Press (2010).',
   holst: 'G. C. Holst and T. S. Lomheim, CMOS/CCD Sensors and Camera Systems, 2nd ed., SPIE Press (2011).',
   shannon: 'C. E. Shannon, "Communication in the presence of noise," Proc. IRE 37, 10–21 (1949).',
   inoue: 'S. Inoué and K. R. Spring, Video Microscopy: The Fundamentals, 2nd ed., Plenum Press (1997).',

@@ -1,0 +1,110 @@
+/**
+ * Chapter 16 — Space telescopes: aberrations at work. Why go to space, the wavefront error budget,
+ * Hubble's spherical aberration, telescope designs as Seidel bookkeeping, diffraction spikes, JWST's
+ * segment phasing, Roman's wide field and weak lensing, and coronagraphs with deformable mirrors.
+ */
+import { Tex } from '../../ui/controls';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { CoronagraphLab, DesignsLab, HubbleLab, PhasingLab, RomanFieldLab, SeeingCalc, SpikesLab, StrehlBudget } from '../space/labs';
+
+export default function Ch16() {
+  return (
+    <>
+      <LessonBlock title="Why look at telescopes now?" kind="illustrative" id="why">
+        <p>Everything in the earlier chapters comes together in a space telescope. A telescope has one job: send the light of each star to one point. Every <T id="aberration">aberration</T> spoils that, and in space there is no atmosphere to hide behind, so the telescope’s own wavefront error is what limits the image. This chapter follows three telescopes:</p>
+        <ul>
+          <li><b>Hubble</b> (2.4 m, launched 1990): a mirror polished very precisely to the wrong shape, and how optics corrected it.</li>
+          <li><b>James Webb</b> (JWST, 6.5 m, launched 2021): a mirror made of 18 segments that had to be aligned to a small fraction of a wavelength, in space.</li>
+          <li><b>Nancy Grace Roman</b> (2.4 m): a very wide field of view, where field-dependent aberrations become a measurement problem, and a coronagraph that fights speckles.</li>
+        </ul>
+      </LessonBlock>
+
+      <LessonBlock title="Why go to space: seeing versus diffraction" kind="approx" id="seeing">
+        <p>Turbulence in the air bends starlight randomly. A long exposure from a good ground site gives star images about 0.5–1 arcsecond wide (the <i>seeing</i>), whatever the size of the telescope. Diffraction, by contrast, shrinks with the mirror: the image of a star is about λ/D wide (<ChapterRef id="diffraction" />). Compare them:</p>
+        <SeeingCalc />
+        <p>Space also removes two problems for infrared astronomy: the air absorbs much of the infrared, and it glows with heat. JWST works from 0.6 to about 28 µm, so its mirror and instruments are cooled to tens of kelvin behind a five-layer sunshield; otherwise the telescope’s own heat would swamp the faint sources. Large ground telescopes fight the atmosphere instead with <T id="adaptive-optics">adaptive optics</T>, the same idea as in microscopy (<ChapterRef id="microscopy" />).</p>
+      </LessonBlock>
+
+      <LessonBlock title="The wavefront error budget: how good is good enough?" kind="approx" id="budget">
+        <p>The Strehl ratio (<ChapterRef id="imaging" />) is the peak of the real star image divided by the peak of a perfect one. For small errors it depends only on the rms <T id="wavefront-error">wavefront error</T> σ, through the Maréchal approximation. A telescope is called <b>diffraction limited</b> when the Strehl ratio is at least 0.8, which means σ is below about λ/13.</p>
+        <StrehlBudget />
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"S\\approx e^{-(2\\pi\\sigma/\\lambda)^2}\\ \\ \\Rightarrow\\ \\ \\sigma_{\\max}=\\frac{\\lambda}{2\\pi}\\sqrt{-\\ln 0.8}\\approx\\frac{\\lambda}{13.3},\\qquad \\sigma_{\\text{total}}^2=\\sum_i\\sigma_i^2"}</Tex></div>
+          <p>Independent errors add in quadrature, so a budget splits σ<sub>max</sub>² among polishing, alignment, thermal drift, vibration and the instruments. With the linearized form S ≈ 1 − (2πσ/λ)² the limit is λ/14, the value often quoted.</p>
+        </AtLevel>
+        <Callout kind="key">Each wavefront term from the earlier chapters is a line in this budget: tilt is pointing (the image moves), defocus is a focus error, and each Seidel or <T id="zernike">Zernike</T> term is a part of the residual σ. Zernike terms are orthogonal, so their rms values add in quadrature, which is exactly why telescope engineers use them (<ChapterRef id="zernike" />).</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Hubble: spherical aberration in orbit" kind="approx" id="hubble">
+        <p>Hubble’s 2.4 m primary mirror was one of the smoothest ever made, but it had the wrong shape. Its conic constant was about −1.0139 instead of the designed −1.0023, so the edge of the mirror was about 2.2 µm too flat, roughly 1/50 of the width of a hair. The cause was a test instrument, the <i>null corrector</i>, with one lens about 1.3 mm out of place: the mirror was polished perfectly to match a faulty test. The result was textbook <T id="spherical-aberration">spherical aberration</T>: rays from the edge of the mirror focused a few centimeters behind rays from the center.</p>
+        <HubbleLab />
+        <p>Because the error was known so precisely, it could be cancelled. In 1993 astronauts installed COSTAR, a set of small mirrors with equal and opposite spherical aberration placed in front of the existing instruments, and a new camera (WFPC2) with the correction built in. Later instruments carry their own correction. It is the same idea as an aberration-corrected lens (<ChapterRef id="correcting" />): two errors of opposite sign add to zero.</p>
+        <Callout kind="misconception" title="A smooth mirror is not necessarily a good mirror">Surface roughness and figure error are different things. Hubble’s mirror was smooth to a few nanometers; its figure (its overall shape) was wrong by micrometers at the edge. Image quality depends on the wavefront, which is set by the figure.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Telescope designs are Seidel bookkeeping" kind="illustrative" id="designs">
+        <p>A telescope designer adds mirrors to get enough freedom to cancel aberrations. Each curved mirror has a curvature and a conic shape, and every one of these numbers can cancel one Seidel term (<ChapterRef id="seidel" />). Compare three classic designs over the field:</p>
+        <DesignsLab />
+        <p>Hubble is a <T id="ritchey-chretien">Ritchey–Chrétien</T>: with two hyperbolic mirrors it is free of spherical aberration and coma, but astigmatism and field curvature, which grow as H², limit how wide a field stays sharp without extra correcting optics. JWST and Roman are <T id="three-mirror-anastigmat">three-mirror anastigmats</T>: the third mirror cancels astigmatism and flattens the field. For Roman this is the reason the design was chosen: a field of about 0.28 square degrees, sharp everywhere.</p>
+        <AtLevel min="advanced">
+          <p>An anastigmat needs the Petzval sum Σ(1/R<sub>i</sub>), with alternating signs for mirrors, to vanish for a flat field, and the spherical, coma and astigmatism sums to vanish for sharpness. Korsch (1972) gave closed-form solutions for three mirrors. Many TMAs, JWST’s included, use an off-axis part of the field so that the fold mirrors and the tertiary do not block the light, which is why the instruments’ fields sit beside, not on, the optical axis.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Diffraction spikes: the shape of the pupil" kind="numerical" id="spikes">
+        <p>The pictures from JWST show stars with eight spikes; Hubble’s have four. These spikes are not aberrations. They are the diffraction pattern of the pupil: the image of a star is the squared Fourier transform of the pupil (<ChapterRef id="imaging" />), and every straight edge in the pupil sends light perpendicular to itself.</p>
+        <SpikesLab />
+      </LessonBlock>
+
+      <LessonBlock title="JWST: making 18 mirrors act as one" kind="numerical" id="jwst">
+        <p>JWST’s 6.5 m mirror was too large for any rocket, so it is made of 18 hexagonal beryllium segments, each about 1.3 m across, coated with gold. They launched folded. Each segment sits on six actuators that move it as a rigid body (piston, tip, tilt, and three more) plus a seventh that changes its curvature; the secondary mirror has six more, 132 actuators in all, moving in steps of roughly 10 nanometers.</p>
+        <p>For the segments to act as one mirror their surfaces must line up to a small fraction of a wavelength. A height step between two segments is a <b>piston</b> error: a wavefront term that is constant over one segment and jumps at its edge. It is not in the Seidel list at all, because it only exists for segmented mirrors. Walk through the alignment, which took the first months of 2022:</p>
+        <PhasingLab />
+        <p>Note the sensor: there is no separate wavefront sensor. JWST measures its wavefront with its own science camera by <T id="phase-retrieval">phase retrieval</T>, taking star images deliberately out of focus with weak lenses in NIRCam. A defocused image contains phase information that a focused image hides; computing the wavefront from intensity is the same mathematics as in the earlier chapters, run backwards.</p>
+        <Callout kind="key">After alignment, JWST’s image quality was better than required: it is diffraction limited at wavelengths down to about 1.1 µm, well below the 2 µm requirement. The wavefront is checked about every two days and the segments touched up when needed, for example after a micrometeoroid hit a segment in May 2022.</Callout>
+        <AtLevel min="math">
+          <p>With pistons p<sub>k</sub> on N equal segments and no other error, the peak field is the average of the segment phasors:</p>
+          <div className="eq-box"><Tex block>{"S=\\Big|\\frac1N\\sum_{k=1}^{N}e^{\\,i2\\pi p_k/\\lambda}\\Big|^2\\ \\xrightarrow{\\ |p_k|\\gg\\lambda,\\ \\text{random}\\ }\\ \\frac1N"}</Tex></div>
+          <p>Unphased segments add incoherently: the peak is only 1/18 of a phased mirror, and the image is as wide as one segment’s diffraction pattern. That is step 3 in the lab. A single segment off by λ/2 gives S = ((N − 2)/N)², 79% for N = 18.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Roman: a wide field where every aberration is a measurement error" kind="numerical" id="roman">
+        <p>Roman has the same mirror size as Hubble but a field of view roughly 100 times larger than Hubble’s infrared camera: its Wide Field Instrument has 18 detectors of 4096 × 4096 pixels, about 300 megapixels, with 0.11 arcsecond pixels. One of its main goals is <T id="weak-lensing">weak gravitational lensing</T>: measuring how the gravity of dark matter slightly stretches the images of distant galaxies, typically by about 1%.</p>
+        <p>That is where field-dependent aberrations matter. Astigmatism and coma make star images elongated by different amounts and in different directions across the field: coma grows as H, astigmatism as H² (<ChapterRef id="seidel" />). An elongated PSF stretches every galaxy in the same way, which looks exactly like lensing. The standard way to see this is a <i>whisker plot</i>:</p>
+        <RomanFieldLab />
+        <p>So for weak lensing, an aberration does not just blur the image, it biases the measurement. The survey needs the PSF modeled at every position on every detector, at every wavelength and as the telescope’s temperature changes, and the PSF model is subtracted from every galaxy shape. The many stars in each wide-field image are what make this possible.</p>
+      </LessonBlock>
+
+      <LessonBlock title="Coronagraphs: seeing a planet next to its star" kind="numerical" id="coronagraph">
+        <p>A planet like Jupiter reflects about a billionth (10⁻⁹) of its star’s light; an Earth-like planet about 10⁻¹⁰. A <T id="coronagraph">coronagraph</T> blocks the star’s light inside the telescope so that faint companions next to it can be seen. Roman carries a coronagraph instrument as a technology demonstration, with two deformable mirrors, designed to reach contrasts around 10⁻⁷ or better: a step toward the 10⁻¹⁰ needed for Earth-like planets.</p>
+        <p>At these levels, the enemy is a wavefront error of a few nanometers. Light scattered by small high-frequency wavefront errors forms <b>speckles</b> that look like planets:</p>
+        <CoronagraphLab />
+        <Callout kind="key">This is the strictest aberration budget in this course. For ordinary imaging, λ/13 is good enough. For a coronagraph, the wavefront must be controlled to a few nanometers or less at the spatial frequencies where the planets are, and a deformable mirror adjusts it continuously, like the adaptive optics in <ChapterRef id="microscopy" />.</Callout>
+        <AtLevel min="math">
+          <p>A sinusoidal phase ripple with amplitude a (radians) and f cycles across the pupil makes a pair of speckles at ±f λ/D with contrast (a/2)² each, which is the grating equation from <ChapterRef id="diffraction" /> applied to a mirror’s surface. A deformable mirror with N actuators across the pupil can make ripples up to N/2 cycles, so it controls a region out to N/2 λ/D: the dark hole.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Summary: the aberration ideas in a space telescope" kind="illustrative" id="summary">
+        <table className="calc-table">
+          <thead><tr><th>Idea from this course</th><th>Where it appears in space telescopes</th></tr></thead>
+          <tbody>
+            <tr><td>Diffraction limit λ/D (<ChapterRef id="diffraction" />)</td><td>Why bigger mirrors and space: in orbit, diffraction is the limit</td></tr>
+            <tr><td>Wavefront error, Strehl, Maréchal (<ChapterRef id="imaging" />)</td><td>The error budget: diffraction limited means σ ≲ λ/13</td></tr>
+            <tr><td>Spherical aberration (<ChapterRef id="seidel" />)</td><td>Hubble’s mirror, and its correction with equal and opposite optics</td></tr>
+            <tr><td>Coma, astigmatism, field curvature (<ChapterRef id="seidel" />)</td><td>Ritchey–Chrétien versus three-mirror anastigmat; Roman’s field-dependent PSF and weak lensing</td></tr>
+            <tr><td>Zernike polynomials (<ChapterRef id="zernike" />)</td><td>How telescope wavefronts are measured, budgeted and corrected</td></tr>
+            <tr><td>Pupil and PSF as a Fourier pair (<ChapterRef id="imaging" />)</td><td>Diffraction spikes; phase retrieval with defocused images</td></tr>
+            <tr><td>Correcting aberrations (<ChapterRef id="correcting" />)</td><td>COSTAR; JWST’s 132 actuators; deformable mirrors in coronagraphs</td></tr>
+          </tbody>
+        </table>
+        <AtLevel min="advanced">
+          <References items={[REFS.hubbleFailure, REFS.wilsonTelescope, REFS.korsch, REFS.lightsey, REFS.acton, REFS.rigby, REFS.fienup, REFS.roman, REFS.massey, REFS.malbet, REFS.traub]} />
+        </AtLevel>
+        <MoreAt level="advanced" what="references" />
+        <ExploreButton module="aperture" label="Explore obscured pupils and diffraction in the workspace" what="a telescope-like configuration" preset={(A) => { A.system.apertureKind = 'fnum'; A.system.apertureValue = 8; }} />
+      </LessonBlock>
+    </>
+  );
+}
