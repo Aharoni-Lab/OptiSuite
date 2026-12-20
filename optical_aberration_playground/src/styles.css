@@ -1833,3 +1833,31 @@ svg.gm-aim { cursor: crosshair; }
 .pl-fig .pl-grid { fill: none; stroke: var(--muted); stroke-width: 0.7; opacity: 0.7; }
 .pl-story { background: color-mix(in srgb, var(--accent) 7%, transparent); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 4px; font-size: 13px; }
 @media (max-width: 480px) { .pl-fig .pl-tiny { font-size: 10px; } .pl-fig .pl-small { font-size: 11px; } }
+
+/* Overview: what is an aberration */
+.learn-home .ab-section { margin: 18px 0 10px; }
+.learn-home .ab-section h2 { font-size: 19px; margin: 0 0 6px; }
+.learn-home .ab-section h3 { font-size: 15px; margin: 14px 0 4px; }
+.ab-intro { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--panel, var(--bg)); margin: 8px 0; }
+.ab-figs { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .ab-figs { grid-template-columns: 1fr; justify-items: center; } }
+.ab-figs svg { color: var(--fg); font: 10px var(--font-ui); overflow: visible; }
+.ab-figs svg text { fill: currentColor; }
+.ab-side { width: 100%; max-width: 620px; height: auto; }
+.ab-spot { width: 150px; height: auto; }
+.ab-intro .ab-tiny { font-size: 9px; fill: var(--muted); }
+.ab-intro .ab-axis { stroke: var(--muted); stroke-dasharray: 6 3 1 3; stroke-width: 0.8; }
+.ab-intro .ab-lens { fill: rgba(120, 170, 230, 0.22); stroke: #5d8fcf; stroke-width: 1.2; }
+.ab-intro .ab-plane { stroke: var(--muted); stroke-dasharray: 2 3; }
+.ab-intro .ab-spotbg { fill: var(--bg); stroke: var(--border); }
+.ab-intro .ab-cross { stroke: var(--border); }
+.ab-caption { font-size: 13px; margin: 6px 0 8px; min-height: 3.6em; }
+.ab-ladder { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ab-ladder th { white-space: nowrap; text-align: left; font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--border); padding: 4px 6px; }
+.ab-ladder td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ab-ladder td.deg { font: 600 15px var(--font-mono, monospace); text-align: center; width: 90px; }
+.ab-foot { font-size: 12px; margin: 6px 0 0; }
+.ab-ladder tr.on td { background: var(--hl); }
+.ab-ladder .chip { margin: 2px 4px 2px 0; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-size: 12px; }
+.ab-ladder .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 560px) { .ab-ladder th:nth-child(3), .ab-ladder td:nth-child(3) { display: none; } }
