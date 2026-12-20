@@ -1768,3 +1768,28 @@ svg.gm-aim { cursor: crosshair; }
 .df-fig .df-screen { fill: #0b0d12; }
 .df-fig .df-env { fill: none; stroke: rgba(255, 255, 255, 0.35); stroke-dasharray: 4 3; }
 .df-fig .df-zlab { fill: #d7deea; }
+
+/* Ray diagram: draggable handles */
+.ray-svg .rd-hit { fill: transparent; }
+.ray-svg .rd-dot { fill: var(--panel); stroke: var(--accent); stroke-width: 2; transition: r 0.1s; }
+.ray-svg .rd-handle.act .rd-dot { fill: var(--accent); }
+.ray-svg text.rd-label { font-size: 9.5px; fill: var(--accent); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+.ray-svg:hover text.rd-label { opacity: 0.75; }
+.ray-svg .rd-handle.act text.rd-label { opacity: 1; font-weight: 600; }
+.ray-svg text.rd-hint { font-size: 10px; fill: var(--muted); font-style: italic; }
+.ray-svg.dragging { user-select: none; }
+.rd-quick { max-width: 420px; margin-top: 4px; }
+@keyframes rd-pulse { 0%, 100% { stroke-width: 2; } 50% { stroke-width: 4; } }
+.ray-svg .rd-dot { animation: rd-pulse 2s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .ray-svg .rd-dot { animation: none; } }
+
+/* Workspace: start-here guide */
+.ws-guide { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; }
+.ws-guide-head { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+.ws-steps { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.ws-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.ws-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.ws-presets { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 3px; }
+.ws-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel); vertical-align: -1px; }
+.ray-svg text { pointer-events: none; }
+.ray-svg { -webkit-user-select: none; user-select: none; }
