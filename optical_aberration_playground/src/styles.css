@@ -1879,3 +1879,6 @@ svg.gm-aim { cursor: crosshair; }
 .sp-story { background: color-mix(in srgb, var(--accent) 7%, transparent); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 4px; font-size: 13px; }
 .sp-seidel td, .sp-seidel th { text-align: center; }
 .sp-seidel td:first-child, .sp-seidel th:first-child { text-align: left; }
+.sp-tri { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 8px 0; }
+.sp-tri figure { margin: 0; }
+.sp-tri figcaption { font-size: 12px; color: var(--muted); margin-top: 3px; }

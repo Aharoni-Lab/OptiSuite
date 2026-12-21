@@ -364,9 +364,34 @@ export function CoronagraphFig() {
   );
 }
 
+export function ReflectorFig() {
+  const c = 90, hs = [-50, -25, 25, 50];
+  return (
+    <Fig h={180} caption={<>A <b>refractor</b> focuses with a lens, so colors focus apart; a <b>reflector</b> focuses with a curved mirror, which treats all colors the same.</>} label="A lens focusing blue and red at different points next to a mirror focusing them at one point">
+      <text x={10} y={14} className="fig-title">Refractor (lens)</text>
+      <text x={260} y={14} className="fig-title">Reflector (mirror)</text>
+      {hs.map((h) => <g key={h}>
+        <polyline points={`10,${c + h} 60,${c + h} 190,${c}`} stroke={BLUE} strokeOpacity={0.7} />
+        <polyline points={`10,${c + h + 1.5} 60,${c + h + 1.5} 220,${c}`} stroke={RED} strokeOpacity={0.7} />
+        <polyline points={`250,${c + h} ${452 - (h * h) / 560},${c + h} 312,${c}`} stroke={BLUE} strokeOpacity={0.7} />
+        <polyline points={`250,${c + h + 1.5} ${452 - (h * h) / 560},${c + h + 1.5} 312,${c}`} stroke={RED} strokeOpacity={0.5} />
+      </g>)}
+      <path d={`M60,${c - 62} Q74,${c} 60,${c + 62} Q46,${c} 60,${c - 62} Z`} className="lens" />
+      <path d={Array.from({ length: 21 }, (_, i) => { const y = -62 + (i / 20) * 124; return `${i ? 'L' : 'M'}${(452 - (y * y) / 560).toFixed(1)},${(c + y).toFixed(1)}`; }).join(' ')} stroke="currentColor" strokeWidth={3} />
+      <circle cx={190} cy={c} r={3} style={fill(BLUE)} /><circle cx={220} cy={c} r={3} style={fill(RED)} />
+      <text x={205} y={c + 26} textAnchor="middle" className="tiny">blue and red focus apart</text>
+      <circle cx={312} cy={c} r={3.5} style={fill(GREEN)} />
+      <text x={312} y={c + 26} textAnchor="middle" className="tiny">one focus</text>
+      <text x={10} y={172} className="tiny">light crosses the glass; held only at its rim</text>
+      <text x={260} y={172} className="tiny">only the surface matters; held from behind</text>
+    </Fig>
+  );
+}
+
 export const SPACE_FIGURES: Record<string, () => ReactNode> = {
   arcsecond: () => <ArcsecondFig />,
   seeing: () => <SeeingFig />,
+  'reflecting-telescope': () => <ReflectorFig />,
   'diffraction-limited': () => <DiffractionLimitedFig />,
   marechal: () => <MarechalFig />,
   'segment-piston': () => <SegmentPistonFig />,
