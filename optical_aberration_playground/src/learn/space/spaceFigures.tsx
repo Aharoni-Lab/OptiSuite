@@ -388,10 +388,29 @@ export function ReflectorFig() {
   );
 }
 
+export function EyepieceFig() {
+  const c = 90, hs = [-16, 0, 16];
+  return (
+    <Fig h={180} caption={<>An <b>eyepiece</b> (here a four-lens Plössl) takes the small real image formed by the telescope and sends each point of it to your eye as a parallel beam, so you see it enlarged and relaxed, as if far away.</>} label="Light from the telescope's image passes through two doublets of an eyepiece to the eye">
+      <text x={10} y={14} className="fig-title">The telescope makes a tiny image; the eyepiece magnifies it</text>
+      <line x1={120} x2={120} y1={c - 22} y2={c + 22} stroke={ORANGE} strokeWidth={2} />
+      <text x={120} y={c + 36} textAnchor="middle" className="tiny" style={{ fill: ORANGE }}>image formed by the telescope</text>
+      {hs.map((y0) => [-1, 1].map((k) => <polyline key={`${y0}${k}`} points={`20,${c + y0 * 0.2 + k * 30} 120,${c + y0} 222,${c + y0 + (y0 * 0.9) + k * 18} 360,${c + y0 * 3.2 + k * 18}`} stroke={y0 === 0 ? GREEN : BLUE} strokeOpacity={0.6} />))}
+      <rect x={196} y={c - 50} width={56} height={100} rx={4} style={fill('currentColor', 0.05)} stroke="var(--border)" />
+      {[204, 214, 232, 242].map((x, i) => <path key={x} d={`M${x},${c - 40} Q${x + (i % 2 ? -5 : 6)},${c} ${x},${c + 40} L${x + 4},${c + 40} Q${x + 4 + (i % 2 ? -1 : 6)},${c} ${x + 4},${c - 40} Z`} style={fill(i % 2 ? '#7b5cc4' : BLUE, 0.22)} stroke={i % 2 ? '#7b5cc4' : BLUE} strokeWidth={0.6} />)}
+      <text x={224} y={c - 56} textAnchor="middle" className="tiny">eyepiece: two doublets</text>
+      <ellipse cx={380} cy={c} rx={10} ry={20} style={fill('currentColor', 0.08)} stroke="var(--border)" />
+      <text x={380} y={c + 34} textAnchor="middle" className="tiny">eye</text>
+      <text x={10} y={172} className="tiny">magnification = telescope focal length ÷ eyepiece focal length</text>
+    </Fig>
+  );
+}
+
 export const SPACE_FIGURES: Record<string, () => ReactNode> = {
   arcsecond: () => <ArcsecondFig />,
   seeing: () => <SeeingFig />,
   'reflecting-telescope': () => <ReflectorFig />,
+  eyepiece: () => <EyepieceFig />,
   'diffraction-limited': () => <DiffractionLimitedFig />,
   marechal: () => <MarechalFig />,
   'segment-piston': () => <SegmentPistonFig />,

@@ -1882,3 +1882,18 @@ svg.gm-aim { cursor: crosshair; }
 .sp-tri { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 8px 0; }
 .sp-tri figure { margin: 0; }
 .sp-tri figcaption { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.sa-fig svg { max-width: 640px; }
+.sa-tube { fill: color-mix(in srgb, var(--fg) 4%, transparent); stroke: var(--border); stroke-width: 1.2; }
+.sa-dew { stroke-dasharray: 3 2; }
+.sa-ep { fill: color-mix(in srgb, var(--fg) 10%, transparent); }
+.sa-knob { fill: var(--muted); stroke: var(--fg); stroke-width: .6; }
+.sa-num { fill: var(--accent); }
+.sa-numt { fill: #fff !important; font-size: 9px; font-weight: 700; }
+.sa-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.sa-controls { flex: 1 1 320px; min-width: 0; }
+.sa-view { margin: 0; flex: 0 0 200px; }
+.sa-view svg { width: 200px; height: auto; display: block; }
+.sa-view figcaption { font-size: 12px; color: var(--muted); text-align: center; }
+.sa-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 6px; }
+.sa-knobs { margin: 4px 0 0; padding-left: 20px; font-size: 13px; }
+.sa-knobs li { margin-bottom: 3px; }
