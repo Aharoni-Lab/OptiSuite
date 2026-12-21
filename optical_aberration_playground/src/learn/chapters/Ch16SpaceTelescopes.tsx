@@ -1,17 +1,48 @@
 /**
- * Chapter 16 — Space telescopes: aberrations at work. Why go to space, the wavefront error budget,
+ * Chapter 16 — Space telescopes: aberrations at work. Ground telescopes and the atmosphere first, then why go to space, the wavefront error budget,
  * Hubble's spherical aberration, telescope designs as Seidel bookkeeping, diffraction spikes, JWST's
  * segment phasing, Roman's wide field and weak lensing, and coronagraphs with deformable mirrors.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { LightBucketLab, RefractorReflectorLab, TwinkleLab } from '../space/groundLabs';
 import { CoronagraphLab, DesignsLab, HubbleLab, PhasingLab, RomanFieldLab, SeeingCalc, SpikesLab, StrehlBudget } from '../space/labs';
 
 export default function Ch16() {
   return (
     <>
-      <LessonBlock title="Why look at telescopes now?" kind="illustrative" id="why">
-        <p>Everything in the earlier chapters comes together in a space telescope. A telescope has one job: send the light of each star to one point. Every <T id="aberration">aberration</T> spoils that, and in space there is no atmosphere to hide behind, so the telescope’s own wavefront error is what limits the image. This chapter follows three telescopes:</p>
+      <LessonBlock title="What a telescope does" kind="illustrative" id="ground">
+        <p>Start on the ground, with the kind of telescope you may have looked through. Everything in the earlier chapters comes together here: a telescope has one job, to send the light of each star to one point, and every <T id="aberration">aberration</T> spoils that.</p>
+        <p>A star is so far away that its light arrives as flat wavefronts, a steady rain of photons that is the same everywhere. Your eye catches that rain through a pupil about 7 mm wide. A telescope is a much bigger opening that catches more of the rain and brings it all to a focus. Pick a telescope and watch:</p>
+        <LightBucketLab />
+        <p>So bigger is better twice over: more light, and in principle finer detail. That is why telescopes keep growing, from Galileo’s 2 cm lens in 1609–1610 to the 39 m Extremely Large Telescope under construction in Chile.</p>
+      </LessonBlock>
+
+      <LessonBlock title="Lenses or mirrors?" kind="illustrative" id="lenses-mirrors">
+        <p>The first telescopes used a lens to focus the light (a <b>refractor</b>). Almost every research telescope today uses a curved mirror instead (a <b><T id="reflecting-telescope">reflector</T></b>). Switch between the two and watch where the colors focus:</p>
+        <RefractorReflectorLab />
+        <p>Today’s largest ground telescopes are all reflectors. Most of them sit on high, dry mountains, above a large part of the air and its water vapor:</p>
+        <table className="calc-table">
+          <thead><tr><th>Telescope</th><th>Mirror</th><th>Where</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Keck I and II</td><td>10 m, 36 segments each</td><td>Mauna Kea, Hawaii (4,145 m)</td><td>pioneered the segmented mirror that JWST later used</td></tr>
+            <tr><td>Very Large Telescope</td><td>four × 8.2 m</td><td>Paranal, Chile</td><td>one-piece mirrors only 18 cm thick, shaped by actuators behind them</td></tr>
+            <tr><td>Gran Telescopio Canarias</td><td>10.4 m, 36 segments</td><td>La Palma, Spain</td><td>the largest single optical telescope today</td></tr>
+            <tr><td>Rubin Observatory</td><td>8.4 m</td><td>Cerro Pachón, Chile</td><td>a very wide field, to image the whole southern sky every few nights</td></tr>
+            <tr><td>Extremely Large Telescope</td><td>39 m, 798 segments</td><td>Cerro Armazones, Chile</td><td>under construction, with adaptive optics built into the telescope</td></tr>
+          </tbody>
+        </table>
+      </LessonBlock>
+
+      <LessonBlock title="The atmosphere: why stars twinkle" kind="numerical" id="twinkle">
+        <p>Between the star and every ground telescope lies the whole atmosphere. Air at different temperatures has slightly different <T id="refractive-index">refractive index</T>, and the wind keeps carrying warm and cold patches across the telescope. Each patch delays the light a little differently, so the flat wavefront arrives wrinkled, and the wrinkles change every few milliseconds. This is <T id="seeing">atmospheric seeing</T>. The wavefront stays roughly flat only over a patch about r₀ ≈ 10–20 cm wide in visible light, whatever the size of the mirror.</p>
+        <TwinkleLab />
+        <p>Look at the three panels together. The wrinkled wavefront is an aberration, just like the ones in the earlier chapters, only random and changing all the time. Its snapshot image is a cloud of speckles, and a long exposure blurs them into a smooth disk about 1 <T id="arcsecond">arcsecond</T> wide. A 10 m telescope could in principle see detail 100 times finer than that.</p>
+        <Callout kind="key">The atmosphere adds a large, moving aberration in front of every ground telescope. As long as it is there, it is usually bigger than the telescope’s own aberrations, so those are hidden behind it. There are two ways out: measure and cancel the air’s wrinkles with adaptive optics, or put the telescope above the air.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="From the ground to space" kind="illustrative" id="why">
+        <p>In space there is no air in the way, so the image is set only by the telescope itself: diffraction and the telescope’s own aberrations. Any wavefront error, even a fraction of a wavelength, now shows up directly as a blurrier star. That makes space telescopes the clearest place to see aberrations at work. This chapter follows three of them:</p>
         <ul>
           <li><b>Hubble</b> (2.4 m, launched 1990): a mirror polished very precisely to the wrong shape, and how optics corrected it.</li>
           <li><b>James Webb</b> (JWST, 6.5 m, launched 2021): a mirror made of 18 segments that had to be aligned to a small fraction of a wavelength, in space.</li>
@@ -19,8 +50,8 @@ export default function Ch16() {
         </ul>
       </LessonBlock>
 
-      <LessonBlock title="Why go to space: seeing versus diffraction" kind="approx" id="seeing">
-        <p>Turbulence in the air bends starlight randomly. A long exposure from a good ground site gives star images about 0.5–1 <T id="arcsecond">arcsecond</T> wide (the <T id="seeing">seeing</T>), whatever the size of the telescope. Diffraction, by contrast, shrinks with the mirror: the image of a star is about <T id="angular-resolution">λ/D</T> wide (<ChapterRef id="diffraction" />). Compare them:</p>
+      <LessonBlock title="Seeing versus diffraction, in numbers" kind="approx" id="seeing">
+        <p>Put numbers on it. A long exposure from a good ground site gives star images about 0.5–1 <T id="arcsecond">arcsecond</T> wide (the <T id="seeing">seeing</T>), whatever the size of the telescope. Diffraction, by contrast, shrinks with the mirror: the image of a star is about <T id="angular-resolution">λ/D</T> wide (<ChapterRef id="diffraction" />). Compare them:</p>
         <SeeingCalc />
         <p>Space also removes two problems for infrared astronomy: the air absorbs much of the infrared, and it glows with heat. JWST works from 0.6 to about 28 µm, so its mirror and instruments are cooled to tens of kelvin behind a five-layer sunshield; otherwise the telescope’s own heat would swamp the faint sources. Large ground telescopes fight the atmosphere instead with <T id="adaptive-optics">adaptive optics</T>, the same idea as in microscopy (<ChapterRef id="microscopy" />).</p>
       </LessonBlock>
