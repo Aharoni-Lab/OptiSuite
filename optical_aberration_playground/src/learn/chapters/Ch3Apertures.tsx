@@ -251,7 +251,7 @@ export default function Ch2() {
         </table>
         <AtLevel min="math">
           <p>For a thin lens in air with Cartesian distances (light toward +z, object at z = −s, image at z′ = s′), 1/s′ + 1/s = 1/f gives</p>
-          <div className="eq-box"><Tex block>{"m=\frac{h'}{h}=-\frac{s'}{s},\qquad m_z=\frac{dz'}{dz}=\frac{n'}{n}\,m^2,\qquad m_u=\frac{u'}{u}=\frac{n}{n'}\,\frac1m,\qquad m\,m_u=\frac{n}{n'}\ \ (\text{from } n\,u\,h=n'u'h')"}</Tex></div>
+          <div className="eq-box"><Tex block>{"m=\\frac{h'}{h}=-\\frac{s'}{s},\\qquad m_z=\\frac{dz'}{dz}=\\frac{n'}{n}\\,m^2,\\qquad m_u=\\frac{u'}{u}=\\frac{n}{n'}\\,\\frac1m,\\qquad m\\,m_u=\\frac{n}{n'}\\ \\ (\\text{from } n\\,u\\,h=n'u'h')"}</Tex></div>
           <p>With primary distortion h′ = m h(1 + D r²), r = h/h<sub>max</sub>: tangential m<sub>t</sub> = m(1 + D r²) and radial m<sub>r</sub> = m(1 + 3D r²). For an afocal pair separated by f₁ + f₂: θ′/θ = −f₁/f₂ and D′/D = f₂/f₁.</p>
         </AtLevel>
         <AtLevel min="advanced">

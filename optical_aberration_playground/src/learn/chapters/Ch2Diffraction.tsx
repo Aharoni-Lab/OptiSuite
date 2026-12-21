@@ -165,7 +165,7 @@ export default function Ch13() {
         </ul>
         <AtLevel min="math">
           <p>For coherent light the field at the DMD is t(x, y) (1 for ON, 0 for OFF), the field in the Fourier plane is T(f<sub>x</sub>, f<sub>y</sub>) = ℱ{'{'}t{'}'}, and the image intensity after a mask M is</p>
-          <div className="eq-box"><Tex block>{"I(x,y)=\big|\mathcal F^{-1}\{M\,T\}\big|^2,\qquad \text{bars of duty }D:\ \ |c_0|^2=D^2,\ \ |c_m|^2=\Big(\frac{\sin\pi mD}{\pi m}\Big)^2"}</Tex></div>
+          <div className="eq-box"><Tex block>{"I(x,y)=\\big|\\mathcal F^{-1}\\{M\\,T\\}\\big|^2,\\qquad \\text{bars of duty }D:\\ \\ |c_0|^2=D^2,\\ \\ |c_m|^2=\\Big(\\frac{\\sin\\pi mD}{\\pi m}\\Big)^2"}</Tex></div>
           <p>For D = ½ that is 25% in order 0, 1/π² ≈ 10.1% in each first order and nothing in the even orders, out of the 50% of the light that the ON mirrors reflect. Keeping only ±1 gives I = 4|c<sub>1</sub>|² cos²(2πx/Λ), fringes of period Λ/2 and peak 4/π² ≈ 41%.</p>
         </AtLevel>
         <AtLevel min="advanced">

@@ -326,7 +326,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 307 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 308 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
