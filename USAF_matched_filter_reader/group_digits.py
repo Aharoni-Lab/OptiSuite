@@ -56,8 +56,8 @@ SIZES = (0.92, 1.0, 1.08)  # reference height / group-number height, searched
 MIN_SCORE = 0.75           # a printed number votes only if its best match scores this ...
 MIN_LEAD = 0.10            # ... and leads the next hypothesis by this much
 MIN_VOTES = 2              # votes the winning hypothesis needs
-# With one group pair in view nothing else can test the group number, so a single printed
-# number decides, but only when it reads very clearly:
+# One printed number can decide on its own, but only when it reads very clearly and every
+# other hypothesis is accounted for -- see the lone-reading rule below:
 SINGLE_SCORE = 0.85        # best match at least this ...
 SINGLE_LEAD = 0.18         # ... and this far ahead of every other digit
 
@@ -447,7 +447,17 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
         if len(mine) >= MIN_VOTES and not against and ruled_out >= set(candidates) - {c}:
             best = c
     decided_by = "votes" if best is not None else None
-    if best is None and single:
+    if best is None:
+        # A lone very clear reading decides. This used to be allowed only with one group pair in
+        # view (`single`), on the grounds that nothing else could test the number -- but the test
+        # below is already the stronger statement: every rival hypothesis must be accounted for,
+        # either because it predicts a different digit we hold a reference for (`lost`) or because
+        # it predicts one we could never score at all (`untestable`, i.e. 0 and 7-9, which have no
+        # element number to serve as a reference), and at least one must fall to a real mismatch.
+        # Requiring `single` on top of that threw away readings that had already settled the
+        # question: measured over the x4-rung failures, a group number reads at 0.92-0.98 against a
+        # next-best 0.65-0.74 and votes, with nothing voting against it, and the vote was discarded
+        # because a second number could not be read and some rival predicted a 7.
         clear = [r for r in readings if r["read"] is not None]
         if len(clear) == 1 and clear[0].get("very_clear") and clear[0]["vote"] not in (None, "none"):
             r = clear[0]
