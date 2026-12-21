@@ -127,6 +127,7 @@ Other commands:
 | How do Köhler illumination and beam homogenizers give an even field? | 15 · Köhler, Beam homogenizers |
 | How do confocal, light-sheet and two-photon microscopes section a sample? | 15 |
 | How do aberrations matter in space telescopes like Hubble, JWST and Roman? | 16 |
+| How does a telescope work: lenses or mirrors, eyepieces, focusing, why stars twinkle? | 16 |
 | How do field of view, magnification, working distance, NA and resolution relate? | 13 · Field of view, Working distance, Spec table |
 | Does a longer focal length mean a smaller field of view, or a longer working distance? | 13 · Field of view |
 | What is the difference between depth of field and depth of focus? | 13 · Depth of field and depth of focus |
@@ -169,7 +170,7 @@ Other commands:
 | 14 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
 | | **Applications** | |
 | 15 | Microscopy: from photons to pixels | The journey of a fluorescence photon; epi-fluorescence; Köhler illumination; beam homogenizers; NA and light collection; reading an objective; infinity optics and tube lenses; Nyquist sampling; microscope types; the confocal pinhole; light sheets; label-free contrast; one- and two-photon excitation; femtosecond lasers, dispersion and peak power; filter cubes; FRET and BRET; super-resolution; detectors; deconvolution; adaptive optics; miniscopes |
-| 16 | Space telescopes: aberrations at work | Ground telescopes: light collection, lenses versus mirrors, a cutaway of four typical telescopes (every lens and mirror, focus, eyepieces, collimation), and why stars twinkle (live turbulence, adaptive optics); why go to space (seeing versus diffraction); the wavefront error budget and the Maréchal approximation; Hubble's spherical aberration and its correction; Cassegrain, Ritchey–Chrétien and three-mirror anastigmat as Seidel bookkeeping; diffraction spikes from the pupil shape; phasing JWST's 18 segments step by step with computed PSFs; Roman's wide field, PSF ellipticity whisker plots and weak lensing; coronagraphs, speckles and dark holes dug by a deformable mirror |
+| 16 | Telescopes: from the ground to space | In four parts and twelve steps, each demo with step-by-step instructions. How a telescope forms an image: light collection, lenses versus mirrors, a cutaway of four typical telescopes (every lens and mirror, focus, eyepieces, collimation), and mirror designs as Seidel bookkeeping (Cassegrain, Ritchey–Chrétien, three-mirror anastigmat). What limits the image: diffraction spikes from the pupil, the atmosphere (live turbulence, adaptive optics), seeing versus diffraction, and the wavefront error budget (Strehl, Maréchal). Space telescopes: Hubble's spherical aberration, phasing JWST's 18 segments, Roman's field-dependent PSF and weak lensing, coronagraphs and deformable mirrors. Ends with a summary map and check-yourself questions. |
 
 Every chapter has:
 
@@ -326,7 +327,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 307 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 308 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
