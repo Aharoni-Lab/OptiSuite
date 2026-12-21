@@ -227,7 +227,10 @@ def mask_for(ob: dict, cam: R.Camera, pad: int, os: int) -> np.ndarray:
         q = np.stack([(x + pad) * os, (y + pad) * os], 1).astype(np.int32)
         cv2.polylines(m, [q], False, o, max(1, int(ob["width"] * os)), cv2.LINE_AA)
     else:  # edge: a half plane coming in from one side, slightly tilted
-        d, side = ob["depth"] * os, ob["side"]
+        # `depth` is a distance from the *camera* frame's border, the way sample() sets it, so it needs the
+        # same `+ pad` that xy() gives every other kind. Without it the painted edge sat `pad` px further
+        # out than coverage() said, and the truth asked the reader to drop bar sets the image still lit.
+        d, side = (ob["depth"] + pad) * os, ob["side"]
         t = math.radians(ob["tilt_deg"])
         big = 4 * max(Wp, Hp)
         if side in (0, 1):                                   # from the left / right
