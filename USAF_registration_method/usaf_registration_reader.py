@@ -161,6 +161,34 @@ HINT_SETS_SCALE = False     # see read_usaf: a --pixel-size hint picks the nesti
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
+#: An obstruction over part of a bar set -- a speck, a fibre, a smear of oil, the edge of a mount --
+#: multiplies the light through the whole of what it covers, bars and gaps alike, so it takes the same
+#: share off both and Michelson contrast does not change at all. That is why the OBSCURED rule above,
+#: which looks for a contrast dip, fires on nothing: there is no dip to find. What the obstruction does
+#: change is how much light is there, so that is what is measured. Each set's light is compared with the
+#: median of the sets within COVER_SPAN elements of it (its own partner and its two neighbours, which
+#: share the illumination and sit at nearly the same frequency), and the shortfall is the share blocked.
+#: Past COVER_FAIL the set cannot be measured and takes no part in the limit, which steps over it.
+COVER_ALONG = 0.60         # the band along the bars the share is judged over (the benchmark's own)
+COVER_SLICES = 24          # ... in this many slices along them
+COVER_FAIL = 0.25          # a set with more than this share of its light blocked is unmeasurable
+COVER_SPAN = 1             # the reference is the median of the measured sets this many elements either side
+COVER_N_REF = 3            # ... when there are at least this many of them
+#: The rule above compares each bar set's light with its neighbours', which works for anything compact --
+#: a speck, a fibre, a smear -- because the neighbours are still lit. It cannot work for a straight edge
+#: across the field, the edge of a mount or a coverslip: that darkens the set AND its neighbours together,
+#: so there is no shortfall to find. A half plane does leave a signature of its own, though, and one that
+#: can be tested rather than assumed: a single straight boundary right across the frame, with the clear
+#: field at one level on one side of it and a lower level on the other. EDGE_* finds that boundary in the
+#: clear-field envelope and, when it passes its tests, says what share of each set's region falls behind
+#: it. The tests matter more than the fit: a vignette has a steepest point too, so the boundary must be a
+#: step and not a ramp (EDGE_STEP_WINS), and the far side must really be darker (EDGE_ALPHA).
+EDGE_HALF_PLANE = True     # look for a straight edge across the field as well
+EDGE_ENV_R = 81            # the clear-field envelope's radius, px: it must span a coarse bar period
+EDGE_DS = 8                # the boundary is looked for on the envelope shrunk by this
+EDGE_STEP_WINS = 4.0       # a step must fit the level profile this much better than a straight ramp
+EDGE_ALPHA = 0.4           # ... and this much of the light must be gone behind it
+EDGE_AWAY = 2.0            # the two levels are read this many envelope radii clear of the boundary
 #: An objective's contrast cannot rise as the bars get finer, so a measured sequence that goes back up is
 #: reporting noise, not optics. MONOTONE pools adjacent violators (the usual isotonic fit, averaging each
 #: run that rises into its mean) before the limit is read off, which lets a dip borrow precision from its
@@ -1149,6 +1177,140 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
     return u / w, vals.mean(0)
 
 
+def region_light(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES):
+    """The light in a bar set's sampled region, slice by slice along the central COVER_ALONG of the bars.
+
+    Returns (level, dark): each slice's mean level over the region, and the lower of its bar and its gap
+    samples. An obstruction scales a slice's bars and gaps together, so it leaves the slice's contrast
+    alone and takes a share off its level; `dark` pooled over the sets gives the camera's own floor,
+    which the scaling does not touch. See COVER_FAIL."""
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    n_across = max(41, int(5 * w * scale_of(M) * 4))
+    u = np.linspace(0, 5 * w, n_across)
+    half = COVER_ALONG / 2.0
+    v = np.linspace(0.5 - half, 0.5 + half, n_along) * 5 * w
+    U, V = np.meshgrid(u, v)
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=1, mode="nearest").reshape(U.shape)
+    uw = u / w
+    bars = np.array([np.interp([0.5, 2.5, 4.5], uw, row).mean() for row in vals])
+    gaps = np.array([np.interp([1.5, 3.5], uw, row).mean() for row in vals])
+    return (3 * bars + 2 * gaps) / 5.0, np.minimum(bars, gaps)
+
+
+def blocked_share(sets: list[dict], lights: dict) -> float:
+    """Fill in `covered_H`, `covered_V` and `covered` on the measured elements: the share of each bar
+    set's light an obstruction blocks (see COVER_FAIL). `sets` is the measured rows, coarse to fine;
+    `lights` is (group, element, tag) -> region_light's (level, dark) for the sets that were measured."""
+    dark = [d for (lv, d) in lights.values()]
+    floor = float(np.percentile(np.concatenate(dark), 1)) if dark else 0.0
+    # one entry per measured bar set: (element index coarse to fine, its light above the floor)
+    light = [(i, t, float(np.maximum(lights[(r["group"], r["element"], t)][0] - floor, 0.0).mean()))
+             for i, r in enumerate(sets) for t in ("H", "V")
+             if (r["group"], r["element"], t) in lights]
+    k = [6 * r["group"] + r["element"] for r in sets]
+    for r in sets:
+        r["covered_H"] = r["covered_V"] = r["covered"] = None
+    for i, tag, val in light:
+        near = [v for (j, t, v) in light
+                if (j, t) != (i, tag) and abs(k[j] - k[i]) <= COVER_SPAN]
+        if len(near) < COVER_N_REF:
+            continue
+        ref = float(np.median(near))
+        if ref > 1e-6:
+            sets[i][f"covered_{tag}"] = round(float(np.clip(1.0 - val / ref, 0.0, 1.0)), 4)
+    for r in sets:
+        have = [r[f"covered_{t}"] for t in ("H", "V") if r[f"covered_{t}"] is not None]
+        r["covered"] = max(have) if have else None
+    return floor
+
+
+def clear_field(img: np.ndarray, r: int = EDGE_ENV_R) -> np.ndarray:
+    """The level of the slide's clear field at every pixel: a max filter whose radius spans a bar period
+    returns the clear side of every set, whatever the bars under it are doing. Separable, so two passes."""
+    v = cv2.dilate(img.astype(np.float32), np.ones((1, r | 1), np.uint8))
+    return cv2.dilate(v, np.ones((r | 1, 1), np.uint8))
+
+
+def half_plane(img: np.ndarray, floor: float):
+    """Find a straight edge across the field, or return None. See EDGE_HALF_PLANE.
+
+    Returns (nx, ny, d, alpha): the light is blocked where nx*x + ny*y <= d, and alpha of it is gone.
+    The boundary is read off the clear-field envelope, so the chart's own bars play no part in it."""
+    env = clear_field(img)
+    small = cv2.resize(env, None, fx=1.0 / EDGE_DS, fy=1.0 / EDGE_DS, interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (0, 0), 2.0)
+    H, W = small.shape
+    if H < 16 or W < 16:
+        return None
+    gx = cv2.Sobel(small, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(small, cv2.CV_32F, 0, 1, ksize=3)
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    nb, best = 160, None
+    for deg in range(0, 180, 2):
+        t = math.radians(deg)
+        nx, ny = math.cos(t), math.sin(t)
+        proj = X * nx + Y * ny
+        lo, hi = float(proj.min()), float(proj.max())
+        if hi - lo < 1e-6:
+            continue
+        b = np.clip(((proj - lo) / (hi - lo) * (nb - 1)).astype(np.int32), 0, nb - 1).ravel()
+        cnt = np.bincount(b, minlength=nb)
+        gn = np.divide(np.bincount(b, weights=(gx * nx + gy * ny).ravel(), minlength=nb),
+                       np.maximum(cnt, 1))
+        k = int(np.argmax(np.abs(gn)))
+        # how far a step at k beats a straight ramp, on the LEVEL profile: a vignette is a ramp
+        lev = np.divide(np.bincount(b, weights=small.ravel(), minlength=nb), np.maximum(cnt, 1))
+        keep = cnt > 20
+        xs = np.flatnonzero(keep).astype(float)
+        ys = lev[keep]
+        left, right = ys[xs <= k], ys[xs > k]
+        if left.size < 5 or right.size < 5:
+            continue
+        step_res = float(((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum())
+        A = np.stack([np.ones_like(xs), xs], 1)
+        c, *_ = np.linalg.lstsq(A, ys, rcond=None)
+        ramp_res = float(((ys - A @ c) ** 2).sum())
+        wins = ramp_res / max(step_res, 1e-9)
+        if best is None or wins > best[0]:
+            best = (wins, nx, ny, lo + (hi - lo) * k / (nb - 1), float(np.sign(gn[k])))
+    if best is None or best[0] <= EDGE_STEP_WINS:
+        return None
+    wins, nx, ny, d, sgn = best
+    d_full = d * EDGE_DS
+    Yf, Xf = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+    side = (d_full - (Xf * nx + Yf * ny)) * (1.0 if sgn > 0 else -1.0)   # > 0 where the light is blocked
+    off = EDGE_AWAY * EDGE_ENV_R
+    a, b2 = env[side > off], env[side < -off]        # read the two levels clear of the softened boundary
+    if a.size < 2000 or b2.size < 2000:                 # boundary too near a corner to stand that far off
+        a, b2 = env[side > 0], env[side <= 0]
+    if a.size < 2000 or b2.size < 2000:
+        return None
+    la, lb = float(np.median(a)) - floor, float(np.median(b2)) - floor
+    if lb <= 1e-6 or la >= lb:
+        return None
+    alpha = float(np.clip(1.0 - la / lb, 0.0, 1.0))
+    if alpha <= EDGE_ALPHA:
+        return None
+    return (nx * (1.0 if sgn > 0 else -1.0), ny * (1.0 if sgn > 0 else -1.0),
+            d_full * (1.0 if sgn > 0 else -1.0), alpha)
+
+
+def half_plane_share(hp, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES) -> float:
+    """The share of a bar set's sampled region that falls behind the half plane, times what it blocks."""
+    nx, ny, d, alpha = hp
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    u = np.linspace(0, 5 * w, max(41, int(5 * w * scale_of(M) * 4)))
+    half = COVER_ALONG / 2.0
+    v = np.linspace(0.5 - half, 0.5 + half, n_along) * 5 * w
+    U, V = np.meshgrid(u, v)
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    return float(np.mean((c[:, 0] * nx + c[:, 1] * ny) <= d)) * alpha
+
 def scan_line(img: np.ndarray, M: np.ndarray, bs: BarSet, pad=1.5):
     """Independent check: ONE scan line through the center of the bar set, across the bars, reading the
     nearest raw pixel (no interpolation, no averaging), one sample per capture pixel. u in line widths
@@ -1572,6 +1734,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 v.how = "unlocated"
     rows = []
     scans = {}          # (element, tag) -> scan line and reader profile, for the scan-line plot and CSV
+    lights = {}         # (group, element, tag) -> region_light, for the blocked share (see COVER_FAIL)
+    geoms = {}          # (group, element, tag) -> (M, bar set), for the half plane (see EDGE_HALF_PLANE)
     pf.goff = goff
     for (g, e, f_lp, lw_um, w_t) in tpl.elements:
         name = f"G{g + goff}E{e}"
@@ -1609,6 +1773,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 r[f"fourier_contrast_{tag}"] = round(four, 4)
                 r[f"contrast_method_{tag}"] = "fourier" if use_f else "michelson"
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
+                lights[(r["group"], r["element"], tag)] = region_light(raw, sf.M, sf.bs)
+                geoms[(r["group"], r["element"], tag)] = (sf.M, sf.bs)
                 su, sv, sxy = scan_line(raw, sf.M, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
                 scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
@@ -1633,6 +1799,40 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
     meas.sort(key=lambda r: 6 * r["group"] + r["element"])
+    # A bar set an obstruction has taken the light out of cannot be measured, whatever contrast comes
+    # back from it, so it is dropped before the sequence is pooled or read -- see COVER_FAIL. It is
+    # dropped, not failed: covering an element coarser than the limit does not move the limit. Above
+    # Nyquist the light falls steeply from one element to the next, so a set there can read well below
+    # its neighbours with nothing on it; those sets cannot reach the limit anyway, so they are left be.
+    for r in rows:
+        r["covered"] = r["covered_H"] = r["covered_V"] = None
+        r["light_blocked"] = False
+    blocked = []
+    edge_hp = None
+    if meas:
+        floor = blocked_share(meas, lights)
+        if EDGE_HALF_PLANE:
+            edge_hp = half_plane(raw, floor)
+        if edge_hp is not None:
+            # a straight edge darkens a set and its neighbours alike, so the neighbour comparison above
+            # reports nothing on it; take whichever of the two shares is the larger
+            for r in meas:
+                for tag in ("H", "V"):
+                    key = (r["group"], r["element"], tag)
+                    if key not in geoms:
+                        continue
+                    share = round(half_plane_share(edge_hp, *geoms[key]), 4)
+                    if r[f"covered_{tag}"] is None or share > r[f"covered_{tag}"]:
+                        r[f"covered_{tag}"] = share
+                have = [r[f"covered_{t}"] for t in ("H", "V") if r[f"covered_{t}"] is not None]
+                r["covered"] = max(have) if have else None
+        for r in meas:
+            r["light_blocked"] = (not r["above_nyquist"] and r["covered"] is not None
+                                  and r["covered"] > COVER_FAIL)
+            if r["light_blocked"]:
+                r["passes"] = False
+        blocked = [r for r in meas if r["light_blocked"]]
+        meas = [r for r in meas if not r["light_blocked"]]
     for r in rows:
         r["contrast_pooled"] = None
     pooled_at = []
@@ -1701,6 +1901,15 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                      + ", ".join(pooled_at))
     if skipped:
         notes.append("isolated failure stepped over (the next element passes): " + ", ".join(skipped))
+    if edge_hp is not None:
+        notes.append(f"a straight edge across the field takes {edge_hp[3]:.0%} of the light behind it "
+                     "(the edge of a mount or a coverslip); the bar sets behind it are measured against it")
+    if blocked:
+        notes.append("the light is blocked over more than "
+                     f"{COVER_FAIL:.0%} of these bar sets (an obstruction on the slide: a speck, a fibre, "
+                     "a smear, the edge of a mount); they cannot be measured and the limit steps over "
+                     "them: " + ", ".join(f"G{r['group']}E{r['element']} ({r['covered']:.0%})"
+                                          for r in blocked))
     if obscured:
         notes.append("obscured, stepped over (far less contrast than several finer elements, which blur can't "
                      "cause: dust, damage, the frame edge or a mislocated set): " + ", ".join(obscured))
