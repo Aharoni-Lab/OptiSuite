@@ -203,7 +203,7 @@ def main():
         if d is None:
             continue
         s = score_one(d["truth"], r)
-        s.update(image=r["image"], method=r["method"])
+        s.update(image=r["image"], method=r["method"], confidence=r.get("confidence", ""))
         s["_f"] = factors(d["params"], d["truth"])
         rows.append(s)
     methods = [m for m in ORDER if any(r["method"] == m for r in rows)]
@@ -211,7 +211,7 @@ def main():
     for r in rows:
         by[r["method"]].append(r)
     keys = ["image", "method", "failed", "center_err", "cycles_ok", "coverage", "curve_rms", "dir_rms", "mtf50_err",
-            "mtf10_err", "dir50_err", "seconds"]
+            "mtf10_err", "dir50_err", "seconds", "confidence"]
     with open(out / "scores.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(keys + list(rows[0]["_f"].keys()))
@@ -242,6 +242,17 @@ def main():
     co = [r["cycles_ok"] for r in by[methods[0]]]
     L += ["", f"Geometry (shared by all methods): spoke count right on {sum(co)} of {len(co)} images; center error median "
           f"{pct(ce, 50):.2f} px, 95th percentile {pct(ce, 95):.2f} px.", ""]
+    # how often each confidence grade of the main method is right
+    if any(r["confidence"] for r in by.get("fourier", [])):
+        L += ["## Confidence", "", "The main method grades its own result. What each grade was worth:", "",
+              "| Confidence | Images | MTF50 within 5 % / 10 % | MTF50 error, median | MTF10 within 10 % |", "|---|---|---|---|---|"]
+        for c in ("high", "medium", "low"):
+            R = [r for r in by["fourier"] if r["confidence"] == c]
+            e50, e10 = [r["mtf50_err"] for r in R], [r["mtf10_err"] for r in R]
+            if R:
+                L.append(f"| {c} | {len(R)} | {within(e50, 0.05):.0f} % / {within(e50, 0.10):.0f} % | "
+                         f"{pct(np.abs(e50), 50) * 100:.1f} % | {within(e10, 0.10):.0f} % |")
+        L.append("")
     # breakdown
     L += ["## Where each method goes wrong", "",
           "Share of images with MTF50 within 10 % of the truth / median curve RMS, by property of the image.", ""]

@@ -184,9 +184,10 @@ The details are in each folder's README.
 
 [`Sector_star_reader/`](Sector_star_reader) reads an image of a sector (Siemens) star and gives the MTF in 8
 directions, MTF50 and MTF10, with only the image as input. On 2,000 synthetic images with exact truth it
-reads MTF50 within 10 % on 94 % of the camera photos, 95 % of the aberrated microscope images (median error
-0.1 % and 0.4 %) and 85 % of 1,000 images rendered through a microscope model (objectives 4× to 100× oil,
-field stop, vignetting, field-dependent aberrations, fluorescence), the best of the six methods compared.
+reads MTF50 within 10 % on 95 % of the camera photos, 95 % of the aberrated microscope images (median error
+0.1 % and 0.3 %) and 92 % of 1,000 images rendered through a microscope model (objectives 4× to 100× oil,
+field stop, vignetting, field-dependent aberrations, fluorescence), the best of the six methods compared. It
+grades its confidence in each result; about 99 % of the results graded high are within 10 %.
 
 ## Repository layout
 
