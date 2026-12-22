@@ -12,6 +12,7 @@ import { chNum } from '.';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { ScopeAnatomyLab } from '../space/scopeAnatomy';
+import { PlosslFig } from '../space/spaceFigures';
 import { LightBucketLab, RefractorReflectorLab, TwinkleLab } from '../space/groundLabs';
 import { CoronagraphLab, DesignsLab, HubbleLab, PhasingLab, RomanFieldLab, SeeingCalc, SpikesLab, StrehlBudget } from '../space/labs';
 import { BuildsOn, CheckYourself, PartHead, TryThis } from '../space/guide';
@@ -90,6 +91,8 @@ export default function Ch16() {
         />
         <ScopeAnatomyLab />
         <p>Why so many lens elements? Each extra element, and each extra kind of glass, gives the designer one more knob to cancel an aberration (<ChapterRef id="correcting" />). Two glasses make an achromat, three an apochromat; an eyepiece needs four lenses or more because it has to stay sharp over a wide apparent field of 50–80°, where coma, astigmatism and distortion grow quickly. Mirrors avoid color problems altogether, which is why the reflectors carry their few lenses only in the eyepiece and in an optional corrector.</p>
+        <p>The eyepieces in the demo are <T id="plossl">Plössls</T>, the most common kind. Here is one cut open: the field stop at its front sits where the telescope forms its image, and the two doublets turn each point of that image into a parallel beam for your eye.</p>
+        <PlosslFig />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"M=\\frac{f_{\\text{telescope}}}{f_{\\text{eyepiece}}},\\qquad \\text{exit pupil}=\\frac{D}{M},\\qquad \\text{true field}\\approx\\frac{\\text{apparent field}}{M},\\qquad M_{\\text{useful}}\\lesssim 2\\,D_{\\text{mm}}"}</Tex></div>
           <p>The useful limit comes from diffraction: the eye resolves about 1′ (60″), the telescope about 120″/D<sub>mm</sub>, so a magnification of about 0.5–2 D<sub>mm</sub> shows all the detail the aperture has. On most nights the air limits a ground telescope to about 200–300× whatever its size (step 6).</p>

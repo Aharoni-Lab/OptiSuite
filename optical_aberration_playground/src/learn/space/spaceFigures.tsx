@@ -406,11 +406,76 @@ export function EyepieceFig() {
   );
 }
 
+/**
+ * Plössl eyepiece cross-section: two identical achromatic doublets, crown sides facing, flint outside.
+ * Rays are traced paraxially through two thin lenses at the doublet centers (focal length F each,
+ * separation d): the field stop sits at the front focal plane, and the chief rays of all field points
+ * cross at the exit pupil, where the eye goes.
+ */
+export function PlosslFig() {
+  const c = 118, H = 64, F = 260, AX = 256;
+  const mir = (x: number) => 2 * AX - x; // doublet 2 is doublet 1 mirrored about x = AX
+  // doublet 1: flint (concave front, thin in the middle) cemented to a biconvex crown
+  const shapes: [number, number, number, number][] = [[228, 232, 237, 233], [237, 233, 246, 254]];
+  const L1 = 242, L2 = mir(L1), d = L2 - L1;
+  const f = (F * F) / (2 * F - d), ffd = f * (1 - d / F), stop = L1 - ffd, pupil = L2 + ffd;
+  const XSTART = 30, XEND = 408;
+  // one surface as a parabola from edge to middle to edge (top to bottom, or bottom to top)
+  const surf = (xe: number, xm: number, down: boolean): P[] => Array.from({ length: 15 }, (_, i) => {
+    const y = (down ? -H : H) + (i / 14) * (down ? 2 : -2) * H;
+    return [xm + (xe - xm) * (y / H) ** 2, c + y];
+  });
+  const elem = (fe: number, fm: number, be: number, bm: number, m = (x: number) => x) =>
+    `M${pts([...surf(fe, fm, true), ...surf(be, bm, false)].map(([x, y]) => [m(x), y] as P)).replace(/ /g, ' L')} Z`;
+  const FLINT = '#7b5cc4', CROWN = BLUE;
+  const lenses = [false, true].flatMap((flip) => shapes.map(([fe, fm, be, bm], k) => ({ g: k ? CROWN : FLINT, p: elem(fe, fm, be, bm, flip ? mir : undefined) })));
+  // paraxial trace of one ray leaving field height h at the stop with slope u, through two thin lenses
+  const trace = (h: number, u: number): P[] => {
+    const out: P[] = [[XSTART, c - (h + u * (XSTART - stop))], [stop, c - h]];
+    let y = h + u * (L1 - stop); out.push([L1, c - y]); u -= y / F;
+    y += u * d; out.push([L2, c - y]); u -= y / F;
+    out.push([XEND, c - (y + u * (XEND - L2))]);
+    return out;
+  };
+  const fields: [number, string][] = [[40, BLUE], [0, GREEN], [-40, ORANGE]];
+  const slope = 1 / 9;
+  return (
+    <Fig h={252} caption={<>A <b>Plössl eyepiece</b> is four lenses in two identical achromatic doublets, each a crown-glass lens cemented to a flint-glass lens, with the crown sides facing each other. The telescope's image lies at the field stop; each point of it leaves the eyepiece as a parallel beam, and all the beams cross at the exit pupil, where you put your eye.</>} label="Cross-section of a Plössl eyepiece: field stop, two doublets, rays from three field points crossing at the exit pupil, and the eye">
+      <Arr id="pl-a1" />
+      <text x={10} y={16} className="fig-title">Plössl eyepiece: 4 lenses in 2 doublets</text>
+      <rect x={318} y={26} width={10} height={8} style={fill(CROWN, 0.35)} stroke={CROWN} strokeWidth={0.8} />
+      <text x={333} y={33} className="tiny">crown glass (converging)</text>
+      <rect x={318} y={40} width={10} height={8} style={fill(FLINT, 0.35)} stroke={FLINT} strokeWidth={0.8} />
+      <text x={333} y={47} className="tiny">flint glass (diverging)</text>
+      <line x1={XSTART - 16} y1={c} x2={XEND + 36} y2={c} stroke="var(--border)" strokeDasharray="3 3" />
+      {fields.map(([h, col]) => [-slope, 0, slope].map((u) => <polyline key={`${h}${u}`} points={pts(trace(h, u))} stroke={col} strokeOpacity={u === 0 ? 0.95 : 0.5} strokeWidth={u === 0 ? 1.5 : 1} />))}
+      <text x={XSTART} y={c - 74} className="tiny">light from the telescope</text>
+      <line x1={stop} x2={stop} y1={c - 64} y2={c - 48} stroke="currentColor" strokeWidth={3} />
+      <line x1={stop} x2={stop} y1={c + 48} y2={c + 64} stroke="currentColor" strokeWidth={3} />
+      <text x={stop} y={c + 78} textAnchor="middle" className="tiny">field stop</text>
+      <text x={stop} y={c + 90} textAnchor="middle" className="tiny" style={{ fill: ORANGE }}>the telescope's image is here</text>
+      {lenses.map(({ g, p }, i) => <path key={i} d={p} style={fill(g, 0.3)} stroke={g} strokeWidth={0.9} />)}
+      <text x={AX - 3} y={c - H - 8} textAnchor="end" className="tiny">doublet 1</text>
+      <text x={AX + 3} y={c - H - 8} className="tiny">doublet 2</text>
+      <line x1={pupil} x2={pupil} y1={c - 24} y2={c + 24} stroke={GREEN} strokeWidth={2} />
+      <text x={pupil} y={c - 42} textAnchor="middle" className="tiny" style={{ fill: GREEN }}>exit pupil:</text>
+      <text x={pupil} y={c - 31} textAnchor="middle" className="tiny" style={{ fill: GREEN }}>put your eye here</text>
+      <line x1={mir(228)} y1={c + 44} x2={pupil} y2={c + 44} stroke="currentColor" markerStart="url(#pl-a1)" markerEnd="url(#pl-a1)" />
+      <text x={(mir(228) + pupil) / 2} y={c + 57} textAnchor="middle" className="tiny">eye relief</text>
+      <ellipse cx={XEND + 18} cy={c} rx={11} ry={22} style={fill('currentColor', 0.08)} stroke="var(--border)" />
+      <text x={XEND + 18} y={c + 36} textAnchor="middle" className="tiny">eye</text>
+      <text x={10} y={230} className="tiny">4 lenses · 2 kinds of glass · all spherical surfaces · apparent field about 50° · eye relief about 0.7–0.8 × focal length</text>
+      <text x={10} y={244} className="tiny">The two glasses cancel color; the symmetric layout keeps coma and distortion low.</text>
+    </Fig>
+  );
+}
+
 export const SPACE_FIGURES: Record<string, () => ReactNode> = {
   arcsecond: () => <ArcsecondFig />,
   seeing: () => <SeeingFig />,
   'reflecting-telescope': () => <ReflectorFig />,
   eyepiece: () => <EyepieceFig />,
+  plossl: () => <PlosslFig />,
   'diffraction-limited': () => <DiffractionLimitedFig />,
   marechal: () => <MarechalFig />,
   'segment-piston': () => <SegmentPistonFig />,
