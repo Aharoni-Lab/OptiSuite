@@ -43,7 +43,8 @@ def job(args):
         try:
             r = SM.analyze(img, m, g=g)
             r = {k: r[k] for k in ("mtf_mean", "mtf_dir", "mtf50", "mtf50_flag", "mtf10", "mtf10_flag", "mtf50_dir",
-                                   "binary", "m0", "notes", "region", "margin_px", "clipped_fraction")}
+                                   "binary", "m0", "notes", "region", "margin_px", "clipped_fraction", "confidence",
+                                   "confidence_reasons") if k in r}
             r.update(geo)
             r["seconds"] = round(time.time() - t1 + tg, 2)
             out.append({"image": Path(path).name, "method": m, **r})

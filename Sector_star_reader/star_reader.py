@@ -9,7 +9,7 @@ the star they fall. No input but the image is needed.
 
 Outputs per image (<name> = image file name without extension):
     <name>_star.json      everything: MTF curves (mean and per direction), MTF50/MTF10, center, spoke count,
-                          tilt, normalization, notes
+                          tilt, normalization, confidence (high, medium, low) with its reasons, notes
     <name>_star_mtf.csv   frequency (cycles/px, and lp/mm with a pixel size), mean MTF, the 8 directions
     <name>_star_mtf.png   the MTF curves, MTF50 per direction as a polar plot
     <name>_star_overlay.png  the image with the spoke region (blue), the contour where the spokes fall to 50 %
@@ -216,6 +216,7 @@ def main():
             return s + (f" = {lpmm(v, px):.1f} lp/mm" if px else "")
         print(f"{path.name}: N = {g.cycles}, center ({g.cx:.1f}, {g.cy:.1f}), aspect {g.aspect():.3f}; "
               f"MTF50 {fmt('mtf50')}, MTF10 {fmt('mtf10')}  [{res['seconds']} s]")
+        print(f"    confidence: {res['confidence']}" + "".join(f"\n      - {w}" for w in res["confidence_reasons"]))
         for n in res["notes"]:
             print("   ", n)
 
