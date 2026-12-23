@@ -557,6 +557,15 @@ python3 run_models.py --images images_micro --models reg mf --hint pixel-size
 python3 score.py images_micro --runs runs/images_micro/hints-pixel-size --out results/images_micro/hints-pixel-size
 ```
 
+A truth-exact pixel size flatters a reader: in the field it comes from a nominal magnification and a camera
+pixel, and is a few to tens of percent off. `--hint-error 0.3` multiplies each image's pixel size by a factor
+between ÷1.3 and ×1.3, fixed per image (from a hash of its name, so reruns and readers see the same one) and
+spread evenly in log. Those runs go to `runs/<set>/hints-pixel-size-err30/`:
+
+```bash
+python3 run_models.py --images images_micro --models reg --hint pixel-size --hint-error 0.3
+```
+
 ## Running it
 
 ```bash

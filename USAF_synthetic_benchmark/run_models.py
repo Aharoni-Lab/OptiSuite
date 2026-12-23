@@ -8,7 +8,10 @@ The two merged readers run by default; the YOLO and SIFT readers live on other b
 
 By default every model is run with no hints, as a deployed tool gets none. `--hint` passes one from the
 image's own truth to the models that accept it, which is how much knowing the pixel size or the coarsest
-group in view is worth; those runs are kept apart, under runs/<set>/hints-<name>/.
+group in view is worth; those runs are kept apart, under runs/<set>/hints-<name>/. The exact truth is
+more than a user ever has: `--hint-error F` scales each pixel-size hint by a factor drawn log-uniformly
+within x/÷(1+F) -- a nominal magnification with the wrong tube lens or adapter -- the same factor for an
+image on every run (it is seeded by the image's name), and each record keeps the hint it was given.
 
 Each model also saves its pictures in runs/<set>/<model>/<image>/ — the overlays, scan lines and curves
 that make_report_images.py puts together with the truth.
@@ -23,10 +26,12 @@ Usage:
     python run_models.py --models all --workers 8
     python run_models.py --models yolo sift:auto --limit 50
     python run_models.py --models reg mf --hint pixel-size
+    python run_models.py --models reg --hint pixel-size --hint-error 0.3    # nominal, up to 30 % off
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -46,14 +51,22 @@ def slug(name: str) -> str:
     return name.replace(":", "_")
 
 
-def hints_for(img: Path, kinds: list[str]) -> dict:
-    """The requested hints, taken from the image's truth sidecar."""
+def hint_factor(name: str, err: float) -> float:
+    """The factor a pixel-size hint is off by: log-uniform within x/÷(1+err), fixed for each image name."""
+    if not err:
+        return 1.0
+    u = int.from_bytes(hashlib.sha256(f"pixel-size-hint:{name}".encode()).digest()[:8], "big") / 2 ** 64
+    return (1.0 + err) ** (2.0 * u - 1.0)
+
+
+def hints_for(img: Path, kinds: list[str], err: float = 0.0) -> dict:
+    """The requested hints, taken from the image's truth sidecar (the pixel size off by up to `err`)."""
     if not kinds:
         return {}
     d = json.loads(img.with_suffix(".json").read_text(encoding="utf-8"))
     out = {}
     if "pixel_size" in kinds:
-        out["pixel_size"] = d["params"]["pixel_um"]
+        out["pixel_size"] = round(d["params"]["pixel_um"] * hint_factor(img.name, err), 6)
     if "coarsest_group" in kinds:
         groups = [e["group"] for e in d["elements"] if e.get("in_frame")]
         out["coarsest_group"] = min(groups) if groups else None
@@ -66,7 +79,7 @@ def _init_worker(names: list[str]):
             m.init()
 
 
-def job(img: str, name: str, runs: str, kinds: list[str]) -> dict:
+def job(img: str, name: str, runs: str, kinds: list[str], err: float = 0.0) -> dict:
     img = Path(img)
     model = M.get(name)
     out = Path(runs) / slug(name) / img.stem
@@ -74,7 +87,10 @@ def job(img: str, name: str, runs: str, kinds: list[str]) -> dict:
     rec = {"image": img.name, "reader": name}
     t = time.time()
     try:
-        rec.update(model.run(img, out, hints_for(img, kinds)))
+        hints = hints_for(img, kinds, err)
+        if hints:
+            rec["hints"] = {k: v for k, v in hints.items() if k in model.accepts}
+        rec.update(model.run(img, out, hints))
     except Exception as e:                       # a crash is a result too: no answer
         rec["error"] = f"{type(e).__name__}: {e}"[:300]
         rec["trace"] = traceback.format_exc()[-800:]
@@ -89,6 +105,8 @@ def main():
                     help='model names, or "all" (see --list)')
     ap.add_argument("--hint", nargs="+", choices=sorted(HINT_NAMES), default=[],
                     help="hints to pass, from the image's own truth (kept in a separate results file)")
+    ap.add_argument("--hint-error", type=float, default=0.0,
+                    help="scale each pixel-size hint by a fixed per-image factor within x/÷(1+F), e.g. 0.3")
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--results", type=Path, default=None, help="default runs/<set>/results.jsonl")
@@ -111,6 +129,10 @@ def main():
         raise SystemExit("no runnable models")
 
     kinds = [HINT_NAMES[h] for h in a.hint]
+    if a.hint_error and "pixel_size" not in kinds:
+        raise SystemExit("--hint-error needs --hint pixel-size")
+    if a.hint_error < 0:
+        raise SystemExit("--hint-error must be >= 0")
     for m in chosen:                             # a hint a model cannot take is simply not passed to it
         ignored = set(kinds) - set(m.accepts)
         if ignored:
@@ -122,7 +144,8 @@ def main():
                          "(make_realistic.py / make_microscopy.py)")
     runs = HERE / "runs" / a.images.name
     if kinds:
-        runs = runs / ("hints-" + "-".join(sorted(a.hint)))
+        runs = runs / ("hints-" + "-".join(sorted(a.hint))
+                       + (f"-err{round(100 * a.hint_error)}" if a.hint_error else ""))
     results = a.results or runs / "results.jsonl"
     results.parent.mkdir(parents=True, exist_ok=True)
 
@@ -131,10 +154,11 @@ def main():
     if results.exists():
         done = {(d["image"], d["reader"])
                 for d in map(json.loads, results.read_text(encoding="utf-8").splitlines()) if d}
-    jobs = [(str(p), m.name, str(runs), kinds) for p in imgs for m in chosen
+    jobs = [(str(p), m.name, str(runs), kinds, a.hint_error) for p in imgs for m in chosen
             if (p.name, m.name) not in done]
     print(f"{len(imgs)} images x {len(chosen)} models ({', '.join(m.name for m in chosen)})"
-          f"{' with hints: ' + ', '.join(a.hint) if a.hint else ''}\n"
+          f"{' with hints: ' + ', '.join(a.hint) if a.hint else ''}"
+          f"{f' (pixel size off by up to x/÷{1 + a.hint_error:g})' if a.hint_error else ''}\n"
           f"{len(jobs)} reads to do ({len(done)} already in {results})", flush=True)
     if not jobs:
         return

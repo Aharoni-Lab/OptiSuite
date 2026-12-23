@@ -9,6 +9,7 @@ elements in a different way.
 pip install -r requirements.txt
 python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
+python usaf_registration_reader.py my_image.png --magnification 20 --camera-pixel 6.5   # the same, worked out
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
 python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
 python usaf_registration_reader.py my_image.png --forward-model    # + contrast from one fit to all bar sets
@@ -125,13 +126,33 @@ fine, as a set of parts:
      corner read as lit. Fixing both took the 500 synthetic microscopy images from 69 % to 74 % exact, with
      whole-group errors down from 39 to 22.
 
-     `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
-     above 0.8 of the best.
+     A note warns when the runner-up scores above 0.8 of the best.
+
+     **A pixel-size hint.** `--pixel-size` (µm/px at the sample), or `--magnification` with
+     `--camera-pixel` (the camera's own pixel, divided by the magnification), only has to be roughly right.
+     Nesting levels are ×4 apart, so it picks one:
+     - The candidates kept are those within ×2 of the hinted scale, halfway to the next level.
+     - A slide past group 7 is fitted one pair further in, at ¼ of the scale, and relabeled by +2 (and one
+       with groups 0/1 one pair further out, by −2). That pose has the same physical scale as the hint, so it
+       is kept too, but only when the scale fitted under it is within ±50 % of the hint: some images have a
+       spurious pose family 1.6–1.7× off that would otherwise win.
+     - The hint only chooses the level. Line widths, the reported pixel size, the MTF and the aberrations
+       use the fitted scale (about 1 % from the truth on the synthetic benchmark, whatever the hint's error).
+     - A note says when the fitted pixel size is more than 15 % from the hint: check the objective, the tube
+       lens, the camera adapter and the camera's binning. A hint off by more than ×2 (unaccounted 2×2
+       binning, say) picks the wrong level, and this note is what shows it.
+
+     On the synthetic benchmark, with every hint deliberately off by up to ±30 % (a fixed random factor per
+     image), whole-level errors went from 17 to 0 on the 695 images used in this work and from 10 to 0 on 700
+     held out from it. Exact reads went from 542 to 550 (8 better, none worse, p = 0.008) and from 600 to 607
+     (8 better, 1 worse, p = 0.04). Up to ±60 % off, the 695 still lost every whole-level error (546 exact,
+     6 better, 2 worse): past ±50 %, a slide past group 7 can lose its relabeled pose and go unread.
 
      **The printed group numbers.** Geometry alone can't tell a view of groups 2–7 from a view of groups
      4–9 on a high-resolution slide: the bars are identical, and only the printed digits differ. So after
-     the pose is chosen (and only when `--pixel-size` isn't given), the slide's group numbers are read with
-     the matched-filter reader's digit reader (`../USAF_matched_filter_reader/group_digits.py`):
+     the pose is chosen (and only without a pixel-size hint, which settles the level itself), the slide's
+     group numbers are read with the matched-filter reader's digit reader
+     (`../USAF_matched_filter_reader/group_digits.py`):
      - The element numbers 1–6 printed beside the bars, found through the fitted pose, are the reference
        digits, in the slide's own font, blur and exposure.
      - Each group number is compared with them, and every shift of the numbering by 0, ±2 or ±4 groups
@@ -143,8 +164,9 @@ fine, as a set of parts:
      - When it decides, the reader switches to the sibling pose that carries those labels if one was fitted
        and matches about as many bar sets. Otherwise it keeps the pose and relabels every group: for a
        slide past the template's groups 2–7, its G2–G7 bar sets become G4–G9.
-     - When the numbers confirm the pose but there is light beyond its finest pair (the slide's G8/G9), the
-       pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured too.
+     - When the numbers (or a pixel-size hint) confirm the pose but there is light beyond its finest pair
+       (the slide's G8/G9), the pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured
+       too.
 
      The digits take about half a second. When the numbers are too small or too blurred, nothing changes.
      On 20 test views (10 of groups 2–7 on a G0–G7 slide, the same 10 at 4× on a G0–G9 slide), it now
@@ -976,10 +998,11 @@ It takes 2–10 minutes per image (more on a large, heavily blurred one), which 
 
 - **The template is groups 2–7 only.** A slide that goes to group 9, or an image showing groups 0–1, has
   structure the template doesn't have. The fit then either ignores it or, worse, numbers the pairs two groups off.
-  The self-similarity check can't see past the template. Pass `--pixel-size` when the magnification is known.
+  The self-similarity check can't see past the template. Pass `--pixel-size` (or `--magnification` and
+  `--camera-pixel`) when the magnification is known.
 - **Self-similarity.** When the image shows no context around its coarsest pair and the finer pairs give no
-  clear light test, two nesting levels can explain the image equally well. A note says so. `--pixel-size`
-  (within ×/÷2) settles it.
+  clear light test, two nesting levels can explain the image equally well. A note says so. A pixel-size
+  hint settles it: within ×/÷2 in general, within ±50 % for a slide past group 7 or with groups 0/1.
 - **Small target in a large busy frame.** The second pose search on the box around the fine structure
   handles this when the target has the finest detail in the frame. A busier frame (text, a sharp grid) can
   still pull the box elsewhere; cropping to the target then helps. When only

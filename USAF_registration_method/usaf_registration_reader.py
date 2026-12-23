@@ -158,6 +158,10 @@ class BarSet:
 
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
 HINT_SETS_SCALE = False     # see read_usaf: a --pixel-size hint picks the nesting level, not the exact scale
+HINT_DISAGREE = 0.15        # ... and a note says so when the fitted pixel size is this far (fraction) from it
+HINT_NEST = (0, 1, -1)      # template pairs a hint lets the pose sit at: the hinted scale, or one pair further in or
+                            # out, relabeled by +-2 groups to keep that scale (a slide past group 7, or with groups 0/1)
+HINT_NEST_AGREE = 1.5       # ... the latter only when the scale fitted under them is within this factor of the hint
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
@@ -411,6 +415,7 @@ class Pose:
     mirror: bool
     polarity: int       # +1 bright bars, -1 dark bars
     M: np.ndarray = field(repr=False)
+    goff: int = 0       # groups to add to the template's labels (a --pixel-size hint's other nesting levels)
 
     def same_family(self, o, tol=0.2):
         return (self.mirror == o.mirror and self.polarity == o.polarity
@@ -1595,15 +1600,26 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             s = p.s * 4.0 ** n
             if not (s_min <= s <= s_max):
                 continue
-            if pixel_size and abs(math.log(s / (tpl.pixel_um / pixel_size))) > math.log(2.0):
-                continue
+            k = 0
+            if pixel_size:
+                # The hint fixes the physical scale, not which template pair lies on the image: the pair at the
+                # hinted scale, or the one a pair further in (1/4 the scale) or out (x4), relabeled by +-2 groups,
+                # give the same pixel size, so the same labels on the same bars, and the score picks between
+                # them. Only the hinted scale was let through before, which shut out every slide that goes on
+                # past group 7 (the pose the printed numbers relabel by +2) whenever a hint was given.
+                ks = [k for k in (HINT_NEST if not HINT_SETS_SCALE else (0,))
+                      if abs(math.log(s * 4.0 ** k / (tpl.pixel_um / pixel_size))) <= math.log(2.0)]
+                if not ks:
+                    continue
+                k = ks[0]
             # the same image content fitted by the pair n levels further in (n > 0) or out (n < 0)
             M = p.M @ np.linalg.matrix_power(N, n) if n >= 0 else p.M @ np.linalg.matrix_power(np.linalg.inv(N), -n)
-            cands.append(Pose(p.score, s, p.th, p.mirror, p.polarity, M))
+            cands.append(Pose(p.score, s, p.th, p.mirror, p.polarity, M, goff=2 * k))
     if not cands:
         cands = [fams[0]]
     say(f"  {len(cands)} candidate poses: " + ", ".join(
         f"s={c.s:.4f} rot={math.degrees(c.th) % 360:.1f}° mir={c.mirror} pol={'+' if c.polarity > 0 else '-'}"
+        + (f" groups {c.goff:+d}" if c.goff else "")
         for c in cands))
 
     # --- steps 2-3 per candidate; keep the best
@@ -1619,6 +1635,22 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         say(f"  candidate s={c.s:.4f}: {n_m} bar sets matched, coverage {pf.coverage:.2f}, "
             f"on dark background {pf.dark:.2f}, light beyond the finest pair {pf.beyond:.2f}, outside the coarsest {pf.outer:.2f}, score {pf.score:.2f}")
         fitsl.append(pf)
+    if pixel_size:
+        # A pose a pair in or out of the hinted scale is the weaker reading of a hint, and the place a stray pose
+        # family gets in: one that fits a structure at some other scale reads 1.6-1.7x from the hint once fitted
+        # (on the two images where that happened), where the right pose reads within the hint's own error. So it
+        # stands only when the scale fitted under it agrees with the hint within HINT_NEST_AGREE; the hinted
+        # level itself keeps the factor of 2 (all a hint needs, to keep the x4 nesting levels apart).
+        keep = []
+        for q in fitsl:
+            if q.pose.goff and abs(math.log(tpl.pixel_um / q.s_size / 2 ** q.pose.goff / pixel_size)) \
+                    > math.log(HINT_NEST_AGREE):
+                say(f"  candidate s={q.pose.s:.4f} (groups {q.pose.goff:+d}): fitted pixel size "
+                    f"{tpl.pixel_um / q.s_size / 2 ** q.pose.goff:.4g} µm/px is too far from the "
+                    f"{pixel_size:.4g} given for a pose at another nesting level: dropped")
+                continue
+            keep.append(q)
+        fitsl = keep or fitsl
     # Light outside the coarsest pair counts against a pose: on many photos it is the pose two groups too
     # coarse that sees it (the real groups 2/3 where it expects 0/1). But a full slide has groups 0/1 around
     # groups 2-7, so the right pose sees it too, and the pose two groups too fine then explains them with the
@@ -1645,7 +1677,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # switch to the sibling pose that carries those labels if it was fitted and matches about as much;
     # otherwise (a slide past the template's groups 2-7, e.g. a high-resolution one with groups 8/9) keep the
     # pose and relabel every group.
-    goff, digits = 0, None
+    goff, digits = (pf.pose.goff if pixel_size else 0), None
+    if goff:
+        say(f"the pose that fits sits a pair {'in' if goff > 0 else 'out'} from the given pixel size's: groups "
+            f"relabeled by {goff:+d}")
     if not pixel_size:
         t_d = time.time()
         digits = read_printed_groups(cap, pf, say)
@@ -1667,27 +1702,32 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             else:
                 goff = d
                 say(f"no fitted sibling carries those labels: groups relabeled by {d:+d}")
-        if digits is not None and digits["shift"] is not None and pf.beyond >= 0.5:
-            # numbered right, but the slide goes on past the template's finest pair (groups 8/9 of a
-            # high-resolution slide, lit where this pose has nothing): the pose one pair coarser, relabeled
-            # by +2 groups, puts the template's bar sets on those too
-            n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
-            coarse = [q for q in fitsl if q is not pf and q.pose.same_family(pf.pose)
-                      and abs(math.log(q.s_size / pf.s_size, 4) + 1) < 0.1 and q.dark < 0.1
-                      and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m]
-            if not coarse:
-                # its own fit from the pose search often fails (the template's G2/G3 block is mostly off the
-                # image): fit it again from this pose, with the bar-set scale this fit measured, divided by 4
-                p_ = pf.pose
-                q = fit_parts(cap, tpl, Pose(p_.score, p_.s / 4, p_.th, p_.mirror, p_.polarity,
-                                             p_.M @ np.linalg.inv(N)), pf.s_size / 4)
-                if q.dark < 0.1 and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m:
-                    coarse = [q]
-            if coarse:
-                pf = max(coarse, key=lambda q: q.score)
-                goff += 2
-                say(f"light beyond the template's finest pair: the slide continues past group 7; switched to "
-                    f"the pose one pair coarser, s={pf.pose.s:.4f}, groups relabeled by {goff:+d}")
+    # A given pixel size settles the numbering as surely as the printed numbers do (it only lets through
+    # poses at the right nesting level), so it opens this step too. Without that, a hint shut out every
+    # slide that goes on past group 7: the pose one pair coarser sits at 1/4 of the hinted scale, outside
+    # the candidates' factor of 2, though relabeled by +2 it gives the same pixel size.
+    numbered = (digits is not None and digits["shift"] is not None) or bool(pixel_size)
+    if numbered and pf.beyond >= 0.5:
+        # numbered right, but the slide goes on past the template's finest pair (groups 8/9 of a
+        # high-resolution slide, lit where this pose has nothing): the pose one pair coarser, relabeled
+        # by +2 groups, puts the template's bar sets on those too
+        n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
+        coarse = [q for q in fitsl if q is not pf and q.pose.same_family(pf.pose)
+                  and abs(math.log(q.s_size / pf.s_size, 4) + 1) < 0.1 and q.dark < 0.1
+                  and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m]
+        if not coarse:
+            # its own fit from the pose search often fails (the template's G2/G3 block is mostly off the
+            # image): fit it again from this pose, with the bar-set scale this fit measured, divided by 4
+            p_ = pf.pose
+            q = fit_parts(cap, tpl, Pose(p_.score, p_.s / 4, p_.th, p_.mirror, p_.polarity,
+                                         p_.M @ np.linalg.inv(N)), pf.s_size / 4)
+            if q.dark < 0.1 and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m:
+                coarse = [q]
+        if coarse:
+            pf = max(coarse, key=lambda q: q.score)
+            goff += 2
+            say(f"light beyond the template's finest pair: the slide continues past group 7; switched to "
+                f"the pose one pair coarser, s={pf.pose.s:.4f}, groups relabeled by {goff:+d}")
     # --- refit the winning pose against blurred, clipped bar sets: a blurred bar set is a soft blob, and a
     # sharp template has no well-defined best position on it (half a line width off reads ~0 contrast)
     sigma, clip, psf_ncc = estimate_psf(cap, tpl, pf)
@@ -1941,9 +1981,18 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         notes.append(f"group numbers read from the printed numbers on the slide ({digits['readable']} read clearly)"
                      + (f"; the groups are relabeled by {goff:+d} from the template's 2-7 (a slide past group 7)"
                         if goff else ""))
-    elif runner_up > 0.8:
+    elif runner_up > 0.8 and not pixel_size:
         notes.append(f"another pose explains the image almost as well ({runner_up:.2f} of the best score); the target "
-                     f"is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.")
+                     f"is self-similar, so the group numbering may be off by 2. Pass --pixel-size (or --magnification "
+                     f"and --camera-pixel) to settle it.")
+    if pixel_size:
+        fit_px = tpl.pixel_um / pf.s_size / 2 ** goff
+        off = fit_px / pixel_size - 1
+        if abs(off) > HINT_DISAGREE:
+            notes.append(f"the pixel size from the fit ({fit_px:.4g} µm/px) is {abs(off):.0%} "
+                         f"{'above' if off > 0 else 'below'} the {pixel_size:.4g} µm/px given. The given value only "
+                         f"chose the nesting level and the fit's scale is used; check the magnification (objective, "
+                         f"tube lens, camera adapter) and the camera's binning")
     if raw.max() in (255.0, 65535.0, 4095.0, 1023.0, 16383.0):
         sat = float(np.mean(raw >= raw.max()))
         if sat > 1e-4:
@@ -1956,7 +2005,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         import usaf_mtf
         top = float(raw.max())
         sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
-        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        # a --pixel-size hint only picked the nesting level (step 2): the scale is the fit's, from the target
+        px_um = pixel_size if pixel_size and HINT_SETS_SCALE else tpl.pixel_um / pf.s_size / 2 ** goff
         mlog = []
         try:
             # (numpy 2.0 with macOS Accelerate flags spurious floating-point errors in matrix products)
@@ -2024,7 +2074,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         import usaf_aberrations
         top = float(raw.max())
         sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
-        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        # a --pixel-size hint only picked the nesting level (step 2): the scale is the fit's, from the target
+        px_um = pixel_size if pixel_size and HINT_SETS_SCALE else tpl.pixel_um / pf.s_size / 2 ** goff
         sig0 = mtf_res["core_sigma_px"] if mtf_res else sigma
         bands = tuple(float(l) / 0.55 for l in wavelengths_um)
         if airy_radius_px is None and na:
@@ -2482,6 +2533,11 @@ def main():
     ap.add_argument("--template", default=str(DEFAULT_TEMPLATE))
     ap.add_argument("--contrast", type=float, default=0.2)
     ap.add_argument("--pixel-size", type=float, default=None, help="µm per pixel at the sample (within x/÷2)")
+    ap.add_argument("--magnification", type=float, default=None,
+                    help="total magnification onto the camera (objective x tube lens x adapter); with "
+                         "--camera-pixel, gives --pixel-size. Nominal values are fine: within x/÷2 is enough")
+    ap.add_argument("--camera-pixel", type=float, default=None,
+                    help="the camera's pixel pitch in µm, after any binning (goes with --magnification)")
     ap.add_argument("--polarity", choices=["auto", "bright", "dark"], default="auto")
     ap.add_argument("--black-level", type=float, default=0.0)
     ap.add_argument("--skip-isolated", type=int, default=1,
@@ -2505,6 +2561,15 @@ def main():
                     help="the objective's numerical aperture: gives the Airy radius (with the measured pixel size), "
                          "which makes the aberration fit much better determined")
     a = ap.parse_args()
+    if (a.magnification is None) != (a.camera_pixel is None):
+        ap.error("--magnification and --camera-pixel go together")
+    if a.magnification is not None:
+        if a.pixel_size is not None:
+            ap.error("give --pixel-size, or --magnification with --camera-pixel, not both")
+        if a.magnification <= 0 or a.camera_pixel <= 0:
+            ap.error("--magnification and --camera-pixel must be positive")
+        a.pixel_size = a.camera_pixel / a.magnification
+        print(f"pixel size at the sample: {a.camera_pixel:g} µm / {a.magnification:g}x = {a.pixel_size:.4g} µm/px")
     t = time.time()
     tpl = Template(Path(a.template))
     print(f"template loaded in {time.time() - t:.1f}s")
