@@ -40,6 +40,16 @@ def load_gray(path) -> np.ndarray:
     return a
 
 
+def is_color(path) -> bool:
+    """Whether the file's color channels differ, as from a color camera (a gray image saved as RGB has three equal ones)."""
+    import cv2
+    a = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+    if a is None or a.ndim < 3 or a.shape[2] < 3:
+        return False
+    b = a[..., :3].astype(np.float64)
+    return bool(np.mean(b.max(2) - b.min(2)) > 0.01 * max(float(b.max()), 1e-9))
+
+
 MAX_ASPECT = 1.9                      # a star seen at more than about 58° of tilt is taken for something else
 MIN_COHERENCE = 0.68                  # spoke_coherence below this: not a star (stars 0.98-1, other targets < 0.65)
 
