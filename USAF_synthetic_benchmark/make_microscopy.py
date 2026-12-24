@@ -293,6 +293,9 @@ def render_image(p: dict, cam: R.Camera, optics: Optics, rng) -> np.ndarray:
     if p["polarity"] == "dark-bars":
         opt = 1.0 - opt
     opt = R.add_dirt(opt, {**p, "psf_reach_px": optics.reach}, cam, rng, pad)
+    if p.get("obstruction"):                  # something on the bars themselves, and its own truth: obstruct.py
+        import obstruct
+        opt = obstruct.paint(opt, p["obstruction"], cam, pad)
     opt = optics.blur(opt, pad)
     opt = opt[pad * OS:(pad + cam.H) * OS, pad * OS:(pad + cam.W) * OS]
     img = opt.reshape(cam.H, OS, cam.W, OS).mean((1, 3)).astype(np.float64)

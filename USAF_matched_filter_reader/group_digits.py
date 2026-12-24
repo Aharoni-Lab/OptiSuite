@@ -56,8 +56,8 @@ SIZES = (0.92, 1.0, 1.08)  # reference height / group-number height, searched
 MIN_SCORE = 0.75           # a printed number votes only if its best match scores this ...
 MIN_LEAD = 0.10            # ... and leads the next hypothesis by this much
 MIN_VOTES = 2              # votes the winning hypothesis needs
-# With one group pair in view nothing else can test the group number, so a single printed
-# number decides, but only when it reads very clearly:
+# One printed number can decide on its own, but only when it reads very clearly and every
+# other hypothesis is accounted for -- see the lone-reading rule below:
 SINGLE_SCORE = 0.85        # best match at least this ...
 SINGLE_LEAD = 0.18         # ... and this far ahead of every other digit
 
@@ -253,7 +253,8 @@ def _pair_fits(pairs: dict, swap: bool):
 
 
 def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
-                       candidates: list[int], single: bool = False) -> dict:
+                       candidates: list[int], single: bool = False,
+                       force_swap: bool | None = None) -> dict:
     """
     Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
     numbers. `elements` carry relative indices r and detected H/V bar-set centers (.h/.v
@@ -296,11 +297,13 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             tot += _fit_err(src, dst, _fit_affine(src, dst, np.ones(len(src)))) / float(np.median(ws))
         cost[swap] = tot
     lo_, hi_ = sorted(cost.values())
-    if hi_ < MIN_TRANSPOSE_RATIO * lo_:
+    if force_swap is None and hi_ < MIN_TRANSPOSE_RATIO * lo_:
+        # neither axis assignment fits clearly better: read nothing. The caller can retry with force_swap
+        # and let what is found settle the axes.
         out = dict(empty)
         out["transposed"] = "undecided"
         return out
-    swap = cost[True] < cost[False]
+    swap = cost[True] < cost[False] if force_swap is None else bool(force_swap)
     fits = _pair_fits(pairs, swap)
 
     refs: dict[int, list[np.ndarray]] = {}
@@ -443,7 +446,10 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
         if len(mine) >= MIN_VOTES and not against and ruled_out >= set(candidates) - {c}:
             best = c
     decided_by = "votes" if best is not None else None
-    if best is None and single:
+    if best is None:
+        # A lone very clear reading decides, with or without other group pairs in view, as long as every
+        # rival hypothesis is accounted for -- it predicts a digit we hold a reference for (`lost`) or one we
+        # can never score (`untestable`: 0 and 7-9) -- and at least one falls to a real mismatch.
         clear = [r for r in readings if r["read"] is not None]
         if len(clear) == 1 and clear[0].get("very_clear") and clear[0]["vote"] not in (None, "none"):
             r = clear[0]

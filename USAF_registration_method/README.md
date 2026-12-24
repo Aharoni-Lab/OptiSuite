@@ -9,8 +9,11 @@ elements in a different way.
 pip install -r requirements.txt
 python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
 python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, within ×/÷2
+python usaf_registration_reader.py my_image.png --magnification 20 --camera-pixel 6.5   # the same, worked out
 python usaf_registration_reader.py my_image.png --contrast 0.3 --polarity dark
 python usaf_registration_reader.py my_image.png --no-mtf           # skip the MTF (about 2-5 s)
+python usaf_registration_reader.py my_image.png --forward-model    # + contrast from one fit to all bar sets
+python usaf_registration_reader.py my_image.png --limit-from blend # ... and read the limit off it
 python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # + Seidel aberrations (2-10 min)
 python run_benchmark.py                                            # all benchmark images, see below
 ```
@@ -20,6 +23,7 @@ python run_benchmark.py                                            # all benchma
 | `USAF1951_G2-G7_0.5um_px.png` | The template: ideal slide, groups 2–7, 0.5 µm/px, bright bars (from `../USAF_matched_filter_reader/generate_usaf_target.py`) |
 | `USAF1951_G2-G7_0.5um_px.json` | Its sidecar: the exact box of every bar set and reference square, in template pixels |
 | `usaf_registration_reader.py` | The reader |
+| `usaf_model_fit.py` | Every element's contrast from one forward model fitted to all the bar sets at once, instead of each on its own pixels (see [Forward model](#forward-model)) |
 | `usaf_mtf.py` | The system's PSF and MTF from the registered bars, near the limit (see [MTF](#mtf)) |
 | `usaf_aberrations.py` | The lens's aberrations (defocus, spherical, coma, astigmatism, field curvature) from a wavefront fitted to the bars across the field (see [Aberrations](#aberrations)) |
 | `usaf_field_map.py` | Field map of the microscope from the same fit: blur along x and y per bar set and across the field, distortion, edge profiles and MTF (see [Field map](#field-map-blur-distortion-and-mtf)) |
@@ -63,8 +67,8 @@ Results go to `registration_results/` next to the image (or `--out`):
   JSON's `aberrations` entry has the coefficients. See [Aberrations](#aberrations).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its center**, across the bars, reading the nearest raw pixel
-  (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
-  the central 60 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
+  (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (at the middle
+  of the bars, fitted along the central 70 % of them), with the ideal bar positions shaded. Its contrast is in the per-element CSV
   and JSON as `scanline_contrast_H/V`. A single scan line is noisier than the reader's profile, and near the
   limit it can differ by a few percent either way, so the reader's value stays the one used for the limit.
 
@@ -122,13 +126,33 @@ fine, as a set of parts:
      corner read as lit. Fixing both took the 500 synthetic microscopy images from 69 % to 74 % exact, with
      whole-group errors down from 39 to 22.
 
-     `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
-     above 0.8 of the best.
+     A note warns when the runner-up scores above 0.8 of the best.
+
+     **A pixel-size hint.** `--pixel-size` (µm/px at the sample), or `--magnification` with
+     `--camera-pixel` (the camera's own pixel, divided by the magnification), only has to be roughly right.
+     Nesting levels are ×4 apart, so it picks one:
+     - The candidates kept are those within ×2 of the hinted scale, halfway to the next level.
+     - A slide past group 7 is fitted one pair further in, at ¼ of the scale, and relabeled by +2 (and one
+       with groups 0/1 one pair further out, by −2). That pose has the same physical scale as the hint, so it
+       is kept too, but only when the scale fitted under it is within ±50 % of the hint: some images have a
+       spurious pose family 1.6–1.7× off that would otherwise win.
+     - The hint only chooses the level. Line widths, the reported pixel size, the MTF and the aberrations
+       use the fitted scale (about 1 % from the truth on the synthetic benchmark, whatever the hint's error).
+     - A note says when the fitted pixel size is more than 15 % from the hint: check the objective, the tube
+       lens, the camera adapter and the camera's binning. A hint off by more than ×2 (unaccounted 2×2
+       binning, say) picks the wrong level, and this note is what shows it.
+
+     On the synthetic benchmark, with every hint deliberately off by up to ±30 % (a fixed random factor per
+     image), whole-level errors went from 17 to 0 on the 695 images used in this work and from 10 to 0 on 700
+     held out from it. Exact reads went from 542 to 550 (8 better, none worse, p = 0.008) and from 600 to 607
+     (8 better, 1 worse, p = 0.04). Up to ±60 % off, the 695 still lost every whole-level error (546 exact,
+     6 better, 2 worse): past ±50 %, a slide past group 7 can lose its relabeled pose and go unread.
 
      **The printed group numbers.** Geometry alone can't tell a view of groups 2–7 from a view of groups
      4–9 on a high-resolution slide: the bars are identical, and only the printed digits differ. So after
-     the pose is chosen (and only when `--pixel-size` isn't given), the slide's group numbers are read with
-     the matched-filter reader's digit reader (`../USAF_matched_filter_reader/group_digits.py`):
+     the pose is chosen (and only without a pixel-size hint, which settles the level itself), the slide's
+     group numbers are read with the matched-filter reader's digit reader
+     (`../USAF_matched_filter_reader/group_digits.py`):
      - The element numbers 1–6 printed beside the bars, found through the fitted pose, are the reference
        digits, in the slide's own font, blur and exposure.
      - Each group number is compared with them, and every shift of the numbering by 0, ±2 or ±4 groups
@@ -140,8 +164,9 @@ fine, as a set of parts:
      - When it decides, the reader switches to the sibling pose that carries those labels if one was fitted
        and matches about as many bar sets. Otherwise it keeps the pose and relabels every group: for a
        slide past the template's groups 2–7, its G2–G7 bar sets become G4–G9.
-     - When the numbers confirm the pose but there is light beyond its finest pair (the slide's G8/G9), the
-       pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured too.
+     - When the numbers (or a pixel-size hint) confirm the pose but there is light beyond its finest pair
+       (the slide's G8/G9), the pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured
+       too.
 
      The digits take about half a second. When the numbers are too small or too blurred, nothing changes.
      On 20 test views (10 of groups 2–7 on a G0–G7 slide, the same 10 at 4× on a G0–G9 slide), it now
@@ -190,8 +215,10 @@ fine, as a set of parts:
    half a line width, and only when both edges are clear and give its width within 15 %. On the 1,000-image
    benchmark it took exact reads from 437 to 452 (realistic) and from 373 to 378 (microscopy); on the six
    labeled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
-5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
-   transform and sampled from the raw image (cubic interpolation). Michelson contrast =
+5. **Contrast.** A grid across the bars, over the central 70 % of their length, is mapped through the bar set's
+   transform and sampled from the raw image (cubic interpolation). At each point across the bars a quadratic
+   is fitted along them, and its value at their middle is the profile (see
+   [the measurement](#forward-model), `PROF_FIT`). Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centers and 2 gap centers, signed. It is the same definition as
    the matched-filter reader, so the numbers can be compared directly. Like that reader, it puts back what the
    cubic interpolation loses at the finest bars: the contrast is divided by the spline's frequency response at the
@@ -200,7 +227,18 @@ fine, as a set of parts:
    reading had made the reader stop one element early on borderline elements.
 6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
    both reach the threshold before the first one that doesn't. Elements outside the image or not located are
-   skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes.
+   skipped. First the measured contrasts are **made to fall with frequency** (`MONOTONE`): an objective's
+   contrast cannot rise as the bars get finer, so where the measurement says it does, the elements that
+   disagree are averaged into one level (the isotonic fit, pooling adjacent violators). A dip then borrows
+   precision from its neighbours instead of ending the reading. Replayed over 1382 recorded readings this is
+   worth +17 images against −6 (p = 0.03) and gains on all three benchmark sets at once — microscopy 394 → 400,
+   realistic 454 → 456, obstructed 225 → 228. It replaced a rule that stepped over *any* isolated failure,
+   which was a real defect: the truth never steps over one, so that leniency could only read past the limit,
+   and switching it off alone was worth +12 on the microscopy set while costing 11 on the obstructed set,
+   where an occlusion really does knock out a single element. Pooling gets both. Note it makes the two rules
+   below unreachable — a sequence that falls throughout cannot fail and then pass again — and they are kept
+   for when `MONOTONE` is off. One isolated failure, where the next element passes again, is stepped over and
+   named in the notes.
    That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). So is the **obscured** rule: a
    failing element that reads at least 30 % below three finer ones (within one group pair) in the same
    direction can't be explained by blur. It is under dust or damage, cut by the frame edge, or measured a line
@@ -348,6 +386,232 @@ registration is ahead.**
 - Also run the matched filter when registration warns about another pose, when the slide's layout is
   unusual, or when you need a dark-frame correction.
 - If the two differ by more than one element, treat the result as uncertain and give `--pixel-size`.
+
+## Forward model
+
+`usaf_model_fit.py`, switched on with `--forward-model`. Every element's contrast comes from one model
+fitted to all the bar sets at once, instead of being measured on each bar set's own pixels.
+
+**Why.** The limit is the finest element whose contrast reaches the threshold, and near that crossing the
+contrast falls only a few points from one element to the next: a median of 8.2 points on the synthetic
+benchmark's realistic set and 5.4 on its microscopy set, where aberrations flatten the curve. The threshold
+therefore lands anywhere inside that step, and on 40 % of the microscopy images the truth is decided by
+under one point of contrast. Measuring a bar set on its own pixels cannot settle those: near the limit a bar
+set is about 7 x 5 px, and shot noise over its ~35 pixels alone puts a floor of about 0.2 points on its
+contrast, before anything else goes wrong.
+
+**The model.** Every bar set in the frame is a picture of the same three-bar object through the same optics:
+
+```
+pixel value  =  A(x, y) . B(u ; w, LSF)  +  C(x, y)
+```
+
+`B` is the three-bar indicator (bars at u = 0..1, 2..3, 4..5 line widths) convolved with the system's line
+spread function across the bars and averaged over the pixel's own square projected on the bar normal; `w` is
+that set's line width in capture px, from the registered pose; `A` is the clear-slide signal and `C` the
+floor, both low-order polynomials over the image (vignetting, illumination gradient, stray light). The LSF is
+a mixture of one to four Gaussians chosen by BIC, with its log width free to drift quadratically over the
+field, fitted separately across the horizontal and the vertical lines so astigmatism comes out as two
+different LSFs. The fit is robust (Huber, iteratively reweighted, and bar sets whose pixels scatter more than
+shot noise allows are down-weighted), and bar sets far from the limit count for less, since an aberrated
+objective's optics there are not the optics that decide.
+
+Each bar set's pixels are first collapsed into a profile across the bars, which is the same least-squares
+problem on a fiftieth of the rows and takes the fit from minutes to seconds.
+
+**What it buys.**
+
+- A fine element's contrast no longer rests on its own ~35 noisy pixels. The LSF is pinned by every bar edge
+  in the frame, most of them on the large, high-contrast sets, the way the slanted-edge method gets the MTF
+  past Nyquist from one well-sampled edge. `A` and `C` come from the whole frame too, so a bar set too faint
+  to measure still has a signal and a floor, and a contrast can be predicted for elements the reader cannot
+  measure at all.
+- It is the same expression the benchmark's generators evaluate for the truth, so the five points it is read
+  at are the truth's own. Below 1.25 px lines the per-set measurement reports the bars' fundamental instead,
+  which is a different quantity (off by 4.8 points at the 90th percentile).
+- The reading is continuous and carries an error bar: the curve crosses the threshold at a frequency, with a
+  span that says how well that crossing is known, rather than at a whole element.
+
+A bar set whose pose is uncertain is left out of the fit but still predicted: `B` is defined relative to that
+set's own box, so the five points are self-consistent whatever the pose error, while a mislocated set would
+corrupt the shared LSF.
+
+**What it cannot do.** A positive mixture of Gaussians has a positive transfer function, so it cannot
+represent contrast reversal (spurious resolution past the first zero of a badly defocused system). Those
+elements are far below the threshold anyway. The width drift over the field is a scaling, not a change of
+shape, so it follows field curvature and defocus better than it follows coma. Both gaps have been closed
+and measured -- `ASYM` makes the spread lopsided and `PHYS` replaces it with a diffraction pupil that does
+stop dead at a cutoff and does reverse -- and both are off, because neither changed a reading; see below.
+
+**Reading the limit off it.** `--limit-from model` reads the limit from the fitted curve, `--limit-from
+blend` from the fitted curve and the per-set measurement combined by inverse variance, and the default
+`measured` leaves the reading as it was. All three are reported either way, under `forward_model` in the
+JSON, along with the fitted LSF and the threshold crossing.
+
+**Pictures.** `<stem>_registration_model_ctf.png` is the contrast curve: the measurement with its error bars,
+the fitted model as a continuous line with a band, the threshold, and where each crosses it.
+`<stem>_registration_model_profiles.png` is the fit itself, bar set by bar set around the limit -- the
+capture's own pixels, the profile they average to, the fitted model through them, and the five crosses the
+contrast is read at. `<stem>_registration_model_lsf.png` is the fitted line spread function and its MTF,
+with the elements' own frequencies marked.
+
+**What it is worth.** On the 500-image microscopy benchmark (`images_micro`, aberrated optics), reading
+every element's contrast three ways from one read of each image:
+
+| reading | exact | within one element | mean &#124;error&#124; | against the measurement |
+|---|---|---|---|---|
+| per bar set, as it stands | 395 (79 %) | 452 (90 %) | 0.69 | -- |
+| the fitted curve alone | 371 (74 %) | 458 (92 %) | 0.68 | better on 33, worse on 57 (p = 0.015) |
+| the two blended | **401 (80 %)** | 462 (92 %) | 0.65 | better on 22, worse on 16 (p = 0.42) |
+
+Read these against the row above them, not against the figures this section carried before `PROF_ALONG`
+was fixed. Measured against the per-bar-set measurement as it was then, the blend was worth 396 against 379
+and the gain was decisive (better on 26, worse on 9, p = 0.006). Most of that was the blend covering for a
+defect in the measurement, and once the measurement was fixed directly the blend's remaining margin is six
+images at p = 0.42 -- no longer significant, for a 48 % longer read. It is kept because it is measured and
+costs nothing when it is off, not because it is recommended.
+
+So the blend is worth about one point and the model alone now reads worse than the measurement it was
+meant to improve on, significantly so: it is unbiased where the
+measurement is not, but noisier, and it loses as many images as it wins. Sorted by how close the truth's
+own call was, what is left of the blend's gain is where it should be -- 78 % to 82 % on images whose margin
+is half a point to one point, 87 % to 91 % from one to two points, and nothing above two, where there was
+nothing to win.
+
+**Where its error actually is.** `../USAF_synthetic_benchmark/diagnose_error.py` splits a reader's contrast
+error against the truth into three parts that can be measured apart: geometry, by evaluating the truth's own
+profile at the reader's sample points instead of its own; noise, by re-rendering each image twice from its
+stored parameters, once as the sensor is and once with the sensor made noiseless; and what is left. Over 30
+images and 1,293 bar sets, in median absolute contrast points:
+
+| line width | measured | the model | geometry | noise |
+|---|---|---|---|---|
+| under 1 px | 1.19 | **0.27** | 0.15 | 0.24 |
+| 1 - 2 px | 0.91 | **0.39** | 0.04 | 0.28 |
+| 2 - 4 px | 0.58 | 0.58 | 0.02 | 0.16 |
+| over 4 px | **0.38** | 0.85 | 0.01 | 0.09 |
+
+Registration is not the limit: the reader puts its bar sets a median of 0.003 line widths off in phase,
+0.6 % off in line width and 0.4 degrees off in angle, which costs 0.01 points on a well-resolved set. Noise
+is not the limit. Nor is the truth an unfair target -- it models a whole bar set with one kernel taken at
+its center, and taking the kernel at the set's corners instead moves it by 0.10 points.
+
+**Why more model does not help.** The element that decides a reading has a median line width of 4.47 px;
+only 16 % of images are decided under 2 px. The model beats the measurement only below about 2.5 px, so on
+most images the blend is already the measurement, and anything that sharpens the model at the fine end
+cannot reach the other 84 %. Four changes were measured and none moved a single reading:
+
+| tried | what it did to the contrast | readings changed |
+|---|---|---|
+| a lopsided line spread, for coma (`ASYM`) | 0.75 -> 0.73 pts | 0 of 24 |
+| a diffraction pupil with a hard cutoff (`PHYS`) | 0.75 -> 0.76 pts | 0 of 24 |
+| a line-width-dependent model floor (`MODEL_FLOOR`) | moved 17,741 of 22,598 | 0 of 500 |
+| a linear illumination field (`POLY = 3`) | 2.09 -> 1.59 pts under 2 px | 0 of 60 |
+
+BIC preferred both richer line spreads, so the bins really do want them; the contrast did not follow. The
+two field terms are the clearest case of the same thing: a linear field is a quarter better than the
+quadratic on lines under 2 px and worse above 4 px, and because readings are decided above 4 px the
+quadratic stays. `MODEL_FLOOR` was a misdiagnosis of mine worth recording -- the model's sigma is
+`hypot(max(s, MODEL_FLOOR), mis)`, and `mis`, the measured model-against-measurement rms, was already
+flooring it near 1.2 points, so the flat 0.15 points it replaced had never been binding.
+
+**The lever was in the measurement.** Chasing that residual found it, and it was not in the model at all.
+A bar set's profile was averaged along the middle 60 % of the bars to beat down noise. But the contrast
+being measured belongs to one point -- the truth takes the optics kernel at the bar set's center -- and the
+optics change along a bar. At 20 px lines that 60 % reached over 60 px of field whose blur and vignetting
+differ end to end, so the average had stopped being the thing being asked for, and the error grew with line
+width instead of shrinking: 5 contrast points on the coarsest sets. Sampling the noiseless twins at the
+truth's own five points, over 587 bar sets of 2 px and wider, the whole table is in the averaging:
+
+| sampled | 2-3 px | 3-5 px | 5-8 px | over 15 px | all |
+|---|---|---|---|---|---|
+| center line only | 0.92 | 0.76 | 0.30 | 0.12 | 0.36 |
+| averaged along 60 % | 1.30 | 0.80 | 0.45 | 0.20 | 0.52 |
+| averaged along all of them | 1.36 | 1.92 | 1.87 | 4.98 | 1.95 |
+
+Narrowing it to 30 % (`PROF_ALONG`) is worth 16 images on the microscopy set, 379 to 395 exact, better on
+22 and worse on 6 (p = 0.004), for one number and no extra work. On the realistic set, whose blur barely
+varies over the field, it is exactly neutral -- 55 of 60 either way, 0.34 contrast points either way -- which
+is the shape a real fix should have: it pays where the optics vary along a bar and costs nothing where they
+do not. The interpolation kernel looked like the other half of it and was not: scipy's cubic spline
+overshoots at the bar edges and inflates contrast by 0.31 points where lanczos inflates it by 0.12, but
+once the extent is right the kernel is worth nothing (0.41 against 0.42 points, 46 of 60 either way), so
+the spline stays.
+
+**But not neutral on the realistic set.** Sixty images were too few. Re-reading all 500 for the tables, 30 %
+read 13 of them an element off that 60 % had right, against 4 the other way, 11 of the 13 one element coarse.
+There the blur barely varies along a bar, so the shorter average only threw away pixels: it is noisier, and
+the 30 % average read 0.11 points low at 4-8 px. Neither length is right for both sets, and the length stopped
+being the question. A plain mean already cancels a linear change along the bars, about their middle; what
+biases it is a curved one -- blur or vignetting changing across the field, the light falling toward the bar
+ends. So the reader now fits a quadratic along the bars at each point across them, over the central 70 %,
+and takes its value at the middle (`PROF_FIT`), which uses most of the bar without being pulled by its ends.
+On 200 design images, replayed through the limit, fits over 60-75 % all read 177 exact against 173 at the
+30 % mean; 70 % is the middle of that plateau. Then end to end over all four sets, against the 30 % mean:
+
+| set | exact, 30 % mean | exact, fitted over 70 % | median contrast error (points) | robust sigma |
+|---|---|---|---|---|
+| realistic, 500 | 448 | 454 (+9 -3) | 0.37 -> 0.35 | 0.49 -> 0.52 |
+| microscopy, 500 | 406 | 410 (+11 -7) | 0.44 -> 0.38 | 0.67 -> 0.55 |
+| obstructed, 395 | 288 | 289 (+4 -3) | 0.46 -> 0.40 | 0.68 -> 0.56 |
+| case matrix, 108 | 107 | 107 (+0 -0) | | |
+
+Of those, the 1,303 images outside the 200 it was designed on are +19 -11 (p = 0.2): the readings move
+little, but the measurement is better on every set (contrast error on sets of 1.25 px and wider whose truth
+is 0.08-0.45 and that nothing covers; Wilcoxon p = 2e-5, 8e-96 and 1e-55).
+
+**What is left.** On the widths that decide readings the measurement's own residual was 0.39 to 0.53 points
+and was neither noise (0.09) nor geometry (0.01); the averaging above was most of it. It is also
+worth knowing what no estimator can reach here: 40 % of these images have the truth itself within one
+contrast point of the 20 % threshold, so contrast accuracy alone caps the exact rate near 96 %, and 99 % is
+not available at any accuracy. Folding a Gaussian error of sd sigma through the margins gives 79 % at 0.6
+points, 87 % at 0.3 and 96 % at 0.05.
+
+**And what this benchmark in particular cannot reach.** Of the 105 images the reader still misses, 69 are
+within two elements -- those are contrast calls, and the cap above is theirs. The other 26 are structural:
+18 read a whole group or more out and 8 give no answer. Fourteen of the 18 have a fitted pixel size that is
+a clean factor of 4, 1/4 or 16 off, which is the target's own self-similarity: each group pair is an exact
+quarter-scale copy of the pair around it, so a pose four times out fits the same pixels about as well. The
+reader is built for this -- it fits every rung of the 4^n ladder and then reads the slide's printed group
+numbers to say which numbering it is looking at (`read_printed_groups`), using the slide's own element
+numbers as reference glyphs. The target does carry those numerals and the benchmark draws them: 60 printed
+strings, of which 8 to 37 fall inside the frame on each of these images and none is dropped for being too
+small. On an image the reader gets right the tie-breaker does its job -- two or three digits readable and
+every vote for the numbering it already has. On these it reads nothing on 19 of 23 and abstains, so the
+pose score decides alone, and about 2.8 % of the set turns on a coin toss it should not have to.
+
+Why so few digits read under a badly wrong pose had two answers, and the first one was a gate the reader
+never got past. Before it can look for a single numeral it has to decide which bar set is the slide's
+horizontal one, which it does by fitting the printed layout both ways round and asking that one fit beat the
+other by `MIN_TRANSPOSE_RATIO`. Under a wrong nesting level the layout fits badly either way, so the test is
+inconclusive and the whole reading is abandoned: that happens on 14 of the 23 misses against 3 of 40 images
+the reader gets right. The reading was not failing for want of legible digits; it was never attempted.
+
+The question also answers itself one step further on. Forcing each assignment in turn, the slide's element
+numbers are found where one of them predicts them and nowhere at all under the other -- 4 to 12 reference
+glyphs against exactly 0, on every one of the 17 undecided images measured. The evidence that settles the
+axes sits just past the gate that suppresses it. So `BOTH_WAYS` reads it both ways and lets the references
+pick the side: `MIN_AXIS_REFS` of them found one way round and none the other settles it, and only then are
+the group numbers read. One judgement is folded in here that `MIN_VOTES` would normally forbid -- a single
+group number is allowed to decide, but only when the axes came from the references and that number is the
+only hypothesis with any vote at all, nothing having been read against it. On the four images where this
+reaches a vote the shift it asks for is the one the reading needed, four times out of four, and on the one
+of those that was already right it votes for no change. Across 150 microscopy images it costs nothing -- median contrast error identical at 0.41 points and
+119 exact readings against 118, the one gain being an image whose sibling pose the numerals confirm.
+
+What stays open is the second answer: on the rest of the misses the group numerals still do not read even
+once the axes are known. rm_0013 is the clean example -- six element numbers read, no group number, so the
+reader abstains honestly rather than guessing. And rm_0041, read two groups coarse, had exactly one readable
+digit voting for the +2 groups that would have corrected it; `MIN_VOTES` wants two and the reading stood.
+Whether that threshold should move is still a question for measurement rather than for taste, because a
+tie-breaker that fires on one glyph can also move a reading that was already right.
+
+One part of it was a real defect and is fixed. The 4^n ladder was capped so the finest pair sat exactly at
+the frame (`S_MAX_MULT`, 16 x image width / template width), but a capture framed on its own limit element
+fills the frame with it, so the pair runs off the edge and the correct rung lands just outside -- by under
+3 % on three of the 500 images, each of which then read a whole group out. At 24 the true scale is inside
+the bound on all 500 instead of 497, which recovers one of the three outright; the other two now have the
+right rung fitted and still lose on score, which is the ambiguity above rather than the bound.
 
 ## MTF
 
@@ -758,10 +1022,11 @@ It takes 2–10 minutes per image (more on a large, heavily blurred one), which 
 
 - **The template is groups 2–7 only.** A slide that goes to group 9, or an image showing groups 0–1, has
   structure the template doesn't have. The fit then either ignores it or, worse, numbers the pairs two groups off.
-  The self-similarity check can't see past the template. Pass `--pixel-size` when the magnification is known.
+  The self-similarity check can't see past the template. Pass `--pixel-size` (or `--magnification` and
+  `--camera-pixel`) when the magnification is known.
 - **Self-similarity.** When the image shows no context around its coarsest pair and the finer pairs give no
-  clear light test, two nesting levels can explain the image equally well. A note says so. `--pixel-size`
-  (within ×/÷2) settles it.
+  clear light test, two nesting levels can explain the image equally well. A note says so. A pixel-size
+  hint settles it: within ×/÷2 in general, within ±50 % for a slide past group 7 or with groups 0/1.
 - **Small target in a large busy frame.** The second pose search on the box around the fine structure
   handles this when the target has the finest detail in the frame. A busier frame (text, a sharp grid) can
   still pull the box elsewhere; cropping to the target then helps. When only

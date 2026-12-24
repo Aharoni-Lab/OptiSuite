@@ -343,8 +343,11 @@ def add_dirt(opt: np.ndarray, p: dict, cam: Camera, rng, pad: int):
                            (int(2 * rad * OS), int(2 * rad * OS * rng.uniform(0.5, 1))), float(rng.uniform(0, 180))),
                     float(rng.uniform(0.4, 1.0)), -1, cv2.LINE_AA)
         placed += 1
-    for _ in range(p["fibers"] * 20):
-        if p["fibers"] == 0 or placed >= p["dust"] + p["fibers"]:
+    # sidecars written before the spelling was settled spell this one "fibres"; every image already in the
+    # benchmark has that key, and re-rendering or re-truthing one must still work
+    n_fibers = p.get("fibers", p.get("fibres", 0))
+    for _ in range(n_fibers * 20):
+        if n_fibers == 0 or placed >= p["dust"] + n_fibers:
             break
         x, y, a = rng.uniform(0, W), rng.uniform(0, H), rng.uniform(0, math.pi)
         L = rng.uniform(30, 300)
@@ -381,6 +384,9 @@ def render_image(p: dict, cam: Camera, rng) -> np.ndarray:
     if p["polarity"] == "dark-bars":
         opt = 1.0 - opt                                         # transmission: clear background, chrome bars
     opt = add_dirt(opt, p, cam, rng, pad)
+    if p.get("obstruction"):                  # something on the bars themselves, and its own truth: obstruct.py
+        import obstruct
+        opt = obstruct.paint(opt, p["obstruction"], cam, pad)
     opt = cv2.filter2D(opt, -1, k[::-1, ::-1], borderType=cv2.BORDER_REFLECT)
     opt = opt[pad * OS:(pad + cam.H) * OS, pad * OS:(pad + cam.W) * OS]
     img = opt.reshape(cam.H, OS, cam.W, OS).mean((1, 3)).astype(np.float64)
