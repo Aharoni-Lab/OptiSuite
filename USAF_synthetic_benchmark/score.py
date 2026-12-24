@@ -132,7 +132,7 @@ def factors(d):
         "Bit depth / format": "JPEG" if p["jpeg_quality"] else f"{p['bits']}-bit PNG",
         "Saturation": "clipped" if clip else "not clipped",
         "Lens distortion": "|k1| ≥ 1 %" if abs(p["distortion_k1"]) >= 0.01 else "< 1 %",
-        "Dust / fibers": "yes" if p["dust"] + p["fibers"] > 0 else "no",
+        "Dust / fibers": "yes" if p["dust"] + p.get("fibers", p.get("fibres", 0)) > 0 else "no",
         "Image size": "≤ 1024 px wide" if p["width"] <= 1024 else ("≤ 2048 px wide" if p["width"] <= 2048 else "> 2048 px wide"),
         "Elements in frame (G2–G7)": "< 12" if d["n_in_frame"] < 12 else ("12–23" if d["n_in_frame"] < 24 else "≥ 24"),
         "Limit bounded (next element in view)": "yes" if d["limit_bounded"] else "no",

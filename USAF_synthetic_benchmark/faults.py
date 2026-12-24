@@ -223,7 +223,7 @@ TAXONOMY: tuple[Fault, ...] = (
     Fault("dust", "contamination", ALL, "dust somewhere in the frame (never on the G2-G7 bar sets)",
           lambda rec: (_p(rec).get("dust") or 0) > 0),
     Fault("fibres", "contamination", ALL, "fibres somewhere in the frame (never on the G2-G7 bar sets)",
-          lambda rec: (_p(rec).get("fibres") or 0) > 0),
+          lambda rec: (_p(rec).get("fibers", _p(rec).get("fibres")) or 0) > 0),
     Fault("hot-pixels", "contamination", ALL, "stuck bright pixels",
           lambda rec: (_p(rec).get("hot_pixels") or 0) > 0),
 )
