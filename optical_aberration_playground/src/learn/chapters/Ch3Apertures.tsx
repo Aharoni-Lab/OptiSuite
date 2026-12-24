@@ -1,18 +1,21 @@
 /**
- * Chapter 2 — Apertures and pupils.
+ * Chapter 3 — Apertures and pupils.
  */
+import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind } from '../../ui/controls';
 import { RayDiagram } from '../../modules/RayDiagram';
 import { solveSystem, defaultSystem, type SystemSpec } from '../../engine/paraxial';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { ChiefMarginalFig, FieldPupilFigure, NaFnumFig, ParaxialFig } from '../figures';
 import { diskGrid, zfun } from '../maps';
 import { fmt } from '../../viz/format';
 import { TelecentricLab } from '../telecentric';
 import { WhichFocalLength } from '../fnumber';
+import { PupilBuilder } from '../pupilBuilder';
+import { MagnificationLab, PlanesAnim, RadialTangentialFig, TelescopeFig } from '../planes';
 
 type Hl = 'lens' | 'clear' | 'stop' | 'ep' | 'xp' | 'fieldstop' | 'fov' | 'marginal' | 'chief' | 'na' | 'fnum' | 'wfnum' | 'focal' | 'mag' | 'wd' | null;
 
@@ -122,7 +125,7 @@ function SameBasis() {
         {map(D2, `system 2: Ø ${fmt(D2)} mm`)}
         {map(null, 'both, in normalized coordinates')}
       </div>
-      <p className="note">The same coefficients (0.6 Z₂² + 0.4 Z₃⁻¹) describe both wavefronts, because the coordinates are divided by each pupil's own radius: ρ = r / r<sub>pupil</sub>. A Zernike coefficient therefore always refers to a specific pupil size; Chapter 6 shows what happens when that size changes. <Kind k="exact" /></p>
+      <p className="note">The same coefficients (0.6 Z₂² + 0.4 Z₃⁻¹) describe both wavefronts, because the coordinates are divided by each pupil's own radius: ρ = r / r<sub>pupil</sub>. A Zernike coefficient therefore always refers to a specific pupil size; Chapter {chNum('seidel-zernike')} shows what happens when that size changes. <Kind k="exact" /></p>
     </div>
   );
 }
@@ -161,7 +164,7 @@ export default function Ch2() {
         <p>Light from an object point fills a cone. The opening that limits that cone is the <T id="aperture-stop">aperture stop</T>, which need not be the lens rim. What you see of the stop from the front is the <T id="entrance-pupil">entrance pupil</T>; from the back, the <T id="exit-pupil">exit pupil</T>. Aberrations are described on the exit pupil.</p>
         <PupilAnatomy />
         <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
-        <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter 3 on, are exactly how real rays depart from it.</p>
+        <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter {chNum('orders')} on, are exactly how real rays depart from it.</p>
         <ParaxialFig />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\frac{1}{s'}-\\frac{1}{s}=\\frac{1}{f'},\\qquad m=\\frac{s'}{s},\\qquad \\text{entrance pupil}=\\text{stop imaged by the elements in front of it}"}</Tex></div>
@@ -171,6 +174,25 @@ export default function Ch2() {
           <p>The field stop (often the sensor edge) limits the field the way the aperture stop limits the cone. Off axis, the lens rims can clip part of a beam that the stop would pass: vignetting, which darkens the corners and makes the effective pupil non-circular (a cat's-eye shape), so the Zernike description of off-axis wavefronts needs care. Real lenses also have pupil aberrations: the pupil seen from an off-axis point is shifted and distorted, which lens-design programs handle by ray aiming.</p>
         </AtLevel>
         <ExploreButton module="aperture" label="Open the aperture laboratory" preset={(A) => { A.system.stopPosition = -15; A.field = { hx: 0, hy: 0.8 }; }} />
+      </LessonBlock>
+
+      <LessonBlock title="Building the pupils, step by step" kind="exact" id="pupil-builder">
+        <p>The entrance and exit pupils are not parts you can touch: they are <b>images of the stop</b>. The animation below constructs them the way you would on paper, with the two rays every thin lens obeys. Then it shows why they matter: the marginal ray aims at the edge of the entrance pupil, the chief ray at its center, and both leave as if they came from the exit pupil. Drag anything and the construction follows.</p>
+        <PupilBuilder />
+        <Callout kind="key" title="Three rules to remember">
+          <ul>
+            <li><b>Entrance pupil</b> = the stop imaged by everything <i>in front of</i> it. <b>Exit pupil</b> = the stop imaged by everything <i>behind</i> it. If nothing is in front (or behind), that pupil is the stop itself.</li>
+            <li>The <b>aperture stop</b> is whichever opening limits the axial cone, not necessarily the iris. Shrink a lens rim and it takes over.</li>
+            <li>Pupils can be <b>virtual</b> (where rays only appear to come from), larger or smaller than the stop, and even at infinity: a stop at a focal point puts the pupil at infinity, which makes the lens <T id="telecentric">telecentric</T>.</li>
+          </ul>
+        </Callout>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"\\frac{1}{z'}-\\frac{1}{z}=\\frac{1}{f},\\qquad m=\\frac{z'}{z},\\qquad D_{\\mathrm{EP}}=|m_{\\mathrm{front}}|\\,D_{\\mathrm{stop}},\\qquad D_{\\mathrm{XP}}=|m_{\\mathrm{rear}}|\\,D_{\\mathrm{stop}}"}</Tex></div>
+          <p>Distances z are measured from the lens along the direction in which the light used for the construction travels: toward the object for the entrance pupil, toward the image for the exit pupil. With two lenses on one side, image the stop through the nearer lens first, then image that intermediate image through the next. The pupil magnification m<sub>p</sub> = D<sub>XP</sub>/D<sub>EP</sub> is 1 only for symmetric systems; telephoto lenses have m<sub>p</sub> &lt; 1 and retrofocus wide-angles m<sub>p</sub> &gt; 1, which is why the working f-number formula contains it.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>To find the stop in a real design, trace a paraxial ray from the axial object point with any slope and divide each aperture's radius by the ray height there: the smallest ratio identifies the stop and gives the marginal-ray slope. The same test with the chief ray, repeated over the field, finds the apertures that vignette. Lens-design programs do this, then "ray-aim" real rays at the real (aberrated) entrance pupil, because the paraxial pupil is not exactly where real off-axis rays cross the axis.</p>
+        </AtLevel>
       </LessonBlock>
 
       <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact">
@@ -184,6 +206,56 @@ export default function Ch2() {
         </AtLevel>
         <AtLevel min="advanced">
           <p>All five Seidel sums follow from the marginal and chief rays alone, through their heights y and the refraction invariants A = n(u + yc), Ā = n(ū + ȳc) at each surface of curvature c: S<sub>I</sub> = −ΣA²yΔ(u/n), S<sub>II</sub> = −ΣAĀyΔ(u/n), S<sub>III</sub> = −ΣĀ²yΔ(u/n), S<sub>IV</sub> = −Σ𝓗²cΔ(1/n), S<sub>V</sub> = Σ(Ā/A)(S<sub>III</sub> + S<sub>IV</sub>) surface by surface (Welford's notation). Two paraxial ray traces give the primary aberrations of a whole design: that is why these are "the two rays that describe every system".</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Meridional and sagittal planes: two slices through every off-axis beam" kind="exact" id="planes">
+        <p>A lens is round, so for a point on the axis every direction looks the same. Move the object point off the axis and that symmetry breaks: the beam from it now has a special direction, the one pointing from the axis toward the point. Optical designers therefore cut every off-axis beam with two perpendicular planes:</p>
+        <ul>
+          <li>The <b>meridional plane</b>, also called the <b>tangential plane</b>, contains the <b>optical axis</b> and the <b>object point</b>. The chief ray lies in it. Rays in this plane form the <b>tangential fan</b>. For a point straight above the axis it is the vertical plane, the plane of every side-view drawing in this course.</li>
+          <li>The <b>sagittal plane</b> contains the <b>chief ray</b> and is <b>perpendicular</b> to the meridional plane. Rays in it form the <b>sagittal fan</b>. It is tilted with the chief ray, and it changes from surface to surface as the chief ray bends.</li>
+        </ul>
+        <PlanesAnim />
+        <p>Press play: as the object point circles the axis, both planes turn with it. They are defined by where the object point is, not by the lens. Then add astigmatism. The tangential fan comes to a focus first (T), the sagittal fan later (S), and at each focus the beam is a short line, not a point. The two lines are perpendicular to each other, and each is perpendicular to the plane of the fan that has just focused.</p>
+        <Callout kind="misconception" title="The tangential focus is not a tangential line">At the tangential focus the tangential rays have met, so the spread you see comes from the sagittal rays: the line lies across the meridional plane, tangent to a circle around the axis. At the sagittal focus the line points at the axis (radial). Lens test charts with spokes and circles use exactly this: a lens with astigmatism renders the circles sharp at one focus and the spokes sharp at the other.</Callout>
+        <ul>
+          <li><b>Why "tangential"?</b> The meridional plane cuts a ring of field points around the axis at a right angle; the T focal line is tangent to that ring. <b>Why "sagittal"?</b> From the Latin <i>sagitta</i>, arrow: the S line points like an arrow toward the center.</li>
+          <li><b>Where it matters:</b> <T id="astigmatism">astigmatism</T> and field curvature are the difference between the two foci; <T id="coma">coma</T> treats the two fans differently (3:1); ray fans (<ChapterRef id="ray-fans" />) are always plotted as a tangential and a sagittal pair; MTF data sheets give a tangential and a sagittal curve at each field position.</li>
+        </ul>
+      </LessonBlock>
+
+      <LessonBlock title="Magnification: lateral, longitudinal, angular" kind="exact" id="magnification">
+        <p>"Magnification" is not one number. It depends on which direction you measure in. Lateral and transverse are two names for the same thing; longitudinal (axial) and angular magnification are different quantities, and fixed relations connect them. Place a small box in front of a lens and look at its image:</p>
+        <MagnificationLab />
+        <ul>
+          <li><b>Lateral (transverse) magnification</b> m = h′/h compares sizes <b>across</b> the axis. Negative means inverted. This is the "40×" on an objective and what sets how big the sensor's field is at the object.</li>
+          <li><b>Longitudinal (axial) magnification</b> m<sub>z</sub> = dz′/dz compares distances <b>along</b> the axis. For a lens in air it is <b>m²</b>: always positive, and much larger or smaller than m when m is far from 1. Images of 3D objects are therefore stretched or squashed in depth unless m = ±1.</li>
+          <li><b>Angular magnification</b> u′/u compares <b>ray angles</b>. Between conjugate points in air it is <b>1/m</b>: a larger image is always reached by a narrower cone. That is the Lagrange invariant again (n u h is conserved), and the reason NA and magnification trade against each other.</li>
+        </ul>
+        <h4>Radial and tangential magnification: when distortion is present</h4>
+        <p>The lateral magnification is defined on the axis. If the lens has <T id="distortion">distortion</T>, the magnification changes with the distance from the center, and a small square in the field no longer stays square: its size <b>around</b> the axis follows the <b>tangential magnification</b> h′/h, its size <b>along</b> the radius follows the <b>radial magnification</b> dh′/dh. They are equal only without distortion.</p>
+        <RadialTangentialFig />
+        <h4>Telescopes and magnifiers: magnification by angle</h4>
+        <p>When the object is very far away (a star) or the image is meant for the eye at infinity, sizes are not useful, because both object and image are at infinity. These instruments are rated by how much they enlarge <b>angles</b>.</p>
+        <TelescopeFig />
+        <h4>Which one should I use?</h4>
+        <table className="calc-table pl-which">
+          <thead><tr><th>Quantity</th><th>Definition</th><th>Use it for</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><b>Lateral</b> (transverse, linear)</td><td>m = h′/h = −s′/s</td><td>sizes in a plane across the axis: field of view, pixel size at the sample, image size on the sensor</td><td>40× objective, 6.5 µm camera pixels → 0.16 µm per pixel at the sample</td></tr>
+            <tr><td><b>Longitudinal</b> (axial)</td><td>dz′/dz = m² n′/n</td><td>anything along the axis: focusing, z-stacks, depth of field versus depth of focus, imaging 3D objects</td><td>the same 40× objective: 1 µm of sample depth spans 1.6 mm at the camera; a camera at m = 1/50: 1 m of scene depth spans 0.4 mm at the sensor</td></tr>
+            <tr><td><b>Angular</b></td><td>u′/u = (n/n′)/m; afocal: −f₁/f₂</td><td>ray angles and beam divergence; telescopes, binoculars, beam expanders</td><td>an 8× binocular; a 5× beam expander leaves the beam 5× wider and 5× less divergent</td></tr>
+            <tr><td><b>Magnifying power</b></td><td>250 mm / f</td><td>loupes and eyepieces viewed by eye</td><td>a 25 mm loupe is 10×; a 10× eyepiece after a 40× objective gives 400×</td></tr>
+            <tr><td><b>Radial</b> and <b>tangential</b></td><td>dh′/dh and h′/h at field height h</td><td>local shape changes caused by distortion, far from the axis</td><td>barrel distortion in a wide-angle lens squashes faces at the edge of the frame radially</td></tr>
+          </tbody>
+        </table>
+        <AtLevel min="math">
+          <p>For a thin lens in air with Cartesian distances (light toward +z, object at z = −s, image at z′ = s′), 1/s′ + 1/s = 1/f gives</p>
+          <div className="eq-box"><Tex block>{"m=\\frac{h'}{h}=-\\frac{s'}{s},\\qquad m_z=\\frac{dz'}{dz}=\\frac{n'}{n}\\,m^2,\\qquad m_u=\\frac{u'}{u}=\\frac{n}{n'}\\,\\frac1m,\\qquad m\\,m_u=\\frac{n}{n'}\\ \\ (\\text{from } n\\,u\\,h=n'u'h')"}</Tex></div>
+          <p>With primary distortion h′ = m h(1 + D r²), r = h/h<sub>max</sub>: tangential m<sub>t</sub> = m(1 + D r²) and radial m<sub>r</sub> = m(1 + 3D r²). For an afocal pair separated by f₁ + f₂: θ′/θ = −f₁/f₂ and D′/D = f₂/f₁.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>For a thick system, measure s and s′ from the principal planes, or use Newton's form x x′ = f f′, with x and x′ measured from the front and back focal points: then |m| = f/x = x′/f′ and |dx′/dx| = f f′/x² = (n′/n) m², since f′/f = n′/n. The longitudinal relation is exact only for small axial steps; for a finite depth Δz the image depth is m₁m₂Δz, the product of the lateral magnifications at the two ends. Immersion (n′ ≠ n) also rescales axial distances: focusing 10 µm into water with an air objective moves the focus by about 13 µm in the sample, a common error in z-stacks.</p>
         </AtLevel>
       </LessonBlock>
 

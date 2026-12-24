@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { ConfigSwitch } from './ui/ConfigSwitch';
+import { TopNav } from './ui/TopNav';
 import { useStore, shareUrl, type ModuleId } from './state/store';
 import { Workspace } from './modules/Workspace';
 import { exportEnvelope, mergeConfig, type OpticalConfig } from './engine/config';
@@ -28,44 +30,27 @@ const ImageSimulation = lazy(() => import('./modules/ImageSimulation'));
 const Experiments = lazy(() => import('./modules/Experiments'));
 const Compare = lazy(() => import('./modules/Compare'));
 
-const MODULES: { id: ModuleId; label: string; title: string }[] = [
-  { id: 'learn', label: 'Learn optics', title: 'Fundamentals: an interactive introduction to rays, wavefronts, Seidel and Zernike aberrations, PSF and MTF' },
-  { id: 'workspace', label: 'Workspace', title: 'Synchronized dashboard of every representation' },
-  { id: 'svz', label: 'Seidel ↔ Zernike', title: 'Why Seidel and Zernike describe aberrations differently' },
-  { id: 'zernike', label: 'Zernike', title: 'Zernike pyramid, combinations, orthogonality and reconstruction' },
-  { id: 'seidel', label: 'Seidel & field', title: 'Classical aberrations, field map and ray fans' },
-  { id: 'aperture', label: 'Aperture · NA · f/#', title: 'Paraxial aperture laboratory' },
-  { id: 'scaling', label: 'Aperture scaling', title: 'Pupil normalization and aberration scaling' },
-  { id: 'pupils', label: 'Pupil shapes', title: 'Pupil geometry, diffraction and orthogonality' },
-  { id: 'tradeoff', label: 'Diffraction vs aberration', title: 'Optimal aperture' },
-  { id: 'imaging', label: 'Image formation', title: 'Simulated imaging of test targets and your images' },
-  { id: 'experiments', label: 'Experiments', title: 'Guided experiments' },
-  { id: 'compare', label: 'Compare A/B', title: 'Side-by-side comparison of two configurations' },
-];
 
 export default function App() {
   const module = useStore((s) => s.module);
-  const setModule = useStore((s) => s.setModule);
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
-  const active = useStore((s) => s.active);
-  const setActive = useStore((s) => s.setActive);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   return (
     <div className="app">
       <header className="topbar">
         <div className="brand" title="OptiSuite · Optical Aberration Playground"><b>OptiSuite</b> <span>Aberration Playground</span></div>
-        <nav className="tabs">
-          {MODULES.map((m) => (
-            <button key={m.id} className={`${module === m.id ? 'on' : ''} ${m.id === 'learn' ? 'learn-tab' : ''}`} title={m.title} onClick={() => setModule(m.id)}>{m.label}</button>
-          ))}
-        </nav>
+        <TopNav />
         <div className="top-right">
-          <LearnButtons module={module} />
-          <div className="segmented small" title="Configuration being edited">
-            {(['A', 'B'] as const).map((id) => <button key={id} className={active === id ? 'on' : ''} onClick={() => setActive(id)}>Config {id}</button>)}
+          <div className="top-group" role="group" aria-label="Help">
+            <LearnButtons module={module} />
           </div>
-          <FileMenu />
+          {module !== 'learn' && (
+            <div className="top-group" role="group" aria-label="Configuration">
+              <ConfigSwitch />
+              <FileMenu />
+            </div>
+          )}
           <button className="icon" title="Toggle light/dark theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? '☀' : '☾'}</button>
         </div>
       </header>
@@ -102,7 +87,7 @@ function LearnButtons({ module }: { module: ModuleId }) {
     <>
       {module !== 'learn' && ch && <button className="icon learn-link" title={`Fundamentals, chapter ${ch.num}: ${ch.title}`} onClick={() => openChapter(ch.id)}>Learn the physics</button>}
       <button className="icon" title="Search the optical glossary" onClick={() => openDrawer({ kind: 'glossary' })}>Glossary</button>
-      <button className="icon" title="Guided tour of the workspace" onClick={() => { startTour(); }}>Tour</button>
+      <button className="icon" title="A 10-step guided tour of the Workspace and Compare A/B" onClick={() => { startTour(); }}>Tour</button>
     </>
   );
 }

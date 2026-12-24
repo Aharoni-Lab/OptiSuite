@@ -6,6 +6,7 @@ import { useStore, type ModuleId } from '../state/store';
 import { defaultConfig, type OpticalConfig } from '../engine/config';
 import { useLearn, levelRank, type Level } from './learnStore';
 import { Kind } from '../ui/controls';
+import { chapterById } from './chapters';
 
 /** Content shown only at or above a depth level. */
 export function AtLevel({ min, children }: { min: Level; children: ReactNode }) {
@@ -37,6 +38,16 @@ export function Callout({ kind = 'note', title, children }: { kind?: 'note' | 'k
 export function T({ id, children }: { id: string; children?: ReactNode }) {
   const open = useLearn((s) => s.openDrawer);
   return <button className="term" data-term-link={id} onClick={(e) => { e.stopPropagation(); open({ kind: 'term', id }); }}>{children ?? id}</button>;
+}
+
+/** A link to another chapter by id; the label shows its current number, so reordering chapters never breaks the text. */
+export function ChapterRef({ id, children }: { id: string; children?: ReactNode }) {
+  const go = useLearn((s) => s.go);
+  const setModule = useStore((s) => s.setModule);
+  const close = useLearn((s) => s.openDrawer);
+  const c = chapterById(id);
+  if (!c) return <>{children}</>;
+  return <button className="linkbtn" onClick={() => { go({ kind: 'chapter', id }); setModule('learn'); close(null); }}>{children ?? `Chapter ${c.num}: ${c.title}`}</button>;
 }
 
 /** Section of a lesson with an optional label of what kind of result it shows. */
@@ -108,6 +119,16 @@ export function Stepper({ steps, children, initial = 0 }: { steps: string[]; chi
 }
 
 export const REFS = {
+  hubbleFailure: 'L. Allen et al., The Hubble Space Telescope Optical Systems Failure Report, NASA TM-103443 (1990).',
+  wilsonTelescope: 'R. N. Wilson, Reflecting Telescope Optics I: Basic Design Theory and its Historical Development, 2nd ed., Springer (2004).',
+  korsch: 'D. Korsch, "Closed form solution for three-mirror telescopes, corrected for spherical aberration, coma, astigmatism, and field curvature," Appl. Opt. 11, 2986–2987 (1972); D. Korsch, Reflective Optics, Academic Press (1991).',
+  lightsey: 'P. A. Lightsey et al., "James Webb Space Telescope: large deployable cryogenic telescope in space," Opt. Eng. 51, 011003 (2012).',
+  acton: 'D. S. Acton et al., "Wavefront sensing and controls for the James Webb Space Telescope," Proc. SPIE 8442, 84422H (2012).',
+  rigby: 'J. Rigby et al., "The science performance of JWST as characterized in commissioning," Publ. Astron. Soc. Pac. 135, 048001 (2023).',
+  roman: 'D. Spergel et al., "Wide-Field InfrarRed Survey Telescope–Astrophysics Focused Telescope Assets WFIRST-AFTA 2015 Report," arXiv:1503.03757 (2015).',
+  massey: 'R. Massey et al., "Origins of weak lensing systematics, and requirements on future instrumentation (or knowledge of instrumentation)," Mon. Not. R. Astron. Soc. 429, 661–678 (2013).',
+  malbet: 'F. Malbet, J. W. Yu and M. Shao, "High-dynamic-range imaging using a deformable mirror for space coronography," Publ. Astron. Soc. Pac. 107, 386–398 (1995).',
+  traub: 'W. A. Traub and B. R. Oppenheimer, "Direct imaging of exoplanets," in Exoplanets, S. Seager, ed., University of Arizona Press (2010).',
   holst: 'G. C. Holst and T. S. Lomheim, CMOS/CCD Sensors and Camera Systems, 2nd ed., SPIE Press (2011).',
   shannon: 'C. E. Shannon, "Communication in the presence of noise," Proc. IRE 37, 10–21 (1949).',
   inoue: 'S. Inoué and K. R. Spring, Video Microscopy: The Fundamentals, 2nd ed., Plenum Press (1997).',

@@ -1,5 +1,5 @@
 /**
- * Chapter 6 — Seidel versus Zernike: one wavefront, two descriptions.
+ * Chapter 8 — Seidel versus Zernike: one wavefront, two descriptions.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
@@ -12,7 +12,7 @@ import { MiniMap, diskGrid, zfun } from '../maps';
 import { EXACT_DECOMPOSITION } from '../../engine/classical';
 import { projectZernike, diskStats } from '../../engine/quadrature';
 import { modesUpTo, osaIndex, zernikeName, normFactor } from '../../engine/zernike';
-import { TERM_META } from './Ch4Seidel';
+import { TERM_META } from './Ch5Seidel';
 import { fmt } from '../../viz/format';
 
 const TERMS = ['W040', 'W131', 'W222', 'W220', 'W311'] as const;

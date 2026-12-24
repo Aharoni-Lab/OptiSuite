@@ -1,7 +1,7 @@
 /**
- * Chapter 7 — From wavefront to PSF, MTF and image formation.
+ * Chapter 9 — From wavefront to PSF, MTF and image formation.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Slider, Segmented, Tex, Kind, Toggle } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
@@ -16,6 +16,7 @@ import { useBundleFor } from '../../state/useBundle';
 import { AtLevel, Callout, ExploreButton, LessonBlock, References, REFS, Stepper, T, useLessonConfig } from '../kit';
 import { EmModelFig, FourierModelFig, ImagingChainFig, MaxwellLoopFig, QuantumModelFig, RayleighFig } from '../figures';
 import { fmt } from '../../viz/format';
+import { ContrastSweep, LpmmRuler, MtfVsResolutionLab } from '../mtfResolution';
 
 type Ab = 'none' | 'defocus' | 'spherical' | 'coma' | 'astigmatism';
 const AB: { value: Ab; label: string; key?: string }[] = [
@@ -35,14 +36,14 @@ function Stage({ i, b, cfg }: { i: number; b: Bundle; cfg: OpticalConfig }) {
   const wv = useMemo(() => b.opd.map((v) => v / lam), [b, lam]);
   const N = b.pupilN;
   const psfN = useMemo(() => b.psf.data.map((v) => v / b.psf.peakIdeal), [b]);
-  const text: [string, string][] = [
+  const text: [string, ReactNode][] = [
     ['The optical system', 'A lens forms an image of each object point. Everything about its aberrations is collected in what happens at its exit pupil.'],
     ['Pupil amplitude', 'Which part of the beam gets through: 1 inside the clear pupil, 0 outside. (Apodized or obscured pupils have other values.)'],
     ['Wavefront phase', 'The OPD W(x, y) from the reference sphere, in waves. The phase of the light is 2πW/λ.'],
     ['Complex pupil function', 'Amplitude and phase combined: P = A·exp(i2πW/λ). Shown as its real and imaginary parts: this is what diffraction acts on.'],
-    ['Diffraction → PSF', 'In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D Fourier transform of P; its intensity is the point spread function (PSF), the image of a single point.'],
+    ['Diffraction → PSF', <>In the focal plane of the converging wave (scalar Debye/Fraunhofer approximation), the field is the 2D <T id="fourier-transform">Fourier transform</T> of P; its intensity is the point spread function (PSF), the image of a single point.</>],
     ['OTF and MTF', 'The Fourier transform of the PSF is the optical transfer function; its magnitude, the MTF, says how much contrast survives at each spatial frequency.'],
-    ['Image', 'For incoherent light, and within a region where the PSF does not change (isoplanatic patch), the image is the (magnified) object convolved with the PSF (equivalently, the object spectrum multiplied by the OTF).'],
+    ['Image', <>For incoherent light, and within a region where the PSF does not change (<T id="isoplanatic">isoplanatic</T> patch), the image is the (magnified) object <T id="convolution">convolved</T> with the PSF (equivalently, the object spectrum multiplied by the OTF).</>],
   ];
   return (
     <div>
@@ -194,7 +195,7 @@ export default function Ch7() {
           <div className="eq-box"><Tex block>{"\\begin{gathered}P(x,y) = A(x,y)\\,e^{i2\\pi W(x,y)/\\lambda},\\\\ \\text{PSF}(u,v) \\propto \\left|\\mathcal F\\{P\\}\\!\\left(\\tfrac{u\\,NA'}{\\lambda},\\tfrac{v\\,NA'}{\\lambda}\\right)\\right|^2,\\\\ \\text{OTF} = \\frac{\\mathcal F\\{\\text{PSF}\\}}{\\mathcal F\\{\\text{PSF}\\}(0)},\\\\ I_{\\text{img}} = O * \\text{PSF}\\end{gathered}"}</Tex></div>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>The engine samples P on an N×N grid, zero-pads it by a factor ≥ 2 and uses an FFT (or a matrix Fourier transform to zoom on the PSF). The PSF is normalized to unit energy, and the Strehl ratio is the peak relative to the same pupil without aberration. The OTF is the autocorrelation of P, computed here as the FFT of the PSF. Scalar Debye theory: polarization and vector effects (significant above NA ≈ 0.6) are ignored (Richards & Wolf 1959).</p>
+          <p>The engine samples P on an N×N grid, zero-pads it by a factor ≥ 2 and uses an FFT (or a matrix Fourier transform to zoom on the PSF). The PSF is normalized to unit energy, and the Strehl ratio is the peak relative to the same pupil without aberration. The OTF is the <T id="autocorrelation">autocorrelation</T> of P, computed here as the FFT of the PSF. Scalar Debye theory: polarization and vector effects (significant above NA ≈ 0.6) are ignored (Richards & Wolf 1959).</p>
         </AtLevel>
         <Callout kind="key">A perfect lens still produces a finite spot, the <T id="airy">Airy pattern</T>, because the pupil has a finite size: the Fourier transform of a disk is not a point.</Callout>
       </LessonBlock>
@@ -215,6 +216,50 @@ export default function Ch7() {
           <div className="eq-box"><Tex block>{"\\text{MTF}_0(\\nu)=\\frac2\\pi\\Big[\\arccos\\hat\\nu-\\hat\\nu\\sqrt{1-\\hat\\nu^2}\\Big],\\quad \\hat\\nu=\\frac{\\nu}{\\nu_c},\\quad \\nu_c=\\frac{2NA'}{\\lambda}\\ \\ (\\text{incoherent});\\qquad \\nu_c^{\\text{coh}}=\\frac{NA'}{\\lambda}"}</Tex></div>
           <p>The diffraction-limited MTF is the overlap area of two pupil disks shifted by λν/NA′. No aberration can raise an MTF above this curve; aberrations only lower it.</p>
         </AtLevel>
+      </LessonBlock>
+      <LessonBlock title="MTF versus resolution: one curve or one number" kind="numerical" id="mtf-vs-resolution">
+        <p>A data sheet that says a lens "resolves 200 lp/mm" gives one number. The <T id="mtf">MTF</T> gives a whole curve. They are not competing ideas: the number is read off the curve at one chosen contrast, and that choice throws most of the curve away. Two systems can have the same "resolution" and still produce images that look completely different. To see why, start from what the curve measures.</p>
+        <h4>1. Contrast (modulation)</h4>
+        <p>Image a pattern of sine bars, bright and dark stripes with smoothly varying brightness. Whatever the lens, the image is again a sine pattern of the same frequency, only washed out: the bright stripes get dimmer and the dark ones lighter. The <T id="contrast-modulation">contrast</T> (or modulation) measures how strong the stripes are, from 0 (uniform gray) to 1 (black to full white). Press play and watch the bars get finer: the contrast that survives keeps falling.</p>
+        <ContrastSweep />
+        <h4>2. Spatial frequency in line pairs per millimeter</h4>
+        <p>How fine the bars are is their <T id="spatial-frequency">spatial frequency</T>: the number of line pairs (one dark plus one bright line) per millimeter in the image plane. A higher frequency means a smaller feature: at ν lp/mm one line is 1/(2ν) mm wide.</p>
+        <LpmmRuler />
+        <h4>3. Same resolution, different systems</h4>
+        <p>The figure below is the clean version of a common data-sheet comparison. System A and System B both have 20% contrast at 200 lp/mm, so by a 20% criterion both "resolve 200 lp/mm". But A keeps high contrast at low and middle frequencies and then falls steadily, while B loses contrast almost at once and keeps a low, long tail. Move the criterion and the two "resolutions" split apart; choose an application to shade the frequencies it actually depends on.</p>
+        <MtfVsResolutionLab />
+        <Callout kind="key" title="The question to ask">Not "does it resolve?" but "how much contrast is left at the frequencies that matter for this sensor and this task?". <T id="limiting-resolution">Limiting resolution</T> only says where the contrast reaches some small value; the MTF says how much contrast is available everywhere below that.</Callout>
+        <AtLevel min="math">
+          <p>For incoherent, shift-invariant imaging the image is the object convolved with the <T id="psf">PSF</T>, so its spectrum is the object spectrum times the <T id="otf">OTF</T>:</p>
+          <div className="eq-box"><Tex block>{"I_{\\text{img}}=O\\circledast\\text{PSF},\\qquad \\text{OTF}(\\nu)=\\frac{\\mathcal F\\{\\text{PSF}\\}(\\nu)}{\\mathcal F\\{\\text{PSF}\\}(0)},\\qquad \\text{MTF}(\\nu)=|\\text{OTF}(\\nu)|,\\qquad M=\\frac{I_{\\max}-I_{\\min}}{I_{\\max}+I_{\\min}}"}</Tex></div>
+          <p>A sine object of modulation M<sub>o</sub> at frequency ν gives an image of modulation M<sub>i</sub> = MTF(ν)·M<sub>o</sub> (the phase of the OTF only shifts it). Stages in series multiply (cascade), for example the lens and the pixel aperture of pitch p:</p>
+          <div className="eq-box"><Tex block>{"\\text{MTF}_{\\text{system}}(\\nu)=\\text{MTF}_{\\text{lens}}(\\nu)\\cdot\\underbrace{\\left|\\frac{\\sin(\\pi p\\nu)}{\\pi p\\nu}\\right|}_{\\text{pixel aperture}}\\cdot\\text{MTF}_{\\text{motion}}\\cdots,\\qquad \\nu_N=\\frac{1}{2p}"}</Tex></div>
+          <p>Single numbers are functionals of this curve. The limiting resolution at threshold t, <T id="mtf50">MTF50</T>, and an area measure such as the subjective quality factor (SQF, the mean MTF over the band the eye cares most about, weighted in ln ν):</p>
+          <div className="eq-box"><Tex block>{"\\nu_t=\\min\\{\\nu:\\ \\text{MTF}(\\nu)\\le t\\},\\qquad \\text{MTF50}=\\nu_{0.5},\\qquad \\text{SQF}\\propto\\int_{\\nu_1}^{\\nu_2}\\text{MTF}(\\nu)\\,d(\\ln\\nu)"}</Tex></div>
+          <p>The two systems here are built from real PSFs. A is a diffraction-limited lens (Airy PSF, cutoff ν<sub>c</sub> = 1/(λN)); B is a sharper lens whose PSF has a fraction g of its energy in a Gaussian halo of width σ:</p>
+          <div className="eq-box"><Tex block>{"\\text{MTF}_A(\\nu)=\\text{MTF}_0\\!\\left(\\tfrac{\\nu}{\\nu_{cA}}\\right),\\qquad \\text{MTF}_B(\\nu)=(1-g)\\,\\text{MTF}_0\\!\\left(\\tfrac{\\nu}{\\nu_{cB}}\\right)+g\\,e^{-2\\pi^2\\sigma^2\\nu^2}"}</Tex></div>
+          <p>with ν<sub>cA</sub> and ν<sub>cB</sub> solved numerically so that both equal t = 0.2 at ν = 200 lp/mm. Because every functional weights the curve differently, no single number can rank all systems: A wins on MTF50 and on any band below 200 lp/mm, B wins at 10% and beyond 200 lp/mm, and they tie at 20%. A sampled sensor adds one more limit: detail above <T id="nyquist">Nyquist</T> ν<sub>N</sub> = 1/(2p) is not lost silently but folds back as false patterns (<T id="aliasing">aliasing</T>), so MTF there is not a benefit.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>Bar targets (USAF 1951) are square waves, so what they show is the contrast transfer function (CTF), not the MTF: by Coltman's series CTF(ν) = (4/π)[MTF(ν) − MTF(3ν)/3 + MTF(5ν)/5 − …], higher than the MTF at the same frequency. Production MTF is measured with a slanted edge (ISO 12233; edge-spread function → line-spread function → Fourier transform), a sine Siemens star, or random-target methods. A veiling-glare halo also depends on the scene: it lowers contrast most when large bright areas are near dark ones, which a small bar target underestimates (ISO 9358 specifies veiling-glare measurement separately). Where the OTF has a phase (coma, decentering), contrast may survive while features shift or even reverse (spurious resolution where the OTF is negative), which MTF alone hides.</p>
+        </AtLevel>
+        <Callout kind="misconception" title="Common misconceptions">
+          <ul>
+            <li><b>"Same resolution, same image quality."</b> Two systems with the same limiting resolution can differ by a factor of two in contrast at the frequencies where most image content lies.</li>
+            <li><b>"Higher resolution is always sharper."</b> Perceived sharpness follows contrast at low and middle frequencies (MTF50, SQF), not the frequency where contrast finally reaches 10%.</li>
+            <li><b>"Resolution is a property of the lens."</b> It depends on the criterion chosen, the wavelength, the field position, the focus and, after the sensor, the pixel aperture and sampling.</li>
+            <li><b>"MTF above Nyquist is useful detail."</b> Above 1/(2p) the sensor cannot record the pattern; it aliases into coarse false patterns. Some MTF there is unavoidable, but it is not resolution.</li>
+          </ul>
+        </Callout>
+        <Callout kind="note" title="How to specify an imaging system properly">
+          <ul>
+            <li>Give MTF values at named frequencies tied to the sensor, for example "≥ 50% at ν<sub>N</sub>/2 and ≥ 20% at ν<sub>N</sub>", not a single "resolution".</li>
+            <li>State them at several field positions (center, 0.7 field, corner), since off-axis MTF usually falls first.</li>
+            <li>Give tangential and sagittal values separately; astigmatism and coma make them differ.</li>
+            <li>State the wavelength band (or spectral weighting), the object distance and the focus condition (best focus at center, or a fixed focus across the field, and the allowed defocus range).</li>
+            <li>Say whether the numbers are lens only or system (lens × sensor × electronics), how they are measured (slanted edge, sine target), and add a veiling-glare or stray-light limit if dark areas next to bright ones matter.</li>
+          </ul>
+        </Callout>
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical">
         <PixelSampling />

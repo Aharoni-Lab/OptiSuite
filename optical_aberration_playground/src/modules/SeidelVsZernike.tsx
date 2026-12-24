@@ -2,6 +2,7 @@
  * Central module: the same wavefront seen as (1) a classical ray aberration, (2) a classical wavefront
  * polynomial and (3) a Zernike decomposition, with an animated removal of piston/tilt/defocus.
  */
+import { T } from '../learn/kit';
 import { useMemo, useState } from 'react';
 import type { OpticalConfig } from '../engine/config';
 import { evalClassical, gradClassical, EXACT_DECOMPOSITION, classicalTerms, SEIDEL_KEYS, termLatex } from '../engine/classical';
@@ -116,7 +117,7 @@ export default function SeidelVsZernike() {
   return (
     <div className="module">
       <h2 className="module-title">Seidel ↔ Zernike: one wavefront, three descriptions</h2>
-      <p className="lead">The classical expansion counts powers of <b>field and pupil</b>; Zernike polynomials count powers of the <b>pupil only</b> and are orthogonal over the circular pupil. Ray aberrations are the pupil <b>gradient</b> of the wavefront, so their order is one less than the wavefront degree. Move any slider: all three views update from the same wavefront.</p>
+      <p className="lead">The classical (<T id="seidel">Seidel</T>) expansion counts powers of <b><T id="field-coordinate">field</T> and <T id="pupil-coordinates">pupil</T></b>; <T id="zernike">Zernike polynomials</T> count powers of the <b>pupil only</b> and are <T id="orthogonality">orthogonal</T> over the circular pupil. Ray aberrations are the pupil <b><T id="gradient">gradient</T></b> of the wavefront, so their <T id="aberration-order">order</T> is one less than the wavefront <T id="polynomial-degree">degree</T>. Move any slider: all three views update from the same wavefront.</p>
       <div className="cols cols-12">
         <Panel title="Seidel coefficients & field" info="Coefficients W_klm in µm OPD (shown in waves or µm) at full field and full pupil.">
           <UnitsToggle />

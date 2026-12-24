@@ -1,8 +1,9 @@
 /**
- * Chapter 9 — Microscopy: from photons to pixels. NA and light collection, reading an objective, the
+ * Chapter 15 — Microscopy: from photons to pixels. NA and light collection, reading an objective, the
  * types of microscope as answers to out-of-focus light, one- and two-photon excitation and lasers,
  * FRET and BRET, super-resolution, detectors, and the miniscope.
  */
+import { chNum } from '.';
 import { Tex, Kind } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { NaCollection } from '../micro/collection';
@@ -65,7 +66,7 @@ export default function Ch9() {
       </LessonBlock>
 
       <LessonBlock title="Beam homogenizers: flat illumination from any source" kind="illustrative" id="homogenizer">
-        <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and coherent (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
+        <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and <T id="coherence">coherent</T> (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
         <HomogenizerLab />
         <table className="calc-table">
           <thead><tr><th>Homogenizer</th><th>How it works</th><th>Strengths</th><th>Limits</th></tr></thead>
@@ -110,19 +111,19 @@ export default function Ch9() {
       <LessonBlock title="Reading an objective" kind="exact" id="objective">
         <p>Everything engraved on an objective matters. Pick a lens, then click each part of its engraving. The calculator derives the rest, using the tube lens: focal length, beam size at the back aperture, field of view, resolution, brightness and the camera pixel needed to sample it (<T id="nyquist">Nyquist</T>).</p>
         <ObjectiveCalculator />
-        <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter 4). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
+        <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter {chNum('seidel')}). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
       </LessonBlock>
 
       <LessonBlock title="Infinity-corrected objectives and the tube lens" kind="exact" id="infinity">
         <p>An <T id="infinity-corrected">infinity-corrected</T> objective does not form an image by itself. It sends the light from each point of the sample out as a parallel beam; a separate <T id="tube-lens">tube lens</T> then focuses the beams onto the camera or the eyepiece. The engraved magnification is only true with the tube lens it was designed for.</p>
         <InfinityLab />
-        <Callout kind="key" title="Why the whole industry moved to infinity optics">The parallel "infinity space" between objective and tube lens can hold filter cubes, dichroic mirrors, DIC prisms, beamsplitters for a second camera or laser scanning, at any length, without shifting the focus or adding aberrations. The magnification is M = f<sub>tube</sub>/f<sub>objective</sub>, and the objective is telecentric on the sample side (its stop is in its back focal plane, Chapter 2).</Callout>
+        <Callout kind="key" title="Why the whole industry moved to infinity optics">The parallel "infinity space" between objective and tube lens can hold filter cubes, dichroic mirrors, DIC prisms, beamsplitters for a second camera or laser scanning, at any length, without shifting the focus or adding aberrations. The magnification is M = f<sub>tube</sub>/f<sub>objective</sub>, and the objective is telecentric on the sample side (its stop is in its back focal plane, Chapter {chNum('apertures')}).</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"M=\\frac{f_{\\text{tube}}}{f_{\\text{obj}}},\\qquad D_{\\text{BA}}=2\\,NA\\,f_{\\text{obj}}=\\frac{2\\,NA\\,f_{\\text{tube}}}{M},\\qquad \\theta_{\\text{chief}}=\\frac{\\text{FN}/2}{f_{\\text{tube}}}"}</Tex></div>
           <p>Example: a Nikon 20×/0.75 has f<sub>obj</sub> = 200/20 = 10 mm and a 15 mm beam at its back aperture; on a 180 mm Olympus tube lens it gives 18×. The chief ray of the edge of a field number FN leaves at angle θ, so after a distance L its beam is displaced by Lθ, which sets how long the infinity space can be before the tube lens vignettes the corners.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>Older objectives were made for a finite mechanical tube length of 160 mm (170 mm for some), engraved "160/0.17" (tube length / coverslip thickness); infinity objectives are engraved "∞/0.17". Thread standards (RMS, M25, M27, M32) and the parfocal distance (45 or 60 mm) also differ. Some manufacturers correct residual lateral color in the tube lens, so an objective on a foreign tube lens can show color fringes at the field edge even when the magnification is rescaled correctly. In laser-scanning and two-photon microscopes, the scan lens and tube lens form a telescope that images the scanner onto the objective's back aperture, and its magnification is chosen to fill that aperture (Chapter 9, lasers).</p>
+          <p>Older objectives were made for a finite mechanical tube length of 160 mm (170 mm for some), engraved "160/0.17" (tube length / coverslip thickness); infinity objectives are engraved "∞/0.17". Thread standards (RMS, M25, M27, M32) and the parfocal distance (45 or 60 mm) also differ. Some manufacturers correct residual lateral color in the tube lens, so an objective on a foreign tube lens can show color fringes at the field edge even when the magnification is rescaled correctly. In laser-scanning and two-photon microscopes, the scan lens and tube lens form a telescope that images the scanner onto the objective's back aperture, and its magnification is chosen to fill that aperture (see the laser section below).</p>
         </AtLevel>
       </LessonBlock>
 

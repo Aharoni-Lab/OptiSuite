@@ -1,9 +1,9 @@
 /**
  * Fundamentals ("Learn optics"): an interactive textbook built on the computation engine.
  */
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, useEffect, useRef, useState } from 'react';
 import { useLearn, LEVELS } from './learnStore';
-import { CHAPTERS, chapterById } from './chapters';
+import { CHAPTERS, PARTS, chapterById, chNum } from './chapters';
 import { ConfusionsPage, CONFUSIONS } from './Confusions';
 import { GlossarySearch, TermView } from './HelpDrawer';
 import { glossaryById } from './glossary';
@@ -12,6 +12,9 @@ import { Segmented } from '../ui/controls';
 import { useTour } from './Tour';
 import { FieldPupilFigure } from './figures';
 import { OrderCounter } from './OrderCounter';
+import { AberrationIntro } from './aberrationIntro';
+import { T } from './kit';
+import { GamesPage } from './games/GamesPage';
 
 export default function Learn() {
   const page = useLearn((s) => s.page);
@@ -28,9 +31,16 @@ export default function Learn() {
         {navItem(page.kind === 'home', <span>Overview</span>, () => go({ kind: 'home' }))}
         {navItem(page.kind === 'order', <span><span className="star" aria-hidden>★</span> What does “order” mean?</span>, () => go({ kind: 'order' }))}
         <div className="learn-nav-head">Chapters</div>
-        {CHAPTERS.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
-          <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
-          visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
+        {PARTS.map((pt) => (
+          <Fragment key={pt.name}>
+            <div className="learn-nav-part">{pt.name}</div>
+            {pt.chapters.map((c) => navItem(page.kind === 'chapter' && page.id === c.id,
+              <><span className="num">{c.num}</span><span>{c.title}</span></>, () => go({ kind: 'chapter', id: c.id }),
+              visited.includes(c.id) ? <span className="seen" title="visited">✓</span> : null, c.id))}
+          </Fragment>
+        ))}
+        <div className="learn-nav-head">Practice</div>
+        {navItem(page.kind === 'games', <span>Optics games <span className="muted">(10)</span></span>, () => go({ kind: 'games' }))}
         <div className="learn-nav-head">Reference</div>
         {navItem(page.kind === 'confusions', <span>Common confusions <span className="muted">({CONFUSIONS.length})</span></span>, () => go({ kind: 'confusions' }))}
         {navItem(page.kind === 'glossary', <span>Glossary</span>, () => go({ kind: 'glossary' }))}
@@ -42,6 +52,7 @@ export default function Learn() {
         {page.kind === 'chapter' && <ChapterPage id={page.id} />}
         {page.kind === 'confusions' && <><h1 className="learn-title">Common confusions</h1><ConfusionsPage focus={page.id} /></>}
         {page.kind === 'glossary' && <GlossaryPage id={page.id} />}
+        {page.kind === 'games' && <GamesPage key={page.id ?? 'hub'} id={page.id} />}
       </div>
     </div>
   );
@@ -133,16 +144,29 @@ function Home() {
         <button className="btn primary" onClick={() => go({ kind: 'chapter', id: CHAPTERS[0].id })}>Start with Chapter 1</button>
         <button className="btn" onClick={() => startTour()}>Take the guided tour of the workspace</button>
         <button className="btn" onClick={() => go({ kind: 'confusions' })}>Common confusions</button>
+        <button className="btn" onClick={() => go({ kind: 'games' })}>Play the optics games</button>
       </div>
+      <section className="ab-section" aria-labelledby="ab-title">
+        <h2 id="ab-title">First: what is an aberration?</h2>
+        <p>A perfect lens turns the light from one object point into a spherical wave that collapses onto a single image point: every ray arrives at the same place. An <T id="aberration">aberration</T> is any departure from that. The real wavefront is not quite a sphere, so the rays miss the point and the image blurs. Aberrations come from the lens itself, not from defects in manufacturing: spherical surfaces and the bending of light by refraction simply do not bring every ray to one point, and the error grows with the aperture and the field.</p>
+        <p>Optical designers describe the error with one function, the <T id="wavefront-error">wavefront error</T> W: the distance, usually in waves, between the real wavefront and the ideal sphere at each point of the pupil. The rays travel perpendicular to the wavefront, so where W is steep, the rays go astray; the ray error is the slope of W.</p>
+        <h3>From aberrations to orders</h3>
+        <p>W depends smoothly on where a ray crosses the pupil (ρ) and where the object point sits in the field (H), so it can be written as a sum of powers of ρ and H. Sorting the terms by their total power, the <i>degree</i>, gives a ladder. Each rung is usually smaller in a real lens, and harder to correct. Pick a term:</p>
+        <AberrationIntro />
+        <p>Because the ray error is the slope of W, it has one power less: the degree-4 Seidel terms make ray errors that grow as the cube of the aperture, which is why they are called <i>third-order</i> aberrations. That is the first of three different counts of “order”.</p>
+      </section>
       <section className="featured" aria-labelledby="featured-title">
-        <h2 id="featured-title">Start here: one word, three meanings</h2>
+        <h2 id="featured-title">Then: one word, three meanings</h2>
         <p className="small">“Third-order”, “fourth-degree” and “Zernike order 4” are three different counts of the same equation. Count the powers yourself:</p>
         <OrderCounter compact />
-        <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter 3 →</button>
+        <button className="linkbtn small" onClick={() => go({ kind: 'chapter', id: 'orders' })}>The full story is in Chapter {chNum('orders')} →</button>
       </section>
       <h2 className="home-h2">Chapters</h2>
-      <ol className="chapter-cards">
-        {CHAPTERS.map((c) => (
+      {PARTS.map((pt) => (
+      <Fragment key={pt.name}>
+      <h3 className="home-part">{pt.name}</h3>
+      <ol className="chapter-cards" start={pt.chapters[0].num}>
+        {pt.chapters.map((c) => (
           <li key={c.id}>
             <button className={`chapter-card ${visited.includes(c.id) ? 'seen' : ''}`} onClick={() => go({ kind: 'chapter', id: c.id })}>
               <span className="num">{c.num}</span>
@@ -153,6 +177,8 @@ function Home() {
           </li>
         ))}
       </ol>
+      </Fragment>
+      ))}
       <p className="note">Legend used throughout: <span className="kind kind-exact">exact relation</span> <span className="kind kind-approx">physical approximation</span> <span className="kind kind-numerical">numerical result</span> <span className="kind kind-illustrative">illustrative / schematic</span>. Underlined terms open the glossary.</p>
     </div>
   );
@@ -167,7 +193,7 @@ function OrderPage() {
       <FieldPupilFigure />
       <OrderCounter />
       <div className="row tight">
-        <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter 3: the full explanation →</button>
+        <button className="btn primary" onClick={() => go({ kind: 'chapter', id: 'orders' })}>Chapter {chNum('orders')}: the full explanation →</button>
         <button className="btn" onClick={() => go({ kind: 'confusions', id: 'third-n3' })}>Related confusion: is third order Zernike n = 3?</button>
       </div>
     </article>

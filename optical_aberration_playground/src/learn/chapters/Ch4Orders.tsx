@@ -1,6 +1,7 @@
 /**
- * Chapter 3 — What does aberration order actually mean?
+ * Chapter 4 — What does aberration order actually mean?
  */
+import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
@@ -171,7 +172,7 @@ export default function Ch3() {
       </LessonBlock>
 
       <LessonBlock title="Third-order rays, fourth-degree wavefronts" kind="exact">
-        <p>Take the simplest aberration, W = Aρ⁴. Chapter 1 showed that a ray's error is set by the slope of the wavefront. The slope of ρ⁴ is 4ρ³: the <T id="aberration-order">ray aberration</T> is <b>third order</b> while the wavefront is <b>fourth degree</b>.</p>
+        <p>Take the simplest aberration, W = Aρ⁴. Chapter {chNum('wavefronts')} showed that a ray's error is set by the slope of the wavefront. The slope of ρ⁴ is 4ρ³: the <T id="aberration-order">ray aberration</T> is <b>third order</b> while the wavefront is <b>fourth degree</b>.</p>
         <Rho4Demo />
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
         <AtLevel min="math">
@@ -182,8 +183,8 @@ export default function Ch3() {
       </LessonBlock>
 
       <LessonBlock title="One family, three counts: count the powers yourself" kind="exact">
-        <p><T id="zernike">Zernike polynomials</T> (Chapter 5) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
-        <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter 4, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
+        <p><T id="zernike">Zernike polynomials</T> (Chapter {chNum('zernike')}) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
+        <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter {chNum('seidel')}, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
         <FieldPupilFigure />
         <OrderCounter />
         <AtLevel min="math">

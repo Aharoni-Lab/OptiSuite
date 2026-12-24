@@ -1,9 +1,10 @@
 /**
- * Chapter 10 — Specifying an imaging system: field of view, working distance, magnification,
+ * Chapter 13 — Specifying an imaging system: field of view, working distance, magnification,
  * depth of field, exposure, sensor formats, telephoto and macro lenses.
  */
+import { chNum } from '.';
 import { Tex } from '../../ui/controls';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { FovLab, SpecTable } from '../specs';
 import { DofFig, DofLab } from '../dof';
 import { ExposureLab } from '../exposure';
@@ -25,7 +26,7 @@ export default function Ch10() {
           <p>d is the sensor width (or height, or diagonal), s the object distance and v the lens-to-sensor distance, both measured from the principal planes. At a fixed distance FOV ∝ 1/f; at a fixed magnification s = f(1 + 1/m) ∝ f.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>Real lenses are not thin: s and v are measured from the front and rear principal planes, which can be far from the glass (Chapter 2, "which f"). Lenses that breathe (change focal length while focusing, common in internal-focus designs) show a different field of view at close distances than the thin-lens formula with the infinity focal length predicts. Wide-angle lenses with barrel distortion cover a larger angle than 2 arctan(d/2f), and fisheye lenses follow r = fθ instead of r = f tan θ.</p>
+          <p>Real lenses are not thin: s and v are measured from the front and rear principal planes, which can be far from the glass (Chapter {chNum('apertures')}, "which f"). Lenses that breathe (change focal length while focusing, common in internal-focus designs) show a different field of view at close distances than the thin-lens formula with the infinity focal length predicts. Wide-angle lenses with barrel distortion cover a larger angle than 2 arctan(d/2f), and fisheye lenses follow r = fθ instead of r = f tan θ.</p>
         </AtLevel>
       </LessonBlock>
 
@@ -53,13 +54,14 @@ export default function Ch10() {
       <LessonBlock title="Magnification, NA, f-number, field and resolution: one table" kind="exact" id="spec-table">
         <p>These quantities are tied together, so you cannot choose them freely. For a microscope objective on a camera: the field is the sensor size ÷ M; the resolution is 0.61λ/NA; the image-side cone has a working f-number M/(2NA); the pixel at the sample is the camera pixel ÷ M; the depth of field goes as 1/NA². The table computes them for common objectives; set your own in the last row.</p>
         <SpecTable />
-        <Callout kind="key" title="Reading the table">Moving down the table, magnification buys a smaller field and smaller pixels at the sample; NA buys resolution and brightness but costs depth of field and working distance. The image-side f-number M/(2NA) links the two worlds: it is what the camera sees, and it sets which pixel size samples the image correctly (Chapter 11). A 60×/1.4 objective presents an f/21 cone to the camera.</Callout>
+        <p className="note">M here is the lateral magnification. Distances along the axis scale by M², not M (a 40× objective maps 1 µm of sample depth to 1.6 mm at the camera); the kinds of magnification and when to use each are in <ChapterRef id="apertures" />.</p>
+        <Callout kind="key" title="Reading the table">Moving down the table, magnification buys a smaller field and smaller pixels at the sample; NA buys resolution and brightness but costs depth of field and working distance. The image-side f-number M/(2NA) links the two worlds: it is what the camera sees, and it sets which pixel size samples the image correctly (Chapter {chNum('sensors')}). A 60×/1.4 objective presents an f/21 cone to the camera.</Callout>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}\\text{FOV}=\\frac{d_{\\text{sensor}}}{M},\\qquad r=\\frac{0.61\\lambda}{NA},\\qquad N_w=\\frac{1}{2NA'}=\\frac{M}{2NA},\\\\ \\text{DoF}=\\frac{\\lambda n}{NA^2}+\\frac{n\\,e}{M\\,NA},\\qquad \\text{brightness (epi)}\\propto\\frac{NA^4}{M^2}\\end{gathered}"}</Tex></div>
           <p>The image-side NA′ is NA/M (sine condition), which is why the working f-number is M/(2NA). The same relations hold for a camera lens with M = m and NA = 1/(2N(1 + 1/m)) on the object side.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>The étendue (Lagrange invariant, Chapter 2) is the deeper reason: field × NA is conserved through the system, so a camera with a fixed sensor size and pixel count can trade field for NA only through the magnification. The number of resolvable points across the field, the space-bandwidth product, is ≈ (FOV/r)² ∝ (d·NA/(M λ))²; it is largest for low-magnification, high-NA objectives (a 10×/0.5 or 25×/1.05), which is why those are popular for large-field imaging.</p>
+          <p>The étendue (Lagrange invariant, Chapter {chNum('apertures')}) is the deeper reason: field × NA is conserved through the system, so a camera with a fixed sensor size and pixel count can trade field for NA only through the magnification. The number of resolvable points across the field, the space-bandwidth product, is ≈ (FOV/r)² ∝ (d·NA/(M λ))²; it is largest for low-magnification, high-NA objectives (a 10×/0.5 or 25×/1.05), which is why those are popular for large-field imaging.</p>
         </AtLevel>
       </LessonBlock>
 
@@ -113,7 +115,7 @@ export default function Ch10() {
       </LessonBlock>
 
       <LessonBlock title="Telephoto, perspective and macro lenses" kind="exact" id="telephoto-macro">
-        <p>A <T id="telephoto">telephoto</T> lens is a long-focus lens built to be shorter than its focal length: a positive front group and a negative rear group move the principal plane P′ out in front of the glass (Chapter 2 shows the trace).</p>
+        <p>A <T id="telephoto">telephoto</T> lens is a long-focus lens built to be shorter than its focal length: a positive front group and a negative rear group move the principal plane P′ out in front of the glass (Chapter {chNum('apertures')} shows the trace).</p>
         <TelephotoFig />
         <LensTypesTable />
         <p>Long lenses are said to "compress" perspective. The perspective actually comes from where the camera stands; the lens only decides how much of the view is kept.</p>

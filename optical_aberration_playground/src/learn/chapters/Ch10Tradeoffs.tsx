@@ -1,5 +1,5 @@
 /**
- * Chapter 8 — Aperture, NA, diffraction and aberration trade-offs.
+ * Chapter 10 — Aperture, NA, diffraction and aberration trade-offs.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Select, Tex, Kind, Stat } from '../../ui/controls';

@@ -1,6 +1,7 @@
 /**
  * Configuration controls shared by the workspace and several modules.
  */
+import { rayStyle } from './RayDiagram';
 import { useStore } from '../state/store';
 import type { OpticalConfig } from '../engine/config';
 import { Slider, Select, Section, Toggle, Segmented, Info, Tex } from '../ui/controls';
@@ -48,7 +49,7 @@ export function SystemControls({ compact }: { compact?: boolean }) {
   const apRange = { fnum: [0.5, 32, 'f/#'], EPD: [0.5, 100, 'mm'], NAimg: [0.01, 0.95 * sys.nImage, ''], NAobj: [0.005, 0.95 * sys.nObject, ''] }[sys.apertureKind] as [number, number, string];
   return (
     <>
-      <Slider label="Wavelength λ" value={cfg.wavelength * 1000} min={350} max={1100} step={1} unit="nm" onChange={(v) => update((c) => { c.wavelength = v / 1000; })}
+      <Slider label="Wavelength λ" value={cfg.wavelength * 1000} min={350} max={1100} step={1} unit="nm" color={rayStyle(cfg.wavelength).color} onChange={(v) => update((c) => { c.wavelength = v / 1000; })}
         info="Changing λ with fixed physical OPD (µm) changes the aberration in waves and scales diffraction ∝ λ." />
       <Segmented value={sys.conjugate} onChange={(v) => update((c) => { c.system.conjugate = v; if (v === 'infinity' && c.system.apertureKind === 'NAobj') c.system.apertureKind = 'fnum'; })}
         options={[{ value: 'infinity', label: 'Object at ∞' }, { value: 'finite', label: 'Finite conjugate' }]} />

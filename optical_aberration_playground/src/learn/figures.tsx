@@ -3,11 +3,14 @@
  * coordinate H or the pupil coordinates (ρ, θ) look like. These are drawings, not ray traces; each
  * one says so in its caption. Colors follow the theme through CSS classes (.fig …).
  */
+import { MagnificationTypesFig } from './planes';
 import { useState, type ReactNode } from 'react';
 import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
 import { MORE_FIGURES } from './figures2';
+import { SPACE_FIGURES } from './space/spaceFigures';
+import { designPair, mtfOf } from './mtfResolutionLogic';
 
 type P = [number, number];
 const AX = 80; // optical axis height in the 340 × 160 side views
@@ -419,7 +422,7 @@ export function PointVsAiryFig() {
   );
 }
 
-/** Chapter 4: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
+/** Chapter 5: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
 export function ComaFig() {
   const C: P = [120, 150], k = 30;
   const zones = [0.25, 0.45, 0.65, 0.85, 1];
@@ -444,7 +447,7 @@ export function ComaFig() {
   );
 }
 
-/** Chapter 4: barrel and pincushion distortion. */
+/** Chapter 5: barrel and pincushion distortion. */
 export function DistortionFig() {
   return (
     <figure className="fig">
@@ -457,7 +460,7 @@ export function DistortionFig() {
   );
 }
 
-/** Chapter 4: what each primary term does to the image. */
+/** Chapter 5: what each primary term does to the image. */
 export function SeidelGallery() {
   return (
     <div className="fig-grid">
@@ -466,7 +469,7 @@ export function SeidelGallery() {
   );
 }
 
-/** Chapter 5: polar pupil coordinates in the Zernike convention. */
+/** Chapter 7: polar pupil coordinates in the Zernike convention. */
 export function PolarPupilFig() {
   const c: P = [120, 84], R = 64, rho = 0.75, th = (50 * Math.PI) / 180;
   const p: P = [c[0] + R * rho * Math.cos(th), c[1] - R * rho * Math.sin(th)];
@@ -499,7 +502,7 @@ export function PolarPupilFig() {
   );
 }
 
-/** Chapter 6: stopping down rescales ρ, so the same wavefront gets new coefficients. */
+/** Chapter 8: stopping down rescales ρ, so the same wavefront gets new coefficients. */
 export function PupilRescaleFig() {
   const s = 0.6, X = (r: number) => 170 + 130 * r, Y = (w: number) => 112 - 82 * w;
   const rs = Array.from({ length: 81 }, (_, i) => -1 + i / 40);
@@ -524,7 +527,7 @@ export function PupilRescaleFig() {
   );
 }
 
-/** Chapter 7: pupil → PSF → MTF. */
+/** Chapter 9: pupil → PSF → MTF. */
 export function ImagingChainFig() {
   const nu = Array.from({ length: 41 }, (_, i) => i / 40);
   return (
@@ -552,7 +555,7 @@ export function ImagingChainFig() {
   );
 }
 
-/** Chapter 7: Rayleigh criterion with two Airy patterns. */
+/** Chapter 9: Rayleigh criterion with two Airy patterns. */
 export function RayleighFig() {
   const sep = 3.8317;
   const vs = Array.from({ length: 201 }, (_, i) => -7 + ((sep + 14) * i) / 200);
@@ -576,7 +579,7 @@ export function RayleighFig() {
   );
 }
 
-/** Chapter 8: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
+/** Chapter 10: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
 export function ApertureTradeoffFig() {
   const ds = Array.from({ length: 81 }, (_, i) => -1 + i / 40); // log10 D, relative
   const diff = (d: number) => 10 ** -d, ab = (d: number) => 0.25 * 10 ** (3 * d), tot = (d: number) => Math.hypot(diff(d), ab(d));
@@ -778,7 +781,33 @@ export function MaxwellLoopFig() {
   );
 }
 
+export function MtfCrossingFig() {
+  const { A, B } = designPair();
+  const nus = Array.from({ length: 121 }, (_, i) => (i / 120) * 300);
+  const X = (nu: number) => 40 + (nu / 300) * 280, Y = (m: number) => 130 - m * 110;
+  const pts = (f: (nu: number) => number) => nus.map((nu) => `${X(nu).toFixed(1)},${Y(f(nu)).toFixed(1)}`).join(' ');
+  return (
+    <Fig h={168} label="Two MTF curves that cross the 20 percent line at the same frequency" caption={<>Two systems with the same <b>limiting resolution</b> (200 lp/mm at 20% contrast) but different <b>MTF curves</b>. System A (solid) keeps high contrast for coarse and medium detail; System B (dashed) loses contrast early to a haze of scattered light but holds a long tail. One number hides that difference; the whole curve shows it.</>}>
+      <line x1={40} y1={130} x2={322} y2={130} className="axis-solid" />
+      <line x1={40} y1={130} x2={40} y2={16} className="axis-solid" />
+      <line x1={40} y1={Y(0.2)} x2={322} y2={Y(0.2)} className="dim" strokeDasharray="4 3" />
+      <polyline points={pts((nu) => mtfOf(A, nu))} className="wf" fill="none" />
+      <polyline points={pts((nu) => mtfOf(B, nu))} className="wf" fill="none" strokeDasharray="5 3" />
+      <circle cx={X(200)} cy={Y(0.2)} r={4} fill="#d6483c" />
+      <text x={X(200) + 6} y={Y(0.2) - 6} className="lbl">same "resolution"</text>
+      <text x={X(60)} y={Y(mtfOf(A, 60)) - 6} className="lbl">A</text>
+      <text x={X(40)} y={Y(mtfOf(B, 40)) + 14} className="lbl">B</text>
+      <text x={34} y={Y(0.2) + 4} className="lbl" textAnchor="end">20%</text>
+      <text x={34} y={Y(1) + 4} className="lbl" textAnchor="end">100%</text>
+      <text x={181} y={150} className="lbl" textAnchor="middle">spatial frequency (lp/mm) →</text>
+      {[0, 100, 200, 300].map((v) => <text key={v} x={X(v)} y={142} className="lbl" textAnchor="middle">{v}</text>)}
+    </Fig>
+  );
+}
+
 export const FIGURES: Record<string, () => ReactNode> = {
+  'mtf-crossing': () => <MtfCrossingFig />,
+  'magnification-types': () => <MagnificationTypesFig />,
   'chief-marginal': () => <ChiefMarginalFig />,
   telecentric: () => <TelecentricFig />,
   pupils: () => <PupilsFig />,
@@ -812,4 +841,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'model-quantum': () => <QuantumModelFig />,
   'maxwell-loop': () => <MaxwellLoopFig />,
   ...MORE_FIGURES,
+  ...SPACE_FIGURES,
 };

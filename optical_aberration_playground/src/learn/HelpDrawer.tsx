@@ -31,7 +31,7 @@ export function useOpenOverview() {
   const close = useLearn((s) => s.openDrawer);
   return () => { go({ kind: 'glossary' }); setModule('learn'); close(null); requestAnimationFrame(() => window.scrollTo({ top: 0 })); };
 }
-const OVERVIEW_TERMS = new Set(['ray-optics', 'wave-optics', 'fourier-optics', 'electromagnetic-optics', 'quantum-optics', 'maxwell-equations', 'paraxial', 'polarization', 'photon']);
+const OVERVIEW_TERMS = new Set(['ray-optics', 'wave-optics', 'fourier-optics', 'electromagnetic-optics', 'quantum-optics', 'maxwell-equations', 'paraxial', 'polarization', 'photon', 'linearity', 'superposition', 'interference', 'coherence', 'intensity', 'poynting-vector']);
 export function useOpenExperiment() {
   const setPending = useLearn((s) => s.setPendingExperiment);
   const setModule = useStore((s) => s.setModule);

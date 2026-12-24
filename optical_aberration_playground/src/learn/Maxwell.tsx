@@ -5,6 +5,7 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { Kind, Segmented, Slider, Tex, useAnimation } from '../ui/controls';
+import { CrossingBeamsPart } from './crossingBeams';
 
 type P = [number, number];
 type LawId = 'gauss-e' | 'gauss-b' | 'faraday' | 'ampere';
@@ -323,6 +324,7 @@ export function MaxwellSection() {
       <h3>Put laws 3 and 4 together: light</h3>
       <p>In empty space there are no charges or currents, so only Faraday and Ampère–Maxwell remain, and they feed each other. Watch a pulse launch itself:</p>
       <LightFromMaxwell />
+      <CrossingBeamsPart />
     </div>
   );
 }

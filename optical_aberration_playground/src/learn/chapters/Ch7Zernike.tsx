@@ -1,5 +1,5 @@
 /**
- * Chapter 5 — Zernike polynomials from first principles.
+ * Chapter 7 — Zernike polynomials from first principles.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select, useAnimation } from '../../ui/controls';
@@ -141,7 +141,7 @@ function Orthogonality() {
         <div className="build-op">→</div>
         <div className="build-cell overlap-val"><div className="small muted">pupil average of A·B</div><div className="big-num">{fmt(Math.abs(overlap) < 1e-12 ? 0 : overlap, 4)}</div></div>
       </div>
-      <p className="note">Two different Zernike modes always average to exactly zero over the disk: the positive and negative regions of their product cancel. A mode with itself averages to 1 (normalized). Compare the plain powers ρ⁴ and ρ², whose (mean-removed) overlap is {fmt(monoOverlap, 3)} ≠ 0: they are not orthogonal, so their coefficients depend on each other. <Kind k="exact" /> (Gauss quadrature)</p>
+      <p className="note">Two different Zernike modes always average to exactly zero over the disk: the positive and negative regions of their product cancel. A mode with itself averages to 1 (normalized). Compare the plain powers ρ⁴ and ρ², whose (mean-removed) overlap is {fmt(monoOverlap, 3)} ≠ 0: they are not <T id="orthogonality">orthogonal</T>, so their coefficients depend on each other. <Kind k="exact" /> (Gauss quadrature)</p>
     </div>
   );
 }
@@ -178,7 +178,7 @@ export function CoefficientExtraction({ initialTarget = 'mix' }: { initialTarget
       </div>
       <BarChart bars={Array.from(coeffs).slice(0, 30).map((c, j) => ({ label: String(j), value: c, color: j < K ? 'var(--accent)' : 'var(--border)', title: `j=${j} ${zernikeName(osaToNM(j).n, osaToNM(j).m)}: ${fmt(c)}` }))} yLabel="coefficient (RMS units)" height={150} />
       <LinePlot height={140} xLabel="number of terms" yLabel="residual RMS" series={[{ x: resid.map((_, i) => i + 1), y: resid, label: 'residual' }]} vlines={[{ x: K, color: '#d9532c' }]} logY legend="none" />
-      <p className="note">Each coefficient is the overlap of the wavefront with one mode: c<sub>j</sub> = ⟨W, Z<sub>j</sub>⟩. Because the modes are orthogonal, adding a term never changes the coefficients already found, and the residual RMS falls monotonically. Smooth wavefronts need few terms; sharp features need many. <Kind k="exact" /> (projection by quadrature, up to n = {nMax})</p>
+      <p className="note">Each coefficient is the overlap of the wavefront with one mode: c<sub>j</sub> = ⟨W, Z<sub>j</sub>⟩. Because the modes are <T id="orthogonality">orthogonal</T>, adding a term never changes the coefficients already found, and the residual RMS falls monotonically. Smooth wavefronts need few terms; sharp features need many. <Kind k="exact" /> (projection by quadrature, up to n = {nMax})</p>
     </div>
   );
 }

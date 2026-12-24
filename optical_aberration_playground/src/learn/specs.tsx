@@ -2,6 +2,7 @@
  * Field of view, focal length, working distance and magnification; the spec table that ties
  * magnification, NA, f-number, FOV, resolution and depth of field together.
  */
+import { chNum } from './chapters';
 import { useState, type ReactElement } from 'react';
 import { Kind, Segmented, Select, Slider } from '../ui/controls';
 import { fmt } from '../viz/format';
@@ -184,7 +185,7 @@ export function SpecTable() {
           </tbody>
         </table>
       </div>
-      <p className="note">λ = 520 nm (GFP emission). Working distances are typical catalog values for each class; the rest is computed. Brightness is for epi-fluorescence, ∝ NA⁴/M² (Chapter 9). <Kind k="exact" /> for the formulas, typical values for the working distances.</p>
+      <p className="note">λ = 520 nm (GFP emission). Working distances are typical catalog values for each class; the rest is computed. Brightness is for epi-fluorescence, ∝ NA⁴/M² (Chapter {chNum('microscopy')}). <Kind k="exact" /> for the formulas, typical values for the working distances.</p>
     </div>
   );
 }

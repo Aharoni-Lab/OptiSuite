@@ -1,6 +1,7 @@
 /**
  * Paraxial aperture laboratory: stop, pupils, NA, f-number, conjugates, field of view, vignetting.
  */
+import { T } from '../learn/kit';
 import { useMemo } from 'react';
 import { solveSystem } from '../engine/paraxial';
 import { Panel, Slider, Tex, Explain, Kind, Stat, Segmented } from '../ui/controls';
@@ -28,7 +29,7 @@ export default function ApertureLab() {
   return (
     <div className="module">
       <h2 className="module-title">Aperture, NA and f-number laboratory</h2>
-      <p className="lead">Choose which aperture quantity you hold fixed; every dependent quantity is computed from it. The diagram is a paraxial thin-lens construction with a separate aperture stop, so the stop, entrance pupil and exit pupil can differ.</p>
+      <p className="lead">Choose which aperture quantity you hold fixed; every dependent quantity is computed from it. The diagram is a <T id="paraxial">paraxial</T> thin-lens construction with a separate <T id="aperture-stop">aperture stop</T>, so the stop, <T id="entrance-pupil">entrance pupil</T> and <T id="exit-pupil">exit pupil</T> can differ.</p>
       <div className="cols cols-12">
         <Panel title="Controls">
           <SystemControls />

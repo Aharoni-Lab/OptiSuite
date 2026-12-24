@@ -72,6 +72,19 @@ SPECTRA = {"white LED": ([0.45, 0.50, 0.55, 0.60, 0.65], [0.55, 0.75, 1.0, 0.85,
 # parameters
 # --------------------------------------------------------------------------------------------------
 
+def lit(cx, cy, R, W, H, stop) -> bool:
+    """Is the star in the light: its center well inside the field stop's image, and at least 80 % of what the frame
+    shows of it (of a star smaller than the field)?"""
+    ax, ay, s = stop
+    if math.hypot(cx - ax, cy - ay) > 0.9 * s:
+        return False
+    if R > 0.9 * s:
+        return True
+    X, Y = np.meshgrid(cx + np.linspace(-R, R, 81), cy + np.linspace(-R, R, 81))
+    seen = (np.hypot(X - cx, Y - cy) <= R) & (X >= 0) & (X < W) & (Y >= 0) & (Y < H)
+    return bool((np.hypot(X - ax, Y - ay) < 0.98 * s)[seen].mean() >= 0.8)
+
+
 def sample(rng: np.random.Generator) -> dict:
     M, NA, n_imm = OBJECTIVES[rng.integers(len(OBJECTIVES))]
     plan_apo = bool(rng.random() < 0.55)
@@ -126,6 +139,16 @@ def sample(rng: np.random.Generator) -> dict:
         "vignette_strength": float(rng.uniform(0.2, 0.7)),
     }
     axis = [float((W - 1) / 2 + rng.normal(0, 0.03) * W), float((H - 1) / 2 + rng.normal(0, 0.03) * H)]
+
+    # nobody images a star outside the lit field: where the draw put it there, move it (with a generator of its
+    # own, so that the other parameters, and all other images, stay as they were)
+    stop = (axis[0], axis[1], field_px)
+    if not lit(cx, cy, R, W, H, stop):
+        r2 = np.random.default_rng([int(cx * 1000) % 2 ** 31, int(cy * 1000) % 2 ** 31])
+        m = R + 2 if fits else 0.25 * min(W, H)
+        tries = [(float(r2.uniform(m, W - m)), float(r2.uniform(m, H - m))) for _ in range(400)]
+        near = min(tries, key=lambda c: math.hypot(c[0] - axis[0], c[1] - axis[1]))
+        cx, cy = next((c for c in tries if lit(*c, R, W, H, stop)), near)
 
     # light and camera
     if fluor:

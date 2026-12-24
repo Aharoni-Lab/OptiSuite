@@ -3,7 +3,7 @@
 import { describe, it, expect, afterEach, beforeAll } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { EquationInspector } from '../src/learn/EquationInspector';
-import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Ch4Seidel';
+import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Ch5Seidel';
 import { Panel, registerHelp } from '../src/ui/controls';
 import { useLearn } from '../src/learn/learnStore';
 import { resolveHelpId } from '../src/learn/panelHelp';
@@ -301,7 +301,7 @@ describe('Chapter 9: microscopy', () => {
     const ctx2d = new Proxy({}, { get: (_t, k) => (k === 'createImageData' || k === 'getImageData' ? (a: number, b: number, c?: number, d?: number) => img(c ?? a, d ?? b) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
     const orig = HTMLCanvasElement.prototype.getContext;
     (HTMLCanvasElement.prototype as any).getContext = () => ctx2d;
-    const { default: Ch9 } = await import('../src/learn/chapters/Ch9Microscopy');
+    const { default: Ch9 } = await import('../src/learn/chapters/Ch15Microscopy');
     useLearn.setState({ level: 'advanced' });
     const { container } = render(<Ch9 />);
     expect(container.querySelectorAll('.lesson-block, section').length).toBeGreaterThan(5);
@@ -321,5 +321,53 @@ describe('Chapter 9: microscopy', () => {
     expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
     useLearn.setState({ level: 'intuition' });
     HTMLCanvasElement.prototype.getContext = orig;
+  });
+});
+
+describe('diffraction chapter DMD labs', () => {
+  it('the DMD lab and the spatial-filtering lab render, and blocking an order changes the passed power', async () => {
+    const { DmdLab, DmdFourierLab } = await import('../src/learn/diffraction');
+    render(<DmdLab />);
+    expect(screen.getByText('Where the power goes')).toBeTruthy();
+    cleanup();
+    const { container } = render(<DmdFourierLab />);
+    const passed = () => container.querySelectorAll('.calc-table tr')[2].textContent;
+    expect(passed()).toContain('50.0%');
+    fireEvent.click(screen.getByText('only ±1'));
+    expect(passed()).toContain('20.');
+  });
+});
+
+describe('workspace: ray colors and starting points', () => {
+  it('rays take the wavelength color, dashed outside the visible range', async () => {
+    const { rayStyle } = await import('../src/modules/RayDiagram');
+    expect(rayStyle(0.45)).toMatchObject({ band: 'visible', dashed: false });
+    expect(rayStyle(0.45).color).not.toBe(rayStyle(0.65).color);
+    expect(rayStyle(0.355)).toMatchObject({ band: 'uv', dashed: true });
+    expect(rayStyle(1.064)).toMatchObject({ band: 'ir', dashed: true });
+  });
+  it('each starting point sets one wave of one aberration and clears the rest', async () => {
+    const { START_PRESETS } = await import('../src/modules/WorkspaceGuide');
+    const { defaultConfig } = await import('../src/engine/config');
+    const c = defaultConfig('A');
+    c.classical.W040 = 0.3; c.zernike = { 4: 0.1 };
+    START_PRESETS.find((p) => p.id === 'coma')!.apply(c);
+    expect(c.classical.W131).toBeCloseTo(c.wavelength, 12);
+    expect(c.classical.W040).toBe(0);
+    expect(c.zernike).toEqual({});
+    expect(Math.hypot(c.field.hx, c.field.hy)).toBe(1);
+  });
+});
+
+describe('top bar navigation', () => {
+  it('reaches every module exactly once, with the labs ordered like the chapters', async () => {
+    const { NAV_ENTRIES, LAB_GROUPS, LAB_IDS } = await import('../src/ui/TopNav');
+    const { chapterById, chapterForModule } = await import('../src/learn/chapters');
+    const all = ['learn', 'workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
+    const reached = [...NAV_ENTRIES.filter((e) => e.id !== 'labs').map((e) => e.id), ...LAB_IDS];
+    expect([...reached].sort()).toEqual([...all].sort());
+    const nums = LAB_GROUPS.flatMap((g) => g.items).map((i) => chapterById(chapterForModule(i.id))!.num);
+    expect(nums).toEqual([...nums].sort((a, b) => a - b));
+    expect(NAV_ENTRIES.filter((e) => e.step).map((e) => e.step)).toEqual([1, 2, 3, 4]);
   });
 });

@@ -64,15 +64,15 @@ describe('panel help', () => {
 });
 
 describe('chapters', () => {
-  it('are the eleven chapters, numbered in order, each linked from at least one module', () => {
-    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  it('are the sixteen chapters, numbered in order, each linked from at least one module', () => {
+    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
     const modules: ModuleId[] = ['workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
     for (const m of modules) expect(chapterById(chapterForModule(m)), m).toBeTruthy();
     for (const c of CHAPTERS) expect(modules.some((m) => chapterForModule(m) === c.id) || c.modules.length > 0).toBe(true);
   });
   it('every chapter offers Explore in workspace and references', () => {
     const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/Ch\d/.test(f));
-    expect(chs.length).toBe(11);
+    expect(chs.length).toBe(16);
     for (const [f, s] of chs) {
       expect(s.includes('<ExploreButton'), f).toBe(true);
       expect(s.includes('<References'), f).toBe(true);
@@ -275,5 +275,92 @@ describe('optical path, specifications and sensors', () => {
     expect(circleOverlap(15, 5, 0)).toBe(1);
     expect(circleOverlap(15, 5, 25)).toBe(0);
     expect(circleOverlap(15, 5, 15)).toBeGreaterThan(0.3);
+  });
+});
+
+describe('pupil builder', () => {
+  it('images the stop into the entrance and exit pupils; marginal and chief rays pass their edge and center', async () => {
+    const { solvePupils, rayHeight, PB_DEFAULT, PB_PRESETS } = await import('../src/learn/pupilBuilder');
+    const s = PB_DEFAULT;
+    const p = solvePupils(s);
+    expect(p.stop.id).toBe('stop');
+    // stop 22.5 mm behind a 60 mm lens: virtual entrance pupil at 36 mm, 1.6× the stop
+    expect(p.ep.x).toBeCloseTo(36, 6);
+    expect(p.ep.r).toBeCloseTo(9.6, 6);
+    // the incoming marginal ray, extended, meets the edge of the entrance pupil
+    expect(p.uM * (p.ep.x - s.xo)).toBeCloseTo(p.ep.r, 6);
+    // the incoming chief ray, extended, crosses the axis at the entrance pupil, and really crosses it at the stop
+    expect(s.ho + p.uC * (p.ep.x - s.xo)).toBeCloseTo(0, 6);
+    expect(rayHeight(s, s.ho, p.uC, s.xs)).toBeCloseTo(0, 9);
+    // the outgoing chief ray, extended back, crosses the axis at the exit pupil
+    const yL2 = rayHeight(s, s.ho, p.uC, s.l2.x);
+    expect(yL2 + p.uCOut * (p.xp.x - s.l2.x)).toBeCloseTo(0, 6);
+    // a small lens rim becomes the stop; then the entrance pupil is that rim
+    const r = solvePupils(PB_PRESETS.rim.scene);
+    expect(r.stop.id).toBe('l1');
+    expect(r.ep.x).toBeCloseTo(0, 9);
+    expect(r.ep.r).toBeCloseTo(6, 9);
+    // a stop at the focal points of a 4f system puts both pupils at infinity (bi-telecentric)
+    const t = solvePupils(PB_PRESETS.tele.scene);
+    expect(t.ep.inf && t.xp.inf).toBe(true);
+    expect(Math.abs(t.uC)).toBeLessThan(1e-9);
+    expect(Math.abs(t.uCOut)).toBeLessThan(1e-9);
+  });
+});
+
+describe('optics games', () => {
+  it('blur rounds contain the answer among the options; rotation keeps the RMS', async () => {
+    const { makeBlurRound, blurW, rmsOf, seeded } = await import('../src/learn/games/logic');
+    const r = seeded(7);
+    for (const lv of [0, 1, 2] as const) for (let i = 0; i < 20; i++) {
+      const b = makeBlurRound(lv, r);
+      expect(b.answer.length).toBe(lv === 2 ? 2 : 1);
+      b.answer.forEach((a) => expect(b.options).toContain(a));
+      if (lv < 2) expect(rmsOf(blurW(b.terms))).toBeCloseTo(Math.abs(b.terms[0].c), 2);
+    }
+    // a mode that is often missed is drawn more often
+    const w = { coma: 30 };
+    let coma = 0;
+    for (let i = 0; i < 200; i++) if (makeBlurRound(0, r, w).answer[0] === 'coma') coma++;
+    expect(coma).toBeGreaterThan(100);
+  });
+
+  it('stop scenes have a clear stop and pupils on the drawing; position points', async () => {
+    const { makeStopScene, positionPoints, seeded } = await import('../src/learn/games/logic');
+    const { solvePupils, PB_X_RANGE } = await import('../src/learn/pupilBuilder');
+    const r = seeded(11);
+    for (const lv of [0, 1, 2] as const) for (let i = 0; i < 25; i++) {
+      const p = solvePupils(makeStopScene(lv, r));
+      const k = p.limits.map((q) => q.k).sort((a, b) => a - b);
+      expect(k[1] / k[0]).toBeGreaterThanOrEqual(1.25);
+      if (lv >= 1) { expect(p.ep.inf).toBe(false); expect(p.ep.x).toBeGreaterThan(PB_X_RANGE[0]); expect(p.ep.x).toBeLessThan(PB_X_RANGE[1]); }
+    }
+    expect(positionPoints(10, 12)).toBe(100);
+    expect(positionPoints(0, 40)).toBe(0);
+  });
+
+  it('focus: pure defocus peaks at the paraxial focus; with spherical aberration the best focus is the balanced one', async () => {
+    const { focusCurve, focusLandmarks, FOCUS_K } = await import('../src/learn/games/logic');
+    const base = { k: FOCUS_K, z0: 8, w222: 0, shots: 5, zMin: -60, zMax: 60 };
+    const d = focusCurve({ ...base, w040: 0 });
+    expect(d.zBest).toBeCloseTo(8, 1);
+    expect(d.sBest).toBeCloseTo(1, 6);
+    const s = { ...base, w040: 0.5 };
+    const c = focusCurve(s), m = focusLandmarks(s);
+    expect(Math.abs(c.zBest - m.minRms)).toBeLessThan(0.5);
+    expect(Math.abs(c.zBest - m.paraxial)).toBeGreaterThan(5);
+  });
+
+  it('photon budget: low NA cannot resolve, a good setup wins, too much light bleaches', async () => {
+    const { photonResult } = await import('../src/learn/games/logic');
+    expect(photonResult(1, { obj: '10x', cam: 'scmos', tMs: 100, power: 1 }).resolved).toBe(false);
+    const good = photonResult(1, { obj: '60x', cam: 'scmos', tMs: 50, power: 1 });
+    expect(good.resolved && good.survives).toBe(true);
+    expect(good.score).toBeGreaterThan(800);
+    expect(photonResult(1, { obj: '60x', cam: 'scmos', tMs: 1000, power: 1 }).survives).toBe(false);
+    // the EMCCD's large pixels undersample 0.25 µm at 60×, even with plenty of light
+    expect(photonResult(2, { obj: '60x', cam: 'emccd', tMs: 1000, power: 0.3 }).resolved).toBe(false);
+    // test pictures spend the budget too
+    expect(photonResult(1, { obj: '60x', cam: 'scmos', tMs: 50, power: 1 }, 0.7).survives).toBe(false);
   });
 });
