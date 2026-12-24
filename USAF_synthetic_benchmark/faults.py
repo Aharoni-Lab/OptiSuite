@@ -1,27 +1,12 @@
 """
-Fault tags for a benchmark image, read from its truth sidecar.
+Fault tags for a benchmark image, read from its truth sidecar, so `score.py` can break each model's
+accuracy down by condition.
 
-The benchmark varies about twenty things at once, so a bare accuracy figure says a model is right 69 % of
-the time without saying when it is wrong. This module labels every image with the faults it carries, so
-`score.py` can break each model's accuracy down by fault and name the conditions it fails in.
-
-A tag is a condition of the capture, never a judgement of a reader: it is derived only from the sidecar the
-generator wrote, so the same image carries the same tags whoever reads it. Thresholds are set from the
-distributions the generators actually sample (see `--prevalence`), to land between a tenth and a third of a
-set: a tag on every image separates nothing, and a tag on three images measures nothing. That is why the
-Seidel terms carry different thresholds in waves -- each is sampled over a different range, so a single
-quarter-wave line would fire on two thirds of the set for spherical and a fifth for defocus. The tags that
-sit near half the set (8-bit, mirrored, dark-bars, off-axis) are not severities but genuine either/or
-conditions of the capture, and are left as they are.
-
-Both sets are covered. They share the camera and framing parameters; their optics differ, so the optical
-tags do too (the realistic set has a Gaussian PSF, the microscopy set an aberrated Fourier one), and a tag
-that cannot apply to a set is never reported for it.
-
-Note on dust and fibres: both generators keep them clear of the G2-G7 bar sets by 3 sigma + 2 px, so the
-truth stays exact. The `dust` and `fibres` tags therefore mark contamination *somewhere in the frame*, not
-on the bars being measured, and are expected to cost little. Obstructions that actually touch the bars need
-a truth model that says what a perfect reader could still see; `obstruct.py` adds them.
+Tags describe the capture, never a reader. Severity thresholds are set so each tag lands on roughly a tenth
+to a third of a set (see `--prevalence`); either/or tags (8-bit, mirrored, dark bars, off-axis) are left
+as they are. A tag that can't apply to a set (e.g. Seidel terms on the realistic set) is not reported.
+The `dust` and `fibres` tags mark contamination somewhere in the frame, not on the measured bars;
+`obstruct.py` covers that case.
 """
 from __future__ import annotations
 

@@ -1,61 +1,23 @@
 #!/usr/bin/env python3
 """
-Contrast from one forward model fitted to every bar set's pixels at once, instead of measured bar set by bar
-set.
+Contrast from one forward model fitted to every bar set's pixels at once, instead of bar set by bar set.
 
-Why. The limit is the finest element whose Michelson contrast reaches the threshold, and the contrast curve
-falls only about 5-8 points from one element to the next near the 20 % crossing (benchmark: median 8.2 points
-on the realistic set, 5.4 on the microscopy one, where aberrations flatten it). So the threshold lands
-anywhere inside that step, and on 40 % of the microscopy images the truth is decided by under one point of
-contrast. A measurement good to a point decides those by coin toss. Measuring a bar set on its own pixels
-cannot do much better: near the limit a bar set is about 7 x 5 px, and shot noise over ~35 pixels alone puts
-a floor of ~0.2 points on its contrast.
-
-What this does instead. Every bar set in the frame is a picture of the *same* three-bar object seen through
-the *same* optics, so one model explains all of them:
+Near the limit a bar set is a few pixels across and its own measurement is noisy. Every bar set shows the
+same three-bar object through the same optics, so one model fits all of them:
 
     pixel value  =  A(x, y) . B(u ; w, LSF)  +  C(x, y)
 
-    B   the three-bar indicator (bars at u = 0..1, 2..3, 4..5 line widths) convolved with the system's line
-        spread function across the bars, and averaged over the pixel's own square projected on the bar normal
-    w   that bar set's line width in capture px, from the registered pose
-    A   the clear-slide signal, a low-order polynomial over the image (vignetting, illumination gradient)
-    C   the floor, likewise (dark level and stray light)
+    B   the three-bar pattern (bars at u = 0..1, 2..3, 4..5 line widths) blurred by the line spread
+        function and averaged over the pixel's aperture
+    w   the bar set's line width in capture px, from the registered pose
+    A   clear-slide signal, a low-order polynomial over the image
+    C   floor (dark level, stray light), likewise
 
-This is the same expression the benchmark's generators evaluate for the truth (`make_realistic.bar_contrast`
-and `make_microscopy.contrast_fn`: `min(F + G * T, full_scale)` at the three bar centers and two gap centers,
-Michelson between them), so fitting it and then evaluating it at those five points estimates the truth's own
-functional rather than a proxy for it. Three things follow:
-
-- The fine elements stop being measured on their own ~35 noisy pixels. The LSF is pinned by every bar edge in
-  the frame -- most of them on the large, high-contrast sets -- exactly as the slanted-edge method gets the
-  MTF past Nyquist from one well-sampled edge. A(x, y) and C(x, y) likewise come from the whole frame, so a
-  bar set too faint to measure still has a signal and a floor.
-- The Michelson/Fourier mismatch goes away. Below 1.25 px lines the reader reports the fundamental's
-  amplitude, which is a different quantity from the truth's five-sample Michelson (off by 4.8 points at the
-  90th percentile). Here the five points are evaluated on the fitted curve.
-- The answer is continuous and carries an error bar: the curve crosses the threshold at a frequency, not at an
-  element, and the fit's covariance says how well that crossing is known.
-
-Where a bar set's pose is uncertain it is left out of the *fit* but still *predicted*: B is defined relative to
-that set's own box, so evaluating at u = 0.5, 1.5, ... is self-consistent whatever the pose error, while a
-mislocated set would corrupt the shared LSF. That is why the prediction reaches elements the reader cannot
-measure at all.
-
-The LSF. A mixture of 1-3 Gaussians (core plus shoulders), chosen by BIC, with its log width free to drift
-quadratically over the field -- an aberrated objective's PSF changes across the frame, and field curvature and
-defocus grow as the square of field radius. Separately for the horizontal and the vertical lines, so
-astigmatism comes out as two different LSFs. The fit is robust (Huber, iteratively reweighted, and bar sets
-whose pixels scatter far more than shot noise allows are down-weighted) so dust, hot pixels and a scratch
-across one bar set do not drag the curve.
-
-Speed. The model depends on a pixel only through its distance across the bars, so each bar set's pixels are
-first collapsed into a profile of about 60-400 bins in u. That is the same least-squares problem on a
-fiftieth of the rows, and it takes the fit from minutes to a second or two.
-
-What it cannot represent: contrast reversal. A positive mixture has a positive transfer function, so an
-element past the first zero of a badly defocused system is predicted low rather than inverted. Those elements
-are far below the threshold anyway.
+Contrast is then read off the fitted model at the three bar and two gap centers, as the benchmark truth is.
+The LSF is a 1-3 Gaussian mixture (chosen by BIC) whose width may drift quadratically over the field, fitted
+separately for H and V, with a robust (Huber, IRLS) loss. Each set's pixels are binned in u first, which
+makes the fit take a second or two. Sets with an uncertain pose are predicted but left out of the fit.
+A positive mixture can't represent contrast reversal; those elements are far below threshold anyway.
 
 Use:
     from usaf_model_fit import fit_model
@@ -97,23 +59,11 @@ EQUAL_SETS = True           # weight every bar set the same, rather than by how 
 FIELD_BOUND = 0.45          # how far the LSF's log width may drift over the field (e^0.45 = x1.6)
 N_GAUSS = (1, 2, 3, 4)      # mixture sizes tried, in order
 SIG_MIN_PX = 0.08           # narrowest Gaussian in the mixture
-#: Also try a lopsided line spread. Off: it does what it was built to do and buys nothing. Coma is in 57 %
-#: of the microscopy set (0.64 waves at the 90th percentile) and a sum of Gaussians about one point cannot
-#: represent it, so BIC does take the offsets, and the profile fit improves by about 1 % in rms. The
-#: contrast does not follow: over 24 images and 353 bar sets the model's median error went 0.75 -> 0.73
-#: points, and every one of the 24 readings was unchanged. The residual on a well-resolved bar set is not
-#: the line spread's shape at all -- there the bars are fully resolved and the contrast is A / (A + 2C),
-#: set by the signal and floor fields alone. Left in, and off, because it is a tested answer to an obvious
-#: question; turning it on costs about 15 % of the fit for no measured gain.
+#: Also try a lopsided (coma) line spread. Off: BIC takes it but contrast and readings don't change,
+#: and it costs ~15 % of the fit.
 ASYM = False
-#: Also try a diffraction line spread -- a circular pupil with defocus and a residual blur -- against the
-#: mixture. Off, for the same reason as ASYM and with the same shape of evidence. BIC does prefer it, on
-#: both directions of the first image tried and with three parameters against the mixture's five, so the
-#: bins really do want a hard cutoff that a sum of Gaussians can never give them. The contrast still does
-#: not move: over 24 images and 353 bar sets the model's median error went 0.75 -> 0.76 points, the blend's
-#: 0.61 -> 0.59, and all 24 readings were unchanged. Two independent, physically motivated enrichments of
-#: the line spread, both accepted by BIC, both worth nothing -- which is the evidence that what is left of
-#: the model's error is not in the line spread at all. It costs about 75 % of the read (19 s -> 33 s).
+#: Also try a diffraction line spread (circular pupil with defocus). Off for the same reason; costs
+#: ~75 % of the read.
 PHYS = False
 PHYS_GRID = 2048            # grid the diffraction profile is built on; 2048 is good to 0.003 contrast pts
 FC_LO, FC_HI = 0.05, 2.0    # cutoff bounds, cycles per capture px (over 0.5 = the optics outresolve the sensor)
@@ -150,11 +100,7 @@ def line_width_px(M: np.ndarray, bs) -> float:
 
 
 def pixel_proj(M: np.ndarray, tag: str, n: int = N_SUB) -> np.ndarray:
-    """Where inside one capture pixel we sample, projected on the bar normal, in capture px.
-
-    The camera averages over the pixel's square and the truth does the same (an OS x OS grid projected on the
-    normal), so the model has to, or it reads the finest bars a point or two high. Kept in px, not line
-    widths, so the same pixel can be applied at any line width (that is what draws a continuous curve)."""
+    """Sample offsets inside one capture pixel, projected on the bar normal, in capture px."""
     nrm = bar_normal(M, tag)
     g = (np.arange(n) + 0.5) / n - 0.5
     ox, oy = np.meshgrid(g, g)
@@ -162,12 +108,10 @@ def pixel_proj(M: np.ndarray, tag: str, n: int = N_SUB) -> np.ndarray:
 
 
 def three_bars(u, w_px: float, sigmas, fracs, offs, mus=None) -> np.ndarray:
-    """The three-bar indicator blurred by a Gaussian mixture and averaged over the pixel.
+    """The three-bar pattern blurred by a Gaussian mixture and averaged over the pixel.
 
-    u is in line widths; w_px is the line width in capture px, so a Gaussian of sd sigma px covers
-    sigma / w_px line widths. Bars occupy u in [0, 1], [2, 3], [4, 5]. mus displaces the mixture's
-    components from each other, in capture px: a sum of Gaussians about one point is always symmetric,
-    and a real line spread is not -- coma gives it a tail on one side."""
+    u is in line widths, w_px the line width in capture px. mus offsets the mixture's components from
+    each other (capture px), to allow a lopsided spread."""
     t = np.asarray(u, float)[:, None] + np.asarray(offs, float)[None, :]     # (n, offsets)
     out = np.zeros(t.shape, float)
     sigmas, fracs = np.atleast_1d(sigmas), np.atleast_1d(fracs)
@@ -185,15 +129,10 @@ def three_bars(u, w_px: float, sigmas, fracs, offs, mus=None) -> np.ndarray:
 
 
 def mtf_phys(f_cyc_px, fc: float, w20: float = 0.0, sig_px: float = 0.0) -> np.ndarray:
-    """Modulation transfer of a circular pupil with defocus, times a residual Gaussian.
+    """MTF of a circular pupil with defocus (Hopkins), times a residual Gaussian.
 
-    The mixture above has no cutoff: it passes a little of every frequency for ever. A real objective
-    passes nothing at all above 2NA/lambda, and that difference bites exactly at the resolution limit,
-    which is the only place a reading is decided.
-
-    fc: the cutoff in cycles per capture px. w20: defocus in waves, by Hopkins' approximation.
-    sig_px: what the pupil model does not cover -- scatter, sensor crosstalk, residual aberration.
-    """
+    fc: cutoff in cycles per capture px. w20: defocus in waves. sig_px: residual blur (scatter,
+    crosstalk, other aberrations)."""
     f = np.abs(np.asarray(f_cyc_px, float))
     v = np.clip(f / max(fc, 1e-6), 0.0, 1.0)
     out = (2.0 / math.pi) * (np.arccos(v) - v * np.sqrt(np.maximum(1.0 - v * v, 0.0)))
@@ -207,11 +146,7 @@ def mtf_phys(f_cyc_px, fc: float, w20: float = 0.0, sig_px: float = 0.0) -> np.n
 
 
 def three_bars_phys(u, w_px: float, fc: float, w20: float, sig_px: float, offs) -> np.ndarray:
-    """three_bars, but for a line spread given as an MTF rather than a sum of Gaussians.
-
-    Outside the Gaussian family there is no erf to do the convolution in closed form, so the spread is
-    built from its MTF by one inverse transform and convolved with the bars on a grid, as the benchmark's
-    own generator does. Against the closed form on a Gaussian this agrees to 0.003 contrast points."""
+    """three_bars for a line spread given as an MTF: built by inverse transform and convolved on a grid."""
     u = np.atleast_1d(np.asarray(u, float))
     offs = np.atleast_1d(np.asarray(offs, float))
     n = PHYS_GRID
@@ -445,11 +380,8 @@ class DirFit:
         return float(np.mean(lb)), float(np.mean(lg))
 
     def contrast(self, w_px, xy, offs, theta=None, beta=None, polarity=1, sat=None) -> float:
-        """Michelson contrast of the fitted model at the truth's five points.
-
-        Nothing is returned where the fitted signal and floor leave the two levels summing to about nothing:
-        there the ratio is a nonsense of the fit, not a contrast, and a bar set in a corner the fit never saw
-        can land there. A Michelson contrast cannot exceed 1 either."""
+        """Michelson contrast of the fitted model at the truth's five points; nan where the two
+        levels sum to about nothing, and never above 1."""
         b, g = self.levels(w_px, xy, offs, theta, beta, sat)
         if not (np.isfinite(b) and np.isfinite(g)) or b + g <= 0:
             return float("nan")
@@ -604,10 +536,7 @@ def _fit_direction(sets, shape, n_gauss, sig0, use_field=True, verbose=False, at
         for s, w in zip(fs, setw):
             s.weight = float(w)
     if EQUAL_SETS:
-        # Each bar set is one look at the optics at its own frequency, and what the prediction needs is a
-        # curve that fits at every frequency. Weighting by pixels instead lets the few huge sets -- which
-        # say nothing about the fine end -- set the LSF, and the fitted curve then runs high at middling
-        # frequencies and dies too early at the fine ones.
+        # weight sets equally: by pixel count, the few large sets would set the LSF and skew the fine end
         w0 = np.concatenate([np.full(len(s.by), w / max(len(s.by), 1)) for s, w in zip(fs, setw)])
     else:
         w0 = np.concatenate([s.bn / np.maximum(s.by, 1.0) * w for s, w in zip(fs, setw)])
@@ -670,15 +599,8 @@ class ModelFit:
 
 
 def _pick_n(sets, shape, sig0, use_field, verbose, at=None) -> DirFit | None:
-    """1 to 4 Gaussians, then symmetric against lopsided -- keep the richer LSF only when BIC prefers it.
-
-    Choosing is done with one robust pass, which is enough to rank the mixtures; only the winner is then
-    refitted in full, warm-started from the pass that chose it. That is most of the fit's speed.
-
-    The lopsided fit is tried once, for the winning mixture size only, warm-started from the symmetric
-    solution it has to beat. Coma is in better than half of real optics and a sum of Gaussians about one
-    point cannot represent it at all, but the offsets are n-1 more parameters on a model that is already
-    being asked a lot of a few hundred bins, so BIC decides."""
+    """Fit 1 to 4 Gaussians (and optionally lopsided or diffraction spreads) and keep the richer one only
+    when BIC prefers it. Ranking uses one robust pass; only the winner is refitted in full."""
     best = None
     for n in N_GAUSS:
         f = _fit_direction(sets, shape, n, sig0, use_field, verbose, at=at, irls=1)
@@ -840,23 +762,15 @@ def fit_model(raw: np.ndarray, tpl, pf, rows, polarity=1, threshold=0.2, sat_lev
                     notes=notes, sets=sets, seconds=round(time.time() - t0, 2))
 
 
-#: How far the reader's own per-set measurement usually lands from the truth, by line width in capture px
-#: (contrast points / 100). Measured on 1,289 bar sets of the microscopy benchmark, as the median absolute
-#: error over 0.6745 (the normal's median-to-sigma). It is nearly flat from 2.5 px up and climbs steeply
-#: below 1.5 px, where five samples across the bars start to be a guess. The blend needs it to know how much
-#: to trust the measurement against the model; nothing else uses it.
+#: Typical error of the reader's own per-set measurement, by line width in capture px (robust sd,
+#: from the microscopy benchmark). Used only to weight the blend.
 MEAS_SIGMA = ((1.1, 0.0214), (1.4, 0.0111), (1.75, 0.0121), (2.25, 0.0103), (2.75, 0.0087),
               (3.5, 0.0090), (5.0, 0.0082), (8.0, 0.0077), (20.0, 0.0047))
 
 
-#: What the forward model's own answer is worth, by line width in capture px (contrast / 1), as a robust
-#: sd of its error against the truth over 837 bar sets of the microscopy benchmark. The model reports a
-#: delta-method sigma, which is statistical: on a well-fitted coarse bar set it shrinks toward nothing
-#: while the model's systematic error -- its Gaussian-mixture line spread standing in for a real aberrated
-#: one, one line spread for a whole field -- does not shrink at all. Without this floor the blend follows
-#: the model onto exactly the sets where the plain measurement is three times better. The two cross near
-#: 2.5 px: finer than that the model is worth about 0.4 points against the measurement's 1.2, coarser than
-#: that it is worth 1.0 to 1.5 against the measurement's 0.3 to 0.9.
+#: Floor on the model's claimed uncertainty, by line width in capture px (robust sd of its error on
+#: the microscopy benchmark). Its delta-method sigma ignores systematic error, so without this the blend
+#: over-trusts the model on coarse sets.
 MODEL_FLOOR = ((1.0, 0.0047), (1.25, 0.0040), (1.6, 0.0052), (2.2, 0.0048), (3.0, 0.0105),
                (4.5, 0.0098), (6.5, 0.0092), (11.0, 0.0150), (20.0, 0.0140))
 
@@ -959,12 +873,8 @@ def _ref_set(mf: ModelFit, tag: str, rows):
 
 
 def draw_model_ctf(mf: ModelFit, result, path, threshold=0.2, polarity=1, sat=None, truth=None):
-    """The contrast curve: the measurement with its error bars, the fitted model as a continuous line with a
-    band, the threshold, and where the two cross it.
-
-    This is the plot the reading comes from. The measured points step from element to element and one noisy
-    point near the threshold decides the limit; the model's line is the same optics seen by every bar set at
-    once, so it crosses the threshold at a frequency, with a span that says how well that is known."""
+    """Contrast against frequency: the measurement with error bars, the model as a continuous line
+    with a band, the threshold, and where each crosses it."""
     plt = _plt()
     rows = [r for r in mf.rows if r["in_image"] and r["line_width_px"] >= 1.0]
     if not rows:
@@ -1038,12 +948,8 @@ def draw_model_ctf(mf: ModelFit, result, path, threshold=0.2, polarity=1, sat=No
 
 
 def draw_model_profiles(mf: ModelFit, result, path, n_show=8, polarity=1, sat=None, truth=None):
-    """The fit itself, bar set by bar set around the limit: the capture's own pixels against the model.
-
-    Each panel is one bar set's pixels plotted by how far across the bars they fall (gray), the profile they
-    average to (dots) and the fitted model (line). The five crosses are the points the contrast is read at --
-    three bar centers and two gap centers -- which is what the truth measures too. If the line runs through
-    the dots, the contrast printed above it is trustworthy whatever the noise on that one set."""
+    """Per bar set near the limit: its pixels across the bars, their binned profile and the fitted model,
+    with the five points the contrast is read at."""
     plt = _plt()
     lim = mf.limit or mf.limit_blend
     k_lim = (6 * lim["group"] + lim["element"]) if lim else 0
@@ -1108,8 +1014,7 @@ def draw_model_profiles(mf: ModelFit, result, path, n_show=8, polarity=1, sat=No
 
 
 def draw_model_lsf(mf: ModelFit, result, path, pixel_um=None):
-    """The fitted line spread function and its MTF, across each kind of bar, with the elements' own
-    frequencies marked -- so it is plain which part of the curve the reading rests on."""
+    """The fitted line spread function and its MTF per bar direction, with the elements' frequencies marked."""
     plt = _plt()
     if not any(mf.fits.values()):
         return

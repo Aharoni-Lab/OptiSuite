@@ -298,9 +298,8 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
         cost[swap] = tot
     lo_, hi_ = sorted(cost.values())
     if force_swap is None and hi_ < MIN_TRANSPOSE_RATIO * lo_:
-        # neither assignment of the bar sets to the slide's axes fits much better: nothing read here
-        # would mean anything. The caller may come back with force_swap to read it both ways and let
-        # what is found settle the axes instead, which does not depend on this fit being decisive.
+        # neither axis assignment fits clearly better: read nothing. The caller can retry with force_swap
+        # and let what is found settle the axes.
         out = dict(empty)
         out["transposed"] = "undecided"
         return out
@@ -448,16 +447,9 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             best = c
     decided_by = "votes" if best is not None else None
     if best is None:
-        # A lone very clear reading decides. This used to be allowed only with one group pair in
-        # view (`single`), on the grounds that nothing else could test the number -- but the test
-        # below is already the stronger statement: every rival hypothesis must be accounted for,
-        # either because it predicts a different digit we hold a reference for (`lost`) or because
-        # it predicts one we could never score at all (`untestable`, i.e. 0 and 7-9, which have no
-        # element number to serve as a reference), and at least one must fall to a real mismatch.
-        # Requiring `single` on top of that threw away readings that had already settled the
-        # question: measured over the x4-rung failures, a group number reads at 0.92-0.98 against a
-        # next-best 0.65-0.74 and votes, with nothing voting against it, and the vote was discarded
-        # because a second number could not be read and some rival predicted a 7.
+        # A lone very clear reading decides, with or without other group pairs in view, as long as every
+        # rival hypothesis is accounted for -- it predicts a digit we hold a reference for (`lost`) or one we
+        # can never score (`untestable`: 0 and 7-9) -- and at least one falls to a real mismatch.
         clear = [r for r in readings if r["read"] is not None]
         if len(clear) == 1 and clear[0].get("very_clear") and clear[0]["vote"] not in (None, "none"):
             r = clear[0]

@@ -1,38 +1,20 @@
 """
-A deterministic case matrix: one image per named combination, instead of 500 random draws.
+A deterministic case matrix: one image per named combination, instead of random draws.
 
-The two big sets sample about twenty parameters at random. That measures the distribution a reader meets in
-practice, but which group and element combinations actually turn up is an accident of the draw: `--prevalence`
-in faults.py shows several conditions landing on a tenth of the set and others on two thirds, and a
-combination that never came up was never tested. This builds the other half of the suite -- every cell of a
-matrix you can name, render, and point at when a reader fails.
+The random sets leave some combinations untested. Here each case is named by its coordinates
+(`cs_G5E3_medium_centre`), so it is the same image on any machine and can be regenerated alone.
 
-A case is identified by its coordinates, not by a seed, so `cs_G5E3_medium_centre` is the same image on any
-machine and can be regenerated alone.
-
-The axes:
-
-    limit    which element the truth limit should be, G2E1 .. G7E6 (36 values)
+    limit    the truth limit element, G2E1 .. G7E6 (36 values)
     sensor   small 1024x768, medium 2048x1536, large 2592x1944 -- how much of the slide is in frame
-    place    where the limit element sits in the frame: centre, edge, corner
+    place    where the limit element sits: centre, edge, corner
     rot      square (0 degrees) or oblique (37 degrees)
     pol      bright-bars or dark-bars
     mirror   mirrored or not
 
-Everything else is held at a clean baseline: no dust, no fibres, no hot pixels, no JPEG, no distortion, no
-vignetting, no illumination gradient, 8-bit, generous signal and low read noise. A case matrix is for
-isolating one variable, so the nuisances the random sets carry are all switched off here. Put them back one
-at a time with --noise or --jpeg if that is what you want to isolate.
-
-Placing the limit on a chosen element is the whole trick. Line width in camera pixels has to clear 1.0 for an
-element to pass at all, so the pixel size is pinned first (the target element is rendered PX_AT_LIMIT pixels
-wide), and then the blur sigma is found by bisection -- the limit moves monotonically coarser with blur -- so
-that the truth limit lands exactly on the requested element. The two are coupled: a fine limit needs a small
-pixel size, which narrows the field of view, which is why "how many elements are in frame" is not a free axis
-and is set by the sensor size instead.
-
-Not every cell is reachable. A case whose solved truth misses its request is still written, with both the
-requested and the achieved limit in its sidecar, and `--matrix` prints which cells came out as asked.
+Everything else is a clean baseline (no dust, JPEG, distortion, vignetting; low noise); --noise and --jpeg
+add those back. The pixel size is pinned so the target element is PX_AT_LIMIT px wide, then the blur is
+found by bisection so the truth limit lands on the requested element. A case that misses its request is
+still written with both limits in its sidecar; `--matrix` reports which came out as asked.
 
 Usage:
     python make_cases.py --list                       # the planned cases, nothing rendered
@@ -107,21 +89,11 @@ def baseline(sensor: str, rot: str, pol: str, mirror: str, pixel_um: float, sigm
 
 
 def solve_sigma(p: dict, cam: R.Camera, target_k: int) -> tuple[float, int]:
-    """Find the blur that puts the truth limit on element target_k, by bisection: the limit moves
-    monotonically coarser as the blur grows.
+    """Find the blur that puts the truth limit on element target_k, by bisection on `truth_for` (the
+    sidecar's own function). The limit coarsens monotonically with blur. Both ends of the interval that
+    hits target_k are knife edges, so return its middle.
 
-    This bisects on `truth_for`, the same function that writes the sidecar, rather than on `approx_limit`.
-    approx_limit returns the first element that *fails* -- the one after the limit -- and centres its own
-    camera, so targeting it directly lands the limit one element coarser than asked and ignores the framing.
-
-    There is a whole interval of blurs that put the limit on target_k, and the two ends of it are knife
-    edges: at the sharp end the next finer element has only just dropped below the contrast threshold, at
-    the blurred end target_k itself is about to drop below it. A case sitting on either end is decided by
-    the third decimal of a contrast, so every reader that measures contrast a hair high or low reads one
-    element out and the case measures rounding rather than the reader. So find both ends and return the
-    middle, where target_k passes with room to spare and the next finer element fails with room to spare.
-
-    Returns (sigma, the limit index actually reached; -1 if even the coarsest element in frame fails)."""
+    Returns (sigma, the limit index reached; -1 if even the coarsest element in frame fails)."""
     def reached(sig):
         q = dict(p, psf_sigma_major_px=sig, psf_sigma_minor_px=sig)
         t = R.truth_for(q, cam)["truth_limit"]
@@ -193,10 +165,7 @@ def make_one(args) -> dict:
     sigma, got_k = solve_sigma(p, cam, target_k)
     p["psf_sigma_major_px"] = p["psf_sigma_minor_px"] = float(sigma)
     tr = R.truth_for(p, cam)
-    # how far the case sits from the 20 % pass threshold at the two elements that decide it. A case whose
-    # next finer element sits on the threshold is decided by the third decimal of a contrast, so it measures
-    # rounding rather than the reader; solve_sigma centres the blur to keep both margins wide, and these two
-    # numbers are what to check if the readers ever come back off by exactly one element again.
+    # margins to the 20 % threshold at the two deciding elements (solve_sigma keeps both wide)
     rowz = {(r["group"], r["element"]): r for r in tr["elements"]}
     nxt = (g, e + 1) if e < 6 else (g + 1, 1)
 

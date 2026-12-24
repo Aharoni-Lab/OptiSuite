@@ -48,13 +48,8 @@ def read(img: Path, out: Path, hints: dict, limit_from: str) -> dict:
 
 
 def ingredients(r: dict) -> dict:
-    """Everything the blend is made of, per element, so it can be re-weighted without reading again.
-
-    A blend is a choice of how far to trust the model against the measurement, and that choice wants
-    tuning. Tuning it by re-reading 500 images takes two hours a try; from these five numbers per element
-    it is a moment, and the same rows serve a calibration half and a held-out half.
-    `[line width px, measured H, measured V, model H, model V, model sigma H, model sigma V]`.
-    """
+    """Per element, what the blend is made of, so it can be re-tuned without re-reading:
+    `[line width px, measured H, measured V, model H, model V, model sigma H, model sigma V]`."""
     out = {}
     for e in r["elements"]:
         if not (e["in_image"] and e["located"]):

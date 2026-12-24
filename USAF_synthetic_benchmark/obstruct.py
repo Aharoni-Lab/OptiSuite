@@ -1,34 +1,18 @@
 """
-Obstructions that actually touch the bars, and the truth model that goes with them.
+Obstructions on the bars (speck, fibre, smear, bubble, mount edge), and the truth that goes with them.
 
-Both generators deliberately keep dust and fibres clear of every G2-G7 bar set, by 3 sigma + 2 px, so that
-the stored truth stays exact (`make_realistic.add_dirt`). That makes the existing 1,000 images a clean
-measurement of optics and sampling -- and leaves the benchmark with nothing that covers the thing being
-measured, which is the common failure in a real capture: a speck on one element, a fibre across three, a
-smear of oil, a bubble in the mountant, the edge of a mount cutting the corner off.
+The clean generators keep dust off the G2-G7 bar sets so their truth stays exact. Here the obstruction does
+cover bars, so the sidecar carries two answers:
 
-Putting something on the bars breaks the question the benchmark asks, so the question has to change with it.
-Unobstructed, truth is "which element resolves", a property of the optics. Obstructed, a bar set can be
-unreadable for a reason that has nothing to do with resolution, so the honest question becomes **what is the
-finest element a perfect reader could still report**, and the sidecar carries both answers:
-
-    truth_limit_clear   the limit from the optics alone, the exact 1D model, as in the clean sets
+    truth_limit_clear   the limit from the optics alone, as in the clean sets
     truth_limit         the finest element that passes in the clear truth and whose H and V bar sets are
-                        both still measurable -- what a perfect reader should say about this image
-    obstructed          per bar set, the fraction of the region the readers sample that is covered
+                        both still measurable -- what a perfect reader should report
+    obstructed          per bar set, the covered share of the region the readers sample
 
-A bar set counts as unmeasurable when more than COVER_FAIL of its sampled region is covered. That line is a
-convention, not a law: a reader given a set 30 % covered may still measure it, and one given 20 % may fail.
-It is written down here, applied the same way to every model, and reported next to the coverage itself so a
-disagreement can be traced to the rule rather than argued about.
-
-Covering an element *coarser* than the limit does not move the limit: a reader is expected to step over it
-(`--skip-isolated` in the matched-filter reader, the obscured-element logic in the registration reader), and
-whether it does is exactly what this axis measures. Covering the limit element itself moves the truth to the
-next coarser measurable element.
-
-The obstruction is multiplied into the transmission before the blur, in the same place and the same way as
-the dirt, so it is blurred by the same PSF -- a speck on the slide, not a sticker on the picture.
+A bar set is unmeasurable when more than COVER_FAIL of its sampled region is covered (a convention, applied
+the same to every model). Covering an element coarser than the limit doesn't move the limit; covering the
+limit element moves it to the next coarser measurable one. The obstruction is multiplied into the
+transmission before the blur, like the dirt.
 
 Usage:
     python obstruct.py --from images_micro --n 100          # obstructed twins of the first 100
@@ -125,16 +109,10 @@ def _chord(q: np.ndarray, a: float) -> float:
 
 
 def sample(rng, cam: R.Camera, rec: dict, kinds=KINDS, target="limit", cover=(0.05, 0.95)) -> dict | None:
-    """Draw one obstruction, in camera px, aimed at a bar set that is in frame.
+    """Draw one obstruction, in camera px, aimed at an in-frame bar set.
 
-    target: "limit" puts it on the truth limit element (so the truth can move), "coarser" on an element
-    coarser than the limit (the truth does not move, and a reader has to step over it), "any" picks either.
-
-    cover: the share of the targeted set's *sampled* region the obstruction is sized to block, drawn
-    uniformly from this range. Sizing for a coverage rather than a radius is what gives the set a spread
-    either side of COVER_FAIL; the coverage that ends up in the sidecar is always re-measured from the mask,
-    so this is only the aim. Partial transmission counts: a smear at opacity 0.4 over the whole region
-    blocks 0.4 of the light and so covers 0.4."""
+    target: "limit" (the truth limit element), "coarser" (one a reader must step over), or "any".
+    cover: range the targeted set's covered share is drawn from; the sidecar always re-measures it."""
     polys_full = bar_polys(cam, measured=False)
     polys_meas = bar_polys(cam, measured=True)
     lim = rec.get("truth_limit")
@@ -227,9 +205,7 @@ def mask_for(ob: dict, cam: R.Camera, pad: int, os: int) -> np.ndarray:
         q = np.stack([(x + pad) * os, (y + pad) * os], 1).astype(np.int32)
         cv2.polylines(m, [q], False, o, max(1, int(ob["width"] * os)), cv2.LINE_AA)
     else:  # edge: a half plane coming in from one side, slightly tilted
-        # `depth` is a distance from the *camera* frame's border, the way sample() sets it, so it needs the
-        # same `+ pad` that xy() gives every other kind. Without it the painted edge sat `pad` px further
-        # out than coverage() said, and the truth asked the reader to drop bar sets the image still lit.
+        # `depth` is measured from the camera frame's border, so it needs the same `+ pad` as xy()
         d, side = (ob["depth"] + pad) * os, ob["side"]
         t = math.radians(ob["tilt_deg"])
         big = 4 * max(Wp, Hp)

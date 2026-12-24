@@ -25,13 +25,14 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    where the bar sets already found around it put it, at the bar-set scale (which, unlike the layout, is
    the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
-4. Contrast. A grid across the bars (the middle 70 % of their length, PROF_ALONG) is mapped into the capture and sampled
-   from the raw image with cubic interpolation, and a quadratic along the bars gives the profile at their middle
-   (PROF_FIT). Michelson contrast from the 3 bar centers and 2 gap centers,
-   signed, as in the matched-filter reader. For lines under 1.25 px, where 5 interpolated samples scatter
-   most, the contrast of the bars' fundamental fitted to the raw pixels instead (see fourier_fit).
-5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
-   threshold before the first one that doesn't. Elements outside the image are skipped. Also reported:
+4. Contrast. A grid over the middle 70 % of the bars (PROF_ALONG) is sampled from the raw image with cubic
+   interpolation, and a quadratic along the bars gives the profile at their middle (PROF_FIT). Michelson
+   contrast from the 3 bar centers and 2 gap centers, signed, as in the matched-filter reader. Under
+   1.25 px lines, the contrast of the bars' fundamental fitted to the raw pixels instead (fourier_fit).
+5. Limit. Bar sets an obstruction has darkened are dropped (COVER_FAIL) and the sequence is made to fall
+   with frequency (MONOTONE). Then, from coarse to fine, the last element whose horizontal and vertical
+   lines both reach the threshold before the first one that doesn't. Elements outside the image are
+   skipped. Also reported:
    the limit between elements (where the weaker direction's contrast crosses the threshold, interpolated
    between the limit element and the one that ended it) and how close the call was.
 
@@ -158,51 +159,36 @@ class BarSet:
 
 
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
-HINT_SETS_SCALE = False     # see read_usaf: a --pixel-size hint picks the nesting level, not the exact scale
-HINT_DISAGREE = 0.15        # ... and a note says so when the fitted pixel size is this far (fraction) from it
-HINT_NEST = (0, 1, -1)      # template pairs a hint lets the pose sit at: the hinted scale, or one pair further in or
-                            # out, relabeled by +-2 groups to keep that scale (a slide past group 7, or with groups 0/1)
-HINT_NEST_AGREE = 1.5       # ... the latter only when the scale fitted under them is within this factor of the hint
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
-#: An obstruction over part of a bar set -- a speck, a fibre, a smear of oil, the edge of a mount --
-#: multiplies the light through the whole of what it covers, bars and gaps alike, so it takes the same
-#: share off both and Michelson contrast does not change at all. That is why the OBSCURED rule above,
-#: which looks for a contrast dip, fires on nothing: there is no dip to find. What the obstruction does
-#: change is how much light is there, so that is what is measured. Each set's light is compared with the
-#: median of the sets within COVER_SPAN elements of it (its own partner and its two neighbours, which
-#: share the illumination and sit at nearly the same frequency), and the shortfall is the share blocked.
-#: Past COVER_FAIL the set cannot be measured and takes no part in the limit, which steps over it.
-COVER_ALONG = 0.60         # the band along the bars the share is judged over (the benchmark's own)
-COVER_SLICES = 24          # ... in this many slices along them
-COVER_FAIL = 0.25          # a set with more than this share of its light blocked is unmeasurable
-COVER_SPAN = 1             # the reference is the median of the measured sets this many elements either side
-COVER_N_REF = 3            # ... when there are at least this many of them
-#: The rule above compares each bar set's light with its neighbours', which works for anything compact --
-#: a speck, a fibre, a smear -- because the neighbours are still lit. It cannot work for a straight edge
-#: across the field, the edge of a mount or a coverslip: that darkens the set AND its neighbours together,
-#: so there is no shortfall to find. A half plane does leave a signature of its own, though, and one that
-#: can be tested rather than assumed: a single straight boundary right across the frame, with the clear
-#: field at one level on one side of it and a lower level on the other. EDGE_* finds that boundary in the
-#: clear-field envelope and, when it passes its tests, says what share of each set's region falls behind
-#: it. The tests matter more than the fit: a vignette has a steepest point too, so the boundary must be a
-#: step and not a ramp (EDGE_STEP_WINS), and the far side must really be darker (EDGE_ALPHA).
-EDGE_HALF_PLANE = True     # look for a straight edge across the field as well
-EDGE_ENV_R = 81            # the clear-field envelope's radius, px: it must span a coarse bar period
-EDGE_DS = 8                # the boundary is looked for on the envelope shrunk by this
-EDGE_STEP_WINS = 4.0       # a step must fit the level profile this much better than a straight ramp
-EDGE_ALPHA = 0.4           # ... and this much of the light must be gone behind it
-EDGE_AWAY = 2.0            # the two levels are read this many envelope radii clear of the boundary
-#: An objective's contrast cannot rise as the bars get finer, so a measured sequence that goes back up is
-#: reporting noise, not optics. MONOTONE pools adjacent violators (the usual isotonic fit, averaging each
-#: run that rises into its mean) before the limit is read off, which lets a dip borrow precision from its
-#: neighbours instead of ending the reading. Replayed over 1382 recorded readings it is worth +17 images
-#: against -6 (p = 0.03), and it gains on all three sets: microscopy 394 -> 400, realistic 454 -> 456,
-#: obstructed 225 -> 228. Forcing the sequence down instead of averaging it (a running minimum) is much
-#: worse than doing nothing at all (-22), because it drags every later element down with one bad one.
-#: Note this makes the isolated-failure step-over below unreachable: a sequence that falls throughout
-#: cannot fail and then pass again. It is kept for when MONOTONE is off.
+
+# Pixel-size hint (see read_usaf).
+HINT_SETS_SCALE = False  # False: the hint picks the nesting level; the scale is still fitted
+HINT_DISAGREE = 0.15        # note when the fitted pixel size is this far (fraction) from the hint
+HINT_NEST = (0, 1, -1)      # template pairs allowed: the hinted one, or one in/out relabeled by +-2 groups
+HINT_NEST_AGREE = 1.5       # ... the in/out ones only if their fitted scale is within this factor of the hint
+
+#: Obstructions. A speck or fibre scales bars and gaps alike, so contrast is unchanged and only the
+#: light drops. Each set's light is compared with the median of its neighbours within COVER_SPAN
+#: elements; a set missing more than COVER_FAIL of it is dropped from the limit.
+COVER_ALONG = 0.60         # band along the bars the light is measured over
+COVER_SLICES = 24          # ... in this many slices
+COVER_FAIL = 0.25          # blocked share above which a set is dropped
+COVER_SPAN = 1             # neighbours this many elements either side form the reference
+COVER_N_REF = 3            # ... when there are at least this many
+#: A straight edge across the field (mount, coverslip) darkens a set and its neighbours together, so
+#: the comparison above misses it. EDGE_* looks for one step-shaped boundary in the clear-field envelope
+#: and reports the share of each set behind it. It must be a step, not a ramp like vignetting.
+EDGE_HALF_PLANE = True     # look for a straight edge across the field
+EDGE_ENV_R = 81            # clear-field envelope radius, px (spans a coarse bar period)
+EDGE_DS = 8                # downsampling of the envelope for the search
+EDGE_STEP_WINS = 4.0       # a step must fit this much better than a ramp
+EDGE_ALPHA = 0.4           # ... and block at least this share of the light
+EDGE_AWAY = 2.0            # levels are read this many envelope radii from the boundary
+#: Contrast can't rise as bars get finer, so MONOTONE pools adjacent rising values (isotonic fit)
+#: before the limit is read. This makes the isolated-failure step-over unreachable; it is kept for
+#: MONOTONE = False.
 MONOTONE = True
 
 
@@ -658,41 +644,15 @@ def along_polish(cap: Pyramid, M: np.ndarray, bs: BarSet, polarity=1, sigma_c=0.
 PHASE_MAX_LW = 0.3          # phase re-centring moves a bar set at most this far across its bars (line widths)
 PHASE_BELOW_PX = 5.0        # ... and only bar sets with lines narrower than this (larger ones already sit to ~0.01 lw)
 FOURIER_BELOW_PX = 3.0      # Fourier contrast is reported for lines narrower than this (above, harmonics matter)
-FOURIER_DECIDES_BELOW_PX = 1.25  # ... and decides the limit below this: there Michelson from 3 bar and 2 gap samples
-                                 # is off by 8.5 points at the 90th percentile on the synthetic sets, Fourier by 4.8
-MARGINAL = 0.01             # a deciding contrast this close to the threshold is within the measurement noise: noted
-#: How a bar set's profile is sampled. PROF_ALONG is the fraction of the bars' length averaged over, and
-#: it matters more than anything else here. Averaging along the bars beats down noise, but the contrast
-#: being measured is a property of one point -- the optics change along a bar, and at 20 px lines the old
-#: 60 % reached over 60 px of a field whose blur and vignetting are visibly different end to end, so the
-#: average was no longer the thing being asked for. Measured against the truth over 60 images, with
-#: everything else held: 60 % reads 0.60 contrast points out and 42 of 60 limits exactly, 30 % reads 0.42
-#: out and 46 of 60, and 15 % gives the noise back (0.43, 45 of 60). The optimum is broad over 20 to 40 %.
-#: But 30 % then cost the realistic set, whose blur barely varies over the field, what it bought on
-#: microscopy: averaging fewer pixels, it is noisier, and the realistic set's limits fell one element coarse
-#: on 13 images against 4 the other way (rs_0001-0354). Neither length is right for both, so the length is
-#: no longer the question. PROF_FIT "quadratic" fits each point across the bars with a quadratic along them
-#: and takes its value at the middle, where the truth defines the contrast: a linear change along the bars
-#: (a field gradient) cancels, as it does in a plain mean, and a curved one -- blur or vignetting changing
-#: across the field, the light falling off toward the bar ends -- no longer biases it, so most of the bar can
-#: be used. Against the truth on 100 realistic and 100 microscopy images, in contrast points, median / robust
-#: sigma for 4-8 px lines: realistic -0.11 / 0.33 at 30 % mean, +0.00 / 0.40 fitted over 70 %; microscopy
-#: +0.20 / 0.63 mean, +0.20 / 0.48 fitted (8-16 px: 0.48 -> 0.37). A plain mean over 70 % reads -0.31 / 0.33
-#: and +0.27 / 1.20. Replayed through the limit, exact on the two hundred: 173 at 30 % mean, 177 fitted over
-#: 60-75 % (a plateau), 70 % being its middle. PROF_FIT "mean" is the old plain average.
-#: PROF_INTERP is the kernel: "spline3" is scipy's interpolating cubic, "lanczos" is cv2's INTER_LANCZOS4.
-#: Both overshoot at the bar edges, which inflates Michelson contrast, lanczos by less (bias +0.12 points
-#: against +0.31) -- but once the extent is right the kernel is worth nothing at all (0.41 against 0.42,
-#: 46 of 60 either way), so the spline stays and interp_loss keeps the calibration it was given. The
-#: lanczos path is kept because it cost nothing to keep and it is what showed the bias was not the cause.
-#: How far the 4^n ladder may climb, as a multiple of W / Tw: 16 puts the finest pair exactly at the
-#: frame, 24 lets it overfill by half. See the note where it is used.
-#: When the digit reader cannot tell which bar set is the slide's horizontal one it reads nothing at all.
-#: BOTH_WAYS reads it under both assignments instead and keeps the answer only if they agree. See
-#: read_printed_groups.
-#: When the digit reader cannot tell which bar set is the slide's horizontal one it reads nothing at all.
-#: BOTH_WAYS reads it both ways instead and lets the element numbers pick the side: MIN_AXIS_REFS of them
-#: found one way round and none the other settles it. See read_printed_groups.
+FOURIER_DECIDES_BELOW_PX = 1.25  # ... and decides the limit below this, where 5 samples are too noisy
+MARGINAL = 0.01             # note a deciding contrast this close to the threshold
+#: Profile sampling. PROF_ALONG is the fraction of the bars' length used. PROF_FIT "quadratic" fits a
+#: quadratic along the bars and takes its value at the middle, so blur or vignetting that varies along
+#: them doesn't bias the contrast; "mean" is a plain average. PROF_INTERP is the kernel: "spline3"
+#: (scipy cubic, which interp_loss is calibrated for) or "lanczos" (cv2 INTER_LANCZOS4).
+#: S_MAX_MULT caps how far the 4^n scale ladder may climb, as a multiple of W / Tw (16 puts the finest
+#: pair exactly at the frame). BOTH_WAYS: when the digit reader can't tell which bar set is horizontal,
+#: read both ways and let the element numbers decide (MIN_AXIS_REFS found one way, none the other).
 BOTH_WAYS = True
 MIN_AXIS_REFS = 3
 S_MAX_MULT = 24.0
@@ -722,15 +682,12 @@ def set_pixels(img: np.ndarray, M: np.ndarray, bs: BarSet):
 
 
 def fourier_fit(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1, d_max=PHASE_MAX_LW):
-    """The bars' fundamental (period 2 line widths) with its phase free, fitted by least squares to the raw pixels:
-    value = a0 + a1 cos(pi(u - 1/2)) + b1 sin(pi(u - 1/2)) + a slope along u and along v (uneven illumination;
-    over 2.5 periods a slope would otherwise leak into the sine term).
-    Returns (contrast, d): d = where the bars' centers sit relative to the box, in line widths (+ = further along
-    u), limited to +-d_max; contrast = amplitude / mean at that phase, i.e. the Michelson contrast of a sinusoid.
-    Within the window the amplitude's noise bias (|z|^2 = |z0|^2 + variance) is taken off. At the window's edge
-    the contrast is the projection on that phase.
-    Also returns the phase before the limit (d_raw, -1..1; beyond +-1/2 the pattern is inverted, as in spurious
-    resolution) and the amplitude's signal-to-noise ratio. All nan when the bar set has too few pixels."""
+    """Fit the bars' fundamental (period 2 line widths, free phase) to the raw pixels by least squares:
+    a0 + a1 cos(pi(u - 1/2)) + b1 sin(pi(u - 1/2)), plus slopes along u and v for uneven light.
+
+    Returns (contrast, d, d_raw, snr). d is the bars' offset from the box in line widths, clipped to
+    +-d_max; contrast is amplitude / mean at that phase (noise bias removed); d_raw is the unclipped
+    phase (beyond +-1/2 the pattern is inverted). All nan when the set has too few pixels."""
     nan4 = (float("nan"),) * 4
     s = set_pixels(img, M, bs)
     if s is None:
@@ -759,12 +716,9 @@ PHASE_MIN_SNR = 3.0         # re-center only on a clearly detected fundamental
 
 
 def phase_polish(img: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1):
-    """Center a bar set across its bars on the phase of its fundamental. Near the limit a bar set is a soft ripple,
-    and NCC/ECC can settle 0.05-0.2 line widths off. That reads several points of contrast low, since the bar and
-    gap centers are sampled off their peaks. The phase finds the offset to ~0.01 line widths (benchmark: 0.14 ->
-    0.02 lw at 1.5-2 px lines, 95th pct). A bar set blurred to noise, or with its pattern inverted (spurious
-    resolution), has no phase to trust and is left where it is.
-    Returns (M, d in line widths or nan if not moved, whether d hit the window's edge)."""
+    """Re-center a small bar set across its bars on the phase of its fundamental, which near the
+    limit is more accurate than NCC/ECC. Sets with no clear fundamental or an inverted pattern are
+    left alone. Returns (M, offset in line widths or nan, whether it hit the PHASE_MAX_LW window)."""
     if bs.w_t * scale_of(M) >= PHASE_BELOW_PX:
         return M, float("nan"), False
     _, d, d_raw, snr = fourier_fit(img, M, bs, polarity)
@@ -1173,10 +1127,8 @@ def coverage(cap: Pyramid, pf: PartsFit, with_outer: bool = False) -> float:
 # --------------------------------------------------------------------------------------------------
 
 def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=29):
-    """Profile across a bar set (u in line widths, 0..5) at the middle of the bars, from the middle PROF_ALONG
-    of their length: fitted along them with a quadratic, or averaged (PROF_FIT).
-
-    How far along, how, and with which kernel, is PROF_ALONG, PROF_FIT and PROF_INTERP -- see their note above."""
+    """Profile across a bar set (u in line widths, 0..5) at the middle of the bars, from the middle
+    PROF_ALONG of their length, fitted with a quadratic or averaged (PROF_FIT)."""
     x0, y0 = bs.box[0], bs.box[1]
     w = bs.w_t
     n_across = max(41, int(5 * w * scale_of(M) * 4))
@@ -1187,8 +1139,7 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=29):
     pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
     c = apply(M, pts.reshape(-1, 2))
     if PROF_INTERP == "lanczos":
-        # the maps go in with the grid's own shape: cv2.remap caps either side at 32767, and a bar set
-        # can hold more points than that in one strip
+        # keep the grid's shape: cv2.remap caps each side at 32767
         vals = cv2.remap(img.astype(np.float32), c[:, 0].astype(np.float32).reshape(U.shape),
                          c[:, 1].astype(np.float32).reshape(U.shape), cv2.INTER_LANCZOS4,
                          borderMode=cv2.BORDER_REPLICATE).astype(float)
@@ -1202,12 +1153,10 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=29):
 
 
 def region_light(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES):
-    """The light in a bar set's sampled region, slice by slice along the central COVER_ALONG of the bars.
+    """Light in a bar set's region, per slice along the central COVER_ALONG of the bars.
 
-    Returns (level, dark): each slice's mean level over the region, and the lower of its bar and its gap
-    samples. An obstruction scales a slice's bars and gaps together, so it leaves the slice's contrast
-    alone and takes a share off its level; `dark` pooled over the sets gives the camera's own floor,
-    which the scaling does not touch. See COVER_FAIL."""
+    Returns (level, dark): each slice's mean level, and the lower of its bar and gap samples (pooled,
+    this gives the camera's dark floor). See COVER_FAIL."""
     x0, y0 = bs.box[0], bs.box[1]
     w = bs.w_t
     n_across = max(41, int(5 * w * scale_of(M) * 4))
@@ -1225,9 +1174,8 @@ def region_light(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=COVER_SLICE
 
 
 def blocked_share(sets: list[dict], lights: dict) -> float:
-    """Fill in `covered_H`, `covered_V` and `covered` on the measured elements: the share of each bar
-    set's light an obstruction blocks (see COVER_FAIL). `sets` is the measured rows, coarse to fine;
-    `lights` is (group, element, tag) -> region_light's (level, dark) for the sets that were measured."""
+    """Set `covered_H`, `covered_V` and `covered` (blocked share of the light, see COVER_FAIL) on
+    the measured rows `sets` (coarse to fine). `lights` maps (group, element, tag) -> region_light()."""
     dark = [d for (lv, d) in lights.values()]
     floor = float(np.percentile(np.concatenate(dark), 1)) if dark else 0.0
     # one entry per measured bar set: (element index coarse to fine, its light above the floor)
@@ -1381,12 +1329,8 @@ def michelson(u_w, prof, polarity):
 
 
 def fall_with_frequency(vals):
-    """Pool adjacent violators so the sequence never rises (the isotonic fit, coarse to fine).
-
-    Contrast cannot rise as the bars get finer; where the measurement says it does, the elements that
-    disagree are averaged into one level. A dip then borrows precision from its neighbours rather than
-    ending the reading, and the crossing lands where the run of levels crosses the threshold. Values
-    that are not finite are left where they are and take no part."""
+    """Isotonic fit, coarse to fine: pool adjacent rising values so the sequence never rises.
+    Non-finite values are left in place and ignored."""
     v = np.asarray(vals, float)
     ok = np.isfinite(v)
     stack_v, stack_w, idx = [], [], np.flatnonzero(ok)
@@ -1485,14 +1429,8 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
             log(f"printed group numbers not read ({type(e).__name__}: {e})")
         return None
     if dg.get("transposed") == "undecided" and BOTH_WAYS:
-        # Which bar set is the slide's horizontal one is a question about the capture's orientation, not
-        # about its numbering, and the digit reader settles it before reading anything, giving up on the
-        # whole reading when the layout fits about as badly either way round. That is what happens under a
-        # wrong nesting level: on the microscopy set, 14 of the 23 images whose nesting level is wrong end
-        # here against 3 of 40 that read right. But the question answers itself a step later -- the slide's
-        # element numbers are found where one assignment predicts them and nowhere at all under the other
-        # (4 to 12 references against 0, on every one of the 17 images measured). So read it both ways and
-        # let the references pick the side.
+        # If the digit reader can't tell which bar set is horizontal (common under a wrong nesting
+        # level), read both ways: the element numbers are found under one assignment and not the other.
         two = []
         for fs in (False, True):
             try:
@@ -1516,11 +1454,8 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
                         f"read with them one way round and none the other, so that way: "
                         f"{d2['readable']} readable, votes {votes}")
             elif len(votes) == 1:
-                # One group number read and nothing read against it. Two votes are wanted when the axes are
-                # known and several numbers are in view; here the axes came from the references and this is
-                # every number that could be read, so it stands alone. Measured on the four images where it
-                # fires, its shift is the one the reading needed every time, and on the one of those that
-                # was already right it votes for no change.
+                # A single group number with nothing against it: the axes came from the references and no other
+                # number is readable, so let it stand.
                 only = next(iter(votes))
                 dg = dict(d2)
                 dg["best"] = 6 * int(only.split()[0])
@@ -1574,12 +1509,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # --- step 1: pose search (template 1/8 to 2x the image width), then its self-similar siblings
     Tw = tpl.shape[1]
     t = time.time()
-    # whole template >= 1/8 image; finest pair up to 1.5x the image. The cap used to put the finest pair
-    # exactly at the frame, but a capture framed on its own limit element deliberately fills the frame with
-    # it, so the pair runs off the edge and the right rung of the 4^n ladder lands just outside a cap of
-    # 16 -- near enough that three of the 500 microscopy images lost their true scale by under 3 %, and all
-    # three then read a whole group out. The pose search itself still stops at 2x the image width; this only
-    # sets how far the ladder may climb from what it finds.
+    # whole template >= 1/8 image; finest pair up to 1.5x the image, since a capture framed on its limit
+    # element overfills the frame (a cap of 16x put the true scale just outside on some images).
     s_min, s_max = 0.12 * W / Tw, S_MAX_MULT * W / Tw
     poses = pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
     say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
@@ -1621,11 +1552,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 continue
             k = 0
             if pixel_size:
-                # The hint fixes the physical scale, not which template pair lies on the image: the pair at the
-                # hinted scale, or the one a pair further in (1/4 the scale) or out (x4), relabeled by +-2 groups,
-                # give the same pixel size, so the same labels on the same bars, and the score picks between
-                # them. Only the hinted scale was let through before, which shut out every slide that goes on
-                # past group 7 (the pose the printed numbers relabel by +2) whenever a hint was given.
+                # The pair at the hinted scale and the pairs one in (1/4) or out (x4), relabeled by +-2 groups, give
+                # the same pixel size; let the score choose. Needed for slides past group 7.
                 ks = [k for k in (HINT_NEST if not HINT_SETS_SCALE else (0,))
                       if abs(math.log(s * 4.0 ** k / (tpl.pixel_um / pixel_size))) <= math.log(2.0)]
                 if not ks:
@@ -1643,9 +1571,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
 
     # --- steps 2-3 per candidate; keep the best
     t = time.time()
-    # the pixel size only picks the nesting level (the candidates above, within a factor of 2); the bar-set
-    # scale is still measured from the image, so a hint that is 10-50 % off (a wrong tube lens or adapter
-    # factor) still reads. HINT_SETS_SCALE = True uses it as the exact scale instead (the earlier behavior).
+    # the hint only picks the nesting level; the scale is still fitted from the image, so a hint
+    # 10-50 % off still reads. HINT_SETS_SCALE = True uses it as the exact scale.
     hint = tpl.pixel_um / pixel_size if pixel_size and HINT_SETS_SCALE else None
     fitsl = []
     for c in cands:
@@ -1655,11 +1582,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             f"on dark background {pf.dark:.2f}, light beyond the finest pair {pf.beyond:.2f}, outside the coarsest {pf.outer:.2f}, score {pf.score:.2f}")
         fitsl.append(pf)
     if pixel_size:
-        # A pose a pair in or out of the hinted scale is the weaker reading of a hint, and the place a stray pose
-        # family gets in: one that fits a structure at some other scale reads 1.6-1.7x from the hint once fitted
-        # (on the two images where that happened), where the right pose reads within the hint's own error. So it
-        # stands only when the scale fitted under it agrees with the hint within HINT_NEST_AGREE; the hinted
-        # level itself keeps the factor of 2 (all a hint needs, to keep the x4 nesting levels apart).
+        # A relabeled (in/out) pose stands only if its fitted scale agrees with the hint within
+        # HINT_NEST_AGREE; stray pose families land 1.6-1.7x off.
         keep = []
         for q in fitsl:
             if q.pose.goff and abs(math.log(tpl.pixel_um / q.s_size / 2 ** q.pose.goff / pixel_size)) \
@@ -1721,15 +1645,11 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             else:
                 goff = d
                 say(f"no fitted sibling carries those labels: groups relabeled by {d:+d}")
-    # A given pixel size settles the numbering as surely as the printed numbers do (it only lets through
-    # poses at the right nesting level), so it opens this step too. Without that, a hint shut out every
-    # slide that goes on past group 7: the pose one pair coarser sits at 1/4 of the hinted scale, outside
-    # the candidates' factor of 2, though relabeled by +2 it gives the same pixel size.
+    # A pixel-size hint settles the numbering like the printed numbers do, so it opens this step too.
     numbered = (digits is not None and digits["shift"] is not None) or bool(pixel_size)
     if numbered and pf.beyond >= 0.5:
-        # numbered right, but the slide goes on past the template's finest pair (groups 8/9 of a
-        # high-resolution slide, lit where this pose has nothing): the pose one pair coarser, relabeled
-        # by +2 groups, puts the template's bar sets on those too
+        # numbered right, but the slide goes past the template's finest pair (groups 8/9): the pose one pair
+        # coarser, relabeled by +2 groups, covers those too
         n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
         coarse = [q for q in fitsl if q is not pf and q.pose.same_family(pf.pose)
                   and abs(math.log(q.s_size / pf.s_size, 4) + 1) < 0.1 and q.dark < 0.1
@@ -1766,9 +1686,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if v.how == "matched":
             v.M = along_polish(cap, v.M, v.bs, pf.pose.polarity, sigma)
             v.M = across_polish(cap, v.M, v.bs, pf.pose.polarity)
-    # across the bars, center each small matched set on the phase of its fundamental (see phase_polish); after
-    # across_polish, which places every set from its outer edges: this refines the small ones, where the edges
-    # have softened, and it measures the offset of wherever the set now sits, so the two do not compound
+    # after across_polish, re-center each small matched set on the phase of its fundamental (phase_polish)
     phase = {}                  # key -> (offset applied in line widths, hit the +-PHASE_MAX_LW window)
     for k, v in pf.fits.items():
         if v.how == "matched" and inside(v.M, v.bs.box, raw.shape):
@@ -1858,11 +1776,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
     meas.sort(key=lambda r: 6 * r["group"] + r["element"])
-    # A bar set an obstruction has taken the light out of cannot be measured, whatever contrast comes
-    # back from it, so it is dropped before the sequence is pooled or read -- see COVER_FAIL. It is
-    # dropped, not failed: covering an element coarser than the limit does not move the limit. Above
-    # Nyquist the light falls steeply from one element to the next, so a set there can read well below
-    # its neighbours with nothing on it; those sets cannot reach the limit anyway, so they are left be.
+    # Drop (don't fail) bar sets an obstruction has darkened, before pooling (see COVER_FAIL). Sets above
+    # Nyquist lose light steeply with frequency and can't reach the limit anyway, so they are left alone.
     for r in rows:
         r["covered"] = r["covered_H"] = r["covered_V"] = None
         r["light_blocked"] = False
@@ -1873,8 +1788,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if EDGE_HALF_PLANE:
             edge_hp = half_plane(raw, floor)
         if edge_hp is not None:
-            # a straight edge darkens a set and its neighbours alike, so the neighbour comparison above
-            # reports nothing on it; take whichever of the two shares is the larger
+            # the neighbour comparison misses a straight edge; take the larger of the two shares
             for r in meas:
                 for tag in ("H", "V"):
                     key = (r["group"], r["element"], tag)

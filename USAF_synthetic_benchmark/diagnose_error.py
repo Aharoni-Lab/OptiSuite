@@ -246,11 +246,7 @@ def med(v):
 
 
 def mabs(v):
-    """Median absolute error, in contrast points.
-
-    The headline rather than RMS: one image in thirty where the reader locked onto the wrong nesting level
-    puts 46 points into an RMS and drowns out everything the decomposition is meant to show.
-    """
+    """Median absolute error in contrast points (robust to the odd wrong-nesting read, unlike RMS)."""
     v = np.asarray([abs(x) for x in v if np.isfinite(x)], float)
     return float(np.median(v)) * 100 if len(v) else float("nan")
 

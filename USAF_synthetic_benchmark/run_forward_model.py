@@ -14,9 +14,7 @@ from __future__ import annotations
 
 import os
 
-# One thread per worker. Each read is already a whole core's work, and with a worker per core the threaded
-# BLAS underneath numpy would otherwise run several threads inside each of them and spend the machine on
-# contention: measured at 2.5 images a minute with 7 workers, against 7 the same way.
+# one BLAS thread per worker: threaded BLAS under parallel workers just contends
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS",
            "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "1")
@@ -114,11 +112,8 @@ def main():
     n = 0
     left = list(todo)
     with open(jl, "a", encoding="utf-8") as fh:
-        # A worker can die outright (a native crash somewhere under numpy or OpenCV, or the machine running
-        # out of memory with a 5 MP image open in every worker), and that kills the whole pool. Every image
-        # finished is already on disk, so the pool is simply rebuilt around what is left; workers are also
-        # rebuilt around what is left. Workers are NOT recycled by default: max_tasks_per_child deadlocks
-        # the pool outright when every worker reaches its limit on the same round.
+        # A worker crash kills the whole pool; finished images are on disk, so rebuild the pool around the
+        # rest. Workers are not recycled: max_tasks_per_child can deadlock the pool.
         for attempt in range(1, 9):
             if not left:
                 break
