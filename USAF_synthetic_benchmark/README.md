@@ -16,14 +16,14 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic (500) | Registration | **455 (91 %)** | **481 (96 %)** | 10 (2 %) | 7 | 1.9 % | 38 s |
-| Realistic (500) | Matched filter | 410 (82 %) | 442 (88 %) | 25 (5 %) | 19 | 2.0 % | 51 s |
-| Microscopy (500) | Registration | **379 (76 %)** | **450 (90 %)** | 18 (4 %) | 8 | 2.0 % | 33 s |
-| Microscopy (500) | Matched filter | 335 (67 %) | 402 (80 %) | 46 (9 %) | 28 | 1.8 % | 38 s |
-| Obstructed (400) | Registration | **225 (56 %)** | **312 (78 %)** | 34 (8 %) | 21 | 2.8 % | 32 s |
-| Obstructed (400) | Matched filter | 203 (51 %) | 279 (70 %) | 47 (12 %) | 35 | 3.3 % | 40 s |
-| Case matrix (108) | Registration | **107 (99 %)** | 107 (99 %) | 1 (1 %) | 0 | 3.5 % | 40 s |
-| Case matrix (108) | Matched filter | 106 (98 %) | **108 (100 %)** | 0 (0 %) | 0 | 1.4 % | 38 s |
+| Realistic (500) | Registration | **454 (91 %)** | **484 (97 %)** | 8 (2 %) | 6 | 2.03 % | 63 s |
+| Realistic (500) | Matched filter | 410 (82 %) | 442 (88 %) | 25 (5 %) | 18 | 1.98 % | 56 s |
+| Microscopy (500) | Registration | **410 (82 %)** | **462 (92 %)** | 14 (3 %) | 9 | 1.92 % | 50 s |
+| Microscopy (500) | Matched filter | 335 (67 %) | 401 (80 %) | 46 (9 %) | 29 | 1.80 % | 55 s |
+| Obstructed (400) | Registration | **289 (72 %)** | **330 (82 %)** | 21 (5 %) | 20 | 4.27 % | 28 s |
+| Obstructed (400) | Matched filter | 199 (50 %) | 276 (69 %) | 53 (13 %) | 34 | 3.39 % | 60 s |
+| Case matrix (108) | Registration | **107 (99 %)** | 107 (99 %) | 1 (1 %) | 0 | 3.45 % | 34 s |
+| Case matrix (108) | Matched filter | 106 (98 %) | **108 (100 %)** | 0 (0 %) | 0 | 1.38 % | 56 s |
 | Realistic (500) | YOLO | 4 (1 %) | 8 (2 %) | 88 (18 %) | 370 | – | 8 s |
 | Realistic (500) | SIFT (auto warp) | 1 (0 %) | 3 (1 %) | 52 (10 %) | 438 | – | 16 s |
 | Realistic (500) | SIFT (forced) | 2 (0 %) | 3 (1 %) | 42 (8 %) | 452 | – | 13 s |
@@ -37,7 +37,12 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 | Case matrix (108) | SIFT (auto warp) | 2 (2 %) | 4 (4 %) | 25 (23 %) | 72 | – | 18 s |
 | Case matrix (108) | SIFT (forced) | 0 (0 %) | 1 (1 %) | 13 (12 %) | 93 | – | 12 s |
 
-\* several reads at a time on a laptop, so slower than on an idle machine.
+\* several reads at a time on a laptop, so slower than on an idle machine. The registration and matched-filter
+reads of this table shared the machine with a second run, so their times are about double an ordinary run's.
+
+YOLO and SIFT were read before 68 of the obstructed set's edge images were re-rendered with the obstruction
+where its truth puts it (they need PyTorch, which this machine does not have). Both are near 0 % there either
+way.
 
 The four sets answer four different questions, and the drop down the table is the point: the realistic set
 asks whether a reader works, the microscopy set what aberrations cost it, the obstructed set whether it
@@ -142,8 +147,8 @@ was 2.4 %.
   lost, and on the real photos the numbers confirmed the existing numbering on 23 of 32 and contradicted it
   on none.
 
-The two readers agree on 419 realistic images, and 95 % of those agreements are exact. On the microscopy
-set they agree on 396 images, 80 % exact.
+The two readers agree on 410 realistic images, and 96 % of those agreements are exact. On the microscopy
+set they agree on 360 images, 87 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -153,20 +158,21 @@ row per image.
 ### Where they still go wrong
 
 - **Few elements in view, and which group pair it is.** With under 12 of the G2–G7 elements in frame,
-  registration is exact on 42–56 % and the matched filter on 25–49 %. Many such crops can't be settled by any
+  registration is exact on 33 % of the realistic set's 12 such views and 71 % of the microscopy set's 55, the
+  matched filter on 17 % and 53 %. Many such crops can't be settled by any
   reader. The slide is self-similar, so a view of, say, G2 and G4 looks exactly like one of G4 and G6, and
   the finer pair that would tell them apart is out of frame. With no legible group digits, the matched filter
-  assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 50 of its
-  97 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
-- **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
-  microscopy, against registration's 73 %): fewer elements are paired there.
+  assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 61 of its
+  71 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
+- **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (60 % exact on
+  microscopy, against registration's 81 %): fewer elements are paired there.
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 66 % and the matched filter on 53 % (82 % and 73 %
-  below ½ wave). Within one element, registration still gets 86 %.
+  element. With ≥ ½ wave, registration is exact on 78 % and the matched filter on 56 % (86 % and 76 %
+  below ½ wave). Within one element, registration still gets 91 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 2 realistic and 10 microscopy images, the matched filter on 20 and 29. Registration's "another pose
-  fits almost as well" warning flags 12 of its 21 whole-group errors, and fires on under 4 % of its right
-  answers. Where the printed numbers are legible, they settle it.
+  this on 5 realistic and 6 microscopy images, the matched filter on 13 and 24. Registration's "another pose
+  fits almost as well" warning flags 14 of its 22 whole-group errors, and fires on 21 of its 946 reads within
+  one element. Where the printed numbers are legible, they settle it.
 - Field curvature, astigmatism, coma, mechanical vignetting, color, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 

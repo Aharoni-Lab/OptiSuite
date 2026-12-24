@@ -43,8 +43,8 @@ Where both answered. The last column is how often the two give the same answer, 
 
 | Reader | Bar sets | Contrast error: mean | median abs. | 95th pct abs. | at line width < 2 px: 95th pct abs. | Pixel size error: median abs. | Median time per read |
 |---|---|---|---|---|---|---|---|
-| Registration | 4700 | +0.43 % | 0.31 % | 3.45 % | 8.18 % | 0.81 % | 40 s |
-| Matched filter | 4752 | +0.06 % | 0.27 % | 1.38 % | 2.80 % | 0.05 % | 38 s |
+| Registration | 4700 | +0.44 % | 0.32 % | 3.45 % | 8.18 % | 0.81 % | 34 s |
+| Matched filter | 4752 | +0.06 % | 0.27 % | 1.38 % | 2.80 % | 0.05 % | 56 s |
 
 Times are wall time per read with several reads running at once, so slower than on an idle machine.
 
@@ -115,7 +115,7 @@ Share of images read exactly right / within 1 element, by property of the image.
 |---|---|---|---|---|---|---|
 | < 1 % | 108 | 99 % / 99 % / 1 % | 98 % / 100 % / 0 % | 0 % / 0 % / 0 % | 2 % / 4 % / 23 % | 0 % / 1 % / 12 % |
 
-**Dust / fibres**
+**Dust / fibers**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off | YOLO (OmniTargetReader): exact / within 1 / group off | SIFT (auto warp): exact / within 1 / group off | SIFT (forced): exact / within 1 / group off |
 |---|---|---|---|---|---|---|
