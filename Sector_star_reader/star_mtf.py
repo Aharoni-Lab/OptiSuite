@@ -18,6 +18,11 @@ target radius.
               2. the star's solid center disk, where no background is in view, in the same way;
               3. the spokes' own plateau levels, where the spokes are wide enough to have a flat middle;
               4. extrapolation of ln m to f = 0 in powers of f² (the form of any PSF with a finite width).
+            In light from a condenser, or reflected light, the star gets darker toward its center: the light that
+            fine spokes diffract misses the lens. Dividing by the local mean level would then read too high, so the
+            mean level's trend is fitted (the lamp's shape and this darkening, told apart by the third harmonic,
+            fit_trend) and every ring is put on the scale of the coarse spokes. Bright spokes clipped by the camera
+            are rebuilt from the dark half of the period and the edge positions (declip).
             Binary or sinusoidal is told from the third harmonic (m3(f) = m1(3f) on a binary star); where the MTF
             at 3f is too low for that, the star is taken to be binary.
   fourier_p The same with normalization 3, else 4 (no background or disk).
@@ -45,6 +50,17 @@ import star_geometry as SG
 
 FGRID = np.round(np.arange(0, 0.5001, 0.005), 4)
 NDIR = 8
+CLIP_OK = 0.002                       # share of clipped pixels that leaves a group of spokes usable
+DIP_PRIOR = 0.25                      # spread of ln(pupil radius / its usual value)
+LEVEL_ERR = 0.006                     # what the light model can't follow, of the level (fit_trend)
+LAMP_PRIOR = 0.15                     # how uneven the light over the star tends to be
+SHARE_PRIOR = 0.1                     # spread of the dip's size about the star's contrast
+SLOPE_PRIOR = 0.25                    # spokes printed too wide or narrow: level change per cycle/px
+AROUND_ERR = 0.005                     # how well the lamp model holds from the star to a clear background around it
+PAIR_ERR = 0.015                      # systematic error of the level ratios from the third harmonic
+GAP = 0.35                            # gap between points, relative to the frequency, that a curve is carried across
+STEEP = 0.75                          # scatter, relative to a quadratic lamp's, below which a quartic one is used
+FLOOR_TOL = 1.5                       # misfit, relative to the best, up to which a smaller floor share is preferred
 DISK_GAP = 6.0                        # how far inside the center disk its level is read, in blur sigmas
 DARKER = ("the background is darker than the spokes' dark level: a wide blur halo, or the shadow of the field stop "
           "next to the star")
@@ -70,17 +86,22 @@ class Pixels:
         self.v = img[self.y, self.x].astype(float)
         dx, dy, rho = dx[keep], dy[keep], rho[keep]
         self.rho = rho
-        # share of pixels at the camera's full scale (or at zero). They stay in the fits: leaving them out was tried
-        # and made as many overexposed images worse as better
+        # share of pixels at the camera's full scale (or at zero). The fourier methods rebuild the bright ones where they
+        # can (declip) and leave out the groups that stay clipped; the other methods use them as they are
         vmax, vmin = float(img.max()), float(img.min())
         self.vmax = vmax
         self.ok = np.ones(len(self.v), bool)
+        self.at_limit = np.zeros(len(self.v), bool)      # at full scale
         self.clipped = 0.0
+        self.light = "auto"
+        self.around = None                                # levels of a clear background (background_m0)
         self.shade = 0.0                                  # share of the star in the dark (leave_out_shade)
         for lvl, side in ((vmax, 1), (vmin, -1)):
             at = (self.v >= lvl - 0.5) if side > 0 else (self.v <= lvl + 0.5)
             if at.mean() > 0.002:
                 self.clipped += float(at.mean())
+                if side > 0:                             # (zero is about where dark spokes belong)
+                    self.at_limit |= at
         self.phi = np.mod(np.arctan2(dy, dx), 2 * np.pi)
         self.psi = g.phase(self.phi)
         dth = np.abs(g.dtheta(self.phi))
@@ -139,6 +160,8 @@ def _fit(v, cols, robust=True):
         cov = np.linalg.inv((X * w[:, None]).T @ X)
     except np.linalg.LinAlgError:
         cov = np.full((X.shape[1], X.shape[1]), np.inf)
+    if not np.all(np.diag(cov) >= 0):                                    # (pixels that can't tell the terms apart)
+        cov = np.full((X.shape[1], X.shape[1]), np.inf)
     return coef, sig, cov
 
 
@@ -171,8 +194,8 @@ def ring_profile(P: Pixels, nmin=80, ratio=1.02):
         amp = math.hypot(coef[3], coef[4])
         rows.append((float(np.mean(rs[i:j])), float(rs[i]), float(rs[j - 1]), float(np.mean(P.f[k])), a0, m1, m3,
                      coef[3] / a0 if a0 > 0 else 0, len(k), float(np.percentile(P.v[k], 95) - np.percentile(P.v[k], 5)),
-                     cover, amp))
-    return np.array(rows)       # r, r0, r1, f, a0, m1, m3, b1/a0 (signed), n, range, coverage, |c1|
+                     cover, amp, float(P.at_limit[k].mean())))
+    return np.array(rows)       # r, r0, r1, f, a0, m1, m3, b1/a0 (signed), n, range, coverage, |c1|, clipped share
 
 
 def spoke_region(rows, margin):
@@ -279,6 +302,50 @@ def leave_out_shade(P: Pixels, intervals):
     return float(out.mean())
 
 
+def declip(P: Pixels, intervals):
+    """Put back the bright spokes that the camera clipped. A binary star's profile across the spokes has only odd
+    harmonics (dark and bright spokes are mirror images about the level at their edges), so the dark halves and the
+    edges, which are not clipped, tell how bright the bright halves are. Per sector and ring, the profile is fitted to the
+    unclipped pixels and fills in the clipped ones. Returns the share of the star's pixels filled in."""
+    star = P.ok & in_region(P.r, intervals)
+    if not (star & P.at_limit).any():
+        return 0.0
+    N = P.g.cycles
+    ns = int(np.clip(N / 1.5, 4, 16))
+    sec = np.minimum((P.phi / (2 * np.pi) * ns).astype(int), ns - 1)
+    filled = 0
+    for s_ in range(ns):
+        k = np.nonzero(star & (sec == s_))[0]
+        o = k[np.argsort(P.f[k])]
+        for i, j in _bins(P.f[o], 100, 1.04):
+            kk = o[i:j]
+            at = P.at_limit[kk]
+            if at.sum() < 1:
+                continue
+            ps, d = P.psi[kk], P.phi[kk] - (s_ + 0.5) * 2 * np.pi / ns
+            v, lev = P.v[kk], 0.5 * P.vmax
+            odd = np.arange(1, max(3, min(15, int(0.5 / np.mean(P.f[kk])))) + 1, 2)
+            X = np.column_stack([np.ones(len(kk)), d] + [np.cos(q * ps) for q in odd] + [np.sin(ps)])
+            pr = np.r_[0.0, 1 / lev, odd / lev, 3 / lev]                     # weak priors: a square wave's harmonics
+            use, sig = ~at, 0.02 * lev
+            for _ in range(4):
+                if use.sum() < 40:
+                    break
+                A = np.vstack([X[use], np.diag(pr * sig)])
+                coef = np.linalg.lstsq(A, np.r_[v[use], np.zeros(len(pr))], rcond=None)[0]
+                m = X @ coef
+                sig = max(1.4826 * float(np.median(np.abs(v[use] - m[use]))), 0.002 * lev)
+                use = ~at & (m < P.vmax - 2 * sig)                           # near the limit only the low noise survives
+            # the edges must be in view with something of both sides, or the bright side is a guess
+            c = np.cos(ps[use])
+            if use.sum() < 40 or (c > 0.1).sum() < 5 or (c < -0.1).sum() < 5 or not coef[0] < 0.97 * P.vmax:
+                continue
+            P.v[kk[at]] = np.maximum(P.vmax, m[at])
+            P.at_limit[kk[at]] = False
+            filled += int(at.sum())
+    return filled / max(1, int(star.sum()))
+
+
 def in_region(r, intervals):
     m = np.zeros(len(r), bool)
     for a, b in intervals:
@@ -290,10 +357,32 @@ def in_region(r, intervals):
 # curve tools
 # --------------------------------------------------------------------------------------------------
 
+def _broad_trend(f, m, w):
+    """The broad course of points (f sorted, m): a polyline through the means of small groups of them, as a function."""
+    groups = _bins(f, 4, 1.1)
+    if len(groups) < 2:
+        return lambda q: np.zeros(np.shape(q))
+    groups[-1] = (groups[-1][0], len(f))
+    x, y = [], []
+    for a, b in groups:
+        mid = np.median(m[a:b])
+        ok = np.abs(m[a:b] - mid) <= 4 * (1.4826 * np.median(np.abs(m[a:b] - mid)) + 1e-4)
+        ww = w[a:b] * ok
+        x.append(np.sum(ww * f[a:b]) / ww.sum())
+        y.append(np.sum(ww * m[a:b]) / ww.sum())
+    # carried on to the ends of the data
+    x0, x1 = min(f[0], x[0] - 1e-6), max(f[-1], x[-1] + 1e-6)
+    y0 = y[0] + (y[1] - y[0]) * (x0 - x[0]) / (x[1] - x[0])
+    y1 = y[-1] + (y[-1] - y[-2]) * (x1 - x[-1]) / (x[-1] - x[-2])
+    x, y = np.r_[x0, x, x1], np.r_[y0, y, y1]
+    return lambda q: np.interp(q, x, y)
+
+
 def smooth_curve(f, m, w, grid=FGRID, rel=0.06, floor=0.004, min_pts=3):
     """Local weighted regression of points (f, m) onto the grid; NaN where there is no support. Squares are averaged
     (the noise adds to a magnitude but averages out of its corrected square), and the bandwidth grows with the
-    scatter of the points."""
+    scatter of the points. A broad trend is taken out first and put back: next to a gap in the points, where they lie
+    on one side only, their average would otherwise read a falling curve high. Short gaps are bridged."""
     out = np.full(len(grid), np.nan)
     if len(f) < min_pts:
         return out
@@ -305,12 +394,18 @@ def smooth_curve(f, m, w, grid=FGRID, rel=0.06, floor=0.004, min_pts=3):
         se = 1.4826 * float(np.median(d2)) / math.sqrt(6) / math.sqrt(max(1.0, len(f) * rel))
         rel = rel * float(np.clip(se / 0.01, 1.0, 2.2))
     m = m * np.abs(m)
+    broad = _broad_trend(f, m, w) if len(f) >= 8 else (lambda q: np.zeros(np.shape(q)))
+    m = m - broad(f)
+    bridge = []
     for i, fg in enumerate(grid):
         if fg < f[0] or fg > f[-1]:
             continue
         h = max(floor, rel * fg)
         sel = np.abs(f - fg) < 2.5 * h
-        if sel.sum() < min_pts:
+        if sel.sum() < min_pts or np.min(np.abs(f[sel] - fg)) > h:
+            j = int(np.searchsorted(f, fg))
+            if len(f) >= 8 and f[j] - f[j - 1] < GAP * fg:
+                bridge.append(i)
             continue
         w0 = w[sel] * np.exp(-0.5 * ((f[sel] - fg) / h) ** 2)
         if w0.sum() <= 0:
@@ -333,7 +428,12 @@ def smooth_curve(f, m, w, grid=FGRID, rel=0.06, floor=0.004, min_pts=3):
             res = m[sel] - X @ coef
             s = 1.4826 * np.median(np.abs(res)) + 1e-4
             ww = w0 * np.where(np.abs(res) <= 2.5 * s, 1.0, 2.5 * s / np.abs(res))
-        out[i] = math.sqrt(max(0.0, coef[0]))
+        out[i] = coef[0]
+    out = np.sqrt(np.maximum(out + broad(grid), 0.0))
+    seen = np.nonzero(np.isfinite(out))[0]
+    for i in bridge:
+        if len(seen) and seen[0] < i < seen[-1]:
+            out[i] = np.interp(grid[i], grid[seen], out[seen])
     return out
 
 
@@ -449,7 +549,8 @@ def dir_of_window(j):
 
 def fourier_points(P: Pixels, sel, binary_hint=None, harmonics=True, drift=True):
     """Points per window and frequency group: f, modulation, weight, direction bin, harmonic (1 or 3), signed
-    in-phase part, mean image radius, window center angle (radians)."""
+    in-phase part, mean image radius, window center angle (radians), share of clipped pixels, signed quadrature part
+    (star_aberrations.py uses the phase)."""
     centers, hw = windows(P.g.cycles)
     full_cyc = 2 * hw / 360 * P.g.cycles
     pts = []
@@ -469,10 +570,10 @@ def fourier_points(P: Pixels, sel, binary_hint=None, harmonics=True, drift=True)
             cols = [np.ones(len(kk)), dd, np.cos(ps), np.sin(ps), np.cos(2 * ps), np.sin(2 * ps),
                     np.cos(3 * ps), np.sin(3 * ps)]
             if drift:                                    # a phase drift (distortion) or amplitude slope across the window
-                cols += [dd * np.cos(ps), dd * np.sin(ps)]
+                cols += [dd * np.cos(ps), dd * np.sin(ps), dd * np.cos(3 * ps), dd * np.sin(3 * ps)]
             coef, sig, cov = _fit(P.v[kk], cols, robust=True)
             a0 = coef[0]
-            if a0 <= 0:
+            if a0 <= 0 or not np.isfinite(cov[2, 2]):
                 continue
             fm = float(np.mean(P.f[kk]))
             m1 = _mag(coef[2], coef[3], sig, cov[2, 2], cov[3, 3]) / a0
@@ -480,11 +581,12 @@ def fourier_points(P: Pixels, sel, binary_hint=None, harmonics=True, drift=True)
             w = 1.0 / (sm * sm + 1e-6)
             rm = float(np.mean(P.rho[kk]))
             pc = math.radians(c)
-            pts.append((fm, m1, w, dir_of_window(j), 1, coef[2] / a0, rm, pc))
+            cl = float(P.at_limit[kk].mean())
+            pts.append((fm, m1, w, dir_of_window(j), 1, coef[2] / a0, rm, pc, cl, coef[3] / a0))
             if harmonics:
                 m3 = 3 * _mag(coef[6], coef[7], sig, cov[6, 6], cov[7, 7]) / a0
-                pts.append((3 * fm, m3, w / 9, dir_of_window(j), 3, 3 * coef[6] / a0, rm, pc))
-    return np.array(pts) if pts else np.zeros((0, 8))
+                pts.append((3 * fm, m3, w / 9, dir_of_window(j), 3, 3 * coef[6] / a0, rm, pc, cl, 3 * coef[7] / a0))
+    return np.array(pts) if pts else np.zeros((0, 10))
 
 
 def michelson_points(P: Pixels, sel):
@@ -549,7 +651,9 @@ def edge_distance(P: Pixels):
 
 def level_m0(P: Pixels, sel, sigma_est):
     """Zero-frequency modulation of a binary star from its plateau levels: (4/π)(Lw − Lb)/(Lw + Lb), measured in
-    the middle of the spokes where they are wide enough that the blur doesn't reach."""
+    the middle of the spokes where they are wide enough that the blur's core doesn't reach. Its tails do (an Airy
+    pattern's light beyond a distance x goes as 1/x), so the contrast there falls short by a share that grows with the
+    spokes' frequency: the levels are extrapolated to zero frequency."""
     dist, half_px = edge_distance(P)
     reach = max(3.0, 5.0 * sigma_est)
     use = sel & (np.abs(dist) > reach)
@@ -557,22 +661,34 @@ def level_m0(P: Pixels, sel, sigma_est):
     if len(k) < 800:
         return None, 0
     o = k[np.argsort(P.f[k])]
-    vals, ws = [], []
+    vals, ws, fs = [], [], []
     for a, b in _bins(P.f[o], 800, 1.05):
         kk = o[a:b]
         br = dist[kk] > 0
-        if br.sum() < 200 or (~br).sum() < 200:
+        if br.sum() < 200 or (~br).sum() < 200 or P.at_limit[kk].mean() > 0.05:
             continue
         Lw, Lb = _trimmed_mean(P.v[kk][br]), _trimmed_mean(P.v[kk][~br])
         if Lw + Lb <= 0:
             continue
         vals.append(4 / np.pi * (Lw - Lb) / (Lw + Lb))
         ws.append(len(kk))
+        fs.append(float(np.mean(P.f[kk])))
     if len(vals) < 2:
         return None, 0
+    vals, ws, fs = np.array(vals), np.array(ws, float), np.array(fs)
     o = np.argsort(vals)
-    c = np.cumsum(np.array(ws)[o])
-    return float(np.array(vals)[o][np.searchsorted(c, c[-1] / 2)]), len(vals)
+    c = np.cumsum(ws[o])
+    mid = float(vals[o][np.searchsorted(c, c[-1] / 2)])
+    if len(vals) < 4 or fs.max() < 1.3 * fs.min():
+        return mid, len(vals)
+    # m0 (1 - k f), k >= 0, robustly
+    X, w = np.column_stack([np.ones(len(fs)), fs]), np.sqrt(ws)
+    rw = w.copy()
+    for _ in range(5):
+        coef = np.linalg.lstsq(X * rw[:, None], vals * rw, rcond=None)[0]
+        res = np.abs(vals - X @ coef)
+        rw = w * np.minimum(1.0, 2 * (1.4826 * np.median(res) + 1e-4) / np.maximum(res, 1e-9)) ** 0.5
+    return float(np.clip(coef[0], mid, 1.15 * mid)), len(vals)
 
 
 def _trimmed_mean(v, cut=0.1):
@@ -603,7 +719,150 @@ def _sector_levels(P: Pixels, r_lo, r_hi, nsec=16):
     return np.array(out) if out else np.zeros((0, 3))
 
 
-def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
+def _order_share(x, sigma):
+    """Share of the light of a diffraction order that passes the lens, for an order displaced by x pupil radii: the
+    overlap of the condenser's image (radius sigma) with the pupil (radius 1), relative to the undiffracted light."""
+    x = np.asarray(x, float)
+    a, b = min(1.0, sigma), max(1.0, sigma)                               # the smaller and the larger circle
+    d = np.clip(x, b - a + 1e-9, a + b - 1e-9)
+    p, q = (d * d + a * a - b * b) / (2 * d), (d * d + b * b - a * a) / (2 * d)
+    lens = (a * a * (np.arccos(np.clip(p / a, -1, 1)) - p / a * np.sqrt(np.clip(1 - (p / a) ** 2, 0, None)))
+            + b * b * (np.arccos(np.clip(q / b, -1, 1)) - q / b * np.sqrt(np.clip(1 - (q / b) ** 2, 0, None))))
+    return np.where(x <= b - a, 1.0, np.where(x >= a + b, 0.0, lens / (math.pi * a * a)))
+
+
+def coherent_dip(f, nu, sigma):
+    """How much darker than their average a chrome grating of f cycles/px looks in a condenser-lit microscope (pupil radius
+    nu cycles/px, condenser NA sigma times the objective's): 0 for coarse lines, up to 0.5 for unresolved ones, as the
+    light diffracted out of the lens is lost. In incoherent light it is 0."""
+    k = np.arange(1, 60, 2)
+    x = np.asarray(f, float)[..., None] / nu * k
+    return 0.5 - 4 / np.pi ** 2 * np.sum(_order_share(x, sigma) / k ** 2, -1)
+
+
+_DIP_X = np.linspace(0, 4, 801)
+_DIP = {s_: coherent_dip(_DIP_X, 1.0, s_) for s_ in (0.4, 0.55, 0.7, 0.85, 1.0, 1.25)}
+
+
+def star_levels(P: Pixels, intervals, r_min=0.0):
+    """The star's local mean level in sectors of rings, as rows (x, y, spoke frequency, level, its noise), for fit_trend.
+    r_min: where the light of a center disk ends."""
+    g = P.g
+    r_hi = max(b for _, b in intervals)
+    ns = int(np.clip(g.cycles / 1.3, 6, 12))
+    k = np.nonzero(P.ok & in_region(P.r, intervals) & (P.r < 0.97 * r_hi) & (P.r > r_min))[0]
+    o = k[np.argsort(P.r[k])]
+    rows = []
+    for i, j in _bins(P.r[o], 40 * ns, 1.05):
+        kk = o[i:j]
+        sec = np.minimum((P.phi[kk] / (2 * np.pi) * ns).astype(int), ns - 1)
+        for s_ in range(ns):
+            q = kk[sec == s_]
+            if len(q) < 30:
+                continue
+            ps = P.psi[q]
+            if _cycles(ps, g.cycles) < 0.9 or P.at_limit[q].mean() > CLIP_OK:
+                continue
+            d = P.phi[q] - (s_ + 0.5) * 2 * np.pi / ns
+            coef, sig, cov = _fit(P.v[q], [np.ones(len(q)), d, np.cos(ps), np.sin(ps), np.cos(2 * ps), np.sin(2 * ps),
+                                           np.cos(3 * ps), np.sin(3 * ps)], robust=True)
+            rows.append((np.mean(P.x[q]) - g.cx, np.mean(P.y[q]) - g.cy, np.mean(P.f[q]), coef[0], sig * math.sqrt(max(cov[0, 0], 0))))
+    return np.array(rows)
+
+
+def fit_trend(D, pairs, f50=None, contrast=1.0, around=None):
+    """The star's local mean level as a function of the spokes' frequency, relative to coarse spokes: a function of f
+    (1 where nothing changes), and its size at the finest spokes. From star_levels and harmonic_pairs.
+
+    In incoherent light the blur keeps the local mean, whatever the spokes' width. In a condenser-lit (partially
+    coherent) microscope it does not: the finer the spokes, the more of the light they diffract misses the lens, and the
+    star's center turns darker than its rim (coherent_dip). The modulation relative to the local mean then reads
+    too high there, by up to 2x; its amplitude relative to the coarse level is what the lens transfers. Spokes printed
+    too wide or too narrow change the mean in the same way, and are corrected with it.
+
+    The light is a smooth 2-D surface (a quadratic, or a quartic for a steep lamp spot), as even as the levels allow, times the dip. The two are
+    told apart by shape (the dip goes as 1/radius, with a cusp at the center that no lamp makes) and by the spokes'
+    third harmonic, which no lamp changes. A clear background (around: x, y, level) shows the lamp by itself, up to
+    a factor."""
+    one = (lambda f: np.ones(np.shape(f))), 0.0
+    if len(D) < 24:
+        return one
+    S = max(1.0, float(np.max(np.hypot(D[:, 0], D[:, 1]))))
+    u, v, f, a = D[:, 0] / S, D[:, 1] / S, D[:, 2], D[:, 3]
+    if f.max() < 1.6 * f.min():
+        return one
+    lev = float(np.median(a))
+    a = a / lev
+    err = np.hypot(D[:, 4] / lev, LEVEL_ERR)
+    px, pr, pe = pairs[:, 0], pairs[:, 1], np.hypot(pairs[:, 2], PAIR_ERR)
+    n = len(D)
+    around = np.zeros((0, 3)) if around is None else around
+    U, V, B = around[:, 0] / S, around[:, 1] / S, around[:, 2] / lev
+    # the background counts as much as the star
+    y, err = np.r_[a, np.zeros(len(px) + len(B))], np.r_[err, pe, np.full(len(B), AROUND_ERR * max(1.0, len(B) / n) ** 0.5)]
+    is_pair = (np.arange(len(y)) >= n) & (np.arange(len(y)) < n + len(px))         # (these are never outliers)
+    base = {}
+    for order in (2, 4) if n >= 60 else (2,):
+        ij = [(i, j) for i in range(order + 1) for j in range(order + 1 - i)]
+        base[order] = (np.column_stack([u ** i * v ** j for i, j in ij]), np.column_stack([U ** i * V ** j for i, j in ij]),
+                       [(0.0, {0: 100.0, 1: LAMP_PRIOR, 2: LAMP_PRIOR}.get(i + j, LAMP_PRIOR / 2)) for i, j in ij])
+
+    def fit(lamp, shapes, prior):
+        # the light's terms, the background's scale and the level's terms in f; below them the pairs:
+        # level(x) - ratio * level(x / 3) = 0, and the background: light - scale * background = 0
+        X, outside, lamp_prior = lamp
+        low = np.zeros((len(px), X.shape[1]))
+        low[:, 0] = 1 - pr
+        X = np.vstack([np.column_stack([X, np.zeros(n)] + [h(f) for h in shapes]),
+                       np.column_stack([low, np.zeros(len(px))] + [h(px) - pr * h(px / 3) for h in shapes]),
+                       np.column_stack([outside, -B] + [np.zeros(len(B))] * len(shapes))])
+        m_, s_ = np.array(lamp_prior + [(0.6, 0.3)] + prior).T           # (priors: mean, sigma)
+        w = 1 / err
+        for _ in range(4):
+            coef = np.linalg.lstsq(np.vstack([X * w[:, None], np.diag(1 / s_)]), np.r_[y * w, m_ / s_], rcond=None)[0]
+            z = np.abs(y - X @ coef) / err
+            t = 2.5 * max(1.0, 1.4826 * float(np.median(z[~is_pair])))
+            w = np.where(is_pair, 1.0, np.minimum(1.0, t / np.maximum(z, 1e-9)) ** 0.5) / err
+        return X @ coef, coef, float(np.sum(((coef - m_) / s_) ** 2))
+
+    # smooth light alone or with a dip: the best by BIC. The dip's size is about the star's contrast; spokes printed too
+    # wide or narrow add a small term in f; MTF50 is near 0.65 of the pupil's radius for a good lens, less with aberrations
+    slope_prior = (0.0, SLOPE_PRIOR)
+    cand = [(X[0].shape[1], *fit(X, [lambda x: x], [slope_prior]), None) for X in base.values()]
+    mid, spread = (1.5 * f50, DIP_PRIOR) if f50 else (1.5 * f.max(), 0.6)
+    nus = np.geomspace(0.53 * mid, 1.87 * mid, 12) if f50 else np.geomspace(0.3 * mid, 3.5 * mid, 16)
+    for X in base.values():
+        for tab in _DIP.values():
+            for nu in nus:
+                m, coef, pen = fit(X, [lambda x: -np.interp(x / nu, _DIP_X, tab), lambda x: x],
+                                   [(0.95 * contrast, SHARE_PRIOR), slope_prior])
+                pen += (math.log(nu / mid) / spread) ** 2
+                if coef[-2] > 0:                                     # (the center can only turn darker)
+                    cand.append((X[0].shape[1] + 2, m, coef, pen, (float(coef[-2]), nu, tab)))
+    res = np.array([np.abs(y - c[1]) / err for c in cand])
+    t = 3 * max(1.0, 1.4826 * float(np.min(np.median(res[:, ~is_pair], 1))))
+    rss = np.sum(np.where(is_pair, res, np.minimum(res, t)) ** 2, 1)
+    chi = max(1.0, float(rss.min()) / max(1, n - 12))
+    bic = rss / chi + np.array([c[0] * math.log(n) + c[3] for c in cand])
+    has_dip = np.array([c[4] is not None for c in cand])
+    flat, dips = np.where(has_dip, np.inf, bic), np.where(has_dip, bic, np.inf)
+    i = int(np.argmin(dips) if dips.min() < flat.min() - 6 else np.argmin(flat))   # (else an uneven lamp explains it)
+    if cand[i][4] is not None:
+        # a dip shows as a star that turns darker toward its center; one that the printing term makes up for is no dip
+        c, (q_, nu, tab) = cand[i][2], cand[i][4]
+        drop = q_ * float(np.interp(f.max() / nu, _DIP_X, tab) - np.interp(f.min() / nu, _DIP_X, tab))
+        if drop - c[-1] * (f.max() - f.min()) < max(0.03, 0.2 * drop) * c[0]:
+            i = int(np.argmin(flat))
+    coef, dip = cand[i][2], cand[i][4]
+    c0, slope = coef[0], coef[-1] / coef[0]
+    if dip is None:
+        return (lambda x: 1 + slope * np.asarray(x, float)), 0.0
+    share, nu, tab = dip[0] / c0, dip[1], dip[2]
+    return (lambda x: 1 - share * np.interp(np.asarray(x, float) / nu, _DIP_X, tab) + slope * np.asarray(x, float)), \
+        float(share * np.interp(f.max() / nu, _DIP_X, tab))
+
+
+def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None, trend=None):
     """Zero-frequency modulation of a binary star from the plain area around it, which is printed in the same
     chrome or clear as one set of spokes. Returns m0(ρ, φ) (image radius and polar angle; φ omitted: the mean
     around the circle), or None.
@@ -613,7 +872,8 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
     farther out than the halo reaches.
 
     The background lies elsewhere than the spokes, so the light falloff between them matters (vignetting, a
-    decentered lamp, a gradient). The light is modeled over the image as a 2-D quadratic G(x, y), and the dark
+    decentered lamp, a gradient). The light is modeled over the image as a 2-D quadratic G(x, y) (a quartic, where a
+    steep lamp spot needs it), and the dark
     level as a constant (camera offset, stray light) plus a share c of the light (autofluorescence, light
     through the chrome): Lb = o + c·G, Lw = o + (c + 1)·G. The data are local levels in 16 angular sectors: on
     rings of spokes the mean level, o + (c + ½)G, from a Fourier fit per sector; on rings of background the
@@ -623,8 +883,12 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
     r, a0, cover = rows[:, 0], rows[:, 4], rows[:, 10]
     if not intervals:
         return None, "no spokes"
+    if trend is not None:                                            # the level coarse spokes would show
+        a0 = a0 / np.clip(trend(rows[:, 3]), 0.3, None)
     r_hi = max(b for _, b in intervals)
     spokes = in_region(r, intervals) & (r > 0.2 * r_hi) & (r < 0.9 * r_hi) & (cover > 0.6)
+    if (spokes & (rows[:, 12] <= CLIP_OK)).sum() >= 3:
+        spokes &= rows[:, 12] <= CLIP_OK
     if spokes.sum() < 3:
         return None, "too few rings for the star's mean level"
     a_in = float(np.median(a0[spokes]))
@@ -682,7 +946,11 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
                         continue
                     ps = P.psi[q]
                     cols = [np.ones(len(q)), np.cos(ps), np.sin(ps), np.cos(3 * ps), np.sin(3 * ps)]
+                    if P.at_limit[q].mean() > CLIP_OK:
+                        continue
                     lv = _fit(P.v[q], cols, robust=True)[0][0]
+                    if trend is not None:                         # what coarse spokes would show there
+                        lv /= max(0.3, float(trend(np.mean(P.f[q]))))
                 else:
                     lv = _trimmed_mean(P.v[q])
                 out.append((float(np.mean(P.x[q]) - g.cx) / S, float(np.mean(P.y[q]) - g.cy) / S, lv))
@@ -701,37 +969,43 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
     # too few sectors for the falloff: a star that small needs none
     flat = len(star) < 12 or len(bgs) < 8
 
-    def rest(D):
-        u, v = D[:, 0], D[:, 1]
-        return np.column_stack([u, v, u * u, u * v, v * v]) * (0.0 if flat else 1.0)
-
-    Rs, Rb = rest(star), rest(bgs)
     ws, wb = 1 / math.sqrt(len(star)), 1 / math.sqrt(len(bgs))       # both sets count about equally
 
-    def design(c):
-        Xs = np.column_stack([np.ones(len(star)), 0.5 * np.ones(len(star)), (c + 0.5) * Rs])
-        if bright:
-            Xb = np.column_stack([np.ones(len(bgs)), np.ones(len(bgs)), (c + 1) * Rb])
-        else:
-            Xb = np.column_stack([np.ones(len(bgs)), np.zeros(len(bgs)), c * Rb])
-        return np.vstack([Xs * ws, Xb * wb]), np.r_[star[:, 2] * ws, bgs[:, 2] * wb]
+    def light(order):
+        """The levels' fit with a lamp of this order (2, or 4 for a steep spot), without the sectors that don't fit."""
+        powers = [(i, j) for i in range(order + 1) for j in range(order + 1 - i) if i + j]
+        shape = lambda u, v: np.stack([u ** i * v ** j for i, j in powers], -1)  # noqa: E731
+        Rs, Rb = (shape(D[:, 0], D[:, 1]) * (0.0 if flat else 1.0) for D in (star, bgs))
 
-    # sectors that don't fit (at c = ½), dropped for the whole scan
-    keep = np.ones(len(star) + len(bgs), bool)
-    for _ in range(3):
-        X, y = design(0.5)
-        coef, *_ = np.linalg.lstsq(X[keep], y[keep], rcond=None)
-        res = (X @ coef - y) / np.r_[np.full(len(star), ws), np.full(len(bgs), wb)]
-        sc = 1.4826 * np.median(np.abs(res[keep])) + 0.002 * L
-        keep = np.abs(res) < 3.5 * sc
-    best = None
-    for c in np.linspace(0, 1, 21):
-        X, y = design(c)
-        coef, *_ = np.linalg.lstsq(X[keep], y[keep], rcond=None)
-        rss = float(np.sum((X[keep] @ coef - y[keep]) ** 2))
-        if best is None or rss < best[0] - 1e-12 * abs(rss):
-            best = (rss, c, coef)
-    _, c, coef = best
+        def solve(c, keep):
+            Xs = np.column_stack([np.ones(len(star)), 0.5 * np.ones(len(star)), (c + 0.5) * Rs])
+            Xb = np.column_stack([np.ones(len(bgs)), np.full(len(bgs), 1.0 if bright else 0.0), (c + 1 if bright else c) * Rb])
+            X, y = np.vstack([Xs * ws, Xb * wb]), np.r_[star[:, 2] * ws, bgs[:, 2] * wb]
+            coef, *_ = np.linalg.lstsq(X[keep], y[keep], rcond=None)
+            return coef, X @ coef - y
+
+        # sectors that don't fit (at c = ½), dropped for the whole scan
+        keep = np.ones(len(star) + len(bgs), bool)
+        for _ in range(3):
+            res = solve(0.5, keep)[1] / np.r_[np.full(len(star), ws), np.full(len(bgs), wb)]
+            sc = 1.4826 * np.median(np.abs(res[keep])) + 0.002 * L
+            keep = np.abs(res) < 3.5 * sc
+        scan = []
+        for c in np.linspace(0, 1, 21):
+            coef, res = solve(c, keep)
+            scan.append((float(np.sum(res[keep] ** 2)), c, coef))
+        # stray light and a camera offset are even, and chrome passes little: the smallest share that fits about as well
+        least = min(q_[0] for q_ in scan)
+        _, c, coef = next(q_ for q_ in scan if q_[0] <= FLOOR_TOL * least + 1e-12)
+        return keep, c, coef, shape, sc
+
+    keep, c, coef, shape, sc = light(2)
+    if not flat and min(len(star), len(bgs)) >= 50:
+        steep = light(4)
+        if steep[4] < STEEP * sc and steep[0].sum() >= 0.9 * keep.sum():
+            keep, c, coef, shape, sc = steep
+    if bright and not flat and keep[len(star):].mean() > 0.5:
+        P.around = np.column_stack([bgs[:, 0] * S, bgs[:, 1] * S, bgs[:, 2]])[keep[len(star):]]
     F, q0, q = coef[0], coef[1], coef[2:]
     if q0 <= 0:
         return None, "inconsistent levels"
@@ -742,7 +1016,7 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
         if phi is None:                                           # mean around the circle
             return np.mean([m0(rho, np.full(rho.shape, p_)) for p_ in phis], axis=0)
         u, v = rho * np.cos(phi) / S, rho * np.sin(phi) / S
-        rr = np.stack([u, v, u * u, u * v, v * v], -1) @ q
+        rr = shape(u, v) @ q
         G = q0 + rr
         return 4 / np.pi * (0.5 * G) / np.maximum(F + 0.5 * q0 + (c + 0.5) * rr, 1e-9)
 
@@ -762,7 +1036,21 @@ def background_m0(P: Pixels, rows, intervals, rinfo, gap, clip_level=None):
                 + (f", {nd} sectors left out" if nd else "") + ")")
 
 
-def disk_m0(P: Pixels, rows, intervals, gap):
+def disk_radius(P: Pixels, r, a0, lev, L):
+    """Radius of a solid center disk (a level a0 of the rings r that differs from the spokes' mean level lev by a good part
+    of their contrast L), or None."""
+    core = P.v[P.ok & (P.r <= 5.0)]
+    if len(core) < 20 or lev <= 0:
+        return None
+    d0 = _trimmed_mean(core)
+    if abs(d0 - lev) < 0.3 * L:
+        return None
+    # the disk's edge: where the ring level is halfway from the disk's to the spokes'
+    out = np.nonzero(np.abs(a0 - d0) > 0.5 * abs(lev - d0))[0]
+    return float(r[out[0]]) if len(out) and out[0] >= 2 else None
+
+
+def disk_m0(P: Pixels, rows, intervals, gap, trend=None):
     """Zero-frequency modulation of a binary star from its solid center disk, which like the background is printed
     at one of the two spoke levels. For a star that fills the frame it is the only plain area in view. It is read
     at least `gap` px inside its edge. Returns m0 or None, and a note."""
@@ -771,23 +1059,19 @@ def disk_m0(P: Pixels, rows, intervals, gap):
     r, a0 = rows[:, 0], rows[:, 4]
     L = 0.5 * math.pi * float(np.max(ndi.median_filter(rows[:, 11], size=3, mode="nearest")[in_region(r, intervals)]))
     lev = float(np.median(a0[in_region(r, intervals) & (rows[:, 10] > 0.6)])) if np.any(rows[:, 10] > 0.6) else 0.0
-    core = P.v[P.ok & (P.r <= 5.0)]
-    if len(core) < 20 or lev <= 0:
+    r_disk = disk_radius(P, r, a0, lev, L)
+    if r_disk is None:
         return None, ""
-    d0 = _trimmed_mean(core)
-    if abs(d0 - lev) < 0.3 * L:
-        return None, ""
-    # the disk's edge: where the ring level is halfway from the disk's to the spokes'
-    out = np.nonzero(np.abs(a0 - d0) > 0.5 * abs(lev - d0))[0]
-    if not len(out) or out[0] < 2:
-        return None, ""
-    r_disk = float(r[out[0]])
+    if trend is not None:                                    # (only the spokes' level; there are none inside the disk)
+        a0 = np.where(r > r_disk, a0 / np.clip(trend(rows[:, 3]), 0.3, None), a0)
     q = P.ok & (P.r <= r_disk - gap)
     if r_disk - gap < 4 or q.sum() < 30:
         return None, ""
+    if P.at_limit[q].mean() > 0.05 and P.v[q].mean() > lev:
+        return None, ""
     lv = _trimmed_mean(P.v[q])
     # the spokes' mean level just outside, clear of the disk's blur, carried in to the disk along a line
-    near = (r > r_disk + gap) & (r < 1.5 * (r_disk + gap) + 10) & (rows[:, 10] > 0.6)
+    near = (r > r_disk + gap) & (r < 1.5 * (r_disk + gap) + 10) & (rows[:, 10] > 0.6) & (rows[:, 12] <= 0.02)
     if near.sum() < 4:
         return None, ""
     k = np.polyfit(r[near] ** 2, a0[near], 1)
@@ -856,7 +1140,8 @@ def edge_curves(P: Pixels, sel, sigma_est):
 # the analysis
 # --------------------------------------------------------------------------------------------------
 
-def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pixel_size_um=None):
+def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pixel_size_um=None, light="auto"):
+    """light: "auto", or "incoherent" (fluorescence), where the star's mean level doesn't depend on the spokes' width."""
     if noise is None:
         noise = SG.estimate_noise(img)
     if g is None:
@@ -864,6 +1149,7 @@ def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pix
     if method == "circle":
         g = SG.Geometry(g.cx, g.cy, g.cycles, np.eye(2) * (1 if g.flip > 0 else 1), 1, 0.0, g.edge_rms)
     P = Pixels(img, g)
+    P.light = light
     rows = ring_profile(P)
     # first pass: rough margin; second pass: margin from the blur that the first pass measured
     _, rinfo0 = spoke_region(rows, 0.0)
@@ -878,6 +1164,8 @@ def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pix
             raise RuntimeError("no ring of spokes left after masking the center, the border and scale circles")
         if it == 0:
             P.shade = leave_out_shade(P, intervals)
+            if method == "fourier" and declip(P, intervals) > 0:
+                rows = ring_profile(P)
         sel = in_region(P.r, intervals) & P.ok
         res = _measure(P, sel, method, rows, intervals, rinfo, margin)
         f50 = res["mtf50"] if res["mtf50"] else None
@@ -960,6 +1248,72 @@ def third_harmonic(pts):
     return k, math.sqrt(max(1.0, chi) / S)
 
 
+def third_scale(pts):
+    """What the third harmonic reads relative to the fundamental, at the finer frequencies both show. It should be 1 on a
+    binary star, but rounded edges, spokes printed too wide (in partially coherent light), and an MTF that changes
+    across a window can move it by some 10 %, which would show as a step where the curve goes from one to the other."""
+    fund, third = pts[pts[:, 4] == 1], pts[pts[:, 4] == 3]
+    if len(fund) < 12 or len(third) < 12:
+        return 1.0
+    faint = 0.12 * np.percentile(fund[:, 1], 95)
+    ratios = []
+    for b in range(NDIR):
+        a, q = fund[fund[:, 3] == b], third[third[:, 3] == b]
+        if len(a) < 6 or len(q) < 4:
+            continue
+        a = a[np.argsort(a[:, 0])]
+        q = q[(q[:, 0] >= max(a[0, 0], 0.6 * a[-1, 0])) & (q[:, 0] <= a[-1, 0])]
+        if len(q) < 4:
+            continue
+        m = np.interp(q[:, 0], a[:, 0], ndi.uniform_filter1d(a[:, 1], 3))
+        if np.sum(m > faint) >= 4:
+            ratios.append(float(np.median(q[m > faint, 1] / m[m > faint])))
+    if len(ratios) < 4:
+        return 1.0
+    k = float(np.median(ratios))
+    err = 1.4826 * float(np.median(np.abs(np.array(ratios) - k))) / math.sqrt(len(ratios))
+    return 1 + (k - 1) / (1 + (err / 0.03) ** 2) if 0.75 < k < 1.25 else 1.0        # (as far as it is known)
+
+
+def harmonic_pairs(pts, nbins=8):
+    """Level of the star at spokes of frequency x relative to its level at spokes three times as wide, for some x, as
+    rows (x, ratio, its uncertainty). On a binary star the third harmonic of the wide spokes and the fundamental of the
+    fine ones pass the lens as the same grating, so relative to the local levels they differ by just those levels. The
+    light at the two places cancels, so this tells a level that sinks with the spokes' width from an uneven lamp."""
+    Q, R = [], []
+    pts = pts[pts[:, 8] <= CLIP_OK]
+    for b in range(NDIR):
+        fund, third = pts[(pts[:, 4] == 1) & (pts[:, 3] == b)], pts[(pts[:, 4] == 3) & (pts[:, 3] == b)]
+        if len(fund) < 8 or len(third) < 4:
+            continue
+        o = np.argsort(fund[:, 0])
+        f, m, w = fund[o, 0], fund[o, 5], fund[o, 2]
+        box = lambda x: np.convolve(x, np.ones(5), "valid")  # noqa: E731
+        W = box(w)
+        fs, ms = box(w * f) / W, box(w * m) / W
+        q = third[(third[:, 0] >= fs[0]) & (third[:, 0] <= fs[-1])]
+        if len(q):
+            Q.append(q)
+            R.append(np.interp(q[:, 0], fs, ms))
+    if not Q:
+        return np.zeros((0, 3))
+    q, ref = np.vstack(Q), np.concatenate(R)
+    lx = np.log(q[:, 0])
+    edges = np.linspace(lx.min(), lx.max() + 1e-9, nbins + 1)
+    out = []
+    for i in range(nbins):
+        k = (lx >= edges[i]) & (lx < edges[i + 1])
+        S = float(np.sum(q[k, 2] * ref[k] ** 2))
+        if k.sum() < 5 or S < 0.15 ** 2 * np.sum(q[k, 2]):            # (too little contrast at 3 f to compare)
+            continue
+        ratio = float(np.sum(q[k, 2] * -q[k, 5] * ref[k])) / S
+        chi = float(np.sum(q[k, 2] * (-q[k, 5] - ratio * ref[k]) ** 2)) / (k.sum() - 1)
+        err = math.sqrt(max(1.0, chi) / S)
+        if err < 0.1:
+            out.append((math.exp(float(np.average(lx[k], weights=q[k, 2] * ref[k] ** 2))), ratio, err))
+    return np.array(out) if out else np.zeros((0, 3))
+
+
 def is_binary(harmonic, ratio=None):
     """Binary star or sinusoidal one, from its third harmonic (k, sigma: third_harmonic) and, where given, the
     modulation the background gives over the extrapolated one. Log-odds: 9 to 1 for binary beforehand; the harmonic
@@ -974,7 +1328,7 @@ def is_binary(harmonic, ratio=None):
 
 
 def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
-    binary = True
+    binary, clean_only, points = True, False, None
     curves = np.full((NDIR, len(FGRID)), np.nan)
     notes = []
     if method in ("fourier", "fourier_x", "fourier_p", "circle"):
@@ -986,23 +1340,58 @@ def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
             pts = fourier_points(P, sel)
             if len(pts):
                 pts = pts[pts[:, 0] <= 0.5]
+            if P.at_limit.any() and len(pts) and method == "fourier":  # clipped spokes read too low or too high: where
+                clean = pts[:, 8] <= CLIP_OK                             # finer, unclipped ones show enough, only those
+                f_c = np.sort(pts[clean & (pts[:, 4] == 1), 0])
+                if len(f_c) >= 60 and f_c[-1] > 1.5 * f_c[0] and np.median(pts[clean & (pts[:, 4] == 1) & (pts[:, 0] <= f_c[len(f_c) // 8]), 1]) > 0.7:
+                    pts, clean_only = pts[clean], True
             harmonic = third_harmonic(pts)
             binary = is_binary(harmonic)
             fund = pts[pts[:, 4] == 1] if len(pts) else pts
+            # condenser-lit microscopes: the star's mean level sinks toward the center; put the modulation on the
+            # scale of the coarse spokes' level
+            trend, sink = (lambda f_: np.ones(np.shape(f_))), 0.0
+            if len(fund) and binary and method == "fourier" and P.light != "incoherent":
+                pairs = harmonic_pairs(pts)
+                levels = None
+                o_ = np.argsort(fund[:, 0])
+                for _ in range(3):                                   # the fit needs a guess of MTF50, and improves it
+                    m1_ = fund[:, 1] * np.clip(trend(fund[:, 0]), 0.3, 1.5)
+                    m_ = zero_freq(fund[:, 0], m1_, np.sqrt(fund[:, 2]))
+                    if not np.isfinite(m_) or m_ <= 0:
+                        m_ = 4 / np.pi
+                    f_, _ = crossing(FGRID, smooth_curve(fund[o_, 0], m1_[o_] / m_, fund[o_, 2]), 0.5)
+                    if levels is None:                               # from clear of a center disk's blur outward
+                        reg = in_region(rows[:, 0], intervals)
+                        r_d = disk_radius(P, rows[:, 0], rows[:, 4], float(np.median(rows[reg, 4])),
+                                          0.5 * math.pi * float(np.max(ndi.median_filter(rows[:, 11], size=3)[reg])))
+                        levels = star_levels(P, intervals, r_d + max(3.0, 0.7 / (f_ or 0.2)) if r_d else 0.0)
+                    trend, sink = fit_trend(levels, pairs, f_, float(np.clip(np.pi / 4 * m_, 0.2, 1.0)), P.around)
+                    if P.around is None and f_:                      # a clear background shows the lamp's shape
+                        background_m0(P, rows, intervals, rinfo, max(15.0, 1.5 / f_), P.vmax if P.clipped > 0.005 else None, trend)
+                t_ = np.clip(trend(pts[:, 0] / pts[:, 4]), 0.3, 1.5)
+                pts[:, 1] *= t_
+                pts[:, 5] *= t_
+                pts[:, 9] *= t_
+                fund = pts[pts[:, 4] == 1]
+                if sink > 0.03:
+                    notes.append(f"the star is {100 * sink:.0f} % darker at its finest spokes than at its coarse ones, as in light "
+                                 "from a condenser (partially coherent); corrected")
             # zero-frequency normalization: from the spokes' plateau levels on a binary star, where the spokes are
             # wide enough; otherwise extrapolated from the lowest frequencies
             m0 = zero_freq(fund[:, 0], fund[:, 1], np.sqrt(fund[:, 2])) if len(fund) else float("nan")
-            norm = "extrapolated"
+            norm, refused = "extrapolated", ""
             if len(fund) and norm_mode != "extrapolate":
                 order = np.argsort(fund[:, 0])
                 raw = smooth_curve(fund[order, 0], fund[order, 1] / m0, fund[order, 2])
                 f50, _ = crossing(FGRID, raw, 0.5)
                 sig = 0.187 / f50 if f50 else 1.0
                 m0_bg, why = background_m0(P, rows, intervals, rinfo, gap=max(15.0, 8 * sig),
-                                           clip_level=P.vmax if P.clipped > 0.005 else None) \
+                                           clip_level=P.vmax if P.clipped > 0.005 else None, trend=trend) \
                     if norm_mode == "auto" else (None, "")
-                m0_dk, dk = disk_m0(P, rows, intervals, DISK_GAP * sig + 3) if norm_mode == "auto" and m0_bg is None \
+                m0_dk, dk = disk_m0(P, rows, intervals, DISK_GAP * sig + 3, trend) if norm_mode == "auto" and m0_bg is None \
                     else (None, "")
+                refused = why if m0_bg is None else ""
                 if m0_bg is None and m0_dk:
                     m0_bg, why = (lambda rho, phi=None, c=m0_dk: np.full(np.shape(rho), c)), dk
                 ratio = float(np.median(m0_bg(fund[:, 6], fund[:, 7])) / m0) if m0_bg is not None and m0 > 0 else None
@@ -1021,6 +1410,8 @@ def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
                         notes.append("the dark around the star is taken for the shadow of the field stop, not its background")
                     elif darker:
                         notes.append(DARKER)
+                    if m0_lv and nb < 4:                             # (too few rings to extrapolate: both can only fall short)
+                        m0_lv = float(np.clip(m0, m0_lv, 1.1 * m0_lv))
                     if fits and not (why == dk and m0_lv and m0_dk < m0_lv):
                         # (a halo that reaches into a center disk makes it read low: no better than the plateaus)
                         m0, norm = m0_bg, why
@@ -1032,11 +1423,16 @@ def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
                     # a sinusoidal star's background at one extreme: m0 = |b − a0| / a0, without the 4/π
                     m0 = (lambda rho, phi=None, fn=m0_bg: np.pi / 4 * fn(rho, phi))
                     norm = why.replace(" level", " level, sinusoidal", 1)
-            if not binary:
-                pts = fund
+            if binary:
+                k3 = third_scale(pts)
+                pts[pts[:, 4] == 3, 1] /= k3
+            else:
+                pts, k3 = fund, 1.0
             if harmonic[1] > 0.25:
                 notes.append(f"pattern: taken to be {'binary' if binary else 'sinusoidal'} (the spokes are too blurred to tell)")
             notes.append(f"normalization: {norm}")
+            if refused:
+                notes.append(f"background not used: {refused}")
             m0fn = m0 if callable(m0) else (lambda rho, phi=None, c=m0: np.full(np.shape(rho), c))
             for b in range(NDIR):
                 q = pts[pts[:, 3] == b]
@@ -1044,8 +1440,14 @@ def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
                     curves[b] = smooth_curve(q[:, 0], q[:, 1] / m0fn(q[:, 6], q[:, 7]), q[:, 2])
             # where a direction lacks data (near the center, few pixels per window): whole rings
             ring = _ring_points(P, sel, harmonics=bool(binary))
+            if clean_only and len(ring):
+                ring = ring[ring[:, 5] <= CLIP_OK]
+            if len(ring):
+                ring[:, 1] *= np.clip(trend(ring[:, 0] / ring[:, 4]), 0.3, 1.5)
+                ring[ring[:, 4] == 3, 1] /= k3
             ring_curve = smooth_curve(ring[:, 0], ring[:, 1] / m0fn(ring[:, 3]), ring[:, 2]) if len(ring) else \
                 np.full(len(FGRID), np.nan)
+            points = complex_points(pts, m0fn, k3, sink)
             m0 = float(np.median(m0fn(pts[:, 6], pts[:, 7]))) if len(pts) else float("nan")
         else:
             ring = _ring_points(P, sel, harmonics=False, use_rho=True)
@@ -1082,7 +1484,19 @@ def _measure(P, sel, method, rows, intervals, rinfo, margin, norm_mode="auto"):
     dir50 = [crossing(FGRID, c, 0.5)[0] for c in curves]
     return {"freq": FGRID.tolist(), "mtf_mean": _r(mean), "mtf_dir": [_r(c) for c in curves],
             "mtf50": f50, "mtf50_flag": fl50, "mtf10": f10, "mtf10_flag": fl10, "mtf50_dir": dir50,
-            "binary": binary, "m0": float(m0), "notes": notes}
+            "binary": binary, "m0": float(m0), "notes": notes, "_points": points}
+
+
+def complex_points(pts, m0fn, k3, sink):
+    """The points on the MTF's scale with their phase, for the wavefront fit (star_aberrations.py): frequency, harmonic,
+    complex transfer (its angle: how far the spokes are shifted, in their own phase), noise of each of its two parts,
+    image radius, polar angle, share of clipped pixels. sink: how much the star darkens toward its center (fit_trend)."""
+    m0 = m0fn(pts[:, 6], pts[:, 7])
+    third = pts[:, 4] == 3
+    scale = np.where(third, -1.0 / k3, 1.0) / m0
+    return {"f": pts[:, 0], "harmonic": pts[:, 4], "z": (pts[:, 5] - 1j * pts[:, 9]) * scale,
+            "noise": np.sqrt(np.maximum(np.where(third, 9.0, 1.0) * (1.0 / (pts[:, 2] * np.where(third, 9.0, 1.0)) - 1e-6), 0)) * np.abs(scale),
+            "rho": pts[:, 6], "phi": pts[:, 7], "clipped": pts[:, 8], "sink": sink}
 
 
 def _r(a):
@@ -1114,11 +1528,12 @@ def _ring_points(P, sel, harmonics=True, use_rho=False):
         m1 = _mag(coef[3], coef[4], sig, cov[3, 3], cov[4, 4]) / a0
         sm = sig * math.sqrt(0.5 * (cov[3, 3] + cov[4, 4])) / a0
         rm = float(np.mean(P.rho[kk]))
-        pts.append((f, m1, 1 / (sm * sm + 1e-6), rm))
+        cl = float(P.at_limit[kk].mean())
+        pts.append((f, m1, 1 / (sm * sm + 1e-6), rm, 1, cl))
         if harmonics:
             m3 = 3 * _mag(coef[5], coef[6], sig, cov[5, 5], cov[6, 6]) / a0
-            pts.append((3 * f, m3, 1 / (9 * sm * sm + 1e-6), rm))
-    pts = np.array(pts) if pts else np.zeros((0, 4))
+            pts.append((3 * f, m3, 1 / (9 * sm * sm + 1e-6), rm, 3, cl))
+    pts = np.array(pts) if pts else np.zeros((0, 6))
     return pts[pts[:, 0] <= 0.5] if len(pts) else pts
 
 

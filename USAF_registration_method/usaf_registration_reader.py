@@ -1018,6 +1018,64 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
     return u / w, vals.mean(0)
 
 
+def pixel_size_from_bars(img: np.ndarray, pf, tpl: Template) -> tuple:
+    """(µm per pixel, its standard error, bar sets used, sets of another size) from the bars themselves: the distance from an edge of the first
+    bar to the same edge of the third is 4 line widths, whatever the blur, the exposure or the printed bars' width. The
+    scale the fit settles on (pixel_size_um_from_fit) rests on how the whole blurred set correlates, and can be some
+    percent off. A set placed on its neighbor (an element is 12 % larger or smaller than the next) gives a scale of its
+    own: most sets decide, and the others are listed (names). None where too few bars are wide enough (3 px)."""
+    vals, wts, names = [], [], []
+    for name, v in pf.fits.items():
+        if v.how != "matched" or not inside(v.M, v.bs.box, img.shape):
+            continue
+        bs, w = v.bs, v.bs.w_t
+        w_px = w * scale_of(v.M)
+        if w_px < 3:
+            continue
+        x0, y0 = bs.box[0], bs.box[1]
+        u = np.linspace(-0.6 * w, 5.6 * w, max(60, int(6.2 * w_px * 4)))
+        a = np.linspace(0.25, 0.75, 24) * 5 * w
+        U, V = np.meshgrid(u, a)
+        pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+        c = apply(v.M, pts.reshape(-1, 2))
+        pr = map_coordinates(img, [c[:, 1], c[:, 0]], order=1, mode="nearest").reshape(U.shape).mean(0) * pf.pose.polarity
+        t = u / w
+        # each edge's half level from the plateaus on its two sides
+        lv = [float(np.interp(q, t, pr)) for q in (-0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5)]
+        e = []
+        for k in range(6):
+            half = 0.5 * (lv[k] + lv[k + 1])
+            j = np.flatnonzero((t > k - 0.5) & (t < k + 0.5))
+            d = (pr[j] - half) * (1 if k % 2 == 0 else -1)
+            x = np.flatnonzero((d[:-1] < 0) & (d[1:] >= 0))
+            if len(x) != 1 or abs(lv[k] - lv[k + 1]) < 0.3 * (max(lv) - min(lv)):
+                break
+            i = j[x[0]]
+            f = -d[x[0]] / (d[x[0] + 1] - d[x[0]])
+            e.append(t[i] + f * (t[i + 1] - t[i]))
+        if len(e) < 6:
+            continue
+        J = np.array(v.M, float)[:2, :2]
+        step = float(np.linalg.norm(J @ (np.array([0.0, 1.0]) if bs.tag == "H" else np.array([1.0, 0.0]))))
+        for i in (0, 1):
+            vals.append(4 * w * tpl.pixel_um / ((e[i + 4] - e[i]) * w * step))
+            wts.append(w_px)
+            names.append(name)
+    if len(vals) < 4:
+        return None, None, 0, []
+    vals, wts = np.array(vals), np.array(wts)
+    near = np.array([np.sum(np.abs(np.log(vals / q)) < 0.015) for q in vals])           # the scale most sets agree on
+    mid = float(np.median(vals[np.abs(np.log(vals / vals[int(np.argmax(near))])) < 0.015]))
+    dev = np.abs(vals - mid)
+    ok = dev < 0.03 * mid
+    keep = dev <= 4 * 1.4826 * float(np.median(dev[ok])) + 1e-4 * mid
+    m = float(np.average(vals[keep], weights=wts[keep] ** 2))
+    err = float(math.sqrt(np.sum(wts[keep] ** 4 * (vals[keep] - m) ** 2)) / np.sum(wts[keep] ** 2))
+    k = 2 ** getattr(pf, "goff", 0)
+    wrong = sorted({n for n, d in zip(names, dev) if d > 0.05 * mid})
+    return m / k, err / k, int(keep.sum()) // 2, wrong
+
+
 def scan_line(img: np.ndarray, M: np.ndarray, bs: BarSet, pad=1.5):
     """Independent check: ONE scan line through the center of the bar set, across the bars, reading the
     nearest raw pixel (no interpolation, no averaging), one sample per capture pixel. u in line widths
@@ -1150,8 +1208,10 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
               return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
-              airy_radius_px=None, na=None):
-    """plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
+              airy_radius_px=None, na=None, scale_guess=None):
+    """scale_guess: µm per pixel, roughly (within x/÷1.6), from elsewhere: it settles which of the self-similar groups are
+    in view, and nothing else (unlike pixel_size, which is taken as exact).
+    plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
     scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
     mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit.
     aberrations: fit a Seidel wavefront to PSFs across the field (usaf_aberrations.py; about a minute).
@@ -1173,20 +1233,29 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     Tw = tpl.shape[1]
     t = time.time()
     s_min, s_max = 0.12 * W / Tw, 16.0 * W / Tw          # whole template >= 1/8 image; finest pair <= image
-    poses = pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
+    if scale_guess:
+        # only scales that a sibling of the right one can have (the groups repeat every two, at a quarter of the size)
+        s_g, near = tpl.pixel_um / scale_guess, 1.5
+        poses = [p for n in range(-3, 4) for lo, hi in [(max(s_min, s_g * 4.0 ** n / near), min(4.0 * W / Tw, s_g * 4.0 ** n * near))]
+                 if hi > 1.05 * lo for p in pose_search(cap, tpl, lo, hi, polarity)]
+        poses.sort(key=lambda p: -p.score)
+    else:
+        poses = []
+    poses = poses or pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
     say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
 
     def top_families(poses, k=2):
         out = []
         for p in poses:
-            if all(not p.same_family(q) for q in out):
+            # (under a rough scale the same orientation at another scale is a different reading, not a sibling of this one)
+            if all(not p.same_family(q) or (scale_guess and abs(math.remainder(math.log(p.s / q.s, 4), 1)) > 0.06) for q in out):
                 out.append(p)
             if len(out) == k:
                 break
         return out
 
     # best pose per orientation family (top 2), each with its self-similar siblings s * 4^n
-    fams = top_families(poses)
+    fams = top_families(poses, 5 if scale_guess else 2)
     roi = structure_roi(cap)
     if roi is not None:
         # the same search on the box around the fine structure (a small target in a large, busy frame)
@@ -1209,9 +1278,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     for p in fams:
         for n in (-2, -1, 0, 1, 2, 3):
             s = p.s * 4.0 ** n
-            if not (s_min <= s <= s_max):
+            if not (s_min <= s <= (4 * s_max if scale_guess else s_max)):    # (a known scale: also closer in than that)
                 continue
-            if pixel_size and abs(math.log(s / (tpl.pixel_um / pixel_size))) > math.log(2.0):
+            if (pixel_size or scale_guess) and abs(math.log(s / (tpl.pixel_um / (pixel_size or scale_guess)))) \
+                    > math.log(2.0 if pixel_size else 1.6):
                 continue
             # the same image content fitted by the pair n levels further in (n > 0) or out (n < 0)
             M = p.M @ np.linalg.matrix_power(N, n) if n >= 0 else p.M @ np.linalg.matrix_power(np.linalg.inv(N), -n)
@@ -1247,6 +1317,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             q.score = q.matched_sum * q.coverage_outer * (1.0 - q.dark) * (1.0 - 0.5 * q.beyond)
             say(f"  candidate s={q.pose.s:.4f}: groups 0/1 lit around it and its finer sibling has light beyond "
                 f"its finest pair, so they count as explained: score {q.score:.2f}")
+    if scale_guess:
+        # the fit may have slid to a neighboring element's size: only fits that still have about the right scale count
+        near = [q for q in fitsl if abs(math.log(q.s_size * scale_guess / tpl.pixel_um)) < math.log(1.6)]
+        fitsl = near or fitsl
     fitsl.sort(key=lambda p: -p.score)
     pf = fitsl[0]
     # the runner-up is a different reading: another orientation or another nesting level (the box search can
@@ -1259,7 +1333,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # otherwise (a slide past the template's groups 2-7, e.g. a high-resolution one with groups 8/9) keep the
     # pose and relabel every group.
     goff, digits = 0, None
-    if not pixel_size:
+    if not pixel_size and not scale_guess:
         t_d = time.time()
         digits = read_printed_groups(cap, pf, say)
         if digits is not None:
@@ -1450,6 +1524,12 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if sat > 1e-4:
             notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
 
+    px_bars = pixel_size_from_bars(raw, pf, tpl)
+    if px_bars[3]:
+        notes.append("the bars of " + ", ".join(px_bars[3]) + " (template's names) are not the size these elements should be: they may sit "
+                     "on their neighbors")
+    px_best = pixel_size or px_bars[0] or tpl.pixel_um / pf.s_size / 2 ** goff
+
     # --- step 5: MTF, from the PSF the registered bars give (usaf_mtf.py)
     mtf_res = se_res = se_full = None
     if mtf:
@@ -1457,7 +1537,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         import usaf_mtf
         top = float(raw.max())
         sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
-        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        px_um = px_best
         mlog = []
         try:
             # (numpy 2.0 with macOS Accelerate flags spurious floating-point errors in matrix products)
@@ -1525,7 +1605,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         import usaf_aberrations
         top = float(raw.max())
         sat_level = top if float(np.mean(raw >= top)) > 1e-4 else None
-        px_um = pixel_size if pixel_size else tpl.pixel_um / pf.s_size / 2 ** goff
+        px_um = px_best
         sig0 = mtf_res["core_sigma_px"] if mtf_res else sigma
         bands = tuple(float(l) / 0.55 for l in wavelengths_um)
         if airy_radius_px is None and na:
@@ -1556,6 +1636,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "result": name(limit), "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
         "limit_lp_per_mm": limit["lp_per_mm"] if limit else None,
         "pixel_size_um_from_fit": round(tpl.pixel_um / pf.s_size / 2 ** goff, 4),
+        "pixel_size_um_from_bars": round(px_bars[0], 5) if px_bars[0] else None,
+        "pixel_size_um_from_bars_error": round(px_bars[1], 5) if px_bars[0] else None,
+        "bar_sets_of_another_size": px_bars[3],
         "pixel_size_um_given": pixel_size,
         "rotation_deg": round(math.degrees(pf.pose.th) % 360, 3), "mirrored": pf.pose.mirror,
         "polarity": "bright-bars" if pol > 0 else "dark-bars",
@@ -1630,7 +1713,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                          round(v + black_level, 4), "", ""])
     if verbose:
         print(f"limit at {contrast:.0%} contrast: {result['result']}  (finest passing: {result['result_finest_pass']}); "
-              f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px; {result['seconds']} s")
+              f"pixel size from the fit {result['pixel_size_um_from_fit']} µm/px"
+              + (f", from the bar edges {result['pixel_size_um_from_bars']} µm/px" if px_bars[0] else "") + f"; {result['seconds']} s")
         for n in notes:
             print("note:", n)
     if return_fit:

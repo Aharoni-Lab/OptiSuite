@@ -77,7 +77,7 @@ python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # also
 
 | Input | Needed for | If you leave it out |
 |---|---|---|
-| Pixel size at the sample (`--pixel-size`, µm/px = camera pixel ÷ magnification) | Nothing. A rough value (within ×/÷2) narrows the search; the registration reader then uses it for the MTF and aberrations in lp/mm, so give it only if it's accurate | It's measured from the target itself (`pixel_size_um_from_fit` in the JSON) and used for every µm and lp/mm |
+| Pixel size at the sample (`--pixel-size`, µm/px = camera pixel ÷ magnification) | Nothing. A rough value (within ×/÷2) narrows the search; the registration reader then uses it for the MTF and aberrations in lp/mm, so give it only if it's accurate | It's measured from the target itself (`pixel_size_um_from_bars` in the JSON, or `pixel_size_um_from_fit`) and used for every µm and lp/mm |
 | Camera pixel + magnification | Only the matched-filter reader takes them as such (`--camera-pixel`, `--magnification`) | For the registration reader, divide them and give `--pixel-size` |
 | NA of the objective (`--na`) | The aberrations (`--aberrations`) only | The Airy radius is fitted, and the aberration terms are less certain. Resolution, PSF, MTF and the field map don't use it |
 | Wavelengths (`--wavelengths`) | The aberrations only | White light (0.47, 0.55, 0.63 µm) is assumed |
@@ -182,12 +182,41 @@ The details are in each folder's README.
 
 ## Sector star
 
-[`Sector_star_reader/`](Sector_star_reader) reads an image of a sector (Siemens) star and gives the MTF in 8
-directions, MTF50 and MTF10, with only the image as input. On 2,000 synthetic images with exact truth it
-reads MTF50 within 10 % on 95 % of the camera photos, 95 % of the aberrated microscope images (median error
-0.1 % and 0.3 %) and 92 % of 1,000 images rendered through a microscope model (objectives 4× to 100× oil,
-field stop, vignetting, field-dependent aberrations, fluorescence), the best of the six methods compared. It
-grades its confidence in each result; about 99 % of the results graded high are within 10 %.
+[`Sector_star_reader/`](Sector_star_reader) reads an image of a sector (Siemens) star:
+
+```bash
+cd Sector_star_reader
+pip install -r requirements.txt
+python star_reader.py my_star.png                                              # the MTF, from the image alone
+python star_reader.py my_star.png --aberrations --pixel-size 0.65 --na 0.3     # also the lens's aberrations
+```
+
+It gives the MTF in 8 directions with MTF50 and MTF10, corrected for the light of a condenser, and grades its confidence in each
+result. With `--aberrations` it also fits the wavefront at the star: defocus, spherical, coma, astigmatism, trefoil and the next
+order, with the RMS wavefront error and Strehl ratio.
+
+On simulated microscope images with a known wavefront, the wavefront at the star is off by 0.007 to 0.035 waves RMS (median, by image
+set) when the NA is given.
+
+## Both targets together
+
+With an image of each target from the same microscope, [`USAF_and_star/`](USAF_and_star) reads them as one:
+
+```bash
+cd USAF_and_star
+python combined_reader.py usaf.png star.png --na 0.3
+```
+
+The USAF slide gives the pixel size, so the star's MTF comes in lp/mm. The star's MTF predicts the contrast of every USAF bar,
+which checks both images against each other. And one wavefront is fitted to both: the star measures it precisely at one place, the bars
+show how it changes across the field.
+
+<p align="center">
+  <img src="USAF_and_star/example/results/pair_001_usaf__pair_001_star_combined.png" width="900" alt="Combined analysis of a USAF slide and a sector star: both images, the bars' contrast against the star's prediction, the wavefront at three places and over the frame, and the MTF from both">
+</p>
+
+On 24 new simulated pairs the wavefront over the whole field is off by 0.049 waves RMS (median) with both images, 0.061 with the star
+alone and 0.132 with the USAF slide alone; the pixel size is typically within 0.04 %. It hasn't been tried on real pairs yet.
 
 ## Repository layout
 
@@ -196,7 +225,8 @@ grades its confidence in each result; about 99 % of the results graded high are 
 | [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
 | [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
 | [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
-| [`Sector_star_reader/`](Sector_star_reader) | Reads a sector (Siemens) star image: the MTF in 8 directions, MTF50 and MTF10, from the image alone (center, spoke count and tilt found automatically), with a synthetic benchmark of 2,000 images (half through a microscope model) and a comparison of six methods. See its [README](Sector_star_reader/README.md). |
+| [`Sector_star_reader/`](Sector_star_reader) | Reads a sector (Siemens) star image: the MTF in 8 directions, MTF50 and MTF10, from the image alone (center, spoke count and tilt found automatically), and the aberrations, with a synthetic benchmark of 2,500 images (1,500 of them through microscope models) and a comparison of six methods. See its [README](Sector_star_reader/README.md). |
+| [`USAF_and_star/`](USAF_and_star) | Reads an image of each target from the same microscope together: absolute scale, a cross-check of the two, and one wavefront for the whole field, tested on 40 simulated pairs. See its [README](USAF_and_star/README.md). |
 | [`optical_aberration_playground/`](optical_aberration_playground) | Interactive web app for learning optical aberrations: Seidel and Zernike wavefronts, ray fans, diffraction PSF and MTF, aperture effects and simulated imaging, with guided experiments. Separate from the USAF readers. See its [README](optical_aberration_playground/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |

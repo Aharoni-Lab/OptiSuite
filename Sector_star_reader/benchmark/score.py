@@ -127,7 +127,41 @@ def factors_scope(p, t):
     }
 
 
+def factors_lab(p, t):
+    """Breakdown keys for the wave-optics lab set."""
+    f50 = t["mtf50"]
+    ob, s = p["objective"], p["sigma"]
+    peak = p["exposure"] * (1 + p["glare"]) + p["offset"]
+    return {
+        "Light": p["light"],
+        "Condenser NA / objective NA": ("incoherent" if s is None else "< 0.6" if s < 0.6 else "0.6-0.8" if s < 0.8 else
+                                        "0.8-1" if s <= 1 else "> 1"),
+        "Objective": f"{ob['magnification']}x",
+        "NA": "< 0.3" if ob["NA"] < 0.3 else "0.3-0.8" if ob["NA"] < 0.8 else "≥ 0.8",
+        "Optics": "well corrected" if ob["well_corrected"] else "simple",
+        "Airy radius (px)": ("< 1 (undersampled)" if p["airy_radius_px"] < 1 else "1-2" if p["airy_radius_px"] < 2
+                             else "2-4" if p["airy_radius_px"] < 4 else "≥ 4"),
+        "Star radius (px)": "< 150" if t["radius_px"] < 150 else "150-400" if t["radius_px"] < 400 else "≥ 400",
+        "Cut by the frame": "yes" if p["cut"] else "no",
+        "Exposure (clear level / full scale)": "overexposed" if peak > 1 else "0.5-1" if peak > 0.5 else "< 0.5",
+        "Field around the star": "clear" if p["background"] else "chrome",
+        "Features beside the star": "yes" if p["neighbors"] else "no",
+        "Lamp spot": "steep" if p["spot_radius"] < 1.2 else "gentle",
+        "Stray light": "≥ 8 %" if p["glare"] >= 0.08 else "< 8 %",
+        "Halo": "yes" if p["halo"] else "no",
+        "Spoke pairs N": "≤ 30" if p["cycles"] <= 30 else "32-48" if p["cycles"] <= 48 else "≥ 60",
+        "True MTF50 (cycles/px)": ("beyond range" if f50 is None or f50 > t["f_hi"] else
+                                   "< 0.05" if f50 < 0.05 else "0.05-0.15" if f50 < 0.15 else "≥ 0.15"),
+        "Photons at the clear level": "< 300" if p["photons"] < 300 else "300-1500" if p["photons"] < 1500 else "≥ 1500",
+        "Border ring": "yes" if p["border_ring"] > 0 else "no",
+        "Color camera": "yes" if p["color_camera"] else "no",
+        "Bit depth": f"{p['bits']}-bit" + (" JPEG" if p.get("jpeg_quality") else ""),
+    }
+
+
 def factors(p, t):
+    if p["kind"] == "lab":
+        return factors_lab(p, t)
     if p["kind"] == "scope":
         return factors_scope(p, t)
     ps = p["psf"]

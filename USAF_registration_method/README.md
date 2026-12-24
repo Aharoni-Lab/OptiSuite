@@ -30,8 +30,10 @@ Results go to `registration_results/` next to the image (or `--out`):
 
 - `<stem>_registration.json` / `.csv`: every element: contrast of the horizontal and vertical lines (Michelson,
   plus a lock-in modulation), line width in px, whether each bar set was matched or only predicted, the match
-  score, and pass/fail. The JSON also has the limit, the pixel size the fit implies, rotation, mirroring, the
-  layout of each group pair, and the log.
+  score, and pass/fail. The JSON also has the limit, the pixel size, rotation, mirroring, the layout of each group
+  pair, and the log. The pixel size comes twice: from the fitted scale (`pixel_size_um_from_fit`), and from the distance between
+  the same edges of each set's first and last bar (`pixel_size_um_from_bars`), which blur doesn't change. The second is the more
+  exact one (median error 0.26 % against 1.7 % on 21 aberrated microscopy images) and is used for the MTF and aberrations.
   **A bar set whose partner is out of view** (common for the large outer groups when the slide fills the frame:
   the vertical set in view, the horizontal one cut off by the edge) is still measured when it was matched,
   across its own lines only (`partly_in_view`; `in_image_H` / `in_image_V` say which). With one direction only
@@ -605,6 +607,9 @@ All 17 photos are in `field_map_examples/`.
 - **Distortion center.** It's assumed to be the frame center.
 
 ## Aberrations
+
+If you also have an image of a sector star from the same microscope, [`USAF_and_star`](../USAF_and_star/README.md) reads both together:
+the star adds the MTF in every direction and a sharper look at the wavefront, and checks the bars' contrast.
 
 ```bash
 python usaf_registration_reader.py my_image.png --aberrations --na 0.25           # white light
