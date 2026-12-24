@@ -67,8 +67,8 @@ Results go to `registration_results/` next to the image (or `--out`):
   JSON's `aberrations` entry has the coefficients. See [Aberrations](#aberrations).
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its center**, across the bars, reading the nearest raw pixel
-  (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
-  the central 60 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
+  (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (at the middle
+  of the bars, fitted along the central 70 % of them), with the ideal bar positions shaded. Its contrast is in the per-element CSV
   and JSON as `scanline_contrast_H/V`. A single scan line is noisier than the reader's profile, and near the
   limit it can differ by a few percent either way, so the reader's value stays the one used for the limit.
 
@@ -215,8 +215,10 @@ fine, as a set of parts:
    half a line width, and only when both edges are clear and give its width within 15 %. On the 1,000-image
    benchmark it took exact reads from 437 to 452 (realistic) and from 373 to 378 (microscopy); on the six
    labeled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
-5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
-   transform and sampled from the raw image (cubic interpolation). Michelson contrast =
+5. **Contrast.** A grid across the bars, over the central 70 % of their length, is mapped through the bar set's
+   transform and sampled from the raw image (cubic interpolation). At each point across the bars a quadratic
+   is fitted along them, and its value at their middle is the profile (see
+   [the measurement](#forward-model), `PROF_FIT`). Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centers and 2 gap centers, signed. It is the same definition as
    the matched-filter reader, so the numbers can be compared directly. Like that reader, it puts back what the
    cubic interpolation loses at the finest bars: the contrast is divided by the spline's frequency response at the
@@ -535,6 +537,28 @@ do not. The interpolation kernel looked like the other half of it and was not: s
 overshoots at the bar edges and inflates contrast by 0.31 points where lanczos inflates it by 0.12, but
 once the extent is right the kernel is worth nothing (0.41 against 0.42 points, 46 of 60 either way), so
 the spline stays.
+
+**But not neutral on the realistic set.** Sixty images were too few. Re-reading all 500 for the tables, 30 %
+read 13 of them an element off that 60 % had right, against 4 the other way, 11 of the 13 one element coarse.
+There the blur barely varies along a bar, so the shorter average only threw away pixels: it is noisier, and
+the 30 % average read 0.11 points low at 4-8 px. Neither length is right for both sets, and the length stopped
+being the question. A plain mean already cancels a linear change along the bars, about their middle; what
+biases it is a curved one -- blur or vignetting changing across the field, the light falling toward the bar
+ends. So the reader now fits a quadratic along the bars at each point across them, over the central 70 %,
+and takes its value at the middle (`PROF_FIT`), which uses most of the bar without being pulled by its ends.
+On 200 design images, replayed through the limit, fits over 60-75 % all read 177 exact against 173 at the
+30 % mean; 70 % is the middle of that plateau. Then end to end over all four sets, against the 30 % mean:
+
+| set | exact, 30 % mean | exact, fitted over 70 % | median contrast error (points) | robust sigma |
+|---|---|---|---|---|
+| realistic, 500 | 448 | 454 (+9 -3) | 0.37 -> 0.35 | 0.49 -> 0.52 |
+| microscopy, 500 | 406 | 410 (+11 -7) | 0.44 -> 0.38 | 0.67 -> 0.55 |
+| obstructed, 395 | 288 | 289 (+4 -3) | 0.46 -> 0.40 | 0.68 -> 0.56 |
+| case matrix, 108 | 107 | 107 (+0 -0) | | |
+
+Of those, the 1,303 images outside the 200 it was designed on are +19 -11 (p = 0.2): the readings move
+little, but the measurement is better on every set (contrast error on sets of 1.25 px and wider whose truth
+is 0.08-0.45 and that nothing covers; Wilcoxon p = 2e-5, 8e-96 and 1e-55).
 
 **What is left.** On the widths that decide readings the measurement's own residual was 0.39 to 0.53 points
 and was neither noise (0.09) nor geometry (0.01); the averaging above was most of it. It is also

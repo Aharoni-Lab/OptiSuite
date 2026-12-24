@@ -25,8 +25,9 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    where the bar sets already found around it put it, at the bar-set scale (which, unlike the layout, is
    the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
-4. Contrast. A grid across the bars (the middle 30 % of their length, PROF_ALONG) is mapped into the capture and sampled
-   from the raw image with cubic interpolation. Michelson contrast from the 3 bar centers and 2 gap centers,
+4. Contrast. A grid across the bars (the middle 70 % of their length, PROF_ALONG) is mapped into the capture and sampled
+   from the raw image with cubic interpolation, and a quadratic along the bars gives the profile at their middle
+   (PROF_FIT). Michelson contrast from the 3 bar centers and 2 gap centers,
    signed, as in the matched-filter reader. For lines under 1.25 px, where 5 interpolated samples scatter
    most, the contrast of the bars' fundamental fitted to the raw pixels instead (see fourier_fit).
 5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
@@ -667,6 +668,18 @@ MARGINAL = 0.01             # a deciding contrast this close to the threshold is
 #: average was no longer the thing being asked for. Measured against the truth over 60 images, with
 #: everything else held: 60 % reads 0.60 contrast points out and 42 of 60 limits exactly, 30 % reads 0.42
 #: out and 46 of 60, and 15 % gives the noise back (0.43, 45 of 60). The optimum is broad over 20 to 40 %.
+#: But 30 % then cost the realistic set, whose blur barely varies over the field, what it bought on
+#: microscopy: averaging fewer pixels, it is noisier, and the realistic set's limits fell one element coarse
+#: on 13 images against 4 the other way (rs_0001-0354). Neither length is right for both, so the length is
+#: no longer the question. PROF_FIT "quadratic" fits each point across the bars with a quadratic along them
+#: and takes its value at the middle, where the truth defines the contrast: a linear change along the bars
+#: (a field gradient) cancels, as it does in a plain mean, and a curved one -- blur or vignetting changing
+#: across the field, the light falling off toward the bar ends -- no longer biases it, so most of the bar can
+#: be used. Against the truth on 100 realistic and 100 microscopy images, in contrast points, median / robust
+#: sigma for 4-8 px lines: realistic -0.11 / 0.33 at 30 % mean, +0.00 / 0.40 fitted over 70 %; microscopy
+#: +0.20 / 0.63 mean, +0.20 / 0.48 fitted (8-16 px: 0.48 -> 0.37). A plain mean over 70 % reads -0.31 / 0.33
+#: and +0.27 / 1.20. Replayed through the limit, exact on the two hundred: 173 at 30 % mean, 177 fitted over
+#: 60-75 % (a plateau), 70 % being its middle. PROF_FIT "mean" is the old plain average.
 #: PROF_INTERP is the kernel: "spline3" is scipy's interpolating cubic, "lanczos" is cv2's INTER_LANCZOS4.
 #: Both overshoot at the bar edges, which inflates Michelson contrast, lanczos by less (bias +0.12 points
 #: against +0.31) -- but once the extent is right the kernel is worth nothing at all (0.41 against 0.42,
@@ -683,7 +696,8 @@ MARGINAL = 0.01             # a deciding contrast this close to the threshold is
 BOTH_WAYS = True
 MIN_AXIS_REFS = 3
 S_MAX_MULT = 24.0
-PROF_ALONG = 0.30
+PROF_ALONG = 0.70
+PROF_FIT = "quadratic"
 PROF_INTERP = "spline3"
 
 
@@ -1158,10 +1172,11 @@ def coverage(cap: Pyramid, pf: PartsFit, with_outer: bool = False) -> float:
 # step 4: measurement
 # --------------------------------------------------------------------------------------------------
 
-def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
-    """Profile across a bar set (u in line widths, 0..5), averaged along the middle of the bars.
+def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=29):
+    """Profile across a bar set (u in line widths, 0..5) at the middle of the bars, from the middle PROF_ALONG
+    of their length: fitted along them with a quadratic, or averaged (PROF_FIT).
 
-    How far along, and with which kernel, is PROF_ALONG and PROF_INTERP -- see their note above."""
+    How far along, how, and with which kernel, is PROF_ALONG, PROF_FIT and PROF_INTERP -- see their note above."""
     x0, y0 = bs.box[0], bs.box[1]
     w = bs.w_t
     n_across = max(41, int(5 * w * scale_of(M) * 4))
@@ -1179,6 +1194,10 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
                          borderMode=cv2.BORDER_REPLICATE).astype(float)
     else:
         vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=3, mode="nearest").reshape(U.shape)
+    if PROF_FIT == "quadratic" and n_along >= 5 and half > 0:
+        x = np.linspace(-half, half, n_along)
+        wts = np.linalg.pinv(np.stack([np.ones_like(x), x, x * x], 1))[0]   # least squares: value at x = 0
+        return u / w, wts @ vals
     return u / w, vals.mean(0)
 
 
@@ -2472,7 +2491,7 @@ def draw_mtf(rows, result, path):
 
 def draw_scanlines(rows, scans, result, path):
     """One panel per measured bar set: the raw center scan line (nearest pixels) against the reader's profile
-    (averaged along the middle PROF_ALONG of the bars), with the ideal bar positions shaded."""
+    (at the middle of the bars, from the middle PROF_ALONG of them), with the ideal bar positions shaded."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
