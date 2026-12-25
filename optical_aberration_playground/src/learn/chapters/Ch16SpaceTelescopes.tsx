@@ -14,7 +14,8 @@ import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, Refer
 import { ScopeAnatomyLab } from '../space/scopeAnatomy';
 import { PlosslFig } from '../space/spaceFigures';
 import { LightBucketLab, RefractorReflectorLab, TwinkleLab } from '../space/groundLabs';
-import { CoronagraphLab, DesignsLab, HubbleLab, PhasingLab, RomanFieldLab, SeeingCalc, SpikesLab, StrehlBudget } from '../space/labs';
+import { CoronagraphLab, DesignsLab, HubbleLab, PhasingLab, RomanFieldLab, SeeingCalc, StrehlBudget } from '../space/labs';
+import { SpikeCompareLab, SpikeRuleLab } from '../space/spikes';
 import { BuildsOn, CheckYourself, PartHead, TryThis } from '../space/guide';
 
 const Step = ({ n, children }: { n: number; children: string }) => <><span className="tp-step">{n}</span>{children}</>;
@@ -29,7 +30,7 @@ export default function Ch16() {
           <li><b>How a telescope forms an image</b> (steps 1–4): what the lenses and mirrors do, what you adjust, and how designers cancel aberrations with mirrors.</li>
           <li><b>What limits the image</b> (steps 5–8): diffraction, the shape of the pupil, the atmosphere, and how much wavefront error is allowed.</li>
           <li><b>Space telescopes: aberrations at work</b> (steps 9–12): Hubble, James Webb and Roman, where the telescope’s own aberrations are all that is left.</li>
-          <li><b>Summary and check yourself</b>: every idea mapped back to its chapter, and ten questions with answers.</li>
+          <li><b>Summary and check yourself</b>: every idea mapped back to its chapter, and eleven questions with answers.</li>
         </ol>
         <p>Every demo has a <b>Try this</b> box above it: follow the numbered steps in order, then read <i>What to notice</i>. Words with a dotted underline open the glossary, with a figure. Helpful background, linked again where it is used: wavefronts (<ChapterRef id="wavefronts">Ch. {chNum('wavefronts')}</ChapterRef>), diffraction and λ/D (<ChapterRef id="diffraction">Ch. {chNum('diffraction')}</ChapterRef>), the Seidel aberrations (<ChapterRef id="seidel">Ch. {chNum('seidel')}</ChapterRef>) and the Strehl ratio (<ChapterRef id="imaging">Ch. {chNum('imaging')}</ChapterRef>).</p>
       </LessonBlock>
@@ -124,16 +125,30 @@ export default function Ch16() {
 
       <LessonBlock title={<Step n={5}>Even a perfect telescope: the pupil and diffraction spikes</Step>} kind="numerical" id="spikes">
         <BuildsOn items={[['imaging', 'the PSF as the Fourier transform of the pupil'], ['apertures', 'obscured pupils']]} />
-        <p>Start from a telescope with no aberrations at all. Its star image is still not a point: it is the diffraction pattern of the pupil, the squared Fourier transform of the opening the light passes through (<ChapterRef id="imaging" />). The mirror’s outline, the central obscuration of the secondary and the struts that hold it all leave their mark. The pictures from JWST show stars with eight spikes; Hubble’s have four.</p>
+        <p>Start from a telescope with no aberrations at all. Its star image is still not a point: it is the diffraction pattern of the pupil, the squared Fourier transform of the opening the light passes through (<ChapterRef id="imaging" />). The mirror’s outline, the central obscuration of the secondary and the struts that hold it all leave their mark. Stars in pictures from the James Webb Space Telescope (JWST, or Webb) have eight spikes, Hubble’s have four, and Roman’s have twelve.</p>
+        <p>Spikes come from straight edges. A strut is a long, thin obstacle, and like a narrow slit it spreads light widely across its thin direction and hardly at all along its length (<ChapterRef id="diffraction" />). So <b>every straight edge makes a line of light perpendicular to itself, on both sides of the star</b>. Try it with one strut first.</p>
         <TryThis
           steps={[
-            <>Select <b>clear circle</b>: the star image is only rings, the Airy pattern.</>,
-            <>Select <b>Hubble-like</b>: the four vanes holding the secondary mirror add a four-pointed cross.</>,
-            <>Select <b>JWST-like</b>: count the spikes. Match each one to a straight edge in the pupil; the spike runs perpendicular to the edge.</>,
+            <>Set the number of struts to <b>0</b>: the star is a bright core with faint rings and no spikes.</>,
+            <>Set it to <b>1</b> and drag <b>Turn the struts</b>. The spikes turn with the strut and always stay at a right angle to it.</>,
+            <>Set it to <b>2</b>. The second strut is parallel to the first, so its light lands on the same line: still 2 spikes.</>,
+            <>Compare <b>3</b> with <b>4</b>. Three struts give 6 spikes, but four give only 4.</>,
+          ]}
+          notice={<>Count directions, not struts. The number of spikes is twice the number of <i>different</i> directions among the straight edges.</>}
+        />
+        <SpikeRuleLab />
+        <h4>Hubble, Webb and Roman: three mirrors, three sparkles</h4>
+        <p>The same rule explains why you can tell which telescope took a picture from its stars alone. Each strut and mirror edge below has the color of the spike it makes.</p>
+        <TryThis
+          steps={[
+            <><b>Hubble:</b> press <b>top + bottom struts</b>. Two struts light up, but only one horizontal line.</>,
+            <><b>Webb:</b> press <b>flat hexagon edges</b>. This vertical spike comes from the mirror segments alone. Then press <b>lower-left strut + edges</b>: here a strut and the hexagon edges are parallel and share a line.</>,
+            <><b>Webb:</b> press <b>vertical strut</b>. It is parallel to no hexagon edge, so it makes the two faint extra spikes.</>,
+            <><b>Roman:</b> press the two struts of the <b>top V</b> one after the other. They are not quite parallel, so each has its own line.</>,
           ]}
           notice={<>Spikes are not aberrations. They appear in a perfect telescope and are set only by the shape of the pupil. Everything later in this chapter is about what is added on top of this perfect pattern.</>}
         />
-        <SpikesLab />
+        <SpikeCompareLab />
       </LessonBlock>
 
       <LessonBlock title={<Step n={6}>The atmosphere: why stars twinkle</Step>} kind="numerical" id="twinkle">
@@ -307,6 +322,7 @@ export default function Ch16() {
           [<>Why are all large telescopes reflectors?</>, <>A mirror has no chromatic aberration, only its front surface must be accurate, and it can be supported from behind or built from segments. A large lens would sag, and its glass would have to be flawless all the way through. (Step 2)</>],
           [<>Stars near the edge of a Newtonian’s field look like little comets. Which aberration is it, and how do telescope designers remove it?</>, <>Coma, which grows in proportion to the distance from the center of the field. A second curved mirror (Ritchey–Chrétien) or a coma-corrector lens cancels it. (Steps 3, 4)</>],
           [<>Are the eight spikes on JWST’s stars an aberration?</>, <>No. They are the diffraction pattern of the pupil’s straight edges and struts, and would appear in a perfect telescope. (Step 5)</>],
+          [<>A telescope holds its secondary mirror with three evenly spaced struts, another with four in a cross. Both have round mirrors. Which one’s stars have more spikes?</>, <>The one with three. Its struts have three different directions, so 2 × 3 = 6 spikes. In a cross, opposite struts are parallel, so there are only two directions and 2 × 2 = 4 spikes. (Step 5)</>],
           [<>A mirror has 100 nm rms of wavefront error. Is it diffraction limited at 2 µm? At 0.5 µm?</>, <>At 2 µm, S = exp[−(2π·0.1/2)²] ≈ 0.91: yes. At 0.5 µm, S = exp[−(2π·0.1/0.5)²] ≈ 0.21: no. The rule is a fraction of the wavelength, about λ/13. (Step 8)</>],
           [<>Hubble’s mirror was never replaced. How were its images fixed?</>, <>Corrective optics with equal and opposite spherical aberration (COSTAR, and cameras with the correction built in) were installed in 1993, so the two errors cancel. (Step 9)</>],
           [<>Each of JWST’s 18 segments is a nearly perfect mirror. Why do they need to be aligned to nanometers?</>, <>Their light must add in phase. With random height steps (piston) larger than the wavelength, the peak drops to about 1/18 of a phased mirror and the image is only as sharp as one segment. (Step 10)</>],
