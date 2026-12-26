@@ -39,13 +39,13 @@ The full tables, including every image, are in [`results/summary.md`](results/su
 | YOLO | 0 / 15 | 1 | 8.4 | 0 |
 | SIFT, default | 0 / 15 | 0 | 22.0 | 12 |
 | SIFT, forced | 0 / 15 | 0 | 20.7 | 12 |
-| **Matched filter, no hint** | **13 / 15** | **15** | **0.13** | 0 |
-| **Matched filter, pixel size given** | **13 / 15** | **15** | **0.13** | 0 |
+| **Matched filter, no hint** | **14 / 15** | **15** | **0.07** | 0 |
+| **Matched filter, pixel size given** | **14 / 15** | **15** | **0.07** | 0 |
 | **Matched filter + CTF fit** (either) | **15 / 15** | **15** | **0.0** | 0 |
 
 The matched-filter reader's per-element contrast is within 0.5% of the truth on average (507 elements; 95% within 2.3%,
-worst 4.1%). Its two misses are both G6E2, where the true contrast is 20.45% and it measured 19.97%. The CTF fit gets
-both right: it uses every element at once, so one element measured just under 20% doesn't decide the answer. Its
+worst 4.3%). Its one miss is G6E2 on `synC_s4.0`, where the true contrast is just above 20%. The CTF fit gets
+it right: it uses every element at once, so one element measured just under 20% doesn't decide the answer. Its
 crossing frequency is within 1.6% of the true one (mean 0.5%), and the fitted blur σ within 0.04 µm of the truth.
 
 **This test is unfair to YOLO and SIFT.** The simulated slide comes from `../generate_usaf_target.py`. Measured from
@@ -62,10 +62,10 @@ next to each other, and the ¼-scale nesting), not exact distances.
 | YOLO | 1 / 6 | 1 | 5.5 | 0 |
 | **SIFT, default** | **2 / 6** | **4** | **1.0** | 0 |
 | SIFT, forced | 2 / 6 | 3 | 1.8 | 0 |
-| Matched filter, no hint | 1 / 6 | 2 | 2.3 | 0 |
-| Matched filter, pixel size given | 1 / 6 | 2 | 2.3 (always lower) | 0 |
-| Matched filter + CTF fit, no hint | 1 / 6 | 2 | 2.5 | 0 |
-| Matched filter + CTF fit, pixel size given | 1 / 6 | 2 | 2.5 | 0 |
+| Matched filter, no hint | 1 / 6 | 2 | 2.5 | 0 |
+| Matched filter, pixel size given | 1 / 6 | 2 | 2.5 (never higher) | 0 |
+| Matched filter + CTF fit, no hint | 1 / 6 | 2 | 2.7 | 0 |
+| Matched filter + CTF fit, pixel size given | 1 / 6 | 2 | 2.7 | 0 |
 
 This test favors the SIFT pipeline:
 - these photos are in its own test folder, and its classifier was trained on images from the same setup
@@ -74,7 +74,7 @@ This test favors the SIFT pipeline:
 
 The matched-filter reader requires both line directions to reach 20%. On these photos the vertical lines fall off faster
 (for example on `g6e1` the horizontal lines stay at 20% or more up to G6E3, but the vertical lines drop below 20% at
-G5E4). That is why it reads 1–3 elements below the labels. The CTF fit doesn't change this, because the gap is in what is
+G5E3). That is why it reads 1–3 elements below the labels. The CTF fit doesn't change this, because the gap is in what is
 measured (20% in both directions against a visual call), not in measurement noise.
 
 Without a hint, `test_image_g3e6` has too few elements for the layout vote. It used to ask for `--pixel-size`; the
@@ -87,11 +87,14 @@ the reader now reads it from the clearly printed "3" and gets G3E6, the label.
 
 | Image | YOLO | SIFT, default | SIFT, forced | Matched filter | + CTF fit |
 |---|---|---|---|---|---|
-| STIMscopeLFOVImage.bmp | G6E4 | G7E6 | G7E1 | G5E5 | G6E3 (poorly defined) |
-| SingleWell.PNG | G6E2 | G6E4 | G5E6 | G7E1 | G6E5 |
+| STIMscopeLFOVImage.bmp | G6E4 | G7E6 | G7E1 | G4E5 | G6E3 (poorly defined) |
+| SingleWell.PNG | G6E2 | G6E4 | G5E6 | G6E4 | G6E5 |
 | USAF-Test-1.png | G5E2 | G5E6 | G5E6 | G5E5 | G5E6 |
 | USAF-Test-2.png | G6E6 | G6E5 | G5E5 | G6E3 | G6E2 |
 | USAF-Test-3.bmp | G6E2 | G6E2 | G6E2 | G6E1 | G6E1 |
+
+On STIMscope and SingleWell the reading stops at the first element under 20%, a near miss (17%), and a note names the
+finer elements that pass again. Those near misses used to be stepped over (G5E5 and G7E1).
 
 The fit's crossing frequency and uncertainty for each photo are in `../output/usaf_results/<image>_usaf.json`
 (`ctf_fit`). On the raw STIMscope image the contrast stays near 20% over a whole octave (stray light), so where it
@@ -100,9 +103,9 @@ the two answers agree.
 
 ### Speed (median per image)
 
-YOLO 2.0 s, SIFT 4.4 s, matched filter 14.8 s (14.9 s with the pixel size given). The matched-filter runs in
-`results/` are from the current reader (with the CTF fit and the speed-up). They were first run at about 31 s per
-image; rerunning all 47 gave the same answers, pixel sizes and per-element CSV values (see `../README.md`, Speed).
+YOLO 2.0 s, SIFT 4.4 s, matched filter 14.8 s (14.9 s with the pixel size given) on an idle laptop. The matched-filter answers in
+`results/` are from the current reader; their times (about 40 s in `summary.md`) are from a busy machine and don't count.
+Before the speed-up it took about 31 s per image; the speed-up itself changed no answer (see `../README.md`, Speed).
 
 ### Before and after the matched-filter reader fixes
 
@@ -115,9 +118,9 @@ The first run is kept in `results/results_before_fix.jsonl` and
 
 | Matched-filter reader | Before | After |
 |---|---|---|
-| Simulated, no hint: exact / within 1 / mean error | 6 / 8 / 5.7 | 13 / 15 / 0.13 |
-| Labeled, no hint: mean error | 10.4 | 5.0 (2.6 since the printed group numbers are read) |
-| Labeled, pixel size given: mean error | 2.5 | 2.3 |
+| Simulated, no hint: exact / within 1 / mean error | 6 / 8 / 5.7 | 14 / 15 / 0.07 |
+| Labeled, no hint: mean error | 10.4 | 5.0 (2.5 since the printed group numbers are read) |
+| Labeled, pixel size given: mean error | 2.5 | 2.5 |
 | `test_image_g4e4`, pixel size given | G3E6 | G4E1 |
 
 ## Folder contents

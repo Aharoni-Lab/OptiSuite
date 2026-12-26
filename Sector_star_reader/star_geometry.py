@@ -51,6 +51,9 @@ def is_color(path) -> bool:
 
 
 MAX_ASPECT = 1.9                      # a star seen at more than about 58° of tilt is taken for something else
+MIN_FAINT_COHERENCE = 0.8            # the same for a star found by its symmetry alone, which must also have at least
+MIN_FAINT_CYCLES = 10                 # this many spoke pairs: checkerboards and grids are symmetric too (4 or 8)
+WINDOW_REACH = 1.5                    # its window must reach this many times the radius where its spokes are resolved
 MIN_COHERENCE = 0.68                  # spoke_coherence below this: not a star (stars 0.98-1, other targets < 0.65)
 
 
@@ -772,6 +775,64 @@ def detect_coherent(img, candidates, cycles=None, min_ratio=100.0):
     return _set_phase(img, g)
 
 
+def symmetry_centers(img: np.ndarray, peaks=3):
+    """Centers from the star's symmetry, for spokes too faint or too fine for their edges to vote. Half a turn maps a
+    star onto itself (an even number of spoke pairs) or onto its negative (odd), so the image without its shading,
+    correlated with itself turned by 180 degrees, peaks at twice the center. Every pixel counts, so noise averages out."""
+    H, W = img.shape
+    out = []
+    for sigma in (8.0, 30.0):
+        d = img - ndi.gaussian_filter(img, sigma)
+        s = np.sqrt(ndi.gaussian_filter(d * d, 2 * sigma)) + 1e-9
+        d = np.clip(d / np.maximum(s, 0.3 * np.percentile(s, 95)), -3, 3)     # dust and borders don't dominate
+        for smooth in (1.0, 2.5):
+            F = np.fft.rfft2(ndi.gaussian_filter(d, smooth), (2 * H, 2 * W))
+            c = np.abs(np.fft.irfft2(F * F, (2 * H, 2 * W)))                  # index = x + x' = twice the center
+            for _ in range(peaks):
+                iy, ix = np.unravel_index(int(np.argmax(c)), c.shape)
+                if 0 < iy < 2 * H - 2 and 0 < ix < 2 * W - 2:
+                    q = []
+                    for a, b, m in ((c[iy - 1, ix], c[iy + 1, ix], iy), (c[iy, ix - 1], c[iy, ix + 1], ix)):
+                        den = a - 2 * c[iy, ix] + b
+                        q.append((m + (0.5 * (a - b) / den if den < 0 else 0.0)) / 2)
+                    if all(math.hypot(q[1] - o[0], q[0] - o[1]) > 0.75 for o in out):
+                        out.append((q[1], q[0]))
+                c[max(0, iy - 12):iy + 13, max(0, ix - 12):ix + 13] = 0
+    return out
+
+
+def detect_symmetric(img, cycles=None):
+    """Geometry around the centers of symmetry, or None. Each is looked at within windows of several sizes: around a
+    small star, the empty rest of the field would only add noise."""
+    H, W = img.shape
+    best = None
+    for cx, cy in symmetry_centers(img):
+        for half in (50, 100, 200, 400, max(H, W)):
+            x0, y0 = max(0, int(cx) - half), max(0, int(cy) - half)
+            crop = img[y0:int(cy) + half + 1, x0:int(cx) + half + 1]
+            if min(crop.shape) < 40:
+                continue
+            h = _harmonics(crop, cx - x0, cy - y0)
+            # spokes are resolved only beyond a radius of 1.2 N / pi: a window that hardly reaches it holds a few
+            # corner pixels of them, which are in phase by chance (on bar targets, with 150 or more "spokes")
+            top = min(200, int(half * math.pi / (1.2 * WINDOW_REACH)))
+            n = cycles if cycles and cycles <= 200 else int(np.argmax(h[8:top + 1])) + 8
+            if n <= top and (best is None or h[n] > best[0]):
+                best = (float(h[n]), x0, y0, crop, cx - x0, cy - y0)
+            if crop.shape == img.shape:
+                break
+    if best is None or best[0] < 40:
+        return None
+    _, x0, y0, crop, cx, cy = best
+    g = detect_coherent(crop, [(cx, cy, None)], cycles, min_ratio=40.0)
+    if g is None:
+        return None
+    g.coherence = spoke_coherence(crop, g)
+    g.cx, g.cy = g.cx + x0, g.cy + y0
+    g.notes.append("center from the star's symmetry: the spokes are too faint or too fine to follow one by one")
+    return g
+
+
 def detect(img: np.ndarray, noise: float | None = None, cycles: int | None = None) -> Geometry:
     """The star's geometry. Two independent ways to count the spokes: edge by edge around circles, and by adding up
     their harmonic over all radii. The first is taken when its spokes are in phase all over the star; else both are
@@ -803,6 +864,10 @@ def detect(img: np.ndarray, noise: float | None = None, cycles: int | None = Non
                 pass
     top = max((q[0] for q in pool), default=0.0)
     if top < MIN_COHERENCE:
+        g = detect_symmetric(img, cycles)
+        if g is not None and g.aspect() < MAX_ASPECT and g.coherence >= MIN_FAINT_COHERENCE \
+                and g.cycles >= MIN_FAINT_CYCLES:
+            return g
         raise err or RuntimeError("no sector star found (what repeats around the best center is not radial spokes)")
     good = [q[1] for q in pool if q[0] > top - 0.03]
     return max(good, key=lambda q: spoke_evidence(img, q)) if len(good) > 1 else good[0]

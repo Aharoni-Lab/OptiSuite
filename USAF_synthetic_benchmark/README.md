@@ -16,14 +16,57 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
-| Realistic | Registration | **452 (90 %)** | **487 (97 %)** | 5 (1 %) | 5 | **1.6 %** | **20 s** |
-| Realistic | Matched filter | 408 (82 %) | 440 (88 %) | 22 (4 %) | 25 | 2.0 % | 27 s |
-| Microscopy | Registration | **378 (76 %)** | **450 (90 %)** | 15 (3 %) | 8 | **1.8 %** | **16 s** |
-| Microscopy | Matched filter | 334 (67 %) | 401 (80 %) | 45 (9 %) | 28 | 1.9 % | 22 s |
+| Realistic | Registration | **459 (92 %)** | **490 (98 %)** | 3 (1 %) | 5 | **1.7 %** | **19 s** |
+| Realistic | Matched filter | 449 (90 %) | 475 (95 %) | 7 (1 %) | 17 | 1.8 % | 27 s |
+| Microscopy | Registration | **421 (84 %)** | **474 (95 %)** | 10 (2 %) | 7 | 1.8 % | **18 s** |
+| Microscopy | Matched filter | 407 (81 %) | 458 (92 %) | 15 (3 %) | 22 | **1.7 %** | 24 s |
 
 \* 10 reads at a time on a 14-core laptop, so slower than on an idle machine.
 
 **Latest changes** (both readers, scored on the same 1,000 images before and after):
+
+| Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer |
+|---|---|---|---|---|---|
+| Realistic | Registration | 452 → 459 | 487 → 490 | 5 → 3 | 5 → 5 |
+| Realistic | Matched filter | 408 → 449 | 440 → 475 | 22 → 7 | 25 → 17 |
+| Microscopy | Registration | 378 → 421 | 450 → 474 | 15 → 10 | 8 → 7 |
+| Microscopy | Matched filter | 334 → 407 | 401 → 458 | 45 → 15 | 28 → 22 |
+
+The changes were tuned on these images, so they were also checked on 200 new ones (100 per set, other seeds) that
+played no part in the tuning:
+
+| New images (100 each) | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer |
+|---|---|---|---|---|---|
+| Realistic | Registration | 93 → 92 | 99 → 99 | 0 → 0 | 1 → 1 |
+| Realistic | Matched filter | 84 → 89 | 90 → 93 | 2 → 1 | 6 → 6 |
+| Microscopy | Registration | 79 → 91 | 91 → 95 | 3 → 2 | 5 → 3 |
+| Microscopy | Matched filter | 75 → 87 | 85 → 93 | 6 → 2 | 6 → 5 |
+
+So registration gains on aberrated images and is unchanged, within the noise, on the realistic ones. The matched filter
+gains on both.
+
+- **Both readers: a near miss ends the reading.** An element that fails while the next one passes used to be stepped
+  over. It now has to read under 55 % of both its neighbors, as under dust or damage; otherwise it is the limit, and
+  a note says that finer elements pass again. The truth here stops at the first failure too, with no stepping over, so
+  part of the microscopy gain (about 13 images per reader) comes from following the same rule as the truth, not from
+  measuring better.
+- **Both readers: bars centered where they modulate most.** Each bar set's profile is now read where the pattern at the
+  bars' own frequency is strongest, with a parabola across the middle of the bars instead of a single sample.
+- **Registration: the sibling numbering is fitted.** When light sits where the chosen numbering has none, or is missing
+  where it should be, the pose two groups over is fitted from the one found, and the better of the two is kept.
+- **Matched filter: a finer pair is recognized by its pattern, not by its light.** Uneven light used to pass for an
+  unresolved finer pair. The light now has to follow the layout of the 24 bar sets that pair would have.
+- **Both readers: printed digits are weighed together.** When no single number is clear, the scores of all of them
+  decide, leaving out numbers whose two candidates score alike.
+- **Registration: a lone "7" is recognized.** The slide prints no element number 7 to compare it with, so a view with
+  only that number legible used to be read as group 5. A number that scores under 0.5 against the digit the assumed
+  numbering expects, under 0.6 against every other candidate, and doesn't match an upside-down 6 (a 9) is now taken
+  for a 7, and a note says so. It put 4 microscopy images and one of the new ones exactly right and changed no other
+  answer. Digits broken up by heavy noise can still pass for a 7; `--pixel-size` settles it.
+
+The runs before these changes are kept as `runs/<set>/results_before_centering.jsonl` (not in git).
+
+**Earlier changes.** The round before this one:
 
 - **Registration: each bar set placed across its bars from its outer edges.** The pose puts a small bar
   set where the template's layout has it. On the real slides a set can sit a pixel or so off that (the
@@ -48,7 +91,7 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
   one the groups are now numbered right). The runs before these changes are kept as
   `runs/<set>/results_before_alignment.jsonl`.
 
-**Earlier changes.** On the realistic set, before the changes below, registration read 80 % exactly
+**Before that.** On the realistic set, before the changes below, registration read 80 % exactly
 (91 % within one element) and the matched filter 60 % (67 %). The matched filter's contrast error was
 first reported as 8.7 % at the 95th percentile. That was a scoring artifact: on targets rotated by about 90°
 it named the horizontal and vertical lines by the image's axes. Scored against the bars' own directions, it
@@ -112,8 +155,8 @@ was 2.4 %.
   lost, and on the real photos the numbers confirmed the existing numbering on 23 of 32 and contradicted it
   on none.
 
-The two readers agree on 419 realistic images, and 95 % of those agreements are exact. On the microscopy
-set they agree on 396 images, 80 % exact.
+The two readers agree on 456 realistic images, and 96 % of those agreements are exact. On the microscopy
+set they agree on 444 images, 88 % exact.
 
 The full tables, broken down by every property of the image, are in
 [results/images/summary.md](results/images/summary.md) and
@@ -123,20 +166,20 @@ row per image.
 ### Where they still go wrong
 
 - **Few elements in view, and which group pair it is.** With under 12 of the G2–G7 elements in frame,
-  registration is exact on 42–56 % and the matched filter on 25–49 %. Many such crops can't be settled by any
+  registration is exact on 58–67 % and the matched filter on 58–71 %. Many such crops can't be settled by any
   reader. The slide is self-similar, so a view of, say, G2 and G4 looks exactly like one of G4 and G6, and
   the finer pair that would tell them apart is out of frame. With no legible group digits, the matched filter
-  assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 50 of its
-  97 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
-- **Wide blur.** The matched filter falls off on views where the limit line is ≥ 4 px wide (58 % exact on
-  microscopy, against registration's 73 %): fewer elements are paired there.
+  assumes the finest visible pair is the slide's finest, and says so in a note. That note is on 21 of its
+  22 whole-group errors. `--pixel-size` (rough is fine) or `--coarsest-group` settles it.
+- **Wide blur.** On microscopy views where the limit line is ≥ 4 px wide, the matched filter is exact on 80 % and
+  registration on 85 % (88 % and 87 % at 2–4 px).
 - **Spherical aberration** flattens the contrast curve near 20 %, so a point of contrast moves the limit by an
-  element. With ≥ ½ wave, registration is exact on 66 % and the matched filter on 53 % (82 % and 73 %
-  below ½ wave). Within one element, registration still gets 86 %.
+  element. With ≥ ½ wave, registration is exact on 79 % and the matched filter on 73 % (89 % each
+  below ½ wave). Within one element, registration still gets 93 %.
 - **The nesting.** The ¼-scale copies of each group pair allow a reading two groups off: registration does
-  this on 2 realistic and 10 microscopy images, the matched filter on 20 and 29. Registration's "another pose
-  fits almost as well" warning flags 12 of its 21 whole-group errors, and fires on under 4 % of its right
-  answers. Where the printed numbers are legible, they settle it.
+  this on 1 realistic and 5 microscopy images, the matched filter on 7 and 10. Registration's "another pose
+  fits almost as well" warning flags 6 of its 13 whole-group errors, and fires on under 2 % of its reads within one
+  element. Where two printed numbers are legible, or a lone 7, they settle it.
 - Field curvature, astigmatism, coma, mechanical vignetting, color, rotation, mirroring and file format each
   change either reader's exact rate by only a few points.
 
@@ -149,8 +192,8 @@ kernel (realistic) or the Fourier-optics PSF there (microscopy), times the objec
 
 | Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|
-| Realistic | 494 of 500 | 0.013 / 0.037 | −0.4 %, 1.6 % | 85 % / 95 % |
-| Microscopy | 492 of 500 | 0.021 / 0.039 | +4.6 %, 6.3 % | 41 % / 68 % |
+| Realistic | 494 of 500 | 0.012 / 0.035 | −0.2 %, 1.5 % | 86 % / 96 % |
+| Microscopy | 493 of 500 | 0.022 / 0.039 | +5.1 %, 6.7 % | 40 % / 69 % |
 
 The slanted-edge MTF, from the largest suitable bar edges and measured independently, is scored the same way
 against the truth where it measured:
@@ -158,7 +201,7 @@ against the truth where it measured:
 | Set | Images with one | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|
 | Realistic | 353 of 500 | 0.002 / 0.006 | 0.0 %, 0.1 % | 100 % / 100 % |
-| Microscopy | 306 of 500 | 0.032 / 0.078 | +4.9 %, 8.9 % | 33 % / 55 % |
+| Microscopy | 307 of 500 | 0.032 / 0.079 | +5.0 %, 8.9 % | 33 % / 56 % |
 
 Where there is none, the edges are clipped or no bars are wide enough for the blur.
 
@@ -178,10 +221,10 @@ the truth):
 
 | Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
 |---|---|---|---|---|---|---|---|
-| given | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (1.00) | 0.07 (0.94) | 0.21 (0.96) | 5 % (0.99) |
-| given | 42, vignetting | 0.07 (0.66) | 0.08 (0.95) | 0.10 (0.69) | 0.17 (0.56) | 0.11 (0.80) | 8 % (0.95) |
-| fitted | 18, no vignetting | 0.06 (0.78) | 0.05 (0.99) | 0.03 (0.99) | 0.06 (0.93) | 0.19 (0.95) | 8 % (0.96) |
-| fitted | 42, vignetting | 0.09 (0.67) | 0.08 (0.95) | 0.08 (0.66) | 0.19 (0.55) | 0.10 (0.81) | 11 % (0.72) |
+| given | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (0.99) | 0.07 (0.94) | 0.19 (0.96) | 5 % (0.99) |
+| given | 42, vignetting | 0.07 (0.78) | 0.08 (0.95) | 0.10 (0.69) | 0.18 (0.45) | 0.11 (0.79) | 8 % (0.96) |
+| fitted | 18, no vignetting | 0.06 (0.77) | 0.05 (0.99) | 0.02 (0.99) | 0.12 (0.93) | 0.24 (0.94) | 10 % (0.94) |
+| fitted | 42, vignetting | 0.08 (0.65) | 0.08 (0.96) | 0.09 (0.59) | 0.20 (0.56) | 0.11 (0.72) | 10 % (0.70) |
 
 The even terms are compared with the sign that fits best (one image can't tell it). Vignetting (an
 off-axis stop the generator draws for 70 % of the images) isn't in the model.

@@ -66,7 +66,7 @@ Results go to `registration_results/` next to the image (or `--out`):
 - `<stem>_registration_scanlines.png` / `.csv`: an independent check, as in the matched-filter reader. For
   every measured bar set, **one scan line through its center**, across the bars, reading the nearest raw pixel
   (no interpolation or averaging, one sample per pixel), plotted against the reader's profile (averaged along
-  the central 60 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
+  the central 70 % of the bars), with the ideal bar positions shaded. Its contrast is in the per-element CSV
   and JSON as `scanline_contrast_H/V`. A single scan line is noisier than the reader's profile, and near the
   limit it can differ by a few percent either way, so the reader's value stays the one used for the limit.
 
@@ -124,6 +124,12 @@ fine, as a set of parts:
      corner read as lit. Fixing both took the 500 synthetic microscopy images from 69 % to 74 % exact, with
      whole-group errors down from 39 to 22.
 
+     **A second try from the fit itself** (`fit_sibling`). The right sibling can fail from the pose search's rough
+     placement, when its outer pair is mostly outside the image or the view is distorted. The winner then shows it:
+     there is light beyond its finest pair, or its finest pair lies on dark background. In that case the sibling one
+     pair coarser (or finer) is fitted once more, starting from the bar sets the winner found and searching only close to
+     them, and it is taken if it scores higher. The right one usually does by far (14.1 against 4.3 on rm_0195).
+
      `--pixel-size` limits the candidates to the ones that fit it. A note warns when the runner-up scores
      above 0.8 of the best.
 
@@ -139,9 +145,15 @@ fine, as a set of parts:
        mismatches: legible numbers score 0.85 or more against their own digit, so a number scoring below
        0.6 against the digit a shift predicts rules that shift out. Without mismatches, a slide past group 6
        could never be decided, since 7, 8 and 9 have no reference digit.
+     - Failing that, all the scores are weighed together (`shift_by_evidence`). A number that looks like two of the
+       predicted digits about equally counts for nothing. This weaker evidence is ignored when it points to a pose
+       with many more bar sets on dark background.
      - When it decides, the reader switches to the sibling pose that carries those labels if one was fitted
        and matches about as many bar sets. Otherwise it keeps the pose and relabels every group: for a
        slide past the template's groups 2–7, its G2–G7 bar sets become G4–G9.
+     - If only a 7 is legible, nothing above can decide. A number that scores below 0.5 against the digit the current
+       numbering expects and below 0.6 against the other candidates is then taken for a 7 (`shift_by_seven`), unless
+       it matches an upside-down 6, which would make it a 9. A note says so and suggests `--pixel-size`.
      - When the numbers confirm the pose but there is light beyond its finest pair (the slide's G8/G9), the
        pose one pair coarser is fitted and relabeled by +2, so G8/G9 are measured too.
 
@@ -192,8 +204,13 @@ fine, as a set of parts:
    half a line width, and only when both edges are clear and give its width within 15 %. On the 1,000-image
    benchmark it took exact reads from 437 to 452 (realistic) and from 373 to 378 (microscopy); on the six
    labeled photos the two readers' contrasts now agree within 0.05 at every element up to the limit.
-5. **Contrast.** A grid across the bars, over the central 60 % of their length, is mapped through the bar set's
-   transform and sampled from the raw image (cubic interpolation). Michelson contrast =
+5. **Contrast.** Each bar set is first **centered on its bars** (`center_polish`): it is moved across them, by at most
+   0.8 line widths, to where the raw image follows their ripple best. A position error can only lower the contrast,
+   never raise it, so the 0.05–0.15 line widths left over from the fit made it read low on average. This position is
+   used for the contrast and the scan lines only. A grid across the bars, over the central 70 % of their length, is
+   then sampled from the raw image (cubic interpolation), and the profile **halfway along the bars** is taken from a
+   parabola fitted along them. Near its ends a blurred bar fades, so the plain average used before read low too. The
+   image itself is never changed. Michelson contrast =
    (I_bar − I_gap)/(I_bar + I_gap) from the 3 bar centers and 2 gap centers, signed. It is the same definition as
    the matched-filter reader, so the numbers can be compared directly. Like that reader, it puts back what the
    cubic interpolation loses at the finest bars: the contrast is divided by the spline's frequency response at the
@@ -202,8 +219,10 @@ fine, as a set of parts:
    reading had made the reader stop one element early on borderline elements.
 6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
    both reach the threshold before the first one that doesn't. Elements outside the image or not located are
-   skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes.
-   That is the matched-filter reader's rule (`--skip-isolated 0` turns it off). So is the **obscured** rule: a
+   skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes, but
+   only if it reads less than 55 % of both its neighbors, as under dust or damage. A near miss ends the reading:
+   where the blur changes over the field, an element can fail by a little and one of the next group pass again.
+   That is the matched-filter reader's rule too (`--skip-isolated 0` turns it off). So is the **obscured** rule: a
    failing element that reads at least 30 % below three finer ones (within one group pair) in the same
    direction can't be explained by blur. It is under dust or damage, cut by the frame edge, or measured a line
    width off. It is stepped over wherever it is, the coarsest element in view included, and named in the notes. The finest element that
@@ -266,28 +285,30 @@ the nearest pixel misses bar and gap centers by up to half a pixel, and noise is
 
 | Reader | Exact | Within 1 element | Mean abs. error (elements) |
 |---|---|---|---|
-| Registration, no hint | 14/15 | 15/15 | 0.07 |
-| Registration, pixel size given | 14/15 | 15/15 | 0.07 |
-| Matched filter, no hint | 13/15 | 15/15 | 0.13 |
+| Registration, no hint | 15/15 | 15/15 | 0.00 |
+| Registration, pixel size given | 15/15 | 15/15 | 0.00 |
+| Matched filter, no hint | 14/15 | 15/15 | 0.07 |
 | SIFT pipeline | 0/15 | 0/15 | 22.0 (12 no answer) |
 
-- Per bar set, the contrast is within **0.33 %** of the analytic truth on average (95 % within 1.4 %, worst
-  3.7 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
+- Per bar set, the contrast is within **0.40 %** of the analytic truth on average (95 % within 1.5 %, worst
+  4.5 %, 1044 bar sets). With the sharp template it was 0.49 % on average, worst 22 %: a few bar sets near the
   limit locked half a line width off and read about 0 %. The blur model removed those.
 - The fitted blur is within about 10 % of the simulated one, and the pixel size is 2.37–2.43 µm/px (true 2.4).
-- The miss is one element coarse, at an element whose true contrast is just above 20 %.
+- The matched filter's miss is one element coarse, at an element whose true contrast is just above 20 %.
 
 **Team-labeled photos** (6; the label is a judgment of "resolved", not a measured 20 %): 1/6 exact, mean
-error −2.3 elements. That's close to the matched-filter reader, whose answers it now matches on 6 of 6. Both read
+error −2.5 elements. That's close to the matched-filter reader, whose answers it now matches on 6 of 6. Both read
 coarser than the team's labels, which look like a lower contrast threshold.
 
 **Unlabeled photos** (11):
 - It agrees with the matched-filter reader on USAF-Test-1 (G5E5), USAF-Test-2 (G6E3), USAF-Test-3 (G6E1),
-  STIMscope (G5E5) and Image0001 (G5E5, 1.99 against 1.96 µm/px), and is one element coarser on SingleWell.
-  The isolated-failure rule and the blur model closed the earlier gaps.
-- `SingleWell.PNG` (a small target seen through a well): **G6E5 at 3.87 µm/px**, against the matched
-  filter's G7E1 at 3.83. Both limits sit on 1.2–1.3 px lines, where the interpolation-loss correction
-  (step 5) adds a few points of contrast; before it, the two readers read G6E4 and G6E5. The coarse pair G2/G3 is hidden by the well wall and is marked not located.
+  STIMscope (G4E5), SingleWell (G6E4) and Image0001 (G5E5, 1.99 against 1.96 µm/px).
+- STIMscope and SingleWell have no sharp limit. On STIMscope, G4E6 reads 17 % and everything from G5E1 to G6E2
+  hovers at 20–26 %. The reading stops at that first failure, and a note names the finest element that passes again
+  (G6E2 there, G7E1 on SingleWell). Before, the readers stepped over such near misses and answered G5E5 on STIMscope,
+  and G6E5 or G7E1 on SingleWell.
+- `SingleWell.PNG` (a small target seen through a well): **G6E4 at 3.87 µm/px**, the same as the matched
+  filter (3.83). The coarse pair G2/G3 is hidden by the well wall and is marked not located.
   Two fixes made this work:
   - The export has a white strip along the right edge and the bottom 3 rows. Its straight edges had
     decided the rotation estimate (−13° instead of −31°). Uniform strips at the frame edge are now
@@ -311,20 +332,20 @@ benchmark summaries ([this one](benchmark_results/summary.md) and
 [the matched filter's](../USAF_matched_filter_reader/benchmark/results/summary.md)).
 
 **Accuracy: about even on these 15 simulated images and the photos. On 1,000 varied synthetic images,
-registration is ahead.**
+registration is slightly ahead, and fails to answer less often.**
 
 | | Registration | Matched filter |
 |---|---|---|
-| Simulated images, limit exact | 14/15 (15/15 within 1 element) | 13/15 (15/15 within 1 element) |
-| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.33 % / 1.4 % / 3.7 % | 0.5 % / 2.3 % / 4.1 % |
+| Simulated images, limit exact | 15/15 | 14/15 (15/15 within 1 element) |
+| Simulated, contrast error vs. truth: mean / 95th pct / worst | 0.4 % / 1.5 % / 4.5 % | 0.5 % / 2.3 % / 4.3 % |
 | Team-labeled photos, exact | 1/6, always an answer | 1/6, always an answer |
-| Unlabeled photos both were run on | same limit on 5 of 6; SingleWell G6E5 vs G7E1 | |
-| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 90 % / 97 % / 5 | 82 % / 88 % / 25 |
-| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 76 % / 90 % / 8 | 67 % / 80 % / 28 |
+| Unlabeled photos both were run on | same limit on 6 of 6 | |
+| [Synthetic benchmark](../USAF_synthetic_benchmark/README.md), 500 realistic images: exact / within 1 / no answer | 92 % / 98 % / 5 | 90 % / 95 % / 17 |
+| Synthetic benchmark, 500 aberrated microscopy images: exact / within 1 / no answer | 84 % / 95 % / 7 | 81 % / 92 % / 22 |
 
-- Registration misses one simulated image and the matched filter two, each by one element.
-- On the synthetic benchmark, the matched filter's shortfall is mostly wide blur (fewer elements paired) and
-  crops that show too little to tell which group pair is in view. Where both answer, they agree closely, and
+- Registration reads every simulated image exactly; the matched filter misses one, by one element.
+- On the synthetic benchmark, the matched filter's shortfall is mostly images it gives no answer for (too few elements
+  paired) and crops that show too little to tell which group pair is in view. Where both answer, they agree closely, and
   their contrast is equally close to the truth (95th percentile about 2 %).
 - On the labeled photos, both read 1–3 elements coarser than the labels. That is the 20 % threshold against
   the team's judgment by eye, not a fault of either reader: the two measure the same contrast (within 0.05
@@ -395,8 +416,8 @@ Details that mattered for accuracy:
 
 | Set | Images with an MTF | RMS error, 0 to Nyquist (median / 90th pct) | Curves within 0.03 / 0.05 RMS | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % |
 |---|---|---|---|---|---|
-| Realistic (500) | 494 | 0.013 / 0.037 | 85 % / 94 % | −0.4 %, 1.6 % | 85 % / 95 % |
-| Microscopy (500) | 492 | 0.021 / 0.039 | 78 % / 95 % | +4.6 %, 6.3 % | 41 % / 68 % |
+| Realistic (500) | 494 | 0.012 / 0.035 | 86 % / 95 % | −0.2 %, 1.5 % | 86 % / 96 % |
+| Microscopy (500) | 493 | 0.022 / 0.039 | 79 % / 96 % | +5.1 %, 6.7 % | 40 % / 69 % |
 
 Each image is scored in both directions (across H and V lines). The images with no MTF are mostly those
 with no reading at all. The fit takes about 2–5 s on top of the reading.
@@ -420,7 +441,7 @@ them 40–95 % of the bar pixels in the patch are clipped, and the note says the
 
 What it can't see: PSF energy beyond the kernel (up to 24 px). Diffraction rings and the halos of spherical
 aberration spread a few percent of the light tens of pixels out, which lowers the true MTF at low frequencies.
-On the microscopy set that is why MTF50 reads a few percent high (+4.6 % median). Fitting that far light as
+On the microscopy set that is why MTF50 reads a few percent high (+5.1 % median). Fitting that far light as
 well (wide rings added to the model) helped those images but misfired on others, where it took up small misfits
 of the background instead, so it was left out.
 
@@ -481,9 +502,9 @@ that changes across the field, the two can differ for that reason alone.
 | Set | Images with a slanted-edge MTF | RMS error, 0 to Nyquist (median / 90th pct) | MTF50 error (median, median \|err\|) | MTF50 within 5 % / 10 % | Against the PSF method's MTF50 (median \|difference\|) |
 |---|---|---|---|---|---|
 | Realistic (500) | 353 | 0.002 / 0.006 | 0.0 %, 0.1 % | 100 % / 100 % | 1.3 % |
-| Microscopy (500) | 306 | 0.032 / 0.078 | +4.9 %, 8.9 % | 33 % / 55 % | 8.4 % |
+| Microscopy (500) | 307 | 0.032 / 0.079 | +5.0 %, 8.9 % | 33 % / 56 % | 8.0 % |
 
-Where it applies it is the more accurate of the two on clean optics (0.1 % against 1.6 % for MTF50 on the
+Where it applies it is the more accurate of the two on clean optics (0.1 % against 1.5 % for MTF50 on the
 realistic set; on `synA/B/C` within 1 % of the truth on all 15). But it applies less often. On the realistic
 set, 330 of the 1,000 directions get none: 200 because their edges are clipped, 119 because no bars are wide
 enough for the blur. On the microscopy set its bars sit further
@@ -683,10 +704,10 @@ vignette (see below):
 
 | Airy radius | Images | Defocus | Spherical | Coma | Astigmatism | Field curvature | RMS wavefront at the field points |
 |---|---|---|---|---|---|---|---|
-| given (NA known) | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (1.00) | 0.07 (0.94) | 0.21 (0.96) | 5 % (0.99) |
-| given | 42, vignetting | 0.07 (0.66) | 0.08 (0.95) | 0.10 (0.69) | 0.17 (0.56) | 0.11 (0.80) | 8 % (0.95) |
-| fitted | 18, no vignetting | 0.06 (0.78) | 0.05 (0.99) | 0.03 (0.99) | 0.06 (0.93) | 0.19 (0.95) | 8 % (0.96) |
-| fitted | 42, vignetting | 0.09 (0.67) | 0.08 (0.95) | 0.08 (0.66) | 0.19 (0.55) | 0.10 (0.81) | 11 % (0.72) |
+| given (NA known) | 18, no vignetting | 0.04 (0.81) | 0.04 (1.00) | 0.03 (0.99) | 0.07 (0.94) | 0.19 (0.96) | 5 % (0.99) |
+| given | 42, vignetting | 0.07 (0.78) | 0.08 (0.95) | 0.10 (0.69) | 0.18 (0.45) | 0.11 (0.79) | 8 % (0.96) |
+| fitted | 18, no vignetting | 0.06 (0.77) | 0.05 (0.99) | 0.02 (0.99) | 0.12 (0.93) | 0.24 (0.94) | 10 % (0.94) |
+| fitted | 42, vignetting | 0.08 (0.65) | 0.08 (0.96) | 0.09 (0.59) | 0.20 (0.56) | 0.11 (0.72) | 10 % (0.70) |
 
 The true values spread over ±0.2 (defocus) to ±1 wave (spherical, field curvature). The overall wavefront
 error (its RMS, and the Strehl ratio from it) is the most reliable number; coma and spherical are the best

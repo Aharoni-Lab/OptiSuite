@@ -50,6 +50,7 @@ import star_geometry as SG
 
 FGRID = np.round(np.arange(0, 0.5001, 0.005), 4)
 NDIR = 8
+FULL_SCALES = (255, 1023, 4095, 16383, 65535, 1023 * 64, 4095 * 16, 16383 * 4)   # 8-16 bit cameras, also left-aligned
 CLIP_OK = 0.002                       # share of clipped pixels that leaves a group of spokes usable
 DIP_PRIOR = 0.25                      # spread of ln(pupil radius / its usual value)
 LEVEL_ERR = 0.006                     # what the light model can't follow, of the level (fit_trend)
@@ -92,13 +93,14 @@ class Pixels:
         self.vmax = vmax
         self.ok = np.ones(len(self.v), bool)
         self.at_limit = np.zeros(len(self.v), bool)      # at full scale
-        self.clipped = 0.0
+        self.clipped = 0.0                               # share of the whole image (analyze counts it over the star)
         self.light = "auto"
         self.around = None                                # levels of a clear background (background_m0)
         self.shade = 0.0                                  # share of the star in the dark (leave_out_shade)
         for lvl, side in ((vmax, 1), (vmin, -1)):
             at = (self.v >= lvl - 0.5) if side > 0 else (self.v <= lvl + 0.5)
-            if at.mean() > 0.002:
+            # (a small star in a large dark field clips few pixels: at a camera's full scale 100 of them count)
+            if at.mean() > 0.002 or (side > 0 and vmax in FULL_SCALES and at.sum() >= 100):
                 self.clipped += float(at.mean())
                 if side > 0:                             # (zero is about where dark spokes belong)
                     self.at_limit |= at
@@ -1164,6 +1166,9 @@ def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pix
             raise RuntimeError("no ring of spokes left after masking the center, the border and scale circles")
         if it == 0:
             P.shade = leave_out_shade(P, intervals)
+            # (counted over the spokes: over the whole image, a small star's clipped spokes would go unnoticed)
+            star = P.ok & in_region(P.r, intervals)
+            clipped = float(P.at_limit[star].mean()) if star.any() else 0.0
             if method == "fourier" and declip(P, intervals) > 0:
                 rows = ring_profile(P)
         sel = in_region(P.r, intervals) & P.ok
@@ -1174,11 +1179,11 @@ def analyze(img, method="fourier", g: SG.Geometry | None = None, noise=None, pix
         res["sigma_equiv_px"] = sig
     if P.shade > 0.01:
         res["notes"].append(f"{100 * P.shade:.0f} % of the star is in the dark (outside the field stop?) and is left out")
-    if P.clipped > 0.005:
-        res["notes"].append(f"{100 * P.clipped:.1f} % of the pixels near the star are at full scale or zero: clipping "
+    if clipped > 0.005:
+        res["notes"].append(f"{100 * clipped:.1f} % of the star's pixels are at the camera's full scale: clipping "
                             "flattens the spokes and makes the MTF read too high; lower the exposure if possible")
     res.update({
-        "clipped_fraction": P.clipped,
+        "clipped_fraction": clipped,
         "center_xy": [g.cx, g.cy], "cycles": g.cycles, "aspect": g.aspect(), "edge_rms_rad": g.edge_rms,
         "noise_dn": noise, "method": method, "region": intervals, "region_info": rinfo, "margin_px": margin,
     })
@@ -1202,7 +1207,7 @@ def confidence(res, g):
         why.append((1, DARKER))
     c = res["clipped_fraction"]
     if c > 0.005:
-        why.append((2 if c > 0.05 else 1, f"{100 * c:.1f} % of the pixels near the star are clipped"))
+        why.append((2 if c > 0.05 else 1, f"{100 * c:.1f} % of the star's pixels are clipped"))
     if g.coherence < 0.97:
         why.append((2 if g.coherence < 0.9 else 1, f"the spokes fit the found geometry only partly (coherence {g.coherence:.2f})"))
     m = np.array([np.nan if v is None else v for v in res["mtf_mean"]], float)
