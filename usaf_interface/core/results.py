@@ -46,7 +46,7 @@ class AnalyzerConfig:
     contrast_threshold: float = 0.2
     show_preview: bool = False
     debug_mode: bool = False
-    use_detection_fallback: bool = True
+    use_detection_fallback: bool = True                 # unused configuration option
     allow_model_assist: bool = False
     flip_mode: FlipMode = "fliped"
     metadata: dict[str, Any] = field(default_factory=dict)
@@ -85,7 +85,6 @@ class RouterDecision:
     confidence: float
     reason: str
     candidates: dict[str, float] = field(default_factory=dict)
-    used_model_fallback: bool = False
 
 
 @dataclass(slots=True)

@@ -61,26 +61,6 @@ def detect_circle(gray_image: np.ndarray) -> tuple[int, int, int] | None:
     return int(x), int(y), int(radius)
 
 
-def dominant_line_angle(lines: list[tuple[int, int, int, int]]) -> float | None:
-    if not lines:
-        return None
-
-    weighted_angles: list[tuple[float, float]] = []
-    for x1, y1, x2, y2 in lines:
-        dx = x2 - x1
-        dy = y2 - y1
-        length = float(np.hypot(dx, dy))
-        if length < 1:
-            continue
-        angle = float(np.degrees(np.arctan2(dy, dx)))
-        weighted_angles.append((angle, length))
-
-    if not weighted_angles:
-        return None
-
-    best_angle, _weight = max(weighted_angles, key=lambda item: item[1])
-    return best_angle
-
 
 def grid_frequency_signature(gray_image: np.ndarray) -> tuple[float, float]:
     rows = gray_image.mean(axis=1)

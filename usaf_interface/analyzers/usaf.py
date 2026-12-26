@@ -1,16 +1,15 @@
 from __future__ import annotations
 
-import contextlib
+import sys
 from pathlib import Path
-from dataclasses import dataclass, replace
-from typing import Iterator
-import json
-
-from usaf_interface.usaf_registration import UsafRegistration
+from dataclasses import dataclass
 
 from usaf_interface.analyzers.base import ResolutionAnalyzer
-from usaf_interface.core.visualization import register_runtime_image
 from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ContrastSample, OverlayItem, ThresholdReading
+
+# the modules in USAF_registration_method import each other by bare name, so the folder must be on the path
+sys.path.append(str(Path(__file__).resolve().parents[1] / "USAF_registration_method"))
+import usaf_wrappers
 
 
 @dataclass(slots=True)
@@ -23,63 +22,9 @@ class USAFAnalyzerConfig(AnalyzerConfig):
     flip_mode: str = "auto"
     flipped_target: bool = True
     auto_adjust: bool = False
-    model_path: str = str(UsafRegistration.MODEL_PATH)
+    model_path: str = str()
     imgsz: int = 2048
     usaf_config_path: Path = None
-
-
-@contextlib.contextmanager
-def _config_scope(reg: UsafRegistration, config: USAFAnalyzerConfig) -> Iterator[None]:
-    C = reg.C
-    original = {
-        "DEBUG_MODE": C.DEBUG_MODE,
-        "PREVIEW_MODE": C.PREVIEW_MODE,
-        "YOLO_DETECT": C.YOLO_DETECT,
-        "FLIPED_TARGET": C.FLIPED_TARGET,
-        "AUTO_ADJUST": C.AUTO_ADJUST,
-    }
-    C.DEBUG_MODE = config.debug_mode
-    C.PREVIEW_MODE = config.show_preview
-    C.YOLO_DETECT = config.allow_model_assist
-    C.FLIPED_TARGET = config.flipped_target
-    C.AUTO_ADJUST = config.auto_adjust
-    try:
-        yield
-    finally:
-        for key, value in original.items():
-            setattr(C, key, value)
-
-
-def _candidate_quality(scores: list[float], threshold: float) -> float:
-    if not scores:
-        return float("-inf")
-
-    abs_scores = [abs(score) for score in scores]
-    passed_count = sum(score >= threshold for score in abs_scores)
-    total_passed_signal = sum(min(score, threshold * 2.0) for score in abs_scores if score >= threshold)
-
-    violations = 0
-    violation_penalty = 0.0
-    for index in range(1, len(abs_scores)):
-        allowed_next = abs_scores[index - 1] * 1.08
-        if abs_scores[index] > allowed_next:
-            violations += 1
-            violation_penalty += abs_scores[index] - allowed_next
-
-    return (
-        passed_count * 5.0
-        + total_passed_signal
-        - violations * 6.0
-        - violation_penalty * 25.0
-    )
-
-
-def _flip_mode_to_candidates(flip_mode: str) -> list[tuple[str, bool]]:
-    if flip_mode == "flipped":
-        return [("flipped", True)]
-    if flip_mode == "not_flipped":
-        return [("not_flipped", False)]
-    return [("flipped", True), ("not_flipped", False)]
 
 
 
@@ -90,98 +35,30 @@ class USAFAnalyzer(ResolutionAnalyzer):
     def __init__(self, config: USAFAnalyzerConfig | None = None):
         super().__init__(config or USAFAnalyzerConfig())
         self.config: USAFAnalyzerConfig
-        self.usaf = UsafRegistration()
-        self.initialize_usaf_config()
-
-    def initialize_usaf_config(self):
-        if self.config.usaf_config_path is None:
-            return
-
-        with open(self.config.usaf_config_path, "r", encoding="utf-8") as file:
-            payload = json.load(file)
-
-        if not isinstance(payload, dict) or not isinstance(payload["resolution"], dict) or not isinstance(payload["resolution"]["usaf_target"], dict):
-            raise ValueError("Invalid JSON payload")
-
-        payload = payload["resolution"]["usaf_target"]
-        self.usaf.C.initialize_from_dict(payload)
 
     def probe(self, context) -> float:
-        candidates = _flip_mode_to_candidates(self.config.flip_mode)
-        best_probe = 0.1
-        for _label, flipped_target in candidates:
-            probe_config = replace(self.config, flipped_target=flipped_target)
-            try:
-                with _config_scope(self.usaf, probe_config):
-                    corners = self.usaf.find_square_corners(context.gray_image.copy())
-                    if corners is not None:
-                        calibration = self.usaf.coordinate_calibration(context.gray_image.copy(), corners)
-                        if calibration is not None:
-                            best_probe = max(best_probe, 0.96)
-                        else:
-                            best_probe = max(best_probe, 0.35)
-            except Exception:
-                continue
-        if self.config.flip_mode == "auto" and best_probe >= 0.35:
-            best_probe += 0.01
-        return best_probe
+        """
+        temp placeholder for the probe function
+        """
+        return 0.1
 
     def analyze(self, context) -> AnalyzerResult:
         warnings: list[str] = []
         threshold = self.config.contrast_threshold
-        candidate_results: list[dict] = []
-        last_exception: Exception | None = None
+        error = "No USAF element met the contrast threshold."
+        resolved = None
 
-        for flip_label, flipped_target in _flip_mode_to_candidates(self.config.flip_mode):
-            candidate_config = replace(self.config, flipped_target=flipped_target)
-            try:
-                with _config_scope(self.usaf, candidate_config):
-                    # !!! only default 0.2 threshold work yet, need train more models !!!
-                    usaf_payload = self.usaf.score_image_routine(context.image_path)
+        try:
+            # the wrappers reuse the same registration for the same image and threshold
+            reader_result, _, _ = usaf_wrappers._register(context.image_path, contrast=threshold)
+            warnings.extend(reader_result["notes"])
+            resolved = usaf_wrappers.read_group_element(context.image_path, contrast=threshold)
+            scanlines = usaf_wrappers.read_scanlines(context.image_path, contrast=threshold)
+        except Exception as exc:
+            resolved = None
+            error = str(exc)
 
-                    if usaf_payload is None:
-                        raise RuntimeError("USAF score calculation failed.")
-
-                    processed_image = None
-                    if len(usaf_payload) == 5:
-                        best_focus_group, chosen_index, scanline_map, scores, processed_image = usaf_payload
-                    elif len(usaf_payload) == 4:
-                        best_focus_group, chosen_index, scanline_map, scores = usaf_payload
-                    else:
-                        raise RuntimeError("Unexpected payload shape from UsafRegistration.find_usaf_score.")
-
-                    if not scores:
-                        raise RuntimeError("USAF score calculation did not return any scores.")
-                    if best_focus_group is None:
-                        raise RuntimeError(
-                            f"No USAF group/element met the configured contrast threshold of {threshold:.0%}."
-                        )
-                    scores_list = [item["score"] for item in scores.values()]
-
-                    overlay_items: list[OverlayItem] = []
-                    corners = self.usaf.find_square_corners(context.gray_image.copy())
-                    corners = None
-                    if corners is not None:
-                        screen_points = [(int(x), int(context.gray_image.shape[0] - y - 1)) for x, y in corners]
-                        overlay_items.append(OverlayItem(kind="polygon", points=screen_points, color=(0, 255, 255), thickness=2))
-
-                candidate_results.append(
-                    {
-                        "flip_label": flip_label,
-                        "flipped_target": flipped_target,
-                        "scores": scores,
-                        "scanline_map": scanline_map,
-                        "best_focus_group": best_focus_group,
-                        "chosen_index": chosen_index,
-                        "overlay_items": overlay_items,
-                        "processed_image": processed_image,
-                        "quality": _candidate_quality(list(scores_list), threshold),
-                    }
-                )
-            except Exception as exc:
-                last_exception = exc
-
-        if not candidate_results:
+        if resolved is None or resolved["name"] is None:
             reading = ThresholdReading(
                 label="USAF threshold",
                 value="unresolved",
@@ -199,101 +76,67 @@ class USAFAnalyzer(ResolutionAnalyzer):
                 summary="USAF analysis failed.",
                 warnings=warnings,
                 overlay_items=[],
-                error=str(last_exception) if last_exception is not None else "USAF analysis failed.",
+                error=error,
                 confidence=0.0,
             )
 
-        candidate_results.sort(key=lambda item: item["quality"], reverse=True)
-        chosen = candidate_results[0]
-        scores = chosen["scores"]
-        scanline_map = chosen["scanline_map"]
-        best_focus_group = chosen["best_focus_group"]
-        chosen_index = chosen["chosen_index"]
-        overlay_items = chosen["overlay_items"]
-        processed_image = chosen.get("processed_image")
+        best_focus_group = (resolved["group"], resolved["element"])
+        rows = {(row["group"], row["element"]): row for row in reader_result["elements"]}
+        overlay_items: list[OverlayItem] = []
+        scanline_map: dict[str, dict] = {}
 
-        if processed_image is not None:
-            register_runtime_image(context.image_path, processed_image)
-
-
-
-
-
-        # Add all scanline items to overlay_items for display
+        # Add all scanlines to overlay_items for display and to scanline_map for the cross section plot
         #--------------------------------------------------------------------------------------------
-        for key, scanline_data in scanline_map.items():
-            group = scanline_data["group"]
-            element = scanline_data["element"]
-            score = scanline_data["score"]
+        for line in scanlines:
+            group, element = line["group"], line["element"]
+            row = rows[(group, element)]
+            pt_a, pt_b = (tuple(point) for point in line["points"])
 
-            # Add vertical scanline
-            if "pt_a" in scanline_data["vertical"] and "pt_b" in scanline_data["vertical"]:
-                pt_a = scanline_data["vertical"]["pt_a"]
-                pt_b = scanline_data["vertical"]["pt_b"]
-                # Color based on whether this is the resolved element
-                if group == best_focus_group[0] and element == best_focus_group[1]:
-                    color = (0, 255, 0)
-                elif scanline_data["type"] == "local_min":
-                    color = (0, 0, 255)
-                else:
-                    color = (255, 0, 0)
+            # BGR: green = resolved element, blue = passes the threshold, red = fails
+            if (group, element) == best_focus_group:
+                color = (0, 255, 0)
+            elif row["passes"]:
+                color = (255, 0, 0)
+            else:
+                color = (0, 0, 255)
 
-                overlay_items.append(OverlayItem(
-                    kind="line",
-                    points=[pt_a, pt_b],
-                    color=color,
-                    thickness=2,
-                    text=f"G{group}E{element}V"
-                ))
-            
-            # Add horizontal scanline
-            if "pt_a" in scanline_data["horizontal"] and "pt_b" in scanline_data["horizontal"]:
-                pt_a = scanline_data["horizontal"]["pt_a"]
-                pt_b = scanline_data["horizontal"]["pt_b"]
-                # Color based on whether this is the resolved element
-                if group == best_focus_group[0] and element == best_focus_group[1]:
-                    color = (0, 255, 0)
-                elif scanline_data["type"] == "local_min":
-                    color = (0, 0, 255)
-                else:
-                    color = (255, 0, 0)
+            overlay_items.append(OverlayItem(
+                kind="line",
+                points=[pt_a, pt_b],
+                color=color,
+                thickness=2,
+                text=f"G{group}E{element}{line['lines']}"
+            ))
 
-                overlay_items.append(OverlayItem(
-                    kind="line",
-                    points=[pt_a, pt_b],
-                    color=color,
-                    thickness=2,
-                    text=f"G{group}E{element}H"
-                ))
+            entry = scanline_map.setdefault(f"{group}:{element}", {
+                "group": group,
+                "element": element,
+                "score": min(row["contrast_H"], row["contrast_V"]),
+                "lp_per_mm": row["lp_per_mm"],
+                "resolution_mm": row["line_width_um"] / 1000.0,
+            })
+            orientation = "vertical" if line["lines"] == "V" else "horizontal"
+            entry[orientation] = {"pt_a": pt_a, "pt_b": pt_b, "score": row[f"contrast_{line['lines']}"]}
+
+        # the cross section plot needs both directions; an element cut by the frame has only one
+        scanline_map = {key: entry for key, entry in scanline_map.items() if "vertical" in entry and "horizontal" in entry}
         #--------------------------------------------------------------------------------------------
-
-
-
-
-
-        if self.config.flip_mode == "auto":
-            warnings.append(f"Auto flip detection selected: {chosen['flip_label']}")
-        else:
-            warnings.append(f"Using user-specified flip mode: {chosen['flip_label']}")
 
         curve: list[ContrastSample] = []
         resolved_label = f"G{best_focus_group[0]} E{best_focus_group[1]}"
-        resolved_frequency = self.usaf.usaf_lp_per_mm(best_focus_group[0], best_focus_group[1])
-        resolved_resolution_mm = self.usaf.usaf_resolution_mm(best_focus_group[0], best_focus_group[1])
+        resolved_frequency = rows[best_focus_group]["lp_per_mm"]
+        resolved_resolution_mm = rows[best_focus_group]["line_width_um"] / 1000.0
 
-        # calculate contrast and frequency for all elements and store it in a list "curve"
-        for index in range(len(scores)):
-            group, element = self.usaf.C.score_table[index]
-            frequency = self.usaf.usaf_lp_per_mm(group, element)
-            contrast = float(abs(scores[index]["score"]))
-            passed = contrast >= threshold
+        # store the contrast and frequency of every element measured in both directions in a list "curve"
+        for index, entry in enumerate(scanline_map.values()):
+            group, element = entry["group"], entry["element"]
             curve.append(
                 ContrastSample(
                     index=index,
                     label=f"G{group} E{element}",
-                    frequency=frequency,
-                    contrast=contrast,
-                    threshold_passed=passed,
+                    frequency=entry["lp_per_mm"],
+                    contrast=entry["score"],
+                    threshold_passed=rows[(group, element)]["passes"],
                     metadata={"group": group, "element": element},
                 )
             )
@@ -309,11 +152,8 @@ class USAFAnalyzer(ResolutionAnalyzer):
             details={
                 "group": best_focus_group[0],
                 "element": best_focus_group[1],
-                "chosen_index": chosen_index,
                 "resolution_lp_mm": resolved_frequency,
                 "resolution_mm": resolved_resolution_mm,
-                "flipped_target": bool(chosen["flipped_target"]),
-                "flip_mode": self.config.flip_mode,
             },
         )
 
@@ -324,37 +164,20 @@ class USAFAnalyzer(ResolutionAnalyzer):
             success=True,
             reading=reading,
             summary=f"Resolved {resolved_label} above {threshold:.0%} contrast.",
-            confidence=0.95 if resolved_frequency is not None else 0.75,
+            confidence=0.95,  # fixed value: the reader gives no confidence
             warnings=warnings,
             metrics={
                 "group": best_focus_group[0],
                 "element": best_focus_group[1],
                 "resolved_frequency_lp_mm": resolved_frequency,
                 "resolved_resolution_mm": resolved_resolution_mm,
-                "score_count": len(scores),
-                "chosen_index": chosen_index,
-                "flipped_target": bool(chosen["flipped_target"]),
-                "flip_quality": float(chosen["quality"]),
             },
             contrast_curve=curve,
             overlay_items=overlay_items,
             metadata={
-                "legacy_scores": [float(scores[i]["score"]) for i in range(len(scores))],
+                "legacy_scores": [sample.contrast for sample in curve],
                 "scanlines": scanline_map,
                 "formula_source": "USAF 1951 / Thorlabs line-pairs formula",
-                # list all possible flip candidates 
-                "flip_candidates": [
-                    {
-                        "flip_label": item["flip_label"],
-                        "flipped_target": bool(item["flipped_target"]),
-                        "quality": float(item["quality"]),
-                        "best_group": int(item["best_focus_group"][0]),
-                        "best_element": int(item["best_focus_group"][1]),
-                        "chosen_index": int(item["chosen_index"]),
-                    }
-                    for item in candidate_results
-                ],
-                "selected_flip": chosen["flip_label"],
             },
         )
 

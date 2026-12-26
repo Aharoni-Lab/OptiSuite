@@ -18,7 +18,7 @@ from PIL import Image, ImageTk
 
 from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ChartType, OverlayItem
 from usaf_interface.core.router import SUPPORTED_CHART_TYPES, TargetRouter
-from usaf_interface.core.visualization import get_runtime_image, render_result_image
+from usaf_interface.core.visualization import render_result_image
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -35,6 +35,10 @@ VERTICAL_PROFILE_COLOR_BGR = (96, 27, 216)
 HORIZONTAL_PROFILE_COLOR_BGR = (229, 136, 30)
 
 
+
+
+
+
 class ResolutionApp:
     def __init__(self, root: tk.Tk, usaf_config_path: Path | None = None):
         self.root = root
@@ -42,30 +46,42 @@ class ResolutionApp:
         self.root.geometry("1280x840")
         self.root.minsize(900, 600)
 
-        self.selected_items: list[str] = []
-        self.analysis_results: list[dict[str, object]] = []
-        self.preview_photo: ImageTk.PhotoImage | None = None
-        self.plot_photo: ImageTk.PhotoImage | None = None
-        self.current_overlay_image: Image.Image | None = None
-        self.current_plot_image: Image.Image | None = None
+        self.selected_items: list[str] = []                     # list of selected image paths
+        self.analysis_results: list[dict[str, object]] = []     # contain the results of the analysis for each image and 
+                                                                # the reason for the automatic selection of the chart type
+                                                                # if not overridden by the user
+
+        self.preview_photo: ImageTk.PhotoImage | None = None   # Tkimage of the preview image for display purpose
+        self.plot_photo: ImageTk.PhotoImage | None = None       # Tkimage of the scanline plot for display purpose
+        self.current_overlay_image: Image.Image | None = None   # a Pillow Image copy of the preview image for export purpose
+        self.current_plot_image: Image.Image | None = None       # a Pillow Image copy of the scanline plot image for export purpose
 
         self.usaf_config_path_var = tk.StringVar(value=str(usaf_config_path) if usaf_config_path else "")
-        self.override_var = tk.StringVar(value="usaf")
+        self.override_var = tk.StringVar(value="usaf")          # user override variable
         self.threshold_var = tk.DoubleVar(value=0.2)
+
+        # check box options
         self.preview_var = tk.BooleanVar(value=False)
         self.debug_var = tk.BooleanVar(value=False)
         self.model_assist_var = tk.BooleanVar(value=False)
         self.fallback_var = tk.BooleanVar(value=False)
         self.flip_mode_var = tk.StringVar(value="flipped")
+
+        # status fields
         self.status_var = tk.StringVar(value="Add images or folders, then run analysis.")
-        self.output_group_var = tk.StringVar(value="n/a")
-        self.output_element_var = tk.StringVar(value="n/a")
+        # output fields
+        self.output_group_var = tk.StringVar(value="n/a")           
+        self.output_element_var = tk.StringVar(value="n/a")          
         self.output_lp_mm_var = tk.StringVar(value="n/a")
         self.output_mm_var = tk.StringVar(value="n/a")
-        self.plot_group_var = tk.IntVar(value=2)
-        self.plot_element_var = tk.IntVar(value=1)
+
+        # scanline plot fields
+        self.plot_group_var = tk.IntVar(value=2)                      # spin box value for the group
+        self.plot_element_var = tk.IntVar(value=1)                      # spin box value for the element
+        # subtitle just blow the group and element spin box
         self.plot_info_var = tk.StringVar(value="Select a USAF result, then choose a group and element to plot.")
-        self.preview_base_image: Image.Image | None = None
+        self.preview_base_image: Image.Image | None = None   # a Pillow Image copy of the preview image for display purpose
+                                                             # will be resized and set to Tkimage for preview photo variable
         self.preview_scale = 1.0
         self.preview_min_scale = 0.1
         self.preview_max_scale = 8.0
@@ -229,7 +245,15 @@ class ResolutionApp:
         results_frame.rowconfigure(0, weight=1)
 
         columns = ("image", "chart_type", "reading", "confidence", "status")
+
+
+
+        # ui element that is mainly for display the result for a image and let user select a result for display
+        # different from analysis result variable
         self.results_tree = ttk.Treeview(results_frame, columns=columns, show="headings", height=10)
+
+
+
         for column, heading, width in (
             ("image", "Image", 220),
             ("chart_type", "Chart Type", 120),
@@ -310,13 +334,17 @@ class ResolutionApp:
         plot_image_frame.grid(row=2, column=0, sticky="nsew", pady=(10, 0))
         plot_image_frame.columnconfigure(0, weight=1)
         plot_image_frame.rowconfigure(0, weight=1)
-        self.plot_label = ttk.Label(plot_image_frame, anchor="center")
+        self.plot_label = ttk.Label(plot_image_frame, anchor="center") # ui element for displaying the scanline plot image
         self.plot_label.grid(row=0, column=0, sticky="nsew")
 
         self.details_text = ScrolledText(details_frame, wrap="word", state="disabled", height=10)
         self.details_text.grid(row=3, column=0, sticky="nsew", pady=(10, 0))
 
         ttk.Label(container, textvariable=self.status_var).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Image input handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
 
     def _handle_drop(self, event) -> None:
         paths = [path.strip("{}") for path in self.root.tk.splitlist(event.data)]
@@ -348,12 +376,19 @@ class ResolutionApp:
         self._refresh_input_list()
         self.status_var.set(f"Added {added} item(s)." if added else "No new valid files or folders were added.")
 
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Input listbox handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
+
     def _refresh_input_list(self) -> None:
         self.input_listbox.delete(0, tk.END)
         for item in self.selected_items:
             self.input_listbox.insert(tk.END, item)
 
     def _clear_inputs(self) -> None:
+        """
+        Clear all inputs and reset the UI to the initial state.
+        """
         self.selected_items.clear()
         self.analysis_results.clear()
         self._refresh_input_list()
@@ -372,6 +407,9 @@ class ResolutionApp:
         self.status_var.set("Inputs cleared.")
 
     def _collect_image_paths(self) -> list[str]:
+        """
+        convert a list of paths into a list of individual image paths
+        """
         collected: list[str] = []
         for item in self.selected_items:
             path = Path(item)
@@ -384,6 +422,10 @@ class ResolutionApp:
                         if file_path.suffix.lower() in SUPPORTED_IMAGE_EXTENSIONS:
                             collected.append(str(file_path))
         return sorted(dict.fromkeys(collected))
+
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Router building and analysis functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
 
     def _build_router(self) -> TargetRouter:
         return TargetRouter(
@@ -409,6 +451,7 @@ class ResolutionApp:
             self.results_tree.delete(row)
 
         router = self._build_router()
+        # override the chart type in router if the user has selected a different chart type
         override = self.override_var.get()
         self.run_button.configure(state="disabled")
         self.status_var.set("Running analysis...")
@@ -432,6 +475,10 @@ class ResolutionApp:
             self._on_result_selected()
 
     def _insert_result_row(self, result: AnalyzerResult) -> None:
+        """
+        insert a new row into the results tree with the given result
+        for future selection and display of the result
+        """
         row_id = str(len(self.analysis_results) - 1)
         self.results_tree.insert(
             "",
@@ -446,14 +493,24 @@ class ResolutionApp:
             ),
         )
 
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Result selection handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
+
     def _on_result_selected(self, _event=None) -> None:
+        """
+        assemble the result and display it in the preview canvas and the output fields
+        """
         selection = self.results_tree.selection()
         if not selection:
             return
         index = int(selection[0])
         payload = self.analysis_results[index]
+
+
         decision = payload["decision"]
         result: AnalyzerResult = payload["result"]
+
         self._show_result_preview(result)
         self._set_output_fields(result)
         self._show_result_details(decision, result)
@@ -487,6 +544,10 @@ class ResolutionApp:
         else:
             self.preview_scale = min(max(previous_scale, self.preview_min_scale), self.preview_max_scale)
             self._render_preview(scroll_fraction=(previous_x, previous_y))
+
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Preview canvas handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
 
     def _render_preview(
         self,
@@ -591,6 +652,11 @@ class ResolutionApp:
     def _on_preview_pan_move(self, event) -> None:
         self.preview_canvas.scan_dragto(event.x, event.y, gain=1)
 
+
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # Result Output fields handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
+
     def _set_output_fields(self, result: AnalyzerResult | None) -> None:
         if result is None or result.chart_type != "usaf" or not result.success:
             self.output_group_var.set("-")
@@ -608,6 +674,10 @@ class ResolutionApp:
         self.output_mm_var.set(f"{mm_value:.6f}" if isinstance(mm_value, (int, float)) else "n/a")
 
     def _set_default_plot_selection(self, result: AnalyzerResult) -> None:
+        """
+        Set the default scanline plot selection for the given USAF result.
+        determine default value in the spin box for the group and element
+        """
         if result.chart_type == "usaf" and result.success:
             details = result.reading.details
             group = details.get("group")
@@ -621,12 +691,23 @@ class ResolutionApp:
             self.plot_info_var.set("Cross-section plotting is currently available for USAF results only.")
 
     def _selected_payload(self):
+        """
+        quick helper function for retrieving result from analysis result based on the selection in result tree
+        """
         selection = self.results_tree.selection()
         if not selection:
             return None
         return self.analysis_results[int(selection[0])]
 
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # scanline plot handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
+
     def _auto_update_output_plot(self, result: AnalyzerResult) -> None:
+        """
+        update the scanline plot based on the selected result
+        also change the value in the spin box for the group and element
+        """
         if result.chart_type != "usaf" or not result.success:
             self.plot_label.configure(image="", text="Plot available for USAF results only.")
             self.plot_photo = None
@@ -635,10 +716,13 @@ class ResolutionApp:
 
         group = result.reading.details.get("group")
         element = result.reading.details.get("element")
+
+        # set the value in the spin box for the group and element
         if isinstance(group, int):
             self.plot_group_var.set(group)
         if isinstance(element, int):
             self.plot_element_var.set(element)
+
         self._plot_result_group_element(result, int(self.plot_group_var.get()), int(self.plot_element_var.get()), notify=False)
 
     def _plot_selected_group_element(self) -> None:
@@ -683,6 +767,7 @@ class ResolutionApp:
         self.plot_info_var.set(
             f"Plotting G{group} E{element} | {lp_mm:.4f} lp/mm | {mm_value:.6f} mm"
         )
+        # adding overlay for display the extension of the line
         extra_overlay_items = [
             OverlayItem(
                 kind="line",
@@ -697,12 +782,11 @@ class ResolutionApp:
                 thickness=1,
             ),
         ]
+
         self._show_result_preview(result, extra_overlay_items=extra_overlay_items, preserve_view=True)
 
     def _load_normalized_gray(self, result: AnalyzerResult) -> np.ndarray:
-        image = get_runtime_image(result.image_path)
-        if image is None:
-            image = cv2.imread(str(result.image_path), cv2.IMREAD_UNCHANGED)
+        image = cv2.imread(str(result.image_path), cv2.IMREAD_UNCHANGED)
         if image is None:
             raise FileNotFoundError(f"Could not read image: {result.image_path}")
 
@@ -740,6 +824,9 @@ class ResolutionApp:
         return distance, samples
 
     def _plot_seed_points(self, orientation_data: dict) -> tuple[list[int], list[int]]:
+        """
+        retrieve the scanline points with an accessor and fallback
+        """
         pt_a = orientation_data.get("plot_pt_a", orientation_data["pt_a"])
         pt_b = orientation_data.get("plot_pt_b", orientation_data["pt_b"])
         return list(pt_a), list(pt_b)
@@ -779,6 +866,9 @@ class ResolutionApp:
         return [int(round(extended_a[0])), int(round(extended_a[1]))], [int(round(extended_b[0])), int(round(extended_b[1]))]
 
     def _build_plot_line_data(self, line_data: dict, image_shape: tuple[int, ...]) -> dict:
+        """
+        perform line extension on the line data to ensure the line is long enough for the plot
+        """
         plot_line_data = dict(line_data)
         plot_vertical = dict(line_data["vertical"])
         plot_horizontal = dict(line_data["horizontal"])
@@ -836,7 +926,14 @@ class ResolutionApp:
         image = Image.frombuffer("RGBA", (width, height), buffer, "raw", "RGBA", 0, 1).convert("RGB")
         return image
 
+    # -------------------------------------------------------------------------------------------------------------------------------------
+    # export handling functions and details handling functions
+    # -------------------------------------------------------------------------------------------------------------------------------------
+
     def _export_image_asset(self, image: Image.Image | None, title: str) -> None:
+        """
+        export the image asset to a file
+        """
         if image is None:
             messagebox.showinfo("Nothing to export", f"There is no {title.lower()} available yet.")
             return
@@ -877,6 +974,11 @@ class ResolutionApp:
         self._export_image_asset(self.current_plot_image, "Export Plot")
 
     def _show_result_details(self, decision, result: AnalyzerResult) -> None:
+
+        """ 
+        building the details text for the result
+        """
+
         lines = [
             f"Image: {Path(result.image_path).name}",
             f"Chart type: {result.chart_type}",
@@ -909,10 +1011,14 @@ class ResolutionApp:
         self._set_details("\n".join(lines))
 
     def _set_details(self, text: str) -> None:
+        """
+        set the details text in the details text widget
+        """
         self.details_text.configure(state="normal")
         self.details_text.delete("1.0", tk.END)
         self.details_text.insert(tk.END, text)
         self.details_text.configure(state="disabled")
+
 
     def _export_json(self) -> None:
         if not self.analysis_results:
@@ -928,7 +1034,6 @@ class ResolutionApp:
                     "confidence": item["decision"].confidence,
                     "reason": item["decision"].reason,
                     "candidates": item["decision"].candidates,
-                    "used_model_fallback": item["decision"].used_model_fallback,
                 },
                 "result": item["result"].to_dict(),
             }
@@ -983,6 +1088,21 @@ class ResolutionApp:
                     }
                 )
         self.status_var.set(f"Exported CSV to {path}")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def main() -> None:

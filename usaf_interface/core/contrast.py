@@ -18,22 +18,6 @@ def percentile_contrast(values: np.ndarray, low: float = 5.0, high: float = 95.0
     return michelson_contrast(high_value, low_value)
 
 
-def line_profile(gray_image: np.ndarray, pt_a: tuple[int, int], pt_b: tuple[int, int], width: int = 3) -> np.ndarray:
-    mask = np.zeros_like(gray_image, dtype=np.uint8)
-    cv2.line(mask, pt_a, pt_b, 255, width)
-    return gray_image[mask > 0]
-
-
-def frequency_at_threshold(frequencies: list[float], contrasts: list[float], threshold: float) -> float | None:
-    if not frequencies or not contrasts or len(frequencies) != len(contrasts):
-        return None
-
-    above = [(freq, contrast) for freq, contrast in zip(frequencies, contrasts) if contrast >= threshold]
-    if not above:
-        return None
-
-    return float(max(freq for freq, _contrast in above))
-
 
 def dominant_frequency_1d(signal: np.ndarray, sample_spacing: float = 1.0) -> tuple[float | None, float]:
     if signal.size < 4:

@@ -1,0 +1,181 @@
+{
+  "image": "24020043_20261112182551.bmp",
+  "na": 0.3,
+  "pixel_size_um_from_fit": 1.7391,
+  "blur_sigma_px": 6.42,
+  "aberrations": {
+    "method": "Seidel wavefront fitted to the registered bars in patches across the field",
+    "airy_radius_px": 0.643,
+    "airy_radius_fixed": true,
+    "extra_gaussian_blur_sigma_px": 0.0,
+    "coefficients_waves": {
+      "W020_defocus": 1.2933,
+      "W040_spherical": 0.4409,
+      "W131_coma": -1.6292,
+      "W222_astigmatism": -0.7063,
+      "W220_field_curvature": -20.0652
+    },
+    "focus_tilt_waves": {
+      "x": 8.771,
+      "y": 4.2786
+    },
+    "noise_only_uncertainty_waves": {
+      "W020_defocus": 0.0267,
+      "W040_spherical": 0.0144,
+      "W131_coma": 0.0363,
+      "W222_astigmatism": 0.1541,
+      "W220_field_curvature": 0.4116
+    },
+    "even_terms_sign": "defocus, spherical, astigmatism and field curvature share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
+    "field_points": [
+      {
+        "centre_px": [
+          1640.5,
+          908.5
+        ],
+        "h": [
+          -0.127,
+          -0.078
+        ],
+        "around_element": "G4E1",
+        "shift_px": [
+          -5.309,
+          -3.62
+        ],
+        "residual_vs_noise": 1.683,
+        "bar_edge_offset_px": 0.155,
+        "rms_wavefront_waves": 0.0634,
+        "free_kernel_shape": {
+          "sigma_major_px": 11.847,
+          "sigma_minor_px": 3.056,
+          "major_axis_deg": 19.2,
+          "centroid_minus_peak_px": [
+            4.801,
+            3.549
+          ]
+        }
+      },
+      {
+        "centre_px": [
+          2158.5,
+          1756.5
+        ],
+        "h": [
+          0.108,
+          0.307
+        ],
+        "around_element": "G2E3",
+        "shift_px": [
+          1.932,
+          -24.357
+        ],
+        "residual_vs_noise": 2.724,
+        "bar_edge_offset_px": -3.246,
+        "rms_wavefront_waves": 0.5336,
+        "free_kernel_shape": {
+          "sigma_major_px": 5.846,
+          "sigma_minor_px": 2.03,
+          "major_axis_deg": 118.5,
+          "centroid_minus_peak_px": [
+            1.685,
+            1.154
+          ]
+        }
+      },
+      {
+        "centre_px": [
+          2144.5,
+          611.5
+        ],
+        "h": [
+          0.102,
+          -0.212
+        ],
+        "around_element": "G2E1",
+        "shift_px": [
+          5.646,
+          -4.81
+        ],
+        "residual_vs_noise": 0.331,
+        "bar_edge_offset_px": 0.374,
+        "rms_wavefront_waves": 0.1784,
+        "free_kernel_shape": {
+          "sigma_major_px": 2.737,
+          "sigma_minor_px": 1.221,
+          "major_axis_deg": 22.7,
+          "centroid_minus_peak_px": [
+            1.031,
+            -0.591
+          ]
+        }
+      },
+      {
+        "centre_px": [
+          2378.5,
+          1407.5
+        ],
+        "h": [
+          0.208,
+          0.149
+        ],
+        "around_element": "G2E4",
+        "shift_px": [
+          6.486,
+          -28.446
+        ],
+        "residual_vs_noise": 0.744,
+        "bar_edge_offset_px": null,
+        "rms_wavefront_waves": 0.8275,
+        "free_kernel_shape": {
+          "sigma_major_px": 10.329,
+          "sigma_minor_px": 7.162,
+          "major_axis_deg": 85.5,
+          "centroid_minus_peak_px": [
+            3.868,
+            6.152
+          ]
+        }
+      },
+      {
+        "centre_px": [
+          1768.5,
+          964.5
+        ],
+        "h": [
+          -0.069,
+          -0.052
+        ],
+        "around_element": "G4E1",
+        "shift_px": [
+          4.676,
+          5.379
+        ],
+        "residual_vs_noise": 0.786,
+        "bar_edge_offset_px": -0.083,
+        "rms_wavefront_waves": 0.2218,
+        "free_kernel_shape": {
+          "sigma_major_px": 5.695,
+          "sigma_minor_px": 2.357,
+          "major_axis_deg": 115.2,
+          "centroid_minus_peak_px": [
+            0.355,
+            -0.799
+          ]
+        }
+      }
+    ],
+    "field_covered_h": 0.326,
+    "rms_wavefront_at_centre_waves": 0.5016,
+    "rms_wavefront_at_corner_waves": 2.7401,
+    "strehl_at_centre": 0.0,
+    "strehl_at_corner": 0.0,
+    "notes": [
+      "the target covers the field only out to |h| = 0.33 (1 = frame corner): coma, astigmatism and field curvature, which grow with the field, are poorly pinned down and extrapolated beyond"
+    ],
+    "wavelengths_um": [
+      0.47,
+      0.55,
+      0.63
+    ]
+  }
+}
