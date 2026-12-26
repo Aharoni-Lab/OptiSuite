@@ -45,12 +45,25 @@ def wavefront(Wc, X, Y, h):
     tilt (Wc[5], Wc[6]): defocus that changes linearly across the field, (t.h) rho^2. A rotationally symmetric
     system has none; a slide or sensor tilted against the optical axis has (the plane of best focus is tilted),
     and with it every bar set is in focus to a different degree in a way the Seidel terms (all even in h) can't
-    follow."""
+    follow.
+    With 13 or 18 numbers, the six after the tilt are coma (x, y), astigmatism (0°, 45°) and trefoil (x, y) that a decentered or strained element adds,
+    and the last five secondary astigmatism (0°, 45°), spherical and coma (x, y), as Zernike terms in RMS waves; all are
+    the same over the whole field (../USAF_and_star/combined_reader.py, where a sector star pins them down)."""
     r2 = X * X + Y * Y
     rh = X * h[0] + Y * h[1]
     h2 = h[0] ** 2 + h[1] ** 2
     t = (Wc[5] * h[0] + Wc[6] * h[1]) if len(Wc) > 5 else 0.0
-    return ((Wc[0] + t) * r2 + Wc[1] * r2 * r2 + Wc[2] * rh * r2 + Wc[3] * rh * rh + Wc[4] * h2 * r2)
+    w = (Wc[0] + t) * r2 + Wc[1] * r2 * r2 + Wc[2] * rh * r2 + Wc[3] * rh * rh + Wc[4] * h2 * r2
+    if len(Wc) > 7:
+        w = w + (Wc[7] * X + Wc[8] * Y) * r2 + Wc[9] * (X * X - Y * Y) + Wc[10] * 2 * X * Y
+        w = w + Wc[11] * X * (X * X - 3 * Y * Y) + Wc[12] * Y * (3 * X * X - Y * Y)
+    if len(Wc) > 13:
+        w = w + math.sqrt(10) * (4 * r2 - 3) * (Wc[13] * (X * X - Y * Y) + Wc[14] * 2 * X * Y)
+        w = w + math.sqrt(7) * Wc[15] * (((20 * r2 - 30) * r2 + 12) * r2 - 1)
+        w = w + math.sqrt(12) * (10 * r2 * r2 - 12 * r2 + 3) * (Wc[16] * X + Wc[17] * Y)
+    return w
+
+
 MAX_POINTS = 7          # field points (patches)
 MAX_PIX = 12000         # pixels used per patch (a random subset of the usable ones)
 WHITE = (0.47 / 0.55, 1.0, 0.63 / 0.55)   # white light: blue, green, red, relative to the reference (0.55 µm)
@@ -62,17 +75,27 @@ WHITE = (0.47 / 0.55, 1.0, 0.63 / 0.55)   # white light: blue, green, red, relat
 
 class SeidelPSF:
     """The kernel the forward operator wants (sampled every 1/s px, the pixel's footprint in it, the sub-pixel
-    render's own 1/s box taken out) for an Airy radius a (px), Seidel coefficients, field h and shift d."""
+    render's own 1/s box taken out) for an Airy radius a (px), Seidel coefficients, field h and shift d.
 
-    def __init__(self, s, R, bands=WHITE):
-        self.s, self.R, self.bands = s, R, bands
+    sigma: the condenser's aperture over the objective's. Below 1 the light is partially coherent and there is no PSF
+    in the strict sense: the kernel is then the one with the transfer function of a chrome grating's fundamental,
+    H(k) = < P(s) P*(s + k) > averaged over the condenser's disk of s and over +k and -k. color: axial color, waves of
+    defocus per 0.1 µm of wavelength from the bands' mean. Both are measured by a sector star, not by the bars."""
+
+    def __init__(self, s, R, bands=WHITE, sigma=1.0, color=0.0):
+        self.s, self.R, self.bands, self.sigma, self.color = s, R, bands, min(1.0, float(sigma)), color
         self.K = 2 * R * s + 1
 
     def kernel(self, a, W, h, d=(0.0, 0.0), v=0.0):
         """a: the Airy radius at the reference wavelength; W in waves there. Each band scales both (the Airy
         radius with lambda, W in waves with 1/lambda); the bands are added with equal energy. v: the variance
         (px^2) of an extra Gaussian blur, the same in every band (sensor crosstalk, vibration, ...)."""
-        k = sum(self._mono(a * b, np.asarray(W, float) / b, h, d, v) for b in self.bands)
+        mid = float(np.mean(self.bands))
+        k = 0.0
+        for b in self.bands:
+            Wb = np.array(W, float)
+            Wb[0] += self.color * 5.5 * (b - mid)
+            k = k + self._mono(a * b, Wb / b, h, d, v)
         return k / max(k.sum(), 1e-30)
 
     _otf_cache: dict = {}
@@ -86,7 +109,7 @@ class SeidelPSF:
         aberration) rp is raised for both, and the lags are then taken every m-th, as the kernel only needs a
         period well beyond its support. The OTF doesn't depend on the shift, so it's kept for the Jacobian's
         shift columns."""
-        key = (round(a, 12), tuple(np.round(W, 12)), round(h[0], 12), round(h[1], 12), self.R)
+        key = (round(a, 12), tuple(np.round(W, 12)), round(h[0], 12), round(h[1], 12), self.R, round(self.sigma, 12))
         hit = SeidelPSF._otf_cache.get(key)
         if hit is not None:
             return hit
@@ -94,7 +117,9 @@ class SeidelPSF:
         h2 = h[0] ** 2 + h[1] ** 2
         hn = math.sqrt(h2)
         slope = (2 * abs(W[0]) + 4 * abs(W[1]) + 3 * abs(W[2]) * hn + 2 * (abs(W[3]) + abs(W[4])) * h2
-                 + (2 * (abs(W[5]) + abs(W[6])) * hn if len(W) > 5 else 0.0))
+                 + (2 * (abs(W[5]) + abs(W[6])) * hn if len(W) > 5 else 0.0)
+                 + (3 * (abs(W[7]) + abs(W[8]) + abs(W[11]) + abs(W[12])) + 2 * (abs(W[9]) + abs(W[10])) if len(W) > 7 else 0.0)
+                 + (40 * sum(abs(w_) for w_ in W[13:])))                        # (at the edge, about)
         rp = max(32.0, 3.0 * slope, 1.22 * (3 * R + 6) / (2 * a))
         rp = 32 if rp <= 32 else int(min(128, 16 * math.ceil(rp / 16)))
         N = sfft.next_fast_len(4 * rp + 8)
@@ -102,7 +127,12 @@ class SeidelPSF:
         X, Y = np.meshgrid(j, j)
         r2 = X * X + Y * Y
         E = np.where(r2 <= 1.0, np.exp(2j * np.pi * wavefront(W, X, Y, h)), 0)
-        C = sfft.ifft2(np.abs(sfft.fft2(E, workers=-1)) ** 2, workers=-1)       # autocorrelation, index = lag
+        F = sfft.fft2(E, workers=-1)
+        if self.sigma >= 1:
+            C = sfft.ifft2(np.abs(F) ** 2, workers=-1)                          # autocorrelation, index = lag
+        else:                                   # the part of it from the condenser's disk (its edge one sample wide)
+            Fs = sfft.fft2(E * np.clip((self.sigma - np.sqrt(r2)) * rp + 0.5, 0, 1), workers=-1)
+            C = sfft.ifft2((F * np.conj(Fs)).real, workers=-1)                  # (the real part: the mean over +k, -k)
         L = 2 * rp
         df = 1.22 / a / (2 * rp)                            # cycles per px per lag
         # every m-th lag: the kernel then repeats every 1 / (m df) px, kept beyond 3 R + 6 (the default
@@ -129,7 +159,8 @@ class SeidelPSF:
         Ey = np.exp(-2j * np.pi * np.outer(x - d[1], f)) * bx
         with np.errstate(all="ignore"):     # numpy's Accelerate BLAS (macOS) warns spuriously in matmul
             k_ = np.real(Ey @ C @ Ex.T)
-        k_ = np.clip(k_, 0, None)
+        if self.sigma >= 1:                     # (a PSF; the kernel for partially coherent light has negative rings)
+            k_ = np.clip(k_, 0, None)
         return k_ / max(k_.sum(), 1e-30)
 
 
@@ -180,7 +211,9 @@ def field_points(raw, pf, rows, sigma_px, n=MAX_POINTS):
 # --------------------------------------------------------------------------------------------------
 
 def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_level=None, tpl=None,
-                        airy_px=None, log=None, n_points=MAX_POINTS, bands=WHITE):
+                        airy_px=None, log=None, n_points=MAX_POINTS, bands=WHITE, patches_only=False):
+    """patches_only: just the patches, their residual function and the blur's core (px), for a fit together with a
+    sector star (../USAF_and_star/combined_reader.py)."""
     H, W = raw.shape
     ctr = np.array([(W - 1) / 2, (H - 1) / 2])
     rn = math.hypot(W, H) / 2
@@ -229,11 +262,11 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
     core = float(np.median([p["m"]["core_sigma_px"] for p in patches]))
     a0 = airy_px if airy_px else max(0.6, core / 0.344)
 
-    def predict(p, a, Wc, d, v=0.0):
+    def predict(p, a, Wc, d, v=0.0, sigma=1.0, color=0.0):
         """The patch through the model: the PSF changes across a patch (field curvature and astigmatism grow
         as |h|^2), so it is computed at the patch's corners and blended bilinearly between them."""
         F = p["F"]
-        gen = SeidelPSF(F["s"], F["R"], bands)
+        gen = SeidelPSF(F["s"], F["R"], bands, sigma, color)
         if p["corners"] is None:
             return F["op"].fwd(gen.kernel(a, Wc, p["h"], d, v))
         out = 0.0
@@ -241,10 +274,10 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
             out = out + wc * F["op"].fwd(gen.kernel(a, Wc, hc, d, v))
         return out
 
-    def patch_resid(p, a, Wc, d, v=0.0, want_coef=False):
+    def patch_resid(p, a, Wc, d, v=0.0, want_coef=False, sigma=1.0, color=0.0):
         F = p["F"]
-        mod = predict(p, a, Wc, d, v).ravel()[p["sel"]]
-        gc = SeidelPSF(F["s"], F["R"], bands).kernel(a, Wc, p["h"], d, v)
+        mod = predict(p, a, Wc, d, v, sigma, color).ravel()[p["sel"]]
+        gc = SeidelPSF(F["s"], F["R"], bands, sigma, color).kernel(a, Wc, p["h"], d, v)
         warp = [op.fwd(gc).ravel()[p["sel"]] for op in p["warp"]]
         yv = F["y"].ravel()[p["sel"]]
         Hp, Wp = F["y"].shape
@@ -260,6 +293,8 @@ def measure_aberrations(raw, pf, rows, sigma_px, clip, pixel_um, polarity, sat_l
             res = (yv - A @ coef) / p["noise"]
         return (res, coef) if want_coef else res
 
+    if patches_only:
+        return {"patches": patches, "resid": patch_resid, "core_px": core}
     n = len(patches)
     fix_a = airy_px is not None
 

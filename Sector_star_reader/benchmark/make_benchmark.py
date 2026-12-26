@@ -9,6 +9,9 @@ Make the sector-star benchmark sets (see ../generate_star.py and ../generate_sco
                   camera adapter and pixel, field of view and field stop, a PSF that changes across the field
                   (coma, astigmatism, field curvature, slide tilt, axial color, pupil vignetting), brightfield or
                   fluorescence, dust on the camera window
+    images_lab/   500 images by wave optics, made to look like real lab photos of a star target (sl_0000 ...; see
+                  ../generate_lab.py): condenser-lit (partially coherent), reflected and fluorescent light, measured
+                  aberrations, features beside the star, lamp spots, stray light, clipped exposures, color cameras
 
 Each image has a .json beside it with its parameters and its exact MTF. Image i of a set is drawn from seed
 (set offset + i), so the sets can be regenerated exactly.
@@ -27,16 +30,19 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
+import generate_lab as GL  # noqa: E402
 import generate_scope as GS  # noqa: E402
 import generate_star as G  # noqa: E402
 
 # set: (kind, prefix, seed offset, images)
 SETS = {"images": ("realistic", "ss", 0, 500), "images_micro": ("microscopy", "sm", 100000, 500),
-        "images_scope": ("scope", "sc", 200000, 1000)}
+        "images_scope": ("scope", "sc", 200000, 1000), "images_lab": ("lab", "sl", 300000, 500)}
 
 
 def job(args):
     name, out, seed, kind = args
+    if kind == "lab":
+        return GL.make_one(name, Path(out), seed)
     if kind == "scope":
         return GS.make_one(name, Path(out), seed)
     return G.make_one(name, Path(out), seed, kind)

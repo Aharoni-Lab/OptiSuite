@@ -6,6 +6,7 @@ the star they fall. No input but the image is needed.
     python star_reader.py *.png --pixel-size 0.65           # µm per pixel at the sample: adds lp/mm
     python star_reader.py image.png --camera-pixel 3.45 --magnification 10
     python star_reader.py image.png --method edge           # another method (see star_mtf.py)
+    python star_reader.py image.png --light incoherent      # fluorescence: no correction for a condenser
 
 Outputs per image (<name> = image file name without extension):
     <name>_star.json      everything: MTF curves (mean and per direction), MTF50/MTF10, center, spoke count,
@@ -17,7 +18,7 @@ Outputs per image (<name> = image file name without extension):
 
 How it works: star_geometry.py finds the star (center from the spoke edges, number of spoke pairs, rotation,
 mirror and tilt); star_mtf.py measures the modulation of the spokes' fundamental frequency in 16 angular
-windows and every radius, and normalizes it to zero frequency. See README.md.
+windows and every radius, corrects for light from a condenser, and normalizes it to zero frequency. See README.md.
 """
 from __future__ import annotations
 
@@ -34,6 +35,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import star_aberrations as SA  # noqa: E402
 import star_geometry as SG  # noqa: E402
 import star_mtf as SM  # noqa: E402
 
@@ -44,11 +46,13 @@ def lpmm(f_cpx, px_um):
     return None if f_cpx is None or not px_um else 1000.0 * f_cpx / px_um
 
 
-def read(path: Path, method="fourier", pixel_size=None, cycles=None):
+def read(path: Path, method="fourier", pixel_size=None, cycles=None, light="auto"):
     img = SG.load_gray(path)
     t0 = time.time()
     g = SG.detect(img, cycles=cycles)
-    res = SM.analyze(img, method, g=g, pixel_size_um=pixel_size)
+    res = SM.analyze(img, method, g=g, pixel_size_um=pixel_size, light=light)
+    if "_points" in res:
+        res["_points"]["color_camera"] = SG.is_color(path)
     res["image"] = str(path)
     res["seconds"] = round(time.time() - t0, 2)
     res["B"] = g.B.tolist()
@@ -59,9 +63,13 @@ def read(path: Path, method="fourier", pixel_size=None, cycles=None):
     return img, g, res
 
 
-def write(img, g, res, out: Path, stem: str, plots=True):
+def write(img, g, res, out: Path, stem: str, plots=True, ab=None):
     out.mkdir(parents=True, exist_ok=True)
-    js = {k: v for k, v in res.items() if k not in ("lp_per_mm",)}
+    if ab is not None:
+        res["aberrations"] = {k: v for k, v in ab.items() if not k.startswith("_")}
+        if plots:
+            SA.draw_aberrations(img, g, res, ab, stem, out / f"{stem}_star_aberrations.png")
+    js = {k: v for k, v in res.items() if k != "lp_per_mm" and not k.startswith("_")}
     js["region"] = [[float(a), float(b)] for a, b in res["region"]]
     js["directions_deg"] = (np.arange(8) * 22.5).tolist()
     js["direction_note"] = ("direction = the spokes' wave vector (the line across the spokes), image x axis = 0°, "
@@ -191,6 +199,14 @@ def main():
     ap.add_argument("--camera-pixel", type=float, help="camera pixel, µm (with --magnification)")
     ap.add_argument("--magnification", type=float)
     ap.add_argument("--cycles", type=int, help="number of spoke pairs, if the automatic count should be overridden")
+    ap.add_argument("--light", default="auto", choices=["auto", "incoherent"],
+                    help="incoherent: fluorescence, where nothing needs correcting for the condenser (default: told from the image)")
+    ap.add_argument("--aberrations", action="store_true",
+                    help="fit a wavefront (defocus, spherical, coma, astigmatism, field curvature) to the star (about 10 s)")
+    ap.add_argument("--na", type=float, help="the objective's NA: with the pixel size it fixes the diffraction limit (for --aberrations)")
+    ap.add_argument("--airy-radius", type=float, help="0.61 λ / NA in camera px at 0.55 µm, if known, instead of --na")
+    ap.add_argument("--condenser-na", type=float, help="the condenser's NA as set, if known (needs --na)")
+    ap.add_argument("--wavelengths", type=float, nargs="+", default=[0.47, 0.55, 0.63], help="of the light, µm (default: white)")
     ap.add_argument("--out", type=Path, help="output folder (default: star_results/ next to each image)")
     ap.add_argument("--no-plots", action="store_true")
     a = ap.parse_args()
@@ -200,12 +216,18 @@ def main():
         px = a.camera_pixel / a.magnification
     for path in a.images:
         try:
-            img, g, res = read(path, a.method, px, a.cycles)
+            img, g, res = read(path, a.method, px, a.cycles, a.light)
         except Exception as e:
             print(f"{path.name}: {e}")
             continue
         out = a.out or path.parent / "star_results"
-        write(img, g, res, out, path.stem, plots=not a.no_plots)
+        ab = None
+        if a.aberrations:
+            try:
+                ab = SA.measure_aberrations(img, g, res, a.airy_radius, a.na, px, a.wavelengths, a.condenser_na, a.light)
+            except RuntimeError as e:
+                print(f"{path.name}: no aberrations: {e}")
+        write(img, g, res, out, path.stem, plots=not a.no_plots, ab=ab)
 
         def fmt(k):
             v = res[k]
@@ -219,6 +241,12 @@ def main():
         print(f"    confidence: {res['confidence']}" + "".join(f"\n      - {w}" for w in res["confidence_reasons"]))
         for n in res["notes"]:
             print("   ", n)
+        if ab:
+            w = ab["wavefront_at_star"]
+            print(f"    wavefront at the star: RMS {w['rms_waves']:.3f} waves (Strehl {w['strehl']:.2f}): "
+                  + ", ".join(f"{n} {v:+.3f}" for n, v in w["zernike_rms_waves"].items()))
+            for n in ab["notes"]:
+                print("      -", n)
 
 
 if __name__ == "__main__":

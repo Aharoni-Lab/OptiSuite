@@ -4,16 +4,18 @@ Reads an image of a **sector star** (Siemens star) and measures the imaging syst
 with MTF50 and MTF10, from the image alone. It finds the star by itself: the center, the number of spoke pairs,
 rotation and mirroring, and a tilted (elliptical) view. A star that is cut by the frame (even one far larger
 than the field, center near the edge), has a center disk, an outer border ring or scale circles, sits on a
-bright or dark background, or is sinusoidal instead of binary is handled too. It was tested on 2,000 synthetic
-images with an exactly known MTF, half of them rendered through a physical microscope model (objectives 4×/0.10
-to 100×/1.40 oil, brightfield and fluorescence, vignetting, field stop, field-dependent aberrations).
+bright or dark background, or is sinusoidal instead of binary is handled too. It corrects for the light of a
+condenser, which makes a star read too sharp. It was tested on 2,500 synthetic images with an exactly known MTF; 500 of
+them are computed by wave optics to look like real lab photos of a star target ([below](#lab-photos-by-wave-optics)).
 
 ```bash
 pip install -r requirements.txt
 python star_reader.py my_star.png                          # results in star_results/ next to the image
 python star_reader.py my_star.png --pixel-size 0.65        # µm/px at the sample: adds lp/mm
 python star_reader.py my_star.png --camera-pixel 3.45 --magnification 10
+python star_reader.py my_star.png --aberrations --pixel-size 0.65 --na 0.3   # also the lens's aberrations
 python star_reader.py *.png --method edge                  # one of the other methods (see Methods)
+python star_reader.py my_star.png --light incoherent       # fluorescence: nothing to correct for a condenser
 python examples/run_examples.py                            # the worked examples below
 ```
 
@@ -22,14 +24,18 @@ python examples/run_examples.py                            # the worked examples
 | `star_reader.py` | The reader: JSON, CSV and figures per image |
 | `star_geometry.py` | Finds the star: center, spoke count, rotation, mirror, tilt |
 | `star_mtf.py` | The MTF, by the main method and the five it was compared with |
+| `star_aberrations.py` | The lens's aberrations from the star, as a fitted wavefront (see [Aberrations](#aberrations)) |
 | `generate_star.py` | Synthetic star images with their exact true MTF, for the benchmark |
 | `generate_scope.py` | The same through a physical microscope: objective, camera, field stop, field-varying PSF, exact local truth |
-| `benchmark/` | `make_benchmark.py` (the 2,000 images), `run_benchmark.py`, `score.py`; results in [`images`](benchmark/results/images/summary.md), [`images_micro`](benchmark/results/images_micro/summary.md) and [`images_scope`](benchmark/results/images_scope/summary.md) |
+| `generate_lab.py` | Star images as a lab microscope takes them, by wave optics: condenser-lit, reflected or fluorescent light, measured aberrations, clipped lamp spots, stray light, features beside the star |
+| `benchmark/` | `make_benchmark.py` (the 2,500 images), `run_benchmark.py`, `score.py`, `lab_gallery.py`, `eval_aberrations.py` (the aberrations against the truth); results in [`images_lab`](benchmark/results/images_lab/summary.md), [`images`](benchmark/results/images/summary.md), [`images_micro`](benchmark/results/images_micro/summary.md) and [`images_scope`](benchmark/results/images_scope/summary.md) |
 | `examples/` | `run_examples.py` and its results |
 
 **Inputs.** Only the image (8 or 16 bit, PNG, TIFF, BMP or JPEG). The pixel size at the sample (`--pixel-size`,
 or `--camera-pixel` with `--magnification`) only adds lp/mm to the output; nothing else depends on it.
-`--cycles` overrides the spoke count, if it is ever found wrong.
+`--cycles` overrides the spoke count, if it is ever found wrong. `--light incoherent` tells it that the image is
+fluorescence; by default it finds out from the image whether a condenser has to be corrected for. For the aberrations, give the
+NA (`--na`) and the pixel size if you know them.
 
 **Outputs** (in `star_results/`, or `--out`):
 
@@ -42,6 +48,7 @@ or `--camera-pixel` with `--magnification`) only adds lp/mm to the output; nothi
 - `<name>_star_mtf.csv`: the same curves as a table.
 - `<name>_star_mtf.png`: the curves, and MTF50 by direction as a polar plot (round = isotropic, elongated =
   astigmatism or anisotropic blur).
+- `<name>_star_aberrations.png` (with `--aberrations`): the wavefront, and how well it explains the star.
 - `<name>_star_overlay.png`: the image with the spoke region used (blue), the contour where the spokes fall to
   50 % modulation in each direction (orange) and the ring of the mean MTF10 (red).
 
@@ -76,10 +83,26 @@ spoke frequency f = N·|θ′(φ)| / (2πρ) cycles/px, along the direction acro
 are grouped by local frequency in 16 angular windows of 22.5° (wider for stars with few spokes), and in each
 group a least-squares fit of a0 + a1·Δφ + Σ (b_k cos kψ + c_k sin kψ), k = 1–3, plus terms for a brightness
 drift across the window, gives the modulation |b1, c1| / a0 of the spokes' fundamental. On a binary
-(square-wave) star the third harmonic adds a point at 3f, for free. Noise bias is subtracted from each
+(square-wave) star the third harmonic adds a point at 3f, for free, put on the fundamental's scale at the frequencies
+both show (rough or too wide spokes and strong astigmatism move it by up to some 10 %). Noise bias is subtracted from each
 magnitude and dust is down-weighted. The rings that hold spokes are found from the rings' mean level: a center
 disk, the outer border, the background and thin scale circles show up as steps, and are kept clear of by
 3σ of the blur. Parts of the star in the dark (outside the field stop's image) are left out.
+
+**Light from a condenser.** In a brightfield microscope the light that fine spokes diffract partly misses the lens. The
+star's local mean level then sinks toward its center (by up to half), and the visible contrast, which is relative
+to that mean, reads too high. So the mean level's trend with the spoke frequency is fitted and every ring is put on
+the scale of the coarse spokes. An uneven lamp also changes the level, so the two have to be told apart: the
+lamp is smooth over the image, the darkening follows the theory of partial coherence (one curve per condenser
+aperture), a clear background shows the lamp by itself, and the third harmonic of wide spokes and the fundamental of
+spokes three times finer have the same contrast but a different level, whatever the lamp does. Where the darkening
+isn't clearly there (fluorescence), nothing is corrected.
+
+![What a condenser does](examples/results/condenser_effect.png)
+
+**Clipped spokes.** Where the camera clipped the bright spokes, the bright half of the period is rebuilt from the dark half
+and the positions of the edges, since the profile of a binary star has only odd harmonics. Groups that stay
+clipped are left out where enough others remain.
 
 **Normalizing** (where most of the accuracy is won). Modulation is relative: it has to be divided by the
 modulation at zero frequency, m0, which the star never shows directly. In order of preference:
@@ -88,15 +111,17 @@ modulation at zero frequency, m0, which the star never shows directly. In order 
    the blur keeps the star's local mean at a0 = (Lw + Lb)/2. So m0 = (4/π)·|b − a0| / a0 on a binary star, and
    |b − a0| / a0 on a sinusoidal one. This measures a PSF halo or flare, which lowers the MTF at low
    frequencies, instead of normalizing it away. The background is farther out than the spokes, so the light
-   falloff between them matters: the light is modeled as a 2-D quadratic over the image, and the dark level
+   falloff between them matters: the light is modeled as a 2-D quadratic over the image (a quartic for a steep lamp
+   spot, where that fits clearly better), and the dark level
    as an offset plus a share c of the light (autofluorescence in fluorescence, light through the chrome),
    Lb = o + c·G, Lw = o + (c + 1)·G. The levels are read in 16 angular sectors per ring (trimmed means, so
    dust, the shadow of the field stop and dim, quantized pixels don't bias them); sectors that don't fit are
-   left out, and c is the value in 0–1 that fits best. Refused when the background is clipped or not flat, or when
+   left out, and c is the smallest value in 0–1 that fits about as well as the best. Refused when the background is clipped or not flat, or when
    the model doesn't describe it (c at its upper limit, or most sectors left out).
 2. **The star's solid center disk**, where no background is in view (a star larger than the field). It is printed
    at one of the two spoke levels too, and is compared with the spokes just outside it.
-3. **The spokes' plateau levels**, where the spokes are wide enough to have a flat middle.
+3. **The spokes' plateau levels**, where the spokes are wide enough to have a flat middle, extrapolated to
+   infinitely wide spokes (the wings of a PSF fill in the middle in proportion to f).
 4. **Extrapolation** to f = 0: the geometric mean of a fit of ln m in powers of f² (right for compact PSFs)
    and of ln m0 − a f^p with the best p in 1–2 (right for PSFs with a halo, whose quadratic part ends below
    the star's coarsest frequency).
@@ -120,7 +145,7 @@ binary, with a note.
 | `michelson` | The spokes' visible contrast, (max − min)/(max + min) of the profile folded over one period, per window and frequency, converted from square-wave to sine response with Coltman's series |
 | `edge` | Every spoke edge as a slanted edge (ISO 12233 e-SFR): pixels near an edge, at radii where the neighboring edge is far enough away, binned at ¼ px by distance to the edge, differentiated, windowed and Fourier transformed |
 
-## Benchmark: 2,000 images
+## Benchmark: 2,000 images, and 500 lab photos
 
 `generate_star.py` renders a star on a 4× finer grid, blurs it with a known PSF, integrates over the pixels
 and adds a sensor. The true MTF is computed exactly from the same kernels (PSF, pixel aperture, sharpening),
@@ -170,12 +195,12 @@ runs, so differences of a second mean little.
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 14 | 92 % / 95 % | 0.1 % / 2.2 % | 92 % | 0.004 / 0.025 | 0.3 % | 99 % | 5.4 s |
-| Fourier, windows, plateaus or extrapolated | 14 | 90 % / 94 % | 0.3 % / 5.0 % | 91 % | 0.006 / 0.030 | 0.7 % | 99 % | 4.7 s |
-| Fourier, windows, extrapolated only | 14 | 90 % / 94 % | 0.4 % / 4.9 % | 91 % | 0.007 / 0.034 | 0.8 % | 99 % | 4.5 s |
-| Fourier, whole circles | 16 | 77 % / 81 % | 0.5 % / miss | 82 % | 0.009 / 0.067 | 3.8 % | 87 % | 2.4 s |
-| Michelson + Coltman | 14 | 61 % / 66 % | 1.9 % / miss | 67 % | 0.046 / 0.155 | 2.6 % | 57 % | 5.8 s |
-| Spoke edges (e-SFR) | 14 | 38 % / 40 % | 0.1 % / miss | 40 % | 0.003 / 0.093 | 0.6 % | 0 % | 6.8 s |
+| Fourier, windows (main) | 14 | 94 % / 96 % | 0.1 % / 1.3 % | 95 % | 0.003 / 0.014 | 0.3 % | 99 % | 7.6 s |
+| Fourier, windows, plateaus or extrapolated | 14 | 91 % / 95 % | 0.4 % / 4.2 % | 92 % | 0.006 / 0.029 | 0.8 % | 99 % | 5.1 s |
+| Fourier, windows, extrapolated only | 14 | 91 % / 95 % | 0.5 % / 4.0 % | 92 % | 0.006 / 0.031 | 0.8 % | 99 % | 5.0 s |
+| Fourier, whole circles | 16 | 77 % / 82 % | 0.5 % / miss | 83 % | 0.008 / 0.068 | 3.3 % | 87 % | 2.5 s |
+| Michelson + Coltman | 14 | 60 % / 66 % | 2.1 % / miss | 66 % | 0.045 / 0.156 | 2.8 % | 57 % | 5.7 s |
+| Spoke edges (e-SFR) | 14 | 39 % / 41 % | 0.1 % / miss | 41 % | 0.003 / 0.090 | 0.6 % | 0 % | 8.5 s |
 
 Geometry (shared by all methods): spoke count right on 486 of 500 images; center error median 0.01 px, 95th percentile 0.20 px.
 
@@ -183,12 +208,12 @@ Geometry (shared by all methods): spoke count right on 486 of 500 images; center
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 4 | 92 % / 95 % | 0.3 % / 3.9 % | 97 % | 0.004 / 0.014 | 0.5 % | 99 % | 7.1 s |
-| Fourier, windows, plateaus or extrapolated | 4 | 59 % / 80 % | 3.9 % / 20.6 % | 89 % | 0.016 / 0.047 | 4.2 % | 99 % | 6.7 s |
-| Fourier, windows, extrapolated only | 4 | 65 % / 83 % | 3.2 % / 19.3 % | 90 % | 0.014 / 0.041 | 3.6 % | 99 % | 6.4 s |
-| Fourier, whole circles | 4 | 62 % / 79 % | 3.4 % / 33.6 % | 81 % | 0.016 / 0.049 | 7.6 % | 85 % | 3.2 s |
-| Michelson + Coltman | 4 | 47 % / 66 % | 4.0 % / miss | 64 % | 0.037 / 0.120 | 5.1 % | 60 % | 7.7 s |
-| Spoke edges (e-SFR) | 4 | 31 % / 39 % | 2.6 % / miss | 40 % | 0.023 / 0.055 | 3.7 % | 0 % | 9.1 s |
+| Fourier, windows (main) | 4 | 94 % / 97 % | 0.3 % / 2.2 % | 98 % | 0.003 / 0.011 | 0.5 % | 99 % | 9.6 s |
+| Fourier, windows, plateaus or extrapolated | 4 | 64 % / 82 % | 2.8 % / 21.6 % | 89 % | 0.012 / 0.043 | 3.2 % | 99 % | 6.5 s |
+| Fourier, windows, extrapolated only | 4 | 66 % / 83 % | 3.0 % / 19.3 % | 90 % | 0.013 / 0.040 | 3.5 % | 99 % | 6.3 s |
+| Fourier, whole circles | 4 | 62 % / 80 % | 3.4 % / 33.7 % | 81 % | 0.016 / 0.049 | 7.6 % | 84 % | 3.0 s |
+| Michelson + Coltman | 4 | 44 % / 64 % | 4.5 % / miss | 62 % | 0.038 / 0.121 | 5.4 % | 61 % | 7.2 s |
+| Spoke edges (e-SFR) | 4 | 31 % / 39 % | 2.5 % / miss | 40 % | 0.022 / 0.054 | 3.7 % | 0 % | 10.6 s |
 
 Geometry (shared by all methods): spoke count right on 496 of 500 images; center error median 0.15 px, 95th percentile 1.81 px.
 
@@ -196,12 +221,12 @@ Geometry (shared by all methods): spoke count right on 496 of 500 images; center
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 22 | 85 % / 92 % | 0.8 % / 7.2 % | 91 % | 0.007 / 0.028 | 1.2 % | 99 % | 7.3 s |
-| Fourier, windows, plateaus or extrapolated | 22 | 51 % / 77 % | 4.6 % / 25.4 % | 86 % | 0.022 / 0.061 | 5.0 % | 99 % | 7.6 s |
-| Fourier, windows, extrapolated only | 22 | 58 % / 79 % | 3.7 % / 22.3 % | 86 % | 0.018 / 0.052 | 4.2 % | 99 % | 7.3 s |
-| Fourier, whole circles | 22 | 52 % / 71 % | 4.3 % / 37.5 % | 81 % | 0.021 / 0.061 | 4.7 % | 88 % | 3.8 s |
-| Michelson + Coltman | 22 | 42 % / 61 % | 4.7 % / miss | 57 % | 0.039 / 0.107 | 5.8 % | 53 % | 8.2 s |
-| Spoke edges (e-SFR) | 23 | 17 % / 26 % | 4.7 % / miss | 28 % | 0.029 / 0.078 | 5.6 % | 0 % | 9.4 s |
+| Fourier, windows (main) | 22 | 89 % / 93 % | 0.6 % / 6.0 % | 94 % | 0.005 / 0.025 | 0.9 % | 99 % | 10.0 s |
+| Fourier, windows, plateaus or extrapolated | 22 | 57 % / 77 % | 3.6 % / 24.3 % | 88 % | 0.016 / 0.055 | 3.9 % | 99 % | 7.5 s |
+| Fourier, windows, extrapolated only | 22 | 57 % / 78 % | 3.9 % / 22.3 % | 88 % | 0.018 / 0.049 | 4.2 % | 99 % | 7.3 s |
+| Fourier, whole circles | 22 | 52 % / 71 % | 4.3 % / 35.0 % | 83 % | 0.020 / 0.061 | 4.8 % | 88 % | 3.7 s |
+| Michelson + Coltman | 22 | 42 % / 61 % | 4.6 % / miss | 56 % | 0.039 / 0.106 | 5.9 % | 53 % | 8.6 s |
+| Spoke edges (e-SFR) | 22 | 17 % / 26 % | 4.7 % / miss | 28 % | 0.029 / 0.079 | 5.6 % | 0 % | 11.8 s |
 
 Geometry (shared by all methods): spoke count right on 977 of 1000 images; center error median 0.04 px, 95th percentile 0.39 px.
 
@@ -209,12 +234,12 @@ Breakdowns by every property of the images (spoke count, blur, tilt, noise, clip
 pixel at the sample, field stop, light, ...) and the worst cases are in the three `summary.md` files; every
 image's scores are in `scores.csv` next to them.
 
-**The best method is `fourier`**, the default, on all three sets. Measuring in angular windows at each pixel's
+**The best method is `fourier`**, the default, on all four sets (the lab photos are [below](#lab-photos-by-wave-optics)). Measuring in angular windows at each pixel's
 own frequency is what makes it work on tilted stars and lets it give the MTF per direction (the whole-circle
-version gets 62 % of the MTF50s within 10 % on stars tilted to an aspect above 1.15, against 94 %). Taking m0
+version gets 64 % of the MTF50s within 10 % on stars tilted to an aspect above 1.15, against 95 %). Taking m0
 from the background is what makes it work in a microscope: aberrated PSFs have wide halos that lower the MTF
 already below the star's coarsest frequency, which every self-normalizing method misses (normalizing by
-extrapolation or plateaus: 77–83 % within 10 % instead of 92–95 %). The contrast method is biased by noise
+extrapolation or plateaus: 77–83 % within 10 % instead of 93–97 %). The contrast method is biased by noise
 (max − min grows with noise). The edge method is the most exact where it works (median error 0.1 %), but needs
 edges far apart compared with the blur, so it gives an answer for fewer than half the images, and none on
 sinusoidal stars.
@@ -223,35 +248,154 @@ sinusoidal stars.
 (how the curve was normalized, clipping, coherence, noise, MTF50 near the coarsest spokes). MTF50 within 5 % / 10 %, by
 grade, of the images that were read:
 
-| Confidence | `images` | `images_micro` | `images_scope` |
-|---|---|---|---|
-| high | 99 % / 100 % (345 images) | 97 % / 99 % (336) | 94 % / 99 % (543) |
-| medium | 96 % / 97 % (68) | 92 % / 97 % (66) | 84 % / 93 % (213) |
-| low | 78 % / 88 % (73) | 76 % / 82 % (94) | 73 % / 84 % (222) |
+| Confidence | `images` | `images_micro` | `images_scope` | `images_lab` |
+|---|---|---|---|---|
+| high | 99 % / 100 % (342 images) | 99 % / 100 % (335) | 97 % / 98 % (523) | 87 % / 97 % (300) |
+| medium | 97 % / 97 % (70) | 94 % / 100 % (68) | 90 % / 95 % (240) | 70 % / 92 % (86) |
+| low | 88 % / 93 % (74) | 83 % / 88 % (93) | 78 % / 85 % (215) | 54 % / 73 % (113) |
 
 **On unseen images.** The reader was improved on the benchmark images themselves, so it was also run on 500 images from
 other seeds, not used for tuning (one of them did reveal a crash, since fixed). MTF50 within 5 % / 10 %: 97 % / 98 %
-of 100 camera photos, 95 % / 95 % of 100 single-PSF microscope images and 84 % / 93 % of 300 images through a
+of 100 camera photos, 96 % / 96 % of 100 single-PSF microscope images and 88 % / 94 % of 300 images through a
 microscope, in line with the benchmark.
 
 What the microscope set adds:
 
-- **Magnification and sampling.** The reader is about equally good from 4× to 60× (92–95 % within 10 %) and a little
-  worse at 100× (89 %). What matters is the blur in pixels: 95 % at an Airy radius of 2–4 px, 91 % under 1 px
-  (undersampled), but 80 % at 8 px or more, where the spokes are unresolved over most of the star and MTF50 sits near its
+- **Magnification and sampling.** The reader is about equally good from 4× to 60× (92–94 % within 10 %) and a little
+  worse at 100× (90 %). What matters is the blur in pixels: 95 % at an Airy radius of 2–4 px, 91 % under 1 px
+  (undersampled), but 86 % at 8 px or more, where the spokes are unresolved over most of the star and MTF50 sits near its
   coarsest frequency.
 - **Field of view.** A star much larger than the field is read from the arcs in view: 91 % within 10 % for
-  stars over 1,000 px in radius, 92 % for stars cut by the frame. A field stop in view darkens the corners and
+  stars over 1,000 px in radius, 93 % for stars cut by the frame. A field stop in view darkens the corners and
   hides part of the background: 90 % against 93 %.
 - **Field-dependent PSF.** Where MTF50 changes by more than 20 % across the star (coma, astigmatism, field
-  curvature, slide tilt), the reader still gets 94 %: it reports the MTF of the star's area, with each
+  curvature, slide tilt), the reader still gets 95 %: it reports the MTF of the star's area, with each
   direction measured where those spokes are.
-- **Fluorescence.** With 300 photons or more at the brightest spoke, 95 %; below 300, 78 % (shot noise, and
+- **Fluorescence.** With 300 photons or more at the brightest spoke, 94 %; below 300, 80 % (shot noise, and
   the autofluorescence floor, which the background model takes into account).
+
+## Lab photos by wave optics
+
+There are no real star photos to test on yet, so `generate_lab.py` makes the closest thing (**`images_lab`**, 500 images). A
+chrome star in a brightfield microscope is lit through a condenser, so the light of neighboring points interferes and
+the image is not the star blurred by a PSF. These images are computed by wave optics instead (Abbe's method, the
+condenser as ~40 points, 3–5 wavelengths), the calculation that
+[Mehta & Oldenbourg (2014)](https://arxiv.org/pdf/1305.7149) found to match a real photo of a 36-pair star.
+
+![The first 15 images, not selected](benchmark/results/images_lab/gallery.jpg)
+
+- **Light:** a condenser at 0.35–0.96 of the objective's NA, mostly 0.6–0.8, as
+  [microscope makers advise](https://zeiss-campus.magnet.fsu.edu/articles/basics/kohler.html) (217 images), a diffuse LED
+  (126), reflected light (56), fluorescence (101).
+- **Aberrations** as measured across the field of a 20×/0.75 objective by
+  [Shakeri et al. (2015)](https://doi.org/10.1117/12.2077085): constant, linear and quadratic astigmatism, constant and
+  linear coma; plus field curvature, spherical, focus error, slide tilt, axial color, a clipped pupil, a wide halo.
+- **Magnification:** objectives from 2×/0.08 to 100×/1.40 oil, camera adapters 0.35–1×.
+- **Target:** 18–144 spoke pairs, most often [36, as sold for microscopes](https://www.edmundoptics.com/p/high-resolution-microscopy-star-target/38664/);
+  spokes slightly too wide or narrow and rough; labels, bars and smaller stars beside it; dust, scratches, mottle.
+- **Camera and exposure** set by our own microscope photos of USAF targets: steep lamp spots, stray light up to a third of the
+  bright level, and clipping (94 of the 500 are overexposed).
+
+**What "truth" means here.** For fluorescence it is the usual MTF. For a chrome star in brightfield it is the contrast with
+which that microscope, lit as it is, shows chrome lines of each frequency, computed from the lines' diffraction
+orders, not from the image. **It depends on the condenser and isn't the lens's incoherent MTF**: for a perfect lens
+MTF50 is 20 % higher than in incoherent light with the condenser at 0.4 of the objective's NA, 13 % higher at 0.7, and the
+same with the condenser at the full NA. To compare lenses, keep the condenser setting the same, or use fluorescence.
+
+| Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
+|---|---|---|---|---|---|---|---|---|
+| Fourier, windows (main) | 1 | 77 % / 90 % | 1.8 % / 9.8 % | 93 % | 0.010 / 0.049 | 2.4 % | 99 % | 7.6 s |
+| Fourier, windows, plateaus or extrapolated | 1 | 28 % / 46 % | 11.1 % / 32.3 % | 85 % | 0.046 / 0.107 | 12.2 % | 99 % | 4.9 s |
+| Fourier, windows, extrapolated only | 1 | 29 % / 46 % | 10.6 % / 32.3 % | 86 % | 0.043 / 0.099 | 11.8 % | 99 % | 4.8 s |
+| Fourier, whole circles | 1 | 27 % / 44 % | 10.6 % / 61.9 % | 77 % | 0.048 / 0.116 | 14.0 % | 85 % | 2.5 s |
+| Michelson + Coltman | 1 | 34 % / 48 % | 6.4 % / miss | 45 % | 0.060 / 0.128 | 7.9 % | 53 % | 5.6 s |
+| Spoke edges (e-SFR) | 1 | 12 % / 19 % | 7.3 % / miss | 24 % | 0.044 / 0.132 | 9.1 % | 0 % | 8.3 s |
+
+Before this set existed, the reader divided by the star's local mean and got the condenser-lit images wrong. MTF50 within
+5 % / 10 %, before and now:
+
+| Images | Before | Now |
+|---|---|---|
+| all 500 | 45 % / 61 % | 77 % / 90 % |
+| condenser (217) | 29 % / 44 % | 76 % / 90 % |
+| reflected light (56) | 14 % / 41 % | 61 % / 77 % |
+| diffuse LED (126) | 50 % / 70 % | 70 % / 89 % |
+| fluorescence (101) | 89 % / 96 % | 94 % / 100 % |
+| not overexposed (406) | 48 % / 64 % | 84 % / 96 % |
+| overexposed (94) | 32 % / 46 % | 44 % / 65 % |
+| **200 other images, not used for tuning** | 44 % / 59 % | 74 % / 86 % |
+
+On those 200 the median error is 1.6 % (7.4 % before), and 97 % of the 110 results graded high are within 10 %. They
+are the fairest estimate; the reader was improved on the 500.
+
+**What to do at the microscope:** keep the brightest areas below the camera's full scale (33 of the 49 misses are
+overexposed), leave plain background around the star (without it the curve has to be extrapolated, which is less exact), switch the camera's gamma, sharpening and automatic contrast off, and note the condenser setting.
+
+## Aberrations
+
+```bash
+python star_reader.py my_star.png --aberrations --pixel-size 0.65 --na 0.3                      # white light
+python star_reader.py my_star.png --aberrations --pixel-size 0.65 --na 0.3 --wavelengths 0.52   # a filter
+```
+
+A star shows more than its MTF. An aberrated lens also shifts the fine spokes sideways against the coarse ones (coma), and blurs
+some directions more than others (astigmatism). `--aberrations` fits the wavefront that explains all of it (`star_aberrations.py`),
+with the same terms and signs as the [USAF reader](../USAF_registration_method/README.md#aberrations), so the two can be compared, or
+[combined](../USAF_and_star/README.md) when you have an image of each.
+
+![The aberrations of the condenser example](examples/results/condenser_star_aberrations.png)
+
+The condenser example (a 40x/1.3 lens under a condenser): on the image, the points where the transfer was measured; the MTF and
+the sideways shift of the spokes in four directions, measured (dots) and fitted (lines); the wavefront at the star, the frame center
+and corner; the PSF; the RMS wavefront over the field; and every term with its uncertainty. The fit gives an RMS wavefront of 0.084 waves
+at the star where the truth is 0.063: this one is harder than most, with defocus 0.06 too high. The
+[astigmatic example](examples/results/astigmatic_star_aberrations.png) comes out at 0.128 (true 0.126). Both are compared
+term by term in [`aberrations.md`](examples/results/aberrations.md).
+
+How:
+
+1. **The data.** The reader already measures, for each direction and radius, how strong the spokes are and where they sit. Together
+   that is the complex transfer function at several hundred frequencies and directions, over the part of the field the star covers.
+2. **The model.** The transfer function of a pupil with the wavefront W(ρ; h) at field position h: the five Seidel terms (defocus,
+   spherical, coma, astigmatism, field curvature), focus tilt, coma, astigmatism and trefoil of the lens alone, and the next order
+   (secondary astigmatism, spherical and coma). Each wavelength counts, with axial color. The camera's pixels, the charge spreading
+   between them and, for a color camera, its color interpolation are included.
+3. **Condenser light.** Under a condenser that doesn't fill the objective's aperture, fine spokes are transferred differently
+   (partially coherent light). The reader tells this from the star, and fits the condenser's aperture too, or takes it from
+   `--condenser-na`.
+4. **The fit** is robust least squares from 200 random starts or more, since quite different wavefronts can blur nearly alike.
+
+The JSON gets an `aberrations` block and the figure is `<name>_star_aberrations.png`. The result to trust is
+`wavefront_at_star`: the terms at the star in RMS waves (at 0.55 µm), with their uncertainty, the RMS wavefront and the Strehl ratio.
+Values elsewhere in the field are extrapolated, unless the star covers much of it.
+
+**Accuracy** (`benchmark/eval_aberrations.py`; images with a known wavefront from the three microscope sets, each fitted with the
+diffraction limit given and without it):
+
+| Images | Diffraction limit | n | Wavefront error, median (waves RMS) | 90th percentile | True RMS, median | Error of the RMS, median | Error within the stated ± (2σ) |
+|---|---|---|---|---|---|---|---|
+| field aberrations | given | 28 | 0.007 | 0.057 | 0.213 | 0.003 | 98 % |
+| field aberrations | fitted | 28 | 0.011 | 0.114 | 0.213 | 0.003 | 95 % |
+| microscope, focus tilt, axial color | given | 28 | 0.012 | 0.082 | 0.053 | 0.004 | 98 % |
+| microscope, focus tilt, axial color | fitted | 28 | 0.028 | 0.131 | 0.053 | 0.015 | 96 % |
+| lab images | given | 30 | 0.035 | 0.108 | 0.082 | 0.005 | 90 % |
+| lab images | fitted | 30 | 0.042 | 0.140 | 0.082 | 0.012 | 88 % |
+
+The error is the RMS over the pupil of fitted minus true, over all 13 terms. Of 90 images the reader found no star in 4 (small ones,
+badly blurred). Lab images have terms the model leaves out, uneven light and printed spokes a little too wide, so they do worst. The stated
+uncertainties hold: 88 to 98 % of the true values lie within 2σ (95 % expected). Where the star itself was vignetted (10 images) the
+median error is 0.028 waves, against 0.016 elsewhere. A fitted diffraction limit is within 3 % (median), but about 50 % or more off
+on a tenth of the images. A fit takes about 20 s.
+
+![Fitted against true terms](benchmark/results/aberrations.png)
+
+**What one image can't tell.** Defocus, spherical, astigmatism and field curvature share one undetermined sign, as with the USAF
+slide (reported with spherical ≥ 0). And without the NA, a larger diffraction blur looks much like a smaller one with some defocus:
+give `--na` and the pixel size whenever you know them. Vignetting is not modeled.
 
 ## Examples
 
-`python examples/run_examples.py` regenerates six benchmark images from their seeds (the images are not
+`python examples/run_examples.py` regenerates nine benchmark images from their seeds (the images are not
 stored), reads them, and compares the result with the truth. Lines are the true MTF, dots the measured one,
 in four of the eight directions. The gray band is below the star's coarsest frequency.
 
@@ -259,12 +403,15 @@ in four of the eight directions. The gray band is below the star's coarsest freq
 
 | Example | What it shows | Spoke pairs found (true) | MTF50 measured / true | MTF10 measured / true | Mean-curve RMS error |
 |---|---|---|---|---|---|
-| tilted | camera photo, star tilted (aspect 1.28) and cut by the frame, 144 spoke pairs | 144 (144) | 0.1518 / 0.1503 (+1.0 %) | 0.2769 / 0.2762 (+0.2 %) | 0.0055 |
-| astigmatic | microscope off axis: astigmatism, coma, vignetted pupil; MTF50 varies with direction | 72 (72) | 0.1228 / 0.1230 (-0.1 %) | 0.3204 / 0.3216 (-0.4 %) | 0.0040 |
-| sinusoidal | sinusoidal star, microscope with coma (a PSF halo) | 72 (72) | 0.1071 / 0.1067 (+0.4 %) | 0.2784 / 0.2756 (+1.0 %) | 0.0032 |
-| cut | star larger than the frame, slight defocus, 48 spoke pairs | 48 (48) | 0.1574 / 0.1575 (-0.1 %) | 0.2763 / 0.2812 (-1.7 %) | 0.0039 |
-| fluorescence | 40x/0.65 achromat, GFP fluorescence: field stop in view, vignetting, field-varying PSF | 72 (72) | 0.1280 / 0.1245 (+2.9 %) | 0.3749 / 0.3709 (+1.1 %) | 0.0117 |
-| oil_100x | 100x/1.40 oil, 2.4 µm camera: a 40 µm star 2,000 px across, read from partial arcs | 144 (144) | 0.0309 / 0.0306 (+0.7 %) | 0.0662 / 0.0707 (-6.4 %) | 0.0103 |
+| tilted | camera photo, star tilted (aspect 1.28) and cut by the frame, 144 spoke pairs | 144 (144) | 0.1502 / 0.1503 (-0.1 %) | 0.2755 / 0.2762 (-0.3 %) | 0.0009 |
+| astigmatic | microscope off axis: astigmatism, coma, vignetted pupil; MTF50 varies with direction | 72 (72) | 0.1239 / 0.1230 (+0.8 %) | 0.3270 / 0.3216 (+1.7 %) | 0.0032 |
+| sinusoidal | sinusoidal star, microscope with coma (a PSF halo) | 72 (72) | 0.1071 / 0.1067 (+0.4 %) | 0.2748 / 0.2756 (-0.3 %) | 0.0031 |
+| cut | star larger than the frame, slight defocus, 48 spoke pairs | 48 (48) | 0.1580 / 0.1575 (+0.3 %) | 0.2778 / 0.2812 (-1.2 %) | 0.0046 |
+| fluorescence | 40x/0.65 achromat, GFP fluorescence: field stop in view, vignetting, field-varying PSF | 72 (72) | 0.1287 / 0.1245 (+3.4 %) | 0.3796 / 0.3709 (+2.3 %) | 0.0087 |
+| oil_100x | 100x/1.40 oil, 2.4 µm camera: a 40 µm star 2,000 px across, read from partial arcs | 144 (144) | 0.0325 / 0.0306 (+6.2 %) | 0.0667 / 0.0707 (-5.8 %) | 0.0103 |
+| condenser | 40x/1.3 oil, chrome star lit through a condenser (NA 0.64 of the objective's), uneven lamp | 36 (36) | 0.1560 / 0.1560 (+0.0 %) | 0.2870 / 0.2892 (-0.8 %) | 0.0040 |
+| reflected | 60x/1.2 water, reflected light, strong astigmatism: MTF50 varies 2.4-fold with direction | 36 (36) | 0.1122 / 0.1126 (-0.4 %) | 0.2859 / 0.2922 (-2.1 %) | 0.0030 |
+| overexposed | a miss: clear areas far beyond the camera's full scale; graded low | 100 (100) | 0.1602 / 0.1155 (+38.7 %) | 0.3070 / 0.2904 (+5.7 %) | 0.0913 |
 
 The reader's own figures for the astigmatic example: the curves and MTF50 by direction, and the overlay with
 the 50 % contour, which is farther out where the spokes blur sooner.
@@ -275,32 +422,39 @@ the 50 % contour, which is farther out where the spokes blur sooner.
 
 ## Limitations
 
-What the main method's misses (MTF50 more than 10 % off) come from: 26 of the 500 realistic images, 25 of the
-500 single-PSF microscope images, and 78 of the 1,000 images through a microscope.
+What the main method's misses (MTF50 more than 10 % off) come from: 22 of the 500 realistic images, 16 of the
+500 single-PSF microscope images, and 73 of the 1,000 images through a microscope.
 
-- **The star isn't found** (14, 4 and 22). On 37 of these 40 images the spokes are blurred even at the star's rim: the
+- **The star isn't found** (14, 4 and 22). On 36 of these 40 images the spokes are blurred even at the star's rim: the
   true MTF50 is at or below the coarsest frequency the star shows, typically many spokes (90–144 pairs) on a small or
   strongly blurred star. Use a larger star or fewer spokes. 10 of the 22 through a microscope are also fluorescence
   images with about 150 photons or fewer. On 2 more of those images the spoke count is wrong (both graded low).
-- **Clipping** (8, 10 and 17, with more than 2 % of the pixels near the star clipped). Pixels at full scale or zero
+- **Clipping** (4, 4 and 16, with more than 2 % of the pixels near the star clipped). Pixels at full scale or zero
   flatten the spokes and make the MTF read too high. The reader warns above 0.5 %; lower the exposure.
 - **No usable background** (most of the remaining misses). When the background around the star is hidden (a
   border ring, the frame, a star much larger than the field), uneven or clipped, the reader falls back to the center
-  disk, the plateau levels or the extrapolation. The extrapolation is the weakest (64 % within 10 % through a microscope,
-  against 97 % with the background): it can't fully see a PSF halo below the star's coarsest frequency. Leave some
+  disk, the plateau levels or the extrapolation. The extrapolation is the weakest: it can't fully see a PSF halo below the star's coarsest frequency. Leave some
   plain background around the star in the image.
-- **Few photons** (27 of the microscope misses, 11 of them stars not found, have under 300 photons at the brightest
+- **Few photons** (25 of the microscope misses, 11 of them stars not found, have under 300 photons at the brightest
   spoke). Average frames or expose longer.
-- **Large blur** (13 microscope misses with an Airy radius of 8 px or more). Use a lower magnification, a
+- **Large blur** (9 microscope misses with an Airy radius of 8 px or more). Use a lower magnification, a
   larger star, or fewer spokes, so the spokes are resolved over more of the star.
 - **A field stop in view** (16 microscope misses). Its dark edge hides or replaces the background around the
   star. Open the field stop, or move the star to the center of the field.
-- **Binary or sinusoidal** is told wrong on 6, 3 and 6 images, mostly stars too blurred to show a third harmonic, which
-  the reader notes. MTF50 is usually still right on them (3 of the 15 are misses), but can be off by up to a factor 4/π.
+- **Binary or sinusoidal** is told wrong on 7, 2 and 5 images, mostly stars too blurred to show a third harmonic, which
+  the reader notes. MTF50 is usually still right on them (3 of the 14 are misses), but can be off by up to a factor 4/π.
 - **Not every pattern without a star is refused**: a checkerboard can be read as one. Check the overlay.
 - **Frequency range.** A star shows frequencies from N/(2π·R_outer) to the frequency at its innermost
   measurable radius; outside that there is no curve. Use a star with more spokes, or a larger one, to reach
   lower frequencies.
 - **Field dependence.** The MTF is that of the star's area. For a field map, image the star at several field
   positions.
-- No real sector-star photos have been tested yet: the benchmark is synthetic.
+- **Condenser light.** Telling the lamp's shape from the condenser's darkening is the largest remaining error on
+  properly exposed lab images: 7 of their 16 misses are lit this way, with MTF50 off by 11 to 28 % or not found. A clear background around the star
+  helps most.
+- **The target itself.** Rough or rounded spoke edges and spokes printed too wide or narrow lower or raise the contrast of the
+  finest spokes. The reader measures what the star shows, so this is counted as the microscope's.
+- **Aberrations** are measured at the star. How they change across the field takes several star images, or a USAF slide as well
+  ([`USAF_and_star`](../USAF_and_star/README.md)). Vignetting is not in the model.
+- **Gamma** is not corrected: the image must be proportional to the light.
+- No real sector-star photos have been tested yet: the benchmark is synthetic, including the lab photos.
