@@ -72,6 +72,13 @@ not. A result is accepted only if its spokes are in phase all around the center 
 *coherence*: 0.97–1 for a star, under 0.65 for bar targets and stripes). An image without a sector star is
 refused, with an exception: a checkerboard has straight edges that meet at its corners and can still pass for a star.
 
+If neither way finds a star, its **symmetry** is tried, for spokes too faint or too fine for their edges to vote: half a turn
+maps a star onto itself (or onto its negative, with an odd number of spoke pairs), so the image correlated with itself
+turned by 180° peaks at twice the center, and every pixel counts. Checkerboards and grids are symmetric too, so
+such a star needs a coherence of 0.8 and at least 10 spoke pairs, and a note says how it was found. It is looked at
+in windows of several sizes, and only spoke counts that a window can resolve well inside itself are considered: otherwise
+a few corner pixels of a USAF target can look in phase by chance.
+
 When no whole circle shows the spokes (a star much larger than
 the field, whose coarse spokes are all on circles that leave the frame), the same is done on the arcs of
 circles inside the frame. The angle map is then fitted to all the edges: under a tilted view a star looks
@@ -195,40 +202,40 @@ runs, so differences of a second mean little.
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 14 | 94 % / 96 % | 0.1 % / 1.3 % | 95 % | 0.003 / 0.014 | 0.3 % | 99 % | 7.6 s |
-| Fourier, windows, plateaus or extrapolated | 14 | 91 % / 95 % | 0.4 % / 4.2 % | 92 % | 0.006 / 0.029 | 0.8 % | 99 % | 5.1 s |
-| Fourier, windows, extrapolated only | 14 | 91 % / 95 % | 0.5 % / 4.0 % | 92 % | 0.006 / 0.031 | 0.8 % | 99 % | 5.0 s |
-| Fourier, whole circles | 16 | 77 % / 82 % | 0.5 % / miss | 83 % | 0.008 / 0.068 | 3.3 % | 87 % | 2.5 s |
-| Michelson + Coltman | 14 | 60 % / 66 % | 2.1 % / miss | 66 % | 0.045 / 0.156 | 2.8 % | 57 % | 5.7 s |
-| Spoke edges (e-SFR) | 14 | 39 % / 41 % | 0.1 % / miss | 41 % | 0.003 / 0.090 | 0.6 % | 0 % | 8.5 s |
+| Fourier, windows (main) | 10 | 95 % / 96 % | 0.1 % / 1.3 % | 95 % | 0.003 / 0.014 | 0.3 % | 99 % | 7.1 s |
+| Fourier, windows, plateaus or extrapolated | 10 | 91 % / 96 % | 0.4 % / 3.9 % | 92 % | 0.006 / 0.032 | 0.8 % | 99 % | 5.1 s |
+| Fourier, windows, extrapolated only | 10 | 91 % / 96 % | 0.5 % / 3.7 % | 92 % | 0.006 / 0.034 | 0.8 % | 99 % | 5.0 s |
+| Fourier, whole circles | 12 | 77 % / 82 % | 0.5 % / miss | 83 % | 0.008 / 0.072 | 3.3 % | 87 % | 2.5 s |
+| Michelson + Coltman | 10 | 60 % / 67 % | 2.1 % / miss | 67 % | 0.046 / 0.156 | 2.8 % | 57 % | 5.8 s |
+| Spoke edges (e-SFR) | 10 | 39 % / 41 % | 0.1 % / miss | 41 % | 0.003 / 0.090 | 0.6 % | 0 % | 8.6 s |
 
-Geometry (shared by all methods): spoke count right on 486 of 500 images; center error median 0.01 px, 95th percentile 0.20 px.
+Geometry (shared by all methods): spoke count right on 488 of 500 images; center error median 0.01 px, 95th percentile 0.22 px.
 
 **Microscope, one PSF (`images_micro`, 500)**
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 4 | 94 % / 97 % | 0.3 % / 2.2 % | 98 % | 0.003 / 0.011 | 0.5 % | 99 % | 9.6 s |
-| Fourier, windows, plateaus or extrapolated | 4 | 64 % / 82 % | 2.8 % / 21.6 % | 89 % | 0.012 / 0.043 | 3.2 % | 99 % | 6.5 s |
-| Fourier, windows, extrapolated only | 4 | 66 % / 83 % | 3.0 % / 19.3 % | 90 % | 0.013 / 0.040 | 3.5 % | 99 % | 6.3 s |
-| Fourier, whole circles | 4 | 62 % / 80 % | 3.4 % / 33.7 % | 81 % | 0.016 / 0.049 | 7.6 % | 84 % | 3.0 s |
-| Michelson + Coltman | 4 | 44 % / 64 % | 4.5 % / miss | 62 % | 0.038 / 0.121 | 5.4 % | 61 % | 7.2 s |
-| Spoke edges (e-SFR) | 4 | 31 % / 39 % | 2.5 % / miss | 40 % | 0.022 / 0.054 | 3.7 % | 0 % | 10.6 s |
+| Fourier, windows (main) | 1 | 95 % / 97 % | 0.3 % / 2.0 % | 98 % | 0.003 / 0.011 | 0.5 % | 99 % | 9.3 s |
+| Fourier, windows, plateaus or extrapolated | 1 | 65 % / 82 % | 2.8 % / 21.5 % | 89 % | 0.012 / 0.043 | 3.2 % | 99 % | 6.5 s |
+| Fourier, windows, extrapolated only | 1 | 66 % / 83 % | 3.0 % / 19.1 % | 90 % | 0.013 / 0.042 | 3.5 % | 99 % | 6.3 s |
+| Fourier, whole circles | 1 | 62 % / 80 % | 3.3 % / 31.5 % | 81 % | 0.016 / 0.050 | 7.6 % | 84 % | 3.0 s |
+| Michelson + Coltman | 1 | 44 % / 64 % | 4.5 % / miss | 62 % | 0.038 / 0.121 | 5.4 % | 61 % | 7.3 s |
+| Spoke edges (e-SFR) | 1 | 31 % / 39 % | 2.5 % / miss | 40 % | 0.022 / 0.054 | 3.7 % | 0 % | 10.6 s |
 
-Geometry (shared by all methods): spoke count right on 496 of 500 images; center error median 0.15 px, 95th percentile 1.81 px.
+Geometry (shared by all methods): spoke count right on 499 of 500 images; center error median 0.15 px, 95th percentile 1.83 px.
 
 **Through a microscope (`images_scope`, 1,000)**
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 22 | 89 % / 93 % | 0.6 % / 6.0 % | 94 % | 0.005 / 0.025 | 0.9 % | 99 % | 10.0 s |
-| Fourier, windows, plateaus or extrapolated | 22 | 57 % / 77 % | 3.6 % / 24.3 % | 88 % | 0.016 / 0.055 | 3.9 % | 99 % | 7.5 s |
-| Fourier, windows, extrapolated only | 22 | 57 % / 78 % | 3.9 % / 22.3 % | 88 % | 0.018 / 0.049 | 4.2 % | 99 % | 7.3 s |
-| Fourier, whole circles | 22 | 52 % / 71 % | 4.3 % / 35.0 % | 83 % | 0.020 / 0.061 | 4.8 % | 88 % | 3.7 s |
-| Michelson + Coltman | 22 | 42 % / 61 % | 4.6 % / miss | 56 % | 0.039 / 0.106 | 5.9 % | 53 % | 8.6 s |
-| Spoke edges (e-SFR) | 22 | 17 % / 26 % | 4.7 % / miss | 28 % | 0.029 / 0.079 | 5.6 % | 0 % | 11.8 s |
+| Fourier, windows (main) | 12 | 90 % / 94 % | 0.6 % / 5.3 % | 94 % | 0.005 / 0.025 | 0.9 % | 99 % | 8.7 s |
+| Fourier, windows, plateaus or extrapolated | 14 | 58 % / 78 % | 3.6 % / 23.6 % | 88 % | 0.016 / 0.058 | 3.9 % | 99 % | 7.5 s |
+| Fourier, windows, extrapolated only | 14 | 58 % / 79 % | 3.9 % / 21.7 % | 88 % | 0.018 / 0.053 | 4.2 % | 99 % | 7.3 s |
+| Fourier, whole circles | 14 | 52 % / 72 % | 4.3 % / 32.9 % | 83 % | 0.020 / 0.062 | 4.8 % | 88 % | 3.8 s |
+| Michelson + Coltman | 14 | 42 % / 61 % | 4.5 % / miss | 56 % | 0.039 / 0.108 | 5.9 % | 53 % | 8.6 s |
+| Spoke edges (e-SFR) | 14 | 17 % / 26 % | 4.7 % / miss | 28 % | 0.029 / 0.079 | 5.6 % | 0 % | 11.9 s |
 
-Geometry (shared by all methods): spoke count right on 977 of 1000 images; center error median 0.04 px, 95th percentile 0.39 px.
+Geometry (shared by all methods): spoke count right on 986 of 1000 images; center error median 0.04 px, 95th percentile 0.39 px.
 
 Breakdowns by every property of the images (spoke count, blur, tilt, noise, clipping, objective, Airy radius,
 pixel at the sample, field stop, light, ...) and the worst cases are in the three `summary.md` files; every
@@ -239,7 +246,7 @@ own frequency is what makes it work on tilted stars and lets it give the MTF per
 version gets 64 % of the MTF50s within 10 % on stars tilted to an aspect above 1.15, against 95 %). Taking m0
 from the background is what makes it work in a microscope: aberrated PSFs have wide halos that lower the MTF
 already below the star's coarsest frequency, which every self-normalizing method misses (normalizing by
-extrapolation or plateaus: 77–83 % within 10 % instead of 93–97 %). The contrast method is biased by noise
+extrapolation or plateaus: 78–83 % within 10 % instead of 94–97 %). The contrast method is biased by noise
 (max − min grows with noise). The edge method is the most exact where it works (median error 0.1 %), but needs
 edges far apart compared with the blur, so it gives an answer for fewer than half the images, and none on
 sinusoidal stars.
@@ -250,28 +257,32 @@ grade, of the images that were read:
 
 | Confidence | `images` | `images_micro` | `images_scope` | `images_lab` |
 |---|---|---|---|---|
-| high | 99 % / 100 % (342 images) | 99 % / 100 % (335) | 97 % / 98 % (523) | 87 % / 97 % (300) |
-| medium | 97 % / 97 % (70) | 94 % / 100 % (68) | 90 % / 95 % (240) | 70 % / 92 % (86) |
-| low | 88 % / 93 % (74) | 83 % / 88 % (93) | 78 % / 85 % (215) | 54 % / 73 % (113) |
+| high | 99 % / 99 % (374 images) | 99 % / 100 % (351) | 96 % / 98 % (573) | 87 % / 97 % (327) |
+| medium | 97 % / 97 % (37) | 92 % / 100 % (53) | 88 % / 95 % (240) | 71 % / 94 % (65) |
+| low | 87 % / 92 % (79) | 82 % / 87 % (95) | 77 % / 84 % (175) | 50 % / 69 % (107) |
 
 **On unseen images.** The reader was improved on the benchmark images themselves, so it was also run on 500 images from
 other seeds, not used for tuning (one of them did reveal a crash, since fixed). MTF50 within 5 % / 10 %: 97 % / 98 %
 of 100 camera photos, 96 % / 96 % of 100 single-PSF microscope images and 88 % / 94 % of 300 images through a
 microscope, in line with the benchmark.
 
+**Images without a star.** The reader says "no sector star found" instead of giving a number. It refused all 185 USAF images it
+was given: 168 synthetic ones, not chosen, and our 17 microscope photos. On the 2,500 star images it refused 23 stars; 21 of
+them have 72 or more spoke pairs, too fine or too faint to stand out from the noise.
+
 What the microscope set adds:
 
-- **Magnification and sampling.** The reader is about equally good from 4× to 60× (92–94 % within 10 %) and a little
-  worse at 100× (90 %). What matters is the blur in pixels: 95 % at an Airy radius of 2–4 px, 91 % under 1 px
+- **Magnification and sampling.** The reader is about equally good from 4× to 60× (93–95 % within 10 %) and a little
+  worse at 100× (91 %). What matters is the blur in pixels: 95 % at an Airy radius of 2–4 px, 92 % under 1 px
   (undersampled), but 86 % at 8 px or more, where the spokes are unresolved over most of the star and MTF50 sits near its
   coarsest frequency.
 - **Field of view.** A star much larger than the field is read from the arcs in view: 91 % within 10 % for
   stars over 1,000 px in radius, 93 % for stars cut by the frame. A field stop in view darkens the corners and
-  hides part of the background: 90 % against 93 %.
+  hides part of the background: 90 % against 94 %.
 - **Field-dependent PSF.** Where MTF50 changes by more than 20 % across the star (coma, astigmatism, field
-  curvature, slide tilt), the reader still gets 95 %: it reports the MTF of the star's area, with each
+  curvature, slide tilt), the reader still gets 96 %: it reports the MTF of the star's area, with each
   direction measured where those spokes are.
-- **Fluorescence.** With 300 photons or more at the brightest spoke, 94 %; below 300, 80 % (shot noise, and
+- **Fluorescence.** With 300 photons or more at the brightest spoke, 94 %; below 300, 83 % (shot noise, and
   the autofluorescence floor, which the background model takes into account).
 
 ## Lab photos by wave optics
@@ -304,7 +315,7 @@ same with the condenser at the full NA. To compare lenses, keep the condenser se
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 1 | 77 % / 90 % | 1.8 % / 9.8 % | 93 % | 0.010 / 0.049 | 2.4 % | 99 % | 7.6 s |
+| Fourier, windows (main) | 1 | 77 % / 90 % | 1.8 % / 9.8 % | 93 % | 0.010 / 0.049 | 2.4 % | 99 % | 7.2 s |
 | Fourier, windows, plateaus or extrapolated | 1 | 28 % / 46 % | 11.1 % / 32.3 % | 85 % | 0.046 / 0.107 | 12.2 % | 99 % | 4.9 s |
 | Fourier, windows, extrapolated only | 1 | 29 % / 46 % | 10.6 % / 32.3 % | 86 % | 0.043 / 0.099 | 11.8 % | 99 % | 4.8 s |
 | Fourier, whole circles | 1 | 27 % / 44 % | 10.6 % / 61.9 % | 77 % | 0.048 / 0.116 | 14.0 % | 85 % | 2.5 s |
@@ -322,7 +333,7 @@ Before this set existed, the reader divided by the star's local mean and got the
 | diffuse LED (126) | 50 % / 70 % | 70 % / 89 % |
 | fluorescence (101) | 89 % / 96 % | 94 % / 100 % |
 | not overexposed (406) | 48 % / 64 % | 84 % / 96 % |
-| overexposed (94) | 32 % / 46 % | 44 % / 65 % |
+| overexposed (94) | 32 % / 46 % | 44 % / 66 % |
 | **200 other images, not used for tuning** | 44 % / 59 % | 74 % / 86 % |
 
 On those 200 the median error is 1.6 % (7.4 % before), and 97 % of the 110 results graded high are within 10 %. They

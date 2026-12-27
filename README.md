@@ -170,13 +170,14 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 
 **Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
 
-- **Resolution limit:** exact on 90 % of the realistic images and within one element on 97 %.
-- **MTF50 from the PSF:** median error 1.6 % (realistic), 6.3 % (aberrated microscopy).
+- **Resolution limit:** exact on 92 % of the realistic images and within one element on 98 %; on images from an
+  aberrated microscope, 84 % and 95 %.
+- **MTF50 from the PSF:** median error 1.5 % (realistic), 6.7 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
 - **Aberrations** (60 microscopy images, NA given): the RMS wavefront error within 5 % where the optics
   don't vignette (8 % where they do); coma within 0.03 waves and spherical within 0.04 (median), defocus 0.04,
-  astigmatism 0.07 and field curvature 0.21. Vignetting makes coma and astigmatism much less reliable.
+  astigmatism 0.07 and field curvature 0.19. Vignetting makes coma and astigmatism much less reliable.
 
 The details are in each folder's README.
 

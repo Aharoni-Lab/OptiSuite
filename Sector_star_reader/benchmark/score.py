@@ -16,6 +16,7 @@ Writes results/<set>/scores.csv and results/<set>/summary.md.
 Usage:
     python score.py images
     python score.py images_micro --runs runs/images_micro/results.jsonl
+    python score.py images_scope --runs new.jsonl --merge      # images and methods not in new.jsonl keep their scores
 """
 from __future__ import annotations
 
@@ -222,6 +223,7 @@ def main():
     ap.add_argument("set")
     ap.add_argument("--runs", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--merge", action="store_true", help="keep the scores in scores.csv of what --runs doesn't have")
     a = ap.parse_args()
     runs = a.runs or HERE / "runs" / a.set / "results.jsonl"
     out = a.out or HERE / "results" / a.set
@@ -240,6 +242,20 @@ def main():
         s.update(image=r["image"], method=r["method"], confidence=r.get("confidence", ""))
         s["_f"] = factors(d["params"], d["truth"])
         rows.append(s)
+    if a.merge:
+        new = {(r["image"], r["method"]) for r in rows}
+        with open(out / "scores.csv", newline="") as fh:
+            for q in csv.DictReader(fh):
+                d = truths.get(q["image"])
+                if d is None or (q["image"], q["method"]) in new:
+                    continue
+                s = {k: float(q[k]) for k in ("center_err", "coverage", "curve_rms", "dir_rms", "mtf50_err", "mtf10_err",
+                                              "dir50_err", "seconds") if q[k] != ""}
+                s.setdefault("center_err", np.nan)
+                s.update(image=q["image"], method=q["method"], confidence=q["confidence"], failed=int(q["failed"]),
+                         cycles_ok=int(q["cycles_ok"]), _f=factors(d["params"], d["truth"]))
+                rows.append(s)
+        rows.sort(key=lambda r: (r["image"], ORDER.index(r["method"])))
     methods = [m for m in ORDER if any(r["method"] == m for r in rows)]
     by = defaultdict(list)
     for r in rows:

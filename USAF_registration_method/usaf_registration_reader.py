@@ -25,11 +25,14 @@ whole element off at the edges). So the template is fitted coarse to fine, as a 
    where the bar sets already found around it put it, at the bar-set scale (which, unlike the layout, is
    the same for the whole slide). The match is polished with ECC (cv2.findTransformECC, translation).
    A bar set that doesn't match (blurred flat) keeps its predicted position and is marked "predicted".
-4. Contrast. A grid across the bars (central 60 % of their length) is mapped into the capture and sampled
-   from the raw image with cubic interpolation. Michelson contrast from the 3 bar centers and 2 gap centers,
-   signed, as in the matched-filter reader.
+4. Contrast. Each bar set is first centered across its bars where they modulate the most (center_polish: half a
+   line width off reads as no contrast). A grid across the bars (central 70 % of their length) is then sampled
+   from the raw image with cubic interpolation, and the profile halfway along the bars is taken from a parabola
+   along them: near its ends a blurred bar fades, so a plain average reads low. Michelson contrast from the 3 bar
+   centers and 2 gap centers, signed, as in the matched-filter reader. The image itself is never changed.
 5. Limit. From coarse to fine, the last element whose horizontal and vertical lines both reach the
-   threshold before the first one that doesn't. Elements outside the image are skipped.
+   threshold before the first one that doesn't. Elements outside the image are skipped, and so is one element that
+   reads far below both of its neighbors (dust, damage): blur alone doesn't do that.
 
 Feature matching (SIFT/ORB + RANSAC) was tried for step 1 and does not work on this target: the bars are all
 alike and the real slide's digits use a different font from the template's.
@@ -50,7 +53,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, spline_filter
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"
@@ -631,8 +634,11 @@ class PartsFit:
     log: list = field(default_factory=list)
 
 
-def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=None) -> PartsFit:
-    """psf = (sigma in capture px, clip level): match against blurred, clipped bar sets (see estimate_psf)."""
+def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=None, near=False) -> PartsFit:
+    """psf = (sigma in capture px, clip level): match against blurred, clipped bar sets (see estimate_psf).
+    near: the pose comes from a fit of the same bar sets, so each block is searched close to it only; a block mostly
+    outside the image would otherwise be found on something else, and lead the finer ones astray. For the same reason
+    every block is predicted from the pose, not from the coarser one before it (which lens distortion may have bent)."""
     psf = psf or (0.0, 1.0)
     H, W = cap.norm.shape
     th, mir, pol = pose.th, pose.mirror, pose.polarity
@@ -732,8 +738,8 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
         else:
             ratios = np.array([0.97, 1.0, 1.03])
         x_t = center(box)
-        x_pred = apply(layout, [x_t])[0]
-        radius = (0.35 if first else 0.5) * block_c
+        x_pred = apply(pose.M if near else layout, [x_t])[0]
+        radius = (0.05 if near else 0.35 if first else 0.5) * block_c
         best = (None, -1.0, 1.0)
         for r in ratios:
             A = cap.get(f)[1][:2, :2] @ similarity(s_use * r, th, mir)
@@ -822,6 +828,15 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
     pf.matched_sum = float(sum(max(0.0, v.score) for v in fits.values() if v.how == "matched"))
     pf.score = pf.matched_sum * pf.coverage * (1.0 - pf.dark) * (1.0 - 0.5 * pf.beyond) * (1.0 - 0.5 * pf.outer)
     return pf
+
+
+def fit_sibling(cap: Pyramid, tpl: Template, pf: PartsFit, n: int) -> PartsFit:
+    """The pose that sees the same bar sets as the template's pair n levels coarser (n < 0) or finer, from pf's fit."""
+    p, b = pf.pose, tpl.nest_b
+    N = np.array([[4.0, 0, -4 * b[0]], [0, 4.0, -4 * b[1]], [0, 0, 1]])
+    M = pf.pair_M[max(pf.pair_M)] if pf.pair_M else p.M
+    return fit_parts(cap, tpl, Pose(p.score, p.s * 4.0 ** n, p.th, p.mirror, p.polarity, M @ np.linalg.matrix_power(
+        N if n > 0 else np.linalg.inv(N), abs(n))), pf.s_size * 4.0 ** n, near=True)
 
 
 def set_light(img: np.ndarray, M: np.ndarray, bs: BarSet):
@@ -1004,18 +1019,79 @@ def coverage(cap: Pyramid, pf: PartsFit, with_outer: bool = False) -> float:
 # step 4: measurement
 # --------------------------------------------------------------------------------------------------
 
+_COEF = (None, None)
+
+
+def coef_of(img: np.ndarray) -> np.ndarray:
+    """Cubic-spline coefficients of an image (the last one is kept: they serve every bar set)."""
+    global _COEF
+    if _COEF[0] is not img:
+        _COEF = (img, spline_filter(np.asarray(img, float), order=3))
+    return _COEF[1]
+
+
+CENTER_REACH = 0.35        # center_polish: moves a bar set at most this far across its bars (line widths)
+CENTER_REACH_FAR = 0.8     # ... or this far if the bars modulate more toward the edge of that (a whole width is the gaps)
+PROFILE_SPAN = (0.15, 0.85)  # part of the bars' length the profile is read from
+ISOLATED_RATIO = 0.55      # a failed element is stepped over only if it reads less than this share of both neighbors
+
+
+def center_polish(coef: np.ndarray, M: np.ndarray, bs: BarSet, polarity=1):
+    """Center a bar set across its bars where their fundamental is strongest in the raw image (coef: its cubic-spline
+    coefficients). The area fits leave a set some 0.05-0.15 line widths off, and any error in position lowers the
+    contrast, never raises it, so it reads low on average. Returns M shifted, or M if there is no peak within reach."""
+    w, s = bs.w_t, scale_of(M)
+    n = max(25, int(10 * w * s))
+    u = ((np.arange(n) + 0.5) / n * 5 - 2.5) * w                       # across the bars, from the set's center
+    v = np.linspace(-1.5, 1.5, int(np.clip(3 * w * s, 9, 31))) * w      # along them
+    k = np.cos(np.pi * u / w)
+    k = polarity * (k - k.mean())
+    c = center(bs.box)
+    across, along = (np.array([0.0, 1.0]), np.array([1.0, 0.0])) if bs.tag == "H" else (np.array([1.0, 0.0]), np.array([0.0, 1.0]))
+    U, V = np.meshgrid(u, v)
+
+    def strength(d):
+        q = apply(M, (c + (U + d * w)[..., None] * across + V[..., None] * along).reshape(-1, 2))
+        z = map_coordinates(coef, [q[:, 1], q[:, 0]], order=3, mode="nearest", prefilter=False).reshape(U.shape)
+        return float(np.sum(z.mean(0) * k))
+
+    def peak(d, reach):
+        g = d + np.linspace(-reach, reach, 11)
+        f = [strength(x) for x in g]
+        return g, f, int(np.argmax(f))
+
+    d, reach = 0.0, CENTER_REACH
+    for step in range(2):
+        g, f, i = peak(d, reach)
+        if step == 0 and not 0 < i < 10:                 # further off (a set placed from its neighbors, not matched)
+            reach = CENTER_REACH_FAR
+            g, f, i = peak(d, reach)
+        if not 0 < i < 10:
+            return M
+        q = f[i - 1] - 2 * f[i] + f[i + 1]
+        d = g[i] + ((g[1] - g[0]) * 0.5 * (f[i - 1] - f[i + 1]) / q if q < 0 else 0.0)
+        reach *= 0.3
+    T = np.eye(3)
+    T[:2, 2] = d * w * across
+    return M @ T
+
+
 def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
-    """Profile across a bar set (u in line widths, 0..5), averaged along the central 60 % of the bars."""
+    """Profile across a bar set (u in line widths, 0..5) halfway along its bars: a parabola fitted along the middle
+    of the bars (PROFILE_SPAN) at every u, evaluated at its center."""
     x0, y0 = bs.box[0], bs.box[1]
     w = bs.w_t
     n_across = max(41, int(5 * w * scale_of(M) * 4))
     u = np.linspace(0, 5 * w, n_across)
-    v = np.linspace(0.2, 0.8, n_along) * 5 * w
-    U, V = np.meshgrid(u, v)
+    a = np.linspace(*PROFILE_SPAN, n_along)
+    U, V = np.meshgrid(u, a * 5 * w)
     pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
     c = apply(M, pts.reshape(-1, 2))
-    vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=3, mode="nearest").reshape(U.shape)
-    return u / w, vals.mean(0)
+    vals = map_coordinates(coef_of(img), [c[:, 1], c[:, 0]], order=3, mode="nearest", prefilter=False).reshape(U.shape)
+    # least squares for c0 + c2 (a - 0.5)^2: c0, the value halfway along, is a fixed weighting of the samples
+    q = (a - 0.5) ** 2
+    wt = 1.0 / n_along - (q - q.mean()) * q.mean() / np.sum((q - q.mean()) ** 2)
+    return u / w, np.sum(wt[:, None] * vals, 0)
 
 
 def pixel_size_from_bars(img: np.ndarray, pf, tpl: Template) -> tuple:
@@ -1192,7 +1268,7 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
     img = np.asarray(cap.img, dtype=np.float64)
     try:
         dg = group_digits.read_group_numbers(img, els, 0, float(pf.pose.polarity), [6 * d for d in shifts],
-                                             single=len(pairs) == 1)
+                                             single=len(pairs) == 1, turned=False)     # (the fit knows which are H)
     except Exception as e:
         if log:
             log(f"printed group numbers not read ({type(e).__name__}: {e})")
@@ -1200,6 +1276,8 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
     dg["shift"] = None if dg["best"] is None else dg["best"] // 6
     if dg["shift"] is None and not dg.get("transposed") == "undecided":
         dg["shift"], how = group_digits.shift_with_mismatches(dg)
+        if dg["shift"] is None:
+            dg["shift"], how = group_digits.shift_by_seven(dg)
         if dg["shift"] is not None:
             dg["decided_by"] = how
     return dg
@@ -1323,6 +1401,16 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         fitsl = near or fitsl
     fitsl.sort(key=lambda p: -p.score)
     pf = fitsl[0]
+    # the best pose has light beyond its finest pair, or its finest pair on dark background: the sign of the sibling
+    # one pair too fine, or too coarse. The right sibling can have failed from the pose search's rough placement
+    # (its outer pair mostly off the image, a distorted view), or not have been tried: fit it from this fit.
+    if pf.pair_M and not pixel_size and not scale_guess and (pf.beyond >= 0.5 or pf.dark >= 0.4):
+        q = fit_sibling(cap, tpl, pf, -1 if pf.beyond >= 0.5 else 1)
+        say(f"sibling pose s={q.pose.s:.4f} fitted from the best one: dark {q.dark:.2f}, beyond {q.beyond:.2f}, "
+            f"score {q.score:.2f}")
+        if q.score > pf.score:
+            fitsl.insert(0, q)
+            pf = q
     # the runner-up is a different reading: another orientation or another nesting level (the box search can
     # find the winner's own pose again)
     others = [q for q in fitsl[1:] if not (q.pose.same_family(pf.pose)
@@ -1340,6 +1428,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             dec = "no decision" if digits["shift"] is None else "%+d groups" % digits["shift"]
             say(f"printed group numbers: {digits['readable']} readable, votes {digits['votes']}, references "
                 f"{digits['references']} -> {dec} ({time.time() - t_d:.1f}s)")
+        if digits is not None:
+            import group_digits             # (read_printed_groups has put its folder on the path)
         if digits is not None and digits["shift"]:
             d = digits["shift"]
             n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
@@ -1348,7 +1438,12 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                    and abs(math.log(q.s_size / pf.s_size, 4) - d / 2) < 0.1
                    and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m]
             sib = [q for q in sib if sum(1 for v in q.fits.values() if v.how == "matched") >= 0.95 * n_m]
-            if sib:
+            if sib and digits["decided_by"] in (group_digits.BY_EVIDENCE, group_digits.BY_SEVEN) \
+                    and min(q.dark for q in sib) > pf.dark + 0.2:
+                # no number read clearly, and the pose it points to puts bar sets where the image has no light
+                say("the numbers' weak evidence contradicts the light in the image: ignored")
+                digits["shift"] = None
+            elif sib:
                 pf = max(sib, key=lambda q: q.score)
                 say(f"switched to the sibling pose s={pf.pose.s:.4f}, which the printed group numbers confirm")
             else:
@@ -1365,9 +1460,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             if not coarse:
                 # its own fit from the pose search often fails (the template's G2/G3 block is mostly off the
                 # image): fit it again from this pose, with the bar-set scale this fit measured, divided by 4
-                p_ = pf.pose
-                q = fit_parts(cap, tpl, Pose(p_.score, p_.s / 4, p_.th, p_.mirror, p_.polarity,
-                                             p_.M @ np.linalg.inv(N)), pf.s_size / 4)
+                q = fit_sibling(cap, tpl, pf, -1)
                 if q.dark < 0.1 and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m:
                     coarse = [q]
             if coarse:
@@ -1435,11 +1528,12 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         for tag, sf in (("H", fh), ("V", fv)):
             if (r["in_image"] and r["located"]) or (r["partly_in_view"] and r[f"in_image_{tag}"]
                                                     and sf.how == "matched"):
-                u, p = bar_profile(raw, sf.M, sf.bs)
+                Mc = center_polish(coef_of(raw), sf.M, sf.bs, pol)
+                u, p = bar_profile(raw, Mc, sf.bs)
                 # the spline loses some of the finest bars' modulation: put it back (see interp_loss)
-                r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(sf.M, sf.bs), 4)
+                r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(Mc, sf.bs), 4)
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
-                su, sv, sxy = scan_line(raw, sf.M, sf.bs)
+                su, sv, sxy = scan_line(raw, Mc, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
                 scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
                                       "bar": float(np.interp([0.5, 2.5, 4.5], su, sv).mean()),
@@ -1451,8 +1545,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         rows.append(r)
 
     # --- step 5: limit
-    # coarse to fine; one isolated failure (the next measurable element passes again) is stepped over, as in
-    # the matched-filter reader (--skip-isolated): a single element under dust or damage shouldn't end it
+    # coarse to fine; one isolated failure (the next measurable element passes again, and it reads less than
+    # ISOLATED_RATIO of both its neighbors) is stepped over, as in the matched-filter reader (--skip-isolated): a
+    # single element under dust or damage shouldn't end it. A near miss does: with a blur that changes over the
+    # field, an element can pass again in the next group, and that isn't damage.
     limit = finest = None
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"]]
@@ -1485,7 +1581,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             continue
         nxt = meas[i + 1] if i + 1 < len(meas) else None
         if len(skipped) < skip_isolated and limit is not None and nxt is not None and nxt["passes"] \
-                and not nxt["above_nyquist"]:
+                and not nxt["above_nyquist"] \
+                and any(r[c] < contrast and r[c] < ISOLATED_RATIO * min(meas[i - 1][c], nxt[c])
+                        for c in ("contrast_H", "contrast_V")):
             skipped.append(f"G{r['group']}E{r['element']}")
             continue
         break
@@ -1498,7 +1596,18 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     if obscured:
         notes.append("obscured, stepped over (far less contrast than several finer elements, which blur can't "
                      "cause: dust, damage, the frame edge or a mislocated set): " + ", ".join(obscured))
-    unl = [f"G{r['group']}E{r['element']}" for r in rows if r["in_image"] and not r["located"]]
+    if limit is not None:
+        later = [r for r in meas if k_of(r) > k_of(limit)]
+        again = [r for r in later if r["passes"]]
+        if later and again and not later[0]["passes"]:
+            f, b = later[0], again[-1]
+            notes.append(f"stopped at the first failing element, G{f['group']}E{f['element']} (contrast H "
+                         f"{100 * f['contrast_H']:.0f} %, V {100 * f['contrast_V']:.0f} %); finer elements up to "
+                         f"G{b['group']}E{b['element']} pass again, so the limit is not sharp")
+    # relabeled groups run past the slide's end when it stops at group 7: 8 and 9 count only if a bar set was found there
+    past7 = any(r["in_image"] and r["group"] > 7 and "matched" in (r["placed_H"], r["placed_V"]) for r in rows)
+    unl = [f"G{r['group']}E{r['element']}" for r in rows if r["in_image"] and not r["located"]
+           and (r["group"] <= 7 or past7)]
     if unl:
         notes.append("not located (no light where the layout puts them), skipped: " + ", ".join(unl))
     if not any(r["in_image"] for r in rows):
@@ -1506,16 +1615,19 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     elif limit is None:
         notes.append("the coarsest element in view already fails")
     if limit is not None:
-        after = [r for r in rows if r["lp_per_mm"] > limit["lp_per_mm"]]
+        after = [r for r in rows if r["lp_per_mm"] > limit["lp_per_mm"] and (r["group"] <= 7 or past7)]
         if after and not after[0]["in_image"]:
             notes.append(f"the element after the limit (G{after[0]['group']}E{after[0]['element']}) is outside the image")
         for tag in ("H", "V"):
             if limit[f"placed_{tag}"] != "matched":
                 notes.append(f"the limit element's {tag} bar set was not matched, only predicted from its neighbors")
     if digits is not None and digits["shift"] is not None:
-        notes.append(f"group numbers read from the printed numbers on the slide ({digits['readable']} read clearly)"
-                     + (f"; the groups are relabeled by {goff:+d} from the template's 2-7 (a slide past group 7)"
-                        if goff else ""))
+        how = "the only legible number matches none of the slide's 1-6 and no 9, so it is taken as a 7; pass " \
+              "--pixel-size to confirm" if digits["decided_by"] == group_digits.BY_SEVEN \
+            else f"{digits['readable']} read clearly"
+        notes.append(f"group numbers read from the printed numbers on the slide ({how})"
+                     + (f"; the groups are relabeled by {goff:+d} from the template's 2-7"
+                        + (" (a slide past group 7)" if past7 else "") if goff else ""))
     elif runner_up > 0.8:
         notes.append(f"another pose explains the image almost as well ({runner_up:.2f} of the best score); the target "
                      f"is self-similar, so the group numbering may be off by 2. Pass --pixel-size to settle it.")

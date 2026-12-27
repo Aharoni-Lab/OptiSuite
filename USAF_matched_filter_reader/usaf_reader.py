@@ -51,12 +51,14 @@ Pipeline
                       resolution limit is measured, not assumed.
                       Each detected element is also checked against the layout
                       predicted from the others: a bar set far off while its partner
-                      agrees was paired with the wrong feature and is moved. Bar sets
+                      agrees was paired with the wrong feature and is moved, and an
+                      element that no layout fits is dropped. Missing elements are then
+                      searched for where the found ones nearest to them put them. Bar sets
                       not fully inside the image are flagged as cut off and skipped.
                       A failing element that reads far below several finer elements
                       (slide damage, dirt) is flagged as obscured and skipped too.
-    8. Contrast     - per bar set, a profile across the bars (averaged over the
-                      central 60 % of the bar length) gives
+    8. Contrast     - per bar set, a profile across the bars (halfway along them, from
+                      a parabola over the central 70 % of the bar length) gives
                         Michelson contrast  C = (I_bar - I_gap)/(I_bar + I_gap)
                       using the 3 bar centers and 2 inner gaps (signed: negative =
                       contrast reversal / spurious resolution), and a lock-in
@@ -64,8 +66,8 @@ Pipeline
                       An element passes when both orientations reach the threshold.
                       The limit is the last passing element before the first failure,
                       going from coarse to fine. One isolated failure (the next element
-                      passes again) is stepped over and reported (--skip-isolated 0 to
-                      stop there; --limit-rule finest-pass: finest element that passes).
+                      passes again, and it reads less than 55 % of both its neighbors)
+                      is stepped over and reported (--skip-isolated 0 to stop there; --limit-rule finest-pass: finest element that passes).
                       Contrast is reported on the raw image and after a background
                       correction: a dark frame (--dark-frame, recommended), a value, or
                       an automatic estimate. The raw image is the primary result unless a
@@ -144,6 +146,18 @@ OBSCURED_GAP = 0.30         # the finer elements read at least this much more co
 OBSCURED_MIN_REF = 0.15     # ... and at least threshold + this,
 OBSCURED_N_REF = 3          # at least this many of them,
 OBSCURED_SPAN = 6           # among the measured elements up to one group finer
+ISOLATED_RATIO = 0.55       # an isolated failure is stepped over only if it reads less than this share of both neighbors
+OUTLIER_GAIN = 3.0          # a detection is misplaced if the layout fits the others this many times better without it
+PLACE_FIT_MAX = 10.0        # placing from neighbors: the layout must fit all of them this well (RMS, line widths; only
+                            # the way round matters, a distorted image is followed locally)
+FINER_PAIR_MIN = 0.2        # a finer pair too blurred to see: its light must follow the slide's pattern this well,
+FINER_PAIR_MIN_FEW = 0.4    # ... or this well if fewer than
+FINER_PAIR_SPOTS = 10       # this many bar sets make the pattern (a few spots can match by chance)
+TURNED_GAIN = 2.0           # one way round must fit the layout this many times better than turned by 90 degrees
+PLACE_NEAR = 6              # placing a bar set from those found around it: this many of the nearest elements,
+PLACE_RADIUS = 2.5          # ... searched this many line widths around the predicted spot,
+PLACE_NCC = 0.5             # ... and found where both of its sets match the template this well
+PROFILE_SPAN = 0.35         # contrast: the profile is read from this far either side of the bars' middle (of their length)
 
 
 def lp_per_mm_k(k: int) -> float:
@@ -664,18 +678,19 @@ def _rigid_fit_err(src: np.ndarray, dst: np.ndarray, scale: float, wt: np.ndarra
     return _rigid_fit(src, dst, scale, wt)[1]
 
 
-def slide_layout_map(elements: list[Element], px_um: float):
+def slide_layout_map(elements: list[Element], px_um: float, orientation: bool = False):
     """
     The slide layout mapped onto the working image through the identified elements (each with
     its k): a rotation and shift (either mirror image, either H/V assignment) at the fitted
     pixel size. Returns (fn, err): fn(k) -> (H center, V center) in working coordinates, err the
-    RMS residual in line widths; or (None, inf) with fewer than 3 elements.
+    RMS residual in line widths; or (None, inf) with fewer than 3 elements. With orientation, also the
+    mirroring (1 or -1) and whether the image's H and V sets are swapped.
     """
     lay = _slide_centers()
     els = [e for e in elements if e.k is not None and e.h is not None and e.v is not None
            and k_to_ge(e.k) in lay]
     if len(els) < 3:
-        return None, float("inf")
+        return (None, float("inf"), 1.0, False) if orientation else (None, float("inf"))
     src = np.array([c for e in els for c in lay[k_to_ge(e.k)]])
     dst = np.array([[d.x, d.y] for e in els for d in (e.h, e.v)])
     wt = np.array([(px_um / line_width_um_k(e.k)) ** 2 for e in els for _ in (0, 1)])
@@ -693,7 +708,31 @@ def slide_layout_map(elements: list[Element], px_um: float):
             return None
         hc, vc = (f(np.array(c) * [mirror, 1.0]) for c in lay[k_to_ge(k)])
         return (vc, hc) if swap else (hc, vc)
-    return fn, err
+    return (fn, err, mirror, swap) if orientation else (fn, err)
+
+
+def turned_by_90(elements: list[Element], K0: int, phi: float) -> bool | None:
+    """Are the image's H and V sets swapped (a slide turned by about 90 degrees)? From the rigid layout fit, whose
+    scale is fixed: None unless one way fits TURNED_GAIN times better than the other."""
+    els = [Element(r=e.r, h=e.h, v=e.v, k=K0 + e.r) for e in elements]
+    flip = [Element(r=e.r, h=e.v, v=e.h, k=e.k) for e in els]
+    px = pixel_size_for(K0, phi)
+    err = [_layout_err_fixed(q, px) for q in (els, flip)]
+    if min(err) > PLACE_FIT_MAX or max(err) < TURNED_GAIN * min(err):
+        return None
+    return err[1] < err[0]
+
+
+def _layout_err_fixed(els: list[Element], px: float) -> float:
+    """RMS misfit (line widths) of the slide layout with H on H and V on V, the better of the two mirror images."""
+    lay = _slide_centers()
+    els = [e for e in els if e.h is not None and e.v is not None and k_to_ge(e.k) in lay]
+    if len(els) < 3:
+        return float("inf")
+    src = np.array([c for e in els for c in lay[k_to_ge(e.k)]])
+    dst = np.array([[d.x, d.y] for e in els for d in (e.h, e.v)])
+    wt = np.array([(px / line_width_um_k(e.k)) ** 2 for e in els for _ in (0, 1)])
+    return min(_rigid_fit_err(src * [m, 1.0], dst, 1.0 / px, wt) for m in (1.0, -1.0))
 
 
 def layout_fit_errors(elements: list[Element], phi: float, hs=None) -> dict:
@@ -1046,45 +1085,64 @@ def register_by_light(img: np.ndarray, outer: list[Element], phi: float, box: tu
 def finer_pair_present(img: np.ndarray, elements: list[Element], phi: float, K0: int,
                        depth: int = 1, polarity: float = 1.0) -> tuple[bool | None, float]:
     """
-    Is there a group pair `depth` levels finer than the finest detected one? Even when its
-    bars are blurred flat, each bar set still deposits its light: the integrated excess
-    intensity around the positions predicted by the 1/4 self-similarity is compared with
-    that of three solid bars (ratio ~1 if the pair exists, ~0 over empty background).
+    Is there a group pair `depth` levels finer than the finest detected one? Even when its bars are blurred flat,
+    each bar set still leaves its light: a pattern of soft spots at the positions the 1/4 self-similarity predicts.
+    That pattern, at a few blurs, is correlated with the image there, after a tilted plane (uneven light, stray
+    light) is taken out of both. Without a finer pair the correlation was at most 0.09 on 12 benchmark images and 11
+    photos. With one it was at least 0.55 on 28 benchmark images where the pattern was put in the right place, and
+    0.30-0.69 on 6 photos: real slides don't follow the layout exactly, and overexposed bars run together. A pattern
+    of only a few spots can match by chance (0.27 with 6 spots on one benchmark image), so it must match better.
+    (Comparing the light itself with the dark level, as before, took uneven light for a finer pair in 12 of 77 images.)
     Returns (None, nan) when it can't be tested (self-similarity unknown / outside image).
-    Dark bars on a bright field deposit shadow instead of light, so the image is flipped by
-    the polarity first (otherwise the bright background reads as a finer pair everywhere).
+    Dark bars on a bright field leave shadow instead of light, so the image is flipped by the polarity.
     """
     t, _ = _similarity_t(elements)
     if t is None:
         return None, float("nan")
+    H, W = img.shape
     L = max(_pair_of(K0, e.r) for e in elements)
     base = [e for e in elements if _pair_of(K0, e.r) == L]
-    pts = np.array([[s_.x, s_.y] for e in base for s_ in (e.h, e.v)])
-    wb = _w_rel(phi, base[0].r)
-    x0, y0 = np.maximum(0, pts.min(0) - 8 * wb).astype(int)
-    x1, y1 = np.minimum([img.shape[1], img.shape[0]], pts.max(0) + 8 * wb).astype(int)
-    region = polarity * img[y0:y1, x0:x1]
-    dark = float(np.percentile(region, 10))
-    bright = float(np.percentile(region, 99))
-    if bright - dark <= 0:
-        return None, float("nan")
-    ratios = []
+    spots = []
     for e in base:
         w = _w_rel(phi, e.r + 12 * depth)
         for s_ in (e.h, e.v):
             c = np.array([s_.x, s_.y])
             for _ in range(depth):
                 c = c / 4 + t
-            half = 4.5 * w
-            xa, xb = int(round(c[0] - half)), int(round(c[0] + half)) + 1
-            ya, yb = int(round(c[1] - half)), int(round(c[1] + half)) + 1
-            if xa < 0 or ya < 0 or xb > img.shape[1] or yb > img.shape[0] or xb - xa < 3:
-                continue
-            excess = float(np.sum(polarity * img[ya:yb, xa:xb] - dark))
-            ratios.append(excess / ((bright - dark) * 15.0 * w * w))
-    if len(ratios) < 4:
+            if 4.5 * w <= c[0] <= W - 1 - 4.5 * w and 4.5 * w <= c[1] <= H - 1 - 4.5 * w and w >= 0.2:
+                spots.append((c[0], c[1], w))
+    if len(spots) < 4:
         return None, float("nan")
-    return bool(np.median(ratios) >= 0.35), float(np.median(ratios))
+    spots = np.array(spots)
+    pad = max(4 * spots[:, 2].max(), 4.0)
+    x0, y0 = np.maximum(0, np.floor(spots[:, :2].min(0) - pad)).astype(int)
+    x1, y1 = np.ceil(spots[:, :2].max(0) + pad).astype(int) + 1
+    part = polarity * img[y0:y1, x0:x1].astype(float)
+    step = max(1, max(part.shape) // 160)                                # large groups: every few pixels is enough
+    if step > 1:
+        part = ndimage.uniform_filter(part, step)[::step, ::step]
+    yy, xx = np.mgrid[:part.shape[0], :part.shape[1]] * step
+    yy, xx = yy + y0, xx + x0
+    plane = np.column_stack([np.ones(part.size), xx.ravel() - x0, yy.ravel() - y0])
+
+    def rest(a):
+        a = a.ravel()
+        c = np.linalg.lstsq(plane, a, rcond=None)[0]
+        return a - c[0] - c[1] * plane[:, 1] - c[2] * plane[:, 2]
+
+    z = rest(part)
+    if not np.any(z):
+        return None, float("nan")
+    w_fine = _w_rel(phi, max(e.r for e in base) + 12 * (depth - 1))      # the finest bars seen: the blur is about that
+    best = -1.0
+    for blur in (0.3 * w_fine, 0.6 * w_fine, w_fine):
+        m = np.zeros(part.shape)
+        for cx, cy, w in spots:
+            sg = math.hypot(1.44 * w, blur)                              # 5 w / sqrt(12): a 5 w square's own spread
+            m += (w / sg) ** 2 * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * sg * sg))
+        m = rest(m)
+        best = max(best, float(np.dot(z, m) / math.sqrt(np.dot(z, z) * np.dot(m, m) + 1e-30)))
+    return best >= (FINER_PAIR_MIN if len(spots) >= FINER_PAIR_SPOTS else FINER_PAIR_MIN_FEW), best
 
 
 def check_layout(elements: list[Element], img: np.ndarray, px: float, k_lo: int, polarity: float,
@@ -1229,6 +1287,114 @@ def predict_positions(elements: list[Element], k_lo: int, k_hi: int, corner_layo
     return known, detected
 
 
+def _find_near(img: np.ndarray, x: float, y: float, w: float, axis: str, polarity: float, radius: float):
+    """Best 3-bar template match within `radius` line widths of (x, y): a coarse search on a grid, then a fine one."""
+    best = (-np.inf, x, y)
+    for r, step in ((radius, 0.25), (0.25, 0.0625)):
+        cx, cy = best[1:]
+        for dy in np.arange(-r, r + 1e-9, step) * w:
+            for dx in np.arange(-r, r + 1e-9, step) * w:
+                sc = polarity * sample_ncc(img, cx + dx, cy + dy, w, axis)
+                if sc > best[0]:
+                    best = (sc, cx + dx, cy + dy)
+    return best
+
+
+def neighbor_spots(found: dict, k: int, px: float, mirror: float, swap: bool):
+    """Where element k's (H, V) sets are, from the PLACE_NEAR found elements nearest to it on the slide: the layout
+    is fitted to them (rotation, shift, scale), nearer ones counting more. None if the fit's scale is off."""
+    lay = _slide_centers()
+    turn = np.array([mirror, 1.0])
+    tgt = np.array(lay[k_to_ge(k)]) * turn
+    near = sorted(found, key=lambda q: float(np.linalg.norm(np.mean(lay[k_to_ge(q)], 0) * turn - tgt.mean(0))))
+    near = near[:PLACE_NEAR]
+    src = np.array([c for q in near for c in lay[k_to_ge(q)]]) * turn
+    dst = np.array([[d.x, d.y] for q in near
+                    for d in ((found[q].v, found[q].h) if swap else (found[q].h, found[q].v))])
+    wt = 1.0 / (np.linalg.norm(src - tgt.mean(0), axis=1) + 3 * line_width_um_k(k)) ** 2
+    zs, zd = src[:, 0] + 1j * src[:, 1], dst[:, 0] + 1j * dst[:, 1]
+    ms, md = np.sum(wt * zs) / wt.sum(), np.sum(wt * zd) / wt.sum()
+    m = np.sum(wt * np.conj(zs - ms) * (zd - md)) / np.sum(wt * np.abs(zs - ms) ** 2)
+    if not 0.8 < abs(m) * px < 1.25:
+        return None
+    p = m * (tgt[:, 0] + 1j * tgt[:, 1] - ms) + md
+    return [(float(q.real), float(q.imag)) for q in (p[::-1] if swap else p)]
+
+
+def drop_misplaced(elements: list[Element], px: float, log=print) -> list[Element]:
+    """
+    Drop detections that aren't where the slide has their element (a corner of the reference square or a digit that
+    passed for bars): without such an element the others fit the layout OUTLIER_GAIN times better. It would throw off
+    every position derived from it. At most a quarter of the elements, and only while at least 4 others remain.
+    """
+    out = list(elements)
+    err = slide_layout_map(out, px)[1]
+    for _ in range(max(1, len(elements) // 4)):
+        if len(out) < 5 or err <= OUT_OF_FRAME_FIT_MAX:
+            break
+        errs = [slide_layout_map([o for o in out if o is not e], px)[1] for e in out]
+        i = int(np.argmin(errs))
+        if errs[i] > err / OUTLIER_GAIN:                 # the misfit isn't one element's (lens distortion, say)
+            break
+        out, err = out[:i] + out[i + 1:], errs[i]
+    if len(out) == len(elements):
+        return elements
+    gone = [e for e in elements if e not in out]
+    log("    not where the slide layout has them, dropped: " + ", ".join("G%dE%d" % k_to_ge(e.k) for e in gone))
+    return out
+
+
+def place_from_neighbors(img: np.ndarray, elements: list[Element], px: float, k_lo: int, k_hi: int,
+                         polarity: float, log=print) -> tuple[list[Element], dict]:
+    """
+    Find the elements that weren't detected, each from the ones already found around it.
+
+    predict_positions carries a prediction from element to element without ever checking it against the image, so on a
+    slide with small bars the finest groups can end up a line width or two off, where their bars read as no contrast.
+    Here the slide's layout is fitted to the nearest found elements only (a real slide's columns sit differently from
+    the drawing, but neighbors move together), both bar sets are searched for around the predicted spot, and an
+    element found this way helps to place the next one. Returns the found elements, and for every other missing one
+    where its neighbors put it: k -> [(x, y) of the H set, of the V set].
+    """
+    lay = _slide_centers()
+    found = {e.k: e for e in elements if min(polarity * e.h.score, polarity * e.v.score) >= PLACE_NCC
+             and k_to_ge(e.k) in lay}
+    fn, err, mirror, swap = slide_layout_map(list(found.values()), px, orientation=True)
+    if fn is None or err > PLACE_FIT_MAX:
+        log(f"    slide layout doesn't fit the detected elements (rms {err:.1f} line widths): not used to place others")
+        return [], {}
+    H, W = img.shape
+    new, spots = [], {}
+    have = {e.k for e in elements}
+    for _ in range(3):                                   # what is found in one round helps the next
+        n0 = len(new)
+        for k in range(k_lo, k_hi + 1):
+            w = line_width_um_k(k) / px
+            if k in found or k in have or k_to_ge(k) not in lay or w < 1.0:
+                continue
+            sp = neighbor_spots(found, k, px, mirror, swap)
+            if sp is None:
+                continue
+            spots[k] = sp
+            if any(not (2 * w <= x <= W - 1 - 2 * w and 2 * w <= y <= H - 1 - 2 * w) for x, y in sp):
+                continue
+            got = [_find_near(img, x, y, w, ax, polarity, PLACE_RADIUS) for (x, y), ax in zip(sp, ("y", "x"))]
+            if min(g[0] for g in got) < PLACE_NCC:
+                continue
+            if not HV_DIST[0] * w <= math.hypot(got[0][1] - got[1][1], got[0][2] - got[1][2]) <= HV_DIST[1] * w:
+                continue
+            e = Element(r=k, h=Det(got[0][1], got[0][2], w, "y", polarity * got[0][0]),
+                        v=Det(got[1][1], got[1][2], w, "x", polarity * got[1][0]), detected=False, k=k)
+            found[k] = e
+            new.append(e)
+        if len(new) == n0:
+            break
+    if new:
+        log(f"    {len(new)} undetected elements found from their neighbors: "
+            + ", ".join("G%dE%d" % k_to_ge(e.k) for e in sorted(new, key=lambda e: e.k)))
+    return new, {k: v for k, v in spots.items() if k not in found}
+
+
 def snap_rough(img: np.ndarray, h: Det, v: Det, w: float, polarity: float) -> tuple[Det, Det] | None:
     """
     An element whose position is only roughly known (element 1 placed from the layout):
@@ -1306,11 +1472,16 @@ def measure_set(coeffs: np.ndarray, s: Det, w: float, polarity: float, refine_po
     """
     du = min(0.25, w / 8)
     u = np.arange(-4.0 * w, 4.0 * w + 1e-9, du)
-    v = np.linspace(-1.5 * w, 1.5 * w, max(5, int(3 * w / 0.5)))   # central 60 % of bar length
+    half = 5 * w * PROFILE_SPAN
+    v = np.linspace(-half, half, max(7, int(2 * half / 0.5)))      # central 70 % of the bars' length
     X, Y = _grid(s.x, s.y, w, s.axis, u, v)
     OX, OY = frame.to_original(X, Y)
     prof = ndimage.map_coordinates(coeffs, [OY.ravel(), OX.ravel()], order=3, mode="nearest",
-                                   prefilter=False).reshape(X.shape).mean(0)
+                                   prefilter=False).reshape(X.shape)
+    # the profile halfway along the bars, from a parabola along them at every u: near its ends a blurred bar fades, so a
+    # plain average along it reads low (c0 of c0 + c2 v² is a fixed weighting of the samples)
+    q2 = v ** 2
+    prof = np.sum((1.0 / len(v) - (q2 - q2.mean()) * q2.mean() / np.sum((q2 - q2.mean()) ** 2))[:, None] * prof, 0)
 
     shift = 0.0
     if refine_pos:
@@ -1476,7 +1647,8 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                 K_ = next(K for K in range(K_MAX - r_hi_, K_MIN - r_lo_ - 13, -1) if (K - h_) % 12 == 0)
                 cands_ = [K_ + d for d in (-24, -12, 0) if r_lo_ + K_ + d >= K_MIN]
                 try:
-                    dg = group_digits.read_group_numbers(img, elements, K_, polarity, cands_)
+                    dg = group_digits.read_group_numbers(img, elements, K_, polarity, cands_,
+                                                        turned=turned_by_90(elements, K_, phi))
                 except Exception:
                     continue
                 if dg["best"] is not None:
@@ -1525,6 +1697,12 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         elements = redetect_missing(img, elements, phi, K0, polarity, w_min, log=log, pool=pool)
     pool.close()                            # last use of the workers; frees them
     if h is not None:
+        # before anything is derived from the positions: a solid square or a digit taken for bars has to go
+        for e in elements:
+            e.k = K0 + e.r
+        found_ = len(elements)
+        elements = drop_misplaced(elements, pixel_size_for(K0, phi), log=log)
+        n_before -= found_ - len(elements)
         n_light = sum(1 for e in elements if not e.detected)
         if len(elements) - n_before - n_light > 0:
             notes.append(f"{len(elements) - n_before - n_light} element(s) of a blurred / saturated group pair "
@@ -1549,7 +1727,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                         notes.append("Could not test whether a finer, unresolved group pair is present "
                                      "(only one group pair visible).")
                     break
-                log(f"    finer-pair check (depth {1 + shifted}): light ratio {ratio:.2f} -> "
+                log(f"    finer-pair check (depth {1 + shifted}): light pattern match {ratio:.2f} -> "
                     f"{'present' if present else 'absent'}")
                 if not present or min(e.r for e in elements) + K0 - 12 < K_MIN:
                     break
@@ -1583,7 +1761,8 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
         # are far too coarse to be the only pair in a microscope field anyway)
         k_min = 0 if one_pair else K_MIN
         cands = [K0 + d for d in span if r_lo + K0 + d >= k_min and r_hi + K0 + d <= K_MAX_HIRES]
-        digits = group_digits.read_group_numbers(img, elements, K0, polarity, cands, single=one_pair)
+        digits = group_digits.read_group_numbers(img, elements, K0, polarity, cands, single=one_pair,
+                                                turned=turned_by_90(elements, K0, phi))
         best = digits["best"]
         if best is None and digits.get("transposed") != "undecided":
             # no two clear readings: clear readings plus numbers that clearly aren't the digit a numbering
@@ -1632,6 +1811,7 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     k_lo = 6 * (g_lo - g_lo % 2)                       # start of the coarsest detected pair
     elements = verify_small(elements, px_fit, k_lo, log=log, k_hi=k_max)
     elements = check_layout(elements, img, px_fit, k_lo, polarity, log=log, k_hi=k_max)
+    elements = drop_misplaced(elements, px_fit, log=log)
     extra = predict_missing(elements, k_lo, k_max, img.shape)
     unplaced = []
     for e in extra:
@@ -1645,7 +1825,25 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
             continue
         e.h = snap_predicted(img, e.h, w_px, polarity)
         e.v = snap_predicted(img, e.v, w_px, polarity)
-    extra = [e for e in extra if e not in unplaced]
+    # what the image confirms replaces what was only predicted
+    placed, spots = place_from_neighbors(img, elements, px_fit, k_lo, k_max, polarity, log=log)
+    new_k = {e.k for e in placed}
+    unplaced = [e for e in unplaced if e.k not in new_k]
+    extra = placed + [e for e in extra if e not in unplaced and e.k not in new_k and e.k not in spots]
+    outside_k = set()
+    for k, sp in spots.items():
+        hw = 2.5 * line_width_um_k(k) / px_fit
+        c = np.array([[x + a * hw, y + b * hw] for x, y in sp for a in (-1, 1) for b in (-1, 1)])
+        ox, oy = frame.to_original(c[:, 0], c[:, 1])
+        if np.any(ox < 0) or np.any(oy < 0) or np.any(ox > img0.shape[1] - 1) or np.any(oy > img0.shape[0] - 1):
+            outside_k.add(k)
+            continue
+        # in view but too faint to be found with certainty: measured where its neighbors put it
+        w_px = line_width_um_k(k) / px_fit
+        (hx, hy), (vx, vy) = sp
+        extra.append(Element(r=k, h=snap_predicted(img, Det(hx, hy, w_px, "y", 0.0), w_px, polarity),
+                             v=snap_predicted(img, Det(vx, vy, w_px, "x", 0.0), w_px, polarity), detected=False, k=k))
+    unplaced = [e for e in unplaced if e.k not in spots]
     if unplaced:
         log("    element 1 not found near its layout position: "
             + ", ".join("G%dE%d" % k_to_ge(e.k) for e in unplaced))
@@ -1653,12 +1851,15 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     all_el = sorted(elements + extra, key=lambda e: e.k)
     # Elements the slide layout puts outside the image (not just undetected): the limit walk steps
     # over them like a cut-off element, instead of stopping at the gap they leave.
-    out_of_frame: set[int] = set()
+    ks = [e.k for e in all_el]
+    out_of_frame: set[int] = {k for k in outside_k if min(ks) < k < max(ks)}
     lay_fn, lay_err = slide_layout_map([e for e in all_el if e.detected], px_fit)
     if lay_fn is not None and lay_err <= OUT_OF_FRAME_FIT_MAX:
         H0_, W0_ = img0.shape
         have = {e.k for e in all_el}
         for k in range(min(have), max(have) + 1):
+            if k in spots:
+                continue                                 # its neighbors place it better than the whole slide does
             pos = None if k in have else lay_fn(k)
             if pos is None:
                 continue
@@ -1670,9 +1871,9 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                 outside |= bool(np.any(ox < 0) or np.any(oy < 0) or np.any(ox > W0_ - 1) or np.any(oy > H0_ - 1))
             if outside:
                 out_of_frame.add(k)
-        if out_of_frame:
-            log("    outside the image by the slide layout (stepped over): "
-                + ", ".join("G%dE%d" % k_to_ge(k) for k in sorted(out_of_frame)))
+    if out_of_frame:
+        log("    outside the image by the slide layout (stepped over): "
+            + ", ".join("G%dE%d" % k_to_ge(k) for k in sorted(out_of_frame)))
 
     # ---- contrast ----------------------------------------------------------
     img_p, img_s = (img_corr, img0) if primary == "corrected" else (img0, img_corr)
@@ -1771,6 +1972,9 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
     # Elements cut off by the image border or obscured are not measurable and are stepped over.
     gone = lambda r: r["cut_off"] or r["obscured"]
 
+    sides = {"passes": ("contrast_H", "contrast_V")}
+    sides["passes_alt"] = tuple(f"{c}_{'corrected' if primary == 'raw' else 'raw'}" for c in sides["passes"])
+
     def walk(key: str):
         ff, prev_k, skp = None, None, []
         meas_rows = [r for r in rows if not gone(r)]
@@ -1785,8 +1989,11 @@ def analyze(img_raw: np.ndarray, contrast: float = 0.2, pixel_size: float | None
                 continue
             j_m = meas_rows.index(r)
             nxt_r = meas_rows[j_m + 1] if j_m + 1 < len(meas_rows) else None
-            isolated = nxt_r is not None and nxt_r[key] and all(
-                gone(q) for q in rows if r["k"] < q["k"] < nxt_r["k"])
+            # stepped over only when it reads far below both neighbors, as damage does; a near miss ends the reading
+            # (with a blur that changes over the field, an element can pass again in the next group)
+            isolated = nxt_r is not None and nxt_r[key] and ff is not None and all(
+                gone(q) for q in rows if r["k"] < q["k"] < nxt_r["k"]) and any(
+                r[c] < contrast and r[c] < ISOLATED_RATIO * min(ff[c], nxt_r[c]) for c in sides[key])
             if isolated and len(skp) < skip_isolated:
                 skp.append(r)
                 continue
@@ -2189,7 +2396,8 @@ def main() -> None:
                     help="first-fail (default): last passing element before the first failure, "
                          "going from coarse to fine; finest-pass: finest element that passes at all")
     ap.add_argument("--skip-isolated", type=int, default=1,
-                    help="first-fail rule: how many isolated failures (next element passes again) "
+                    help="first-fail rule: how many isolated failures (next element passes again, "
+                         "and it reads less than 55 %% of both neighbors) "
                          "to step over (default 1; 0 = stop at the very first failure)")
     ap.add_argument("--min-ncc", type=float, default=0.55, help="matched-filter detection threshold")
     ap.add_argument("--out-dir", type=Path, default=None)
