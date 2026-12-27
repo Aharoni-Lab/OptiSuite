@@ -1,7 +1,8 @@
 """
-Run both USAF readers on every image of a set (images/ or images_micro/), with no hints (as a deployed tool would:
+Run both USAF readers on every image of a set (images/, images_micro/ or images_obstructed/), with no hints (as a deployed tool would:
 no pixel size, no group), and append one JSON line per (image, reader) to runs/<set>/results.jsonl. Pairs already
-there are skipped, so a run can be resumed.
+there are skipped, so a run can be resumed. Each line also has the commit, the library versions and the image's hash
+(provenance.py): commit the readers before a run whose results will be committed.
 
 Each reader also saves its pictures in runs/<set>/<reader>/<image>/: the overlay with every bar set's box and its
 scan line, the scan-line plots, the registration reader's pixel-level close-up of the limit and the matched
@@ -31,6 +32,8 @@ import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
+
+import provenance
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -92,12 +95,12 @@ def run_mf(img: Path, out: Path) -> dict:
             "contrast": elem_rows(d["elements"], lambda e: not e.get("cut_off"))}
 
 
-def job(img: str, reader: str, runs: str) -> dict:
+def job(img: str, reader: str, runs: str, commit: str) -> dict:
     img = Path(img)
     out = Path(runs) / reader / img.stem
     out.mkdir(parents=True, exist_ok=True)
     t = time.time()
-    rec = {"image": img.name, "reader": reader}
+    rec = {"image": img.name, "reader": reader, **provenance.stamp(img, commit)}
     try:
         rec.update(run_reg(img, out) if reader == "reg" else run_mf(img, out))
     except Exception as e:                       # a crash is a result too: no answer
@@ -123,7 +126,8 @@ def main():
     done = set()
     if a.results.exists():
         done = {(d["image"], d["reader"]) for d in map(json.loads, a.results.read_text().splitlines()) if d}
-    jobs = [(str(p), r, str(runs)) for p in imgs for r in a.readers if (p.name, r) not in done]
+    commit = provenance.code()                   # the one the run starts from
+    jobs = [(str(p), r, str(runs), commit) for p in imgs for r in a.readers if (p.name, r) not in done]
     print(f"{len(jobs)} reads to do ({len(done)} done)", flush=True)
     t0 = time.time()
     with ProcessPoolExecutor(a.workers, initializer=_init) as ex, open(a.results, "a") as fh:

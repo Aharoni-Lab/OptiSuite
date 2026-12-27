@@ -1,5 +1,6 @@
 /images/
 /images_micro/
+/images_obstructed/
 /runs/
 .DS_Store
 __pycache__/

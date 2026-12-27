@@ -268,7 +268,13 @@ def draw_rect(canvas: np.ndarray, r: Rect) -> None:
     np.maximum(canvas[r0:r1, c0:c1], cov, out=canvas[r0:r1, c0:c1])
 
 
+#: A font file to draw the numbers with, or None for the first of the list below this machine has.
+FONT: str | None = None
+
+
 def _load_font(size: int) -> ImageFont.ImageFont:
+    if FONT is not None:
+        return ImageFont.truetype(FONT, size)
     for path, index in (("/System/Library/Fonts/Helvetica.ttc", 1),          # Helvetica Bold
                         ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", 0),
                         ("DejaVuSans-Bold.ttf", 0), ("arialbd.ttf", 0)):
