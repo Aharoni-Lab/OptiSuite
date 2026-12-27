@@ -1,5 +1,5 @@
 /**
- * Figures and animations for Chapter 3: the meridional (tangential) and sagittal planes in 3D, with
+ * Figures and animations for the apertures chapter: the meridional (tangential) and sagittal planes in 3D, with
  * the two line foci of astigmatism; a magnification lab (lateral, longitudinal, angular) with a
  * wiggling object; radial versus tangential magnification under distortion; an afocal telescope;
  * and a compact summary figure. Physics in planesLogic.ts.

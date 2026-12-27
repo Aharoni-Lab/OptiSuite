@@ -1,5 +1,5 @@
 /**
- * Chapter 15, part 3: types of microscopes as answers to one problem — light from out-of-focus planes.
+ * the microscopy chapter, part 3: types of microscopes as answers to one problem — light from out-of-focus planes.
  * The same thick sample of beads is imaged by each modality: which depths are excited, which are
  * detected, the resulting image, and the signal from a thin layer versus defocus.
  */
@@ -42,7 +42,7 @@ export function SectioningLab() {
       {mode !== 'tirf' && <Slider label="Focal plane depth" value={focus} min={1} max={THICK - 1} step={0.5} unit="µm" onChange={setFocus} />}
       <div className="micro-2col">
         <figure className="fig">
-          <svg viewBox="0 0 340 232" role="img" aria-label={`Side view of a thick sample: which depths ${info.name} excites and detects`}>
+          <svg viewBox="0 0 354 232" role="img" aria-label={`Side view of a thick sample: which depths ${info.name} excites and detects`}>
             {rows.map((z) => <rect key={z} x={14} y={Zp(z) - sz / 2} width={70 * sx} height={sz + 0.3} className="exc-row" opacity={0.55 * excitation(z)} />)}
             <rect x={14} y={Zp(THICK)} width={70 * sx} height={THICK * sz} className="sample-box" />
             <line x1={4} y1={196} x2={336} y2={196} className="coverslip" />

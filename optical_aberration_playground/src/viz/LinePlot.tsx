@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { niceTicks, fmt } from './format';
+import { niceTicks, fmt, sup } from './format';
 import { SERIES } from './colormaps';
 
 export interface Series {
@@ -33,7 +33,8 @@ export function LinePlot(p: LinePlotProps) {
     return () => ro.disconnect();
   }, []);
   const H = p.height ?? 200;
-  const m = { l: 48, r: 10, t: p.title ? 20 : 8, b: 32 };
+  const longest = Math.max(0, ...(p.yRange && !p.logY ? tickLabels(niceTicks(p.yRange[0], p.yRange[1], 5)) : []).map((t) => t.length));
+  const m = { l: Math.max(48, 24 + longest * 6), r: 10, t: p.title ? 20 : 8, b: 32 };
   const W = Math.max(120, width);
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
 
@@ -67,6 +68,8 @@ export function LinePlot(p: LinePlotProps) {
   const Y = (v: number) => m.t + (1 - (ly(v) - Y0) / (Y1 - Y0)) * ph;
   const xt = p.logX ? logTicks(x0, x1) : niceTicks(x0, x1, Math.max(3, Math.floor(pw / 70)));
   const yt = p.logY ? logTicks(y0, y1) : niceTicks(y0, y1, Math.max(3, Math.floor(ph / 40)));
+
+  const xl = p.logX ? xt.map(powerLabel) : tickLabels(xt), yl = p.logY ? yt.map(powerLabel) : tickLabels(yt);
 
   const paths = p.series.map((s, si) => {
     const color = s.color ?? SERIES[si % SERIES.length];
@@ -126,19 +129,19 @@ export function LinePlot(p: LinePlotProps) {
           p.onClick(x, y);
         }}
       >
-        <style>{`.plot-svg text{font:10px ui-sans-serif,system-ui,sans-serif;fill:var(--muted,#666)} .plot-svg .lab{fill:var(--fg,#222)} .plot-readout{fill:var(--fg,#222)!important}`}</style>
+        <style>{`.plot-svg text{font:10px ui-sans-serif,system-ui,sans-serif;fill:var(--muted,#666)} .plot-svg .lab{fill:var(--fg,#222)} .plot-readout{fill:var(--fg,#222)!important} .plot-svg .plot-mark{paint-order:stroke;stroke:var(--panel,#fff);stroke-width:3px;stroke-linejoin:round}`}</style>
         {p.title && <text x={m.l} y={12} className="lab">{p.title}</text>}
         <rect x={m.l} y={m.t} width={pw} height={ph} fill="var(--plot-bg, transparent)" stroke="var(--border,#ccc)" />
-        {xt.map((t) => (
+        {xt.map((t, i) => (
           <g key={'x' + t}>
             <line x1={X(t)} x2={X(t)} y1={m.t} y2={m.t + ph} stroke="var(--grid,#eee)" />
-            <text x={X(t)} y={m.t + ph + 13} textAnchor="middle">{fmt(t)}</text>
+            <text x={X(t)} y={m.t + ph + 13} textAnchor="middle">{xl[i]}</text>
           </g>
         ))}
-        {yt.map((t) => (
+        {yt.map((t, i) => (
           <g key={'y' + t}>
             <line x1={m.l} x2={m.l + pw} y1={Y(t)} y2={Y(t)} stroke="var(--grid,#eee)" />
-            <text x={m.l - 5} y={Y(t) + 3} textAnchor="end">{fmt(t)}</text>
+            <text x={m.l - 5} y={Y(t) + 3} textAnchor="end">{yl[i]}</text>
           </g>
         ))}
         <svg x={m.l} y={m.t} width={pw} height={ph} viewBox={`${m.l} ${m.t} ${pw} ${ph}`} overflow="hidden">
@@ -146,8 +149,8 @@ export function LinePlot(p: LinePlotProps) {
           {p.vlines?.map((v, i) => <line key={'v' + i} x1={X(v.x)} x2={X(v.x)} y1={m.t} y2={m.t + ph} stroke={v.color ?? 'var(--muted)'} strokeDasharray={v.dash ?? '3 3'} />)}
           {paths}
         </svg>
-        {p.vlines?.map((v, i) => v.label && <text key={'vl' + i} x={X(v.x) + 3} y={m.t + ph - 4 - i * 11} style={{ fill: v.color }}>{v.label}</text>)}
-        {p.hlines?.map((h, i) => h.label && <text key={'hl' + i} x={m.l + 4} y={Y(h.y) - 3} style={{ fill: h.color }}>{h.label}</text>)}
+        {p.vlines?.map((v, i) => v.label && <text key={'vl' + i} x={X(v.x) + (labelFlips(X(v.x), v.label, W - m.r) ? -3 : 3)} textAnchor={labelFlips(X(v.x), v.label, W - m.r) ? 'end' : 'start'} y={m.t + ph - 4 - i * 11} className="plot-mark" style={{ fill: v.color }}>{v.label}</text>)}
+        {p.hlines?.map((h, i) => h.label && <text key={'hl' + i} x={m.l + 4} y={Y(h.y) - 3} className="plot-mark" style={{ fill: h.color }}>{h.label}</text>)}
         {legPos !== 'none' && legendItems.map((s, i) => (
           <g key={'l' + i} transform={`translate(${legX},${legY + i * 13})`}>
             <line x1={legPos.endsWith('r') ? -18 : 0} x2={legPos.endsWith('r') ? -4 : 14} y1={-3} y2={-3} stroke={s.color ?? SERIES[p.series.indexOf(s) % SERIES.length]} strokeWidth={2} strokeDasharray={s.dash} />
@@ -161,6 +164,21 @@ export function LinePlot(p: LinePlotProps) {
     </div>
   );
 }
+
+/** A marker label that would run past the right edge goes to the left of its line. */
+const labelFlips = (x: number, label: string, right: number) => x + 3 + label.length * 5.4 > right;
+
+/** Tick labels of one axis share the same number of decimals (0, 0.2, 0.4 …); very large or small values keep the compact form. */
+export function tickLabels(ticks: number[]): string[] {
+  if (ticks.length < 2) return ticks.map((t) => fmt(t));
+  const step = Math.abs(ticks[1] - ticks[0]), big = Math.max(...ticks.map(Math.abs));
+  if (big >= 1e5 || step < 1e-4) return ticks.map((t) => (Math.abs(t) < step * 1e-6 ? '0' : fmt(t)));
+  let d = 0; while (d < 5 && Math.abs(step * 10 ** d - Math.round(step * 10 ** d)) > 1e-6) d++;
+  return ticks.map((t) => (Math.abs(t) < step * 1e-6 ? '0' : t.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: big >= 1e4 })));
+}
+
+/** 0.01 to 1000 written out, other powers of ten as 10ⁿ. */
+const powerLabel = (t: number) => { const e = Math.log10(t); return Math.abs(e - Math.round(e)) < 1e-6 && (e < -2 || e > 3) ? `10${sup(Math.round(e))}` : `${Number(t.toPrecision(3))}`; };
 
 function logTicks(lo: number, hi: number) {
   const out: number[] = [];

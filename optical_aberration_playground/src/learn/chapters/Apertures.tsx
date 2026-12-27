@@ -1,5 +1,5 @@
 /**
- * Chapter 3 — Apertures and pupils.
+ * Chapter: Apertures and pupils.
  */
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
@@ -15,7 +15,7 @@ import { fmt } from '../../viz/format';
 import { TelecentricLab } from '../telecentric';
 import { WhichFocalLength } from '../fnumber';
 import { PupilBuilder } from '../pupilBuilder';
-import { MagnificationLab, PlanesAnim, RadialTangentialFig, TelescopeFig } from '../planes';
+import { PlanesAnim } from '../planes';
 
 type Hl = 'lens' | 'clear' | 'stop' | 'ep' | 'xp' | 'fieldstop' | 'fov' | 'marginal' | 'chief' | 'na' | 'fnum' | 'wfnum' | 'focal' | 'mag' | 'wd' | null;
 
@@ -90,9 +90,9 @@ export function SurfaceVsPupil() {
       <Slider label="Lens surface radius of curvature" value={R1} min={42} max={300} unit="mm" onChange={setR1} />
       <svg width="100%" viewBox={`0 0 ${W} ${H}`} className="prop-svg" role="img" aria-label="Curved lens surfaces versus the flat pupil plane">
         <polygon points={`${left} ${right.split(' ').reverse().join(' ')}`} className="lens-shape" />
-        <text x={150} y={H - 4} textAnchor="middle" className="lbl">lens: curved glass surfaces (side view)</text>
+        <text x={150} y={H - 4} textAnchor="middle" className="lbl">lens, side view</text>
         <line x1={230} x2={230} y1={cy - 80} y2={cy + 80} className="stop-line" />
-        <text x={230} y={H - 4} textAnchor="middle" className="lbl">pupil plane (flat)</text>
+        <text x={246} y={H - 4} textAnchor="middle" className="lbl">pupil plane</text>
         <g transform={`translate(400 ${cy})`}>
           <circle r={70} className="pupil-disk" />
           {[0.25, 0.5, 0.75].map((r) => <circle key={r} r={70 * r} className="pupil-ring" />)}
@@ -157,10 +157,10 @@ export function NaVsFnum() {
   );
 }
 
-export default function Ch2() {
+export default function AperturesChapter() {
   return (
     <>
-      <LessonBlock title="Which part of the lens limits the light?" kind="exact">
+      <LessonBlock title="Which part of the lens limits the light?" kind="exact" id="limits">
         <p>Light from an object point fills a cone. The opening that limits that cone is the <T id="aperture-stop">aperture stop</T>, which need not be the lens rim. What you see of the stop from the front is the <T id="entrance-pupil">entrance pupil</T>; from the back, the <T id="exit-pupil">exit pupil</T>. Aberrations are described on the exit pupil.</p>
         <PupilAnatomy />
         <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
@@ -195,7 +195,7 @@ export default function Ch2() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact">
+      <LessonBlock title="Two rays that describe every system: marginal and chief" kind="exact" id="two-rays">
         <p>Two rays are enough to describe the size of a beam and the size of the image. The <T id="marginal-ray">marginal ray</T> sets how wide the cone of light is (the NA); the <T id="chief-ray">chief ray</T> sets where an off-axis point lands and how big the field is.</p>
         <ChiefMarginalFig />
         <p>Aberration formulas use two matching normalized coordinates: <T id="field-coordinate">H</T> says which object point (how far along the chief-ray direction you are in the field) and <T id="pupil-coordinates">(ρ, θ)</T> say which ray of that point's beam (where it crosses the pupil, the marginal ray being ρ = 1).</p>
@@ -224,48 +224,13 @@ export default function Ch2() {
         </ul>
       </LessonBlock>
 
-      <LessonBlock title="Magnification: lateral, longitudinal, angular" kind="exact" id="magnification">
-        <p>"Magnification" is not one number. It depends on which direction you measure in. Lateral and transverse are two names for the same thing; longitudinal (axial) and angular magnification are different quantities, and fixed relations connect them. Place a small box in front of a lens and look at its image:</p>
-        <MagnificationLab />
-        <ul>
-          <li><b>Lateral (transverse) magnification</b> m = h′/h compares sizes <b>across</b> the axis. Negative means inverted. This is the "40×" on an objective and what sets how big the sensor's field is at the object.</li>
-          <li><b>Longitudinal (axial) magnification</b> m<sub>z</sub> = dz′/dz compares distances <b>along</b> the axis. For a lens in air it is <b>m²</b>: always positive, and much larger or smaller than m when m is far from 1. Images of 3D objects are therefore stretched or squashed in depth unless m = ±1.</li>
-          <li><b>Angular magnification</b> u′/u compares <b>ray angles</b>. Between conjugate points in air it is <b>1/m</b>: a larger image is always reached by a narrower cone. That is the Lagrange invariant again (n u h is conserved), and the reason NA and magnification trade against each other.</li>
-        </ul>
-        <h4>Radial and tangential magnification: when distortion is present</h4>
-        <p>The lateral magnification is defined on the axis. If the lens has <T id="distortion">distortion</T>, the magnification changes with the distance from the center, and a small square in the field no longer stays square: its size <b>around</b> the axis follows the <b>tangential magnification</b> h′/h, its size <b>along</b> the radius follows the <b>radial magnification</b> dh′/dh. They are equal only without distortion.</p>
-        <RadialTangentialFig />
-        <h4>Telescopes and magnifiers: magnification by angle</h4>
-        <p>When the object is very far away (a star) or the image is meant for the eye at infinity, sizes are not useful, because both object and image are at infinity. These instruments are rated by how much they enlarge <b>angles</b>.</p>
-        <TelescopeFig />
-        <h4>Which one should I use?</h4>
-        <table className="calc-table pl-which">
-          <thead><tr><th>Quantity</th><th>Definition</th><th>Use it for</th><th>Example</th></tr></thead>
-          <tbody>
-            <tr><td><b>Lateral</b> (transverse, linear)</td><td>m = h′/h = −s′/s</td><td>sizes in a plane across the axis: field of view, pixel size at the sample, image size on the sensor</td><td>40× objective, 6.5 µm camera pixels → 0.16 µm per pixel at the sample</td></tr>
-            <tr><td><b>Longitudinal</b> (axial)</td><td>dz′/dz = m² n′/n</td><td>anything along the axis: focusing, z-stacks, depth of field versus depth of focus, imaging 3D objects</td><td>the same 40× objective: 1 µm of sample depth spans 1.6 mm at the camera; a camera at m = 1/50: 1 m of scene depth spans 0.4 mm at the sensor</td></tr>
-            <tr><td><b>Angular</b></td><td>u′/u = (n/n′)/m; afocal: −f₁/f₂</td><td>ray angles and beam divergence; telescopes, binoculars, beam expanders</td><td>an 8× binocular; a 5× beam expander leaves the beam 5× wider and 5× less divergent</td></tr>
-            <tr><td><b>Magnifying power</b></td><td>250 mm / f</td><td>loupes and eyepieces viewed by eye</td><td>a 25 mm loupe is 10×; a 10× eyepiece after a 40× objective gives 400×</td></tr>
-            <tr><td><b>Radial</b> and <b>tangential</b></td><td>dh′/dh and h′/h at field height h</td><td>local shape changes caused by distortion, far from the axis</td><td>barrel distortion in a wide-angle lens squashes faces at the edge of the frame radially</td></tr>
-          </tbody>
-        </table>
-        <AtLevel min="math">
-          <p>For a thin lens in air with Cartesian distances (light toward +z, object at z = −s, image at z′ = s′), 1/s′ + 1/s = 1/f gives</p>
-          <div className="eq-box"><Tex block>{"m=\\frac{h'}{h}=-\\frac{s'}{s},\\qquad m_z=\\frac{dz'}{dz}=\\frac{n'}{n}\\,m^2,\\qquad m_u=\\frac{u'}{u}=\\frac{n}{n'}\\,\\frac1m,\\qquad m\\,m_u=\\frac{n}{n'}\\ \\ (\\text{from } n\\,u\\,h=n'u'h')"}</Tex></div>
-          <p>With primary distortion h′ = m h(1 + D r²), r = h/h<sub>max</sub>: tangential m<sub>t</sub> = m(1 + D r²) and radial m<sub>r</sub> = m(1 + 3D r²). For an afocal pair separated by f₁ + f₂: θ′/θ = −f₁/f₂ and D′/D = f₂/f₁.</p>
-        </AtLevel>
-        <AtLevel min="advanced">
-          <p>For a thick system, measure s and s′ from the principal planes, or use Newton's form x x′ = f f′, with x and x′ measured from the front and back focal points: then |m| = f/x = x′/f′ and |dx′/dx| = f f′/x² = (n′/n) m², since f′/f = n′/n. The longitudinal relation is exact only for small axial steps; for a finite depth Δz the image depth is m₁m₂Δz, the product of the lateral magnifications at the two ends. Immersion (n′ ≠ n) also rescales axial distances: focusing 10 µm into water with an air objective moves the focus by about 13 µm in the sample, a common error in z-stacks.</p>
-        </AtLevel>
-      </LessonBlock>
-
-      <LessonBlock title="The pupil is a flat disk, not the lens surface" kind="illustrative">
+      <LessonBlock title="The pupil is a flat disk, not the lens surface" kind="illustrative" id="flat-pupil">
         <SurfaceVsPupil />
         <p>Because the pupil is a disk with normalized coordinates, the same <T id="zernike">Zernike</T> functions can describe the wavefront of a 4 mm microscope objective and a 25 mm camera lens:</p>
         <SameBasis />
       </LessonBlock>
 
-      <LessonBlock title="Numerical aperture and f-number" kind="exact">
+      <LessonBlock title="Numerical aperture and f-number" kind="exact" id="na-fnum">
         <NaFnumFig />
         <NaVsFnum />
         <AtLevel min="math">

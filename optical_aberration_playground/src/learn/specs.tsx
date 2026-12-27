@@ -31,7 +31,7 @@ function FrameView({ wObj, hObj }: { wObj: number; hObj: number }) {
   else shape = <circle cx={cx} cy={H / 2} r={Math.max(1, rh / 2)} className="fv-ref" />;
   return (
     <figure className="fig fv-frame-fig">
-      <svg viewBox={`-4 -4 ${W + 8} ${Math.min(240, H) + 30}`} role="img" aria-label="The area of the object that fills the frame">
+      <svg viewBox={`-18 -4 ${W + 36} ${Math.min(240, H) + 30}`} role="img" aria-label="The area of the object that fills the frame">
         <rect x={0} y={0} width={W} height={Math.min(H, 236)} className="fv-frame" />
         <g clipPath="url(#fv-clip)">{shape}</g>
         <defs><clipPath id="fv-clip"><rect x={0} y={0} width={W} height={Math.min(H, 236)} /></clipPath></defs>

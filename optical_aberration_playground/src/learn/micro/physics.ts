@@ -1,5 +1,5 @@
 /**
- * Microscopy relations used by Chapter 15. Plain functions so they can be tested.
+ * Microscopy relations used by the microscopy chapter. Plain functions so they can be tested.
  * Lengths in µm unless named otherwise; wavelengths in nm where named `nm`.
  */
 

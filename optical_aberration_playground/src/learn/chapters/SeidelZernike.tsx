@@ -1,5 +1,5 @@
 /**
- * Chapter 8 — Seidel versus Zernike: one wavefront, two descriptions.
+ * Chapter: Seidel versus Zernike: one wavefront, two descriptions.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
@@ -12,7 +12,7 @@ import { MiniMap, diskGrid, zfun } from '../maps';
 import { EXACT_DECOMPOSITION } from '../../engine/classical';
 import { projectZernike, diskStats } from '../../engine/quadrature';
 import { modesUpTo, osaIndex, zernikeName, normFactor } from '../../engine/zernike';
-import { TERM_META } from './Ch5Seidel';
+import { TERM_META } from './Seidel';
 import { fmt } from '../../viz/format';
 
 const TERMS = ['W040', 'W131', 'W222', 'W220', 'W311'] as const;
@@ -151,27 +151,27 @@ function ThreeRepresentations() {
   );
 }
 
-export default function Ch6() {
+export default function SeidelZernikeChapter() {
   return (
     <>
-      <LessonBlock title="Are Seidel and Zernike describing different aberrations?" kind="exact">
+      <LessonBlock title="Are Seidel and Zernike describing different aberrations?" kind="exact" id="same-thing">
         <p>No. They are two ways of writing the same wavefront. <T id="seidel">Seidel</T> (classical) terms come from expanding the lens's behavior in powers of field and pupil coordinates; they describe how aberrations arise and scale. <T id="zernike">Zernike</T> polynomials are an orthogonal basis on the pupil disk; they describe a wavefront at one field point in independent, RMS-additive pieces.</p>
         <DecompositionAnimator />
         <Callout kind="key">Primary spherical aberration is third order in ray language (ρ³), fourth degree as a wavefront (ρ⁴), and its highest Zernike radial order is n = 4, together with n = 2 (defocus) and n = 0 (piston) components.</Callout>
       </LessonBlock>
-      <LessonBlock title="All five primary terms" kind="exact">
+      <LessonBlock title="All five primary terms" kind="exact" id="all-five">
         <EquivalenceTable />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\rho^4=\\tfrac16R_4^0+\\tfrac12R_2^0+\\tfrac13,\\qquad \\rho^3\\cos\\theta=\\tfrac13R_3^1\\cos\\theta+\\tfrac23\\rho\\cos\\theta,\\qquad \\rho^2\\cos^2\\theta=\\tfrac12\\rho^2\\cos2\\theta+\\tfrac14R_2^0+\\tfrac14"}</Tex></div>
           <p>with R₄⁰ = 6ρ⁴ − 6ρ² + 1, R₃¹ = 3ρ³ − 2ρ, R₂⁰ = 2ρ² − 1. Each Seidel term splits into its own Zernike mode plus lower-order modes (defocus, tilt, piston) that a change of focus or image position removes.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="Same physical wavefront, different coefficients" kind="exact">
+      <LessonBlock title="Same physical wavefront, different coefficients" kind="exact" id="pupil-change">
         <PupilRescaleFig />
         <NormalizationChange />
         <ExploreButton module="scaling" label="Open aperture scaling" preset={(A) => { A.classical.W040 = A.wavelength; A.apertureMode = 'physical'; A.system.apertureKind = 'EPD'; A.system.apertureValue = 8; A.referenceEPD = 12.5; }} />
       </LessonBlock>
-      <LessonBlock title="Power series, unnormalized and normalized Zernikes" kind="exact">
+      <LessonBlock title="Power series, unnormalized and normalized Zernikes" kind="exact" id="normalized">
         <ThreeRepresentations />
         <AtLevel min="math">
           <table className="calc-table">
@@ -186,7 +186,7 @@ export default function Ch6() {
         </AtLevel>
       </LessonBlock>
       <AtLevel min="advanced">
-        <LessonBlock title="When to use which">
+        <LessonBlock title="When to use which" id="when">
           <p>Use classical coefficients to reason about a design: how aberrations change with field, stop position and aperture, and which surfaces contribute (Seidel sums). Use Zernike coefficients to describe a measured or simulated wavefront at one field point: they are orthogonal, so the RMS is the root-sum-square of the coefficients and fitting one term does not change the others. The decomposition is exact for any classical term (Gauss quadrature in this application); it holds only on the full circular pupil used for normalization.</p>
           <References items={[REFS.wyant, REFS.mahajan, REFS.born, REFS.sasian]} />
         </LessonBlock>

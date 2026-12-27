@@ -12,6 +12,7 @@ import { osaToNM, nollIndex, fringeIndex, zernikeName, normFactor } from './engi
 import { registerHelp } from './ui/controls';
 import { useLearn } from './learn/learnStore';
 import { resolveHelpId } from './learn/panelHelp';
+import { SearchButton, SiteSearch } from './learn/SiteSearch';
 import { HelpDrawer, useOpenChapter } from './learn/HelpDrawer';
 import { TourOverlay, Welcome, useTour } from './learn/Tour';
 import { chapterForModule, chapterById } from './learn/chapters';
@@ -72,6 +73,7 @@ export default function App() {
         </Suspense>
       </div>
       <HelpDrawer />
+      <SiteSearch />
       <Welcome />
       <TourOverlay />
     </div>
@@ -86,6 +88,7 @@ function LearnButtons({ module }: { module: ModuleId }) {
   return (
     <>
       {module !== 'learn' && ch && <button className="icon learn-link" title={`Fundamentals, chapter ${ch.num}: ${ch.title}`} onClick={() => openChapter(ch.id)}>Learn the physics</button>}
+      <SearchButton />
       <button className="icon" title="Search the optical glossary" onClick={() => openDrawer({ kind: 'glossary' })}>Glossary</button>
       <button className="icon" title="A 10-step guided tour of the Workspace and Compare A/B" onClick={() => { startTour(); }}>Tour</button>
     </>

@@ -77,7 +77,7 @@ export function LightBucketLab() {
           <text x={cx} y={H - 6} textAnchor="middle" className="tiny">mirror, D = {d < 0.1 ? `${fmt(d * 1000, 3)} mm` : `${fmt(d, 3)} m`} (width drawn on a log scale)</text>
           <circle cx={cx} cy={fY} r={glow} style={{ fill: GOLD, fillOpacity: 0.25 }} />
           <circle cx={cx} cy={fY} r={glow * 0.45} style={{ fill: GOLD, fillOpacity: 0.8 }} />
-          <text x={cx + glow + 6} y={fY + 3} className="tiny">focus: every caught photon lands here: the image of the star</text>
+          <text x={cx + glow + 6} y={fY + 3} className="tiny">focus: every caught photon lands here</text>
         </svg>
       </figure>
       <table className="calc-table">

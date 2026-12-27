@@ -2,7 +2,12 @@
 import { describe, it, expect } from 'vitest';
 import { GLOSSARY, glossaryById, searchGlossary } from '../src/learn/glossary';
 import { PANEL_HELP, helpById, resolveHelpId } from '../src/learn/panelHelp';
-import { CHAPTERS, chapterById, chapterForModule } from '../src/learn/chapters';
+import { CHAPTERS, PARTS, PART_QUESTIONS, chapterById, chapterForModule } from '../src/learn/chapters';
+import { SECTIONS } from '../src/learn/sections';
+import { QUIZ } from '../src/learn/quiz';
+import { LOOKALIKES, TOPICS } from '../src/learn/lookalikes/data';
+import { CONFUSIONS, CONFUSION_TOPICS } from '../src/learn/Confusions';
+import { search } from '../src/learn/search';
 import { TOUR_STEPS, type TourApi } from '../src/learn/tourSteps';
 import { seidelRows, numberingOf, modesInRow } from '../src/learn/data';
 import { PANEL_IDS, type ModuleId } from '../src/state/store';
@@ -10,6 +15,7 @@ import { defaultConfig, type OpticalConfig } from '../src/engine/config';
 
 const learnFiles = import.meta.glob('../src/learn/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const learnSrc = Object.values(learnFiles).join('\n');
+const indexSrc = Object.values(import.meta.glob('../src/learn/chapters/index.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)[0];
 const panelsSrc = Object.values(import.meta.glob('../src/modules/panels.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)[0];
 
 describe('glossary', () => {
@@ -64,15 +70,22 @@ describe('panel help', () => {
 });
 
 describe('chapters', () => {
-  it('are the sixteen chapters, numbered in order, each linked from at least one module', () => {
-    expect(CHAPTERS.map((c) => c.num)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+  it('are numbered in order, belong to consecutive parts and build only on earlier chapters', () => {
+    expect(CHAPTERS.length).toBe(22);
+    expect(CHAPTERS.map((c) => c.num)).toEqual(CHAPTERS.map((_, i) => i + 1));
+    expect(PARTS.flatMap((p) => p.chapters.map((c) => c.id))).toEqual(CHAPTERS.map((c) => c.id));
+    for (const p of PARTS) expect(PART_QUESTIONS[p.name], p.name).toBeTruthy();
+    for (const c of CHAPTERS) {
+      expect(c.goals.length, c.id).toBeGreaterThanOrEqual(2);
+      for (const n of c.needs) expect(chapterById(n)?.num ?? 99, `${c.id} needs ${n}`).toBeLessThan(c.num);
+    }
     const modules: ModuleId[] = ['workspace', 'zernike', 'seidel', 'svz', 'aperture', 'scaling', 'pupils', 'tradeoff', 'imaging', 'experiments', 'compare'];
     for (const m of modules) expect(chapterById(chapterForModule(m)), m).toBeTruthy();
     for (const c of CHAPTERS) expect(modules.some((m) => chapterForModule(m) === c.id) || c.modules.length > 0).toBe(true);
   });
   it('every chapter offers Explore in workspace and references', () => {
-    const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/Ch\d/.test(f));
-    expect(chs.length).toBe(16);
+    const chs = Object.entries(learnFiles).filter(([f]) => /chapters\/\w+\.tsx$/.test(f));
+    expect(chs.length).toBe(CHAPTERS.length);
     for (const [f, s] of chs) {
       expect(s.includes('<ExploreButton'), f).toBe(true);
       expect(s.includes('<References'), f).toBe(true);
@@ -362,5 +375,46 @@ describe('optics games', () => {
     expect(photonResult(2, { obj: '60x', cam: 'emccd', tMs: 1000, power: 0.3 }).resolved).toBe(false);
     // test pictures spend the budget too
     expect(photonResult(1, { obj: '60x', cam: 'scmos', tMs: 50, power: 1 }, 0.7).survives).toBe(false);
+  });
+});
+
+describe('sections, quizzes, look-alikes and search', () => {
+  const file = (id: string) => { const name = indexSrc.match(new RegExp(`id: '${id}'[\\s\\S]*?import\\('\\./(\\w+)'\\)`))![1]; return learnFiles[`../src/learn/chapters/${name}.tsx`]; };
+  it('the section index matches the chapter files, in order', () => {
+    for (const c of CHAPTERS) {
+      const src = file(c.id), blocks = src.match(/<LessonBlock [^\n]*/g)!;
+      const ids = blocks.map((b) => b.match(/ id="([^"]+)"/)?.[1]);
+      expect(SECTIONS[c.id].map(([s]) => s), c.id).toEqual(ids);
+      const plain = (s: string) => s.replace(/['’]/g, '’').replace(/&amp;/g, '&');
+      SECTIONS[c.id].forEach(([s, t], i) => expect(plain(blocks[i]), `${c.id}#${s}`).toContain(plain(t)));
+      expect(new Set(ids).size, `${c.id}: section ids are unique`).toBe(ids.length);
+    }
+  });
+  it('every chapter has questions: a quiz with distinct answers, or its own list', () => {
+    for (const c of CHAPTERS) {
+      if (!QUIZ[c.id]) { expect(file(c.id), c.id).toContain('<CheckYourself'); continue; }
+      expect(QUIZ[c.id].length, c.id).toBe(3);
+      for (const q of QUIZ[c.id]) { expect(new Set(q.a).size, q.q).toBe(3); expect(q.why.length).toBeGreaterThan(20); }
+    }
+    for (const id of Object.keys(QUIZ)) expect(chapterById(id), id).toBeTruthy();
+  });
+  it('every look-alike set is complete and its links exist', () => {
+    expect(new Set(LOOKALIKES.map((l) => l.id)).size).toBe(LOOKALIKES.length);
+    for (const l of LOOKALIKES) {
+      expect(TOPICS).toContain(l.topic);
+      for (const it of l.items) if (it.term) expect(glossaryById(it.term), `${l.id} → ${it.term}`).toBeTruthy();
+      for (const r of l.rows) expect(r.length, `${l.id}: ${r[0]}`).toBe(l.items.length + 1);
+      for (const [c, s] of l.see) { expect(SECTIONS[c], `${l.id} → ${c}`).toBeTruthy(); if (s) expect(SECTIONS[c].some(([x]) => x === s), `${l.id} → ${c}#${s}`).toBe(true); }
+    }
+  });
+  it('every common question belongs to exactly one topic', () => {
+    expect(CONFUSION_TOPICS.flatMap(([, ids]) => ids).sort()).toEqual(CONFUSIONS.map((c) => c.id).sort());
+  });
+  it('search finds chapters, sections, terms and comparisons, with or without accents', () => {
+    const kinds = (q: string) => search(q).map((h) => h.kind);
+    expect(search('étendue')[0].title).toMatch(/tendue/); expect(search('etendue')[0].title).toMatch(/tendue/);
+    expect(kinds('polarization')).toEqual(expect.arrayContaining(['Chapter', 'Section', 'Glossary', 'Easily confused']));
+    expect(search('strehl')[0].title).toMatch(/Strehl/); expect(search('zzzz')).toEqual([]); expect(search('  ')).toEqual([]);
+    expect(search('EFL').map((h) => h.title).join()).toMatch(/Effective focal length/);
   });
 });

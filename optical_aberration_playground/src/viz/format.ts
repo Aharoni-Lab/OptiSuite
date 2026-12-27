@@ -10,11 +10,15 @@ export function niceTicks(lo: number, hi: number, count = 5): number[] {
   return out;
 }
 
+/** An integer as superscript characters, for powers of ten. */
+export const sup = (n: number) => String(n).replace(/[-0-9]/g, (c) => (c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]));
+
 export function fmt(v: number, digits = 3): string {
   if (v === undefined || v === null || isNaN(v)) return '—';
   if (v === 0) return '0';
   const a = Math.abs(v);
-  if (a >= 1e4 || a < 1e-3) return v.toExponential(2).replace('e+', 'e');
+  if (a >= 1e4 && a < 1e6) return Math.round(v).toLocaleString('en-US');
+  if (a >= 1e6 || a < 1e-3) { const [m, e] = v.toExponential(2).split('e'); return `${m}×10${sup(+e)}`; }
   if (a >= 100) return v.toFixed(0);
   if (a >= 10) return v.toFixed(Math.max(0, digits - 2));
   if (a >= 1) return v.toFixed(Math.max(0, digits - 1));

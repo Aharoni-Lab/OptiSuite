@@ -284,7 +284,7 @@ export function TanSagFig() {
         <button className="btn" onClick={() => setSpin(!spin)}>{spin ? '❚❚ Hold view' : '▶ Turn view'}</button>
       </div>
       <Fig schematic wide note="Schematic drawing, not to scale; the rays are drawn as if the lens were perfect." caption={<>The <b>tangential</b> (meridional) fan, purple, lies in the plane that contains the optical axis and the off-axis object point (shaded). The <b>sagittal</b> fan, green, crosses the pupil at right angles to it. Here the field point is on +y, so the tangential fan runs along ρ<sub>y</sub> and the sagittal fan along ρ<sub>x</sub>. Turn the view to a pure side view and the sagittal fan collapses into one line: a side view can only show the tangential fan.</>}>
-        <svg viewBox="0 0 330 220" role="img" aria-label="tangential and sagittal ray fans in three dimensions">
+        <svg viewBox="-20 0 350 220" role="img" aria-label="tangential and sagittal ray fans in three dimensions">
           <polygon points={pts([[0, -74, -46], [0, 80, -46], [0, 80, Zi + 18], [0, -74, Zi + 18]])} className="rf-meridional" />
           <line x1={P(0, 0, -50)[0]} y1={P(0, 0, -50)[1]} x2={P(0, 0, Zi + 30)[0]} y2={P(0, 0, Zi + 30)[1]} className="rf-axis" />
           <polygon points={pts([[-48, -40, Zi], [48, -40, Zi], [48, 70, Zi], [-48, 70, Zi]])} className="rf-imgplane" />

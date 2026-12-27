@@ -1,11 +1,11 @@
 /**
- * Chapter 11 — Lens types: spherical, aspheric, cylindrical and more.
+ * Chapter: Lens types: spherical, aspheric, cylindrical and more.
  */
 import { Tex } from '../../ui/controls';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { AnamorphicFig, AsphereComparison, AsphereLab, ConicFamilyFig, CylLensLab, LensGallery, SphericalAberrationAnim } from '../lenses';
 
-export default function Ch12() {
+export default function LensesChapter() {
   return (
     <>
       <p>A lens is a piece of transparent material whose surfaces are shaped so that light leaving it converges (or diverges) the way we want. The shape of those surfaces decides almost everything: how sharp the focus is, which directions are focused, how thick and heavy the lens is and how it can be made. This chapter starts from the ordinary spherical lens, shows what it costs and how aspheric surfaces fix it, then turns to lenses that focus in one direction only (cylindrical and toric) and to a gallery of other designs, from Fresnel lenses to metalenses.</p>
@@ -134,7 +134,7 @@ export default function Ch12() {
             <li><b>"A metalens is a drop-in replacement for a glass lens."</b> It focuses each wavelength at a different distance (f ∝ 1/λ) and its efficiency is below that of a coated glass lens; it shines at single wavelengths and where flatness matters most.</li>
           </ul>
         </Callout>
-        <p>Related reading in this course: the change of <T id="refractive-index">refractive index</T> with wavelength (dispersion), the <T id="grin-lens">GRIN lens</T> of miniature microscopes (chapter 9), and the Seidel terms that each lens type corrects or adds (chapter 4).</p>
+        <p>Related reading in this course: the change of <T id="refractive-index">refractive index</T> with wavelength (dispersion), the <T id="grin-lens">GRIN lens</T> of miniature microscopes (<ChapterRef id="microscopy-methods" />), and the Seidel terms that each lens type corrects or adds (chapter 4).</p>
         <MoreAt level="math" what="the sag equation, Fermat's proof of the perfect conics and the cylinder formulas" />
       </LessonBlock>
 

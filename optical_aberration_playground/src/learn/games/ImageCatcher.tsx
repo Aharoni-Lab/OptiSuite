@@ -198,7 +198,7 @@ export function ImageCatcher() {
           <button className="btn" onClick={() => answer(true)}>No real image: magnifier (M)</button>
         </div>
       )}
-      <p className="note">Thin lens: 1/s + 1/s′ = 1/f, magnification m = −s′/s. A screen a distance Δ from the image sees a blur spot D·Δ/s′ (lens diameter D), so a far image is more forgiving: its depth of focus is larger. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'apertures' })}>Chapter {chNum('apertures')}</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'specs' })}>Chapter {chNum('specs')}</button>.</p>
+      <p className="note">Thin lens: 1/s + 1/s′ = 1/f, magnification m = −s′/s. A screen a distance Δ from the image sees a blur spot D·Δ/s′ (lens diameter D), so a far image is more forgiving: its depth of focus is larger. Background in <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'images' })}>Chapter {chNum('images')}</button> and <button className="linkbtn" onClick={() => go({ kind: 'chapter', id: 'specs' })}>Chapter {chNum('specs')}</button>.</p>
     </div>
   );
 }

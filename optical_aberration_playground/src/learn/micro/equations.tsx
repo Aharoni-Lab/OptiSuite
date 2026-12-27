@@ -63,7 +63,7 @@ export function BrightnessBudget() {
         <Slider label="Magnification M" value={mag} min={4} max={100} step={1} unit="×" onChange={setMag} />
       </div>
       <figure className="fig">
-        <svg viewBox="0 0 340 150" role="img" aria-label="Three factors of fluorescence brightness: excitation cone, collection cone, and image magnification">
+        <svg viewBox="-8 0 348 150" role="img" aria-label="Three factors of fluorescence brightness: excitation cone, collection cone, and image magnification">
           <g transform="translate(0 0)">
             <text x={56} y={12} textAnchor="middle" className="fig-title">① excitation</text>
             {cone(56, 104, 64, true, 'bb-ex')}

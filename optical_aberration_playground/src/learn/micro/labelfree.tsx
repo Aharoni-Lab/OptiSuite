@@ -6,6 +6,9 @@ import { useMemo, useState } from 'react';
 import { Kind, Segmented, Slider } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { N, contrastImage, imageContrast, type ContrastMode } from './contrast';
+import { useLearn } from '../learnStore';
+import { chNum } from '../chapters';
+import { chapterOfSection } from '../sections';
 
 const TEXT: Record<Exclude<ContrastMode, 'phase'>, { name: string; trick: string; look: string }> = {
   brightfield: { name: 'Brightfield', trick: 'Nothing: collect the light that passes through.', look: 'A transparent cell only shifts the phase of the light, and a camera records intensity, so the cell is nearly invisible. Biologists stain fixed cells, or close the condenser aperture (gaining contrast at the cost of resolution).' },
@@ -103,7 +106,8 @@ const MAP: { group: string; items: Item[] }[] = [
 
 export function MicroscopyMap() {
   const [open, setOpen] = useState<string | null>(null);
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const goPage = useLearn((s) => s.go);
+  const go = (id: string) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else { const c = chapterOfSection(id); if (c) goPage({ kind: 'chapter', id: c, section: id }); } };
   return (
     <div className="micro-map">
       {MAP.map((g) => (
@@ -111,8 +115,8 @@ export function MicroscopyMap() {
           <h4>{g.group}</h4>
           {g.items.map((it) => (
             <div key={it.name} className={`mm-item ${open === it.name ? 'open' : ''}`}>
-              <button className="mm-name" aria-expanded={open === it.name} onClick={() => setOpen(open === it.name ? null : it.name)}>{it.name}{it.link ? <span className="mm-here"> · in this chapter</span> : ''}</button>
-              {open === it.name && <div className="mm-text">{it.text} {it.link && <button className="linklike" onClick={() => go(it.link!)}>Go to the section ↓</button>}</div>}
+              <button className="mm-name" aria-expanded={open === it.name} onClick={() => setOpen(open === it.name ? null : it.name)}>{it.name}{it.link ? <span className="mm-here"> · Ch. {chNum(chapterOfSection(it.link) ?? 'microscopy')}</span> : ''}</button>
+              {open === it.name && <div className="mm-text">{it.text} {it.link && <button className="linklike" onClick={() => go(it.link!)}>Go to the section →</button>}</div>}
             </div>
           ))}
         </div>

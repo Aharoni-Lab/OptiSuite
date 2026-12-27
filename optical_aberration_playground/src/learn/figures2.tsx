@@ -6,10 +6,11 @@
 import type { ReactNode } from 'react';
 import { DofFig } from './dof';
 
-function Fig({ children, caption, w = 480, h = 200, label, scale = 'Schematic, not to scale.' }: { children: ReactNode; caption: ReactNode; w?: number; h?: number; label: string; scale?: string }) {
+/** `pad` widens the frame [left, right, top, bottom] where a label needs room beyond the drawing. */
+function Fig({ children, caption, w = 480, h = 200, label, scale = 'Schematic, not to scale.', pad: [l, r, t, b] = [0, 0, 0, 0] }: { children: ReactNode; caption: ReactNode; w?: number; h?: number; label: string; scale?: string; pad?: [number, number, number, number] }) {
   return (
     <figure className="fig fig-wide">
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>{children}</svg>
+      <svg viewBox={`${-l} ${-t} ${w + l + r} ${h + t + b}`} role="img" aria-label={label}>{children}</svg>
       <figcaption>{caption} <span className="fig-kind">{scale}</span></figcaption>
     </figure>
   );
@@ -127,7 +128,7 @@ export function PixelChainFig() {
     { x: 330, t: 'amplifier' }, { x: 395, t: 'ADC' }, { x: 455, t: 'number (DN)' },
   ];
   return (
-    <Fig h={180} label="Inside a pixel: from photon to number" caption={<>A photon is focused by the <b>microlens</b>, passes a <b>color filter</b>, and, with probability QE (quantum efficiency), frees one electron in the <b>photodiode</b>. Electrons collect in a well that holds at most the <b>full-well capacity</b>. At readout the charge is converted to a voltage (adding <b>read noise</b>), amplified by a gain (ISO) and digitized by the <b>ADC</b> into a number.</>}>
+    <Fig h={180} pad={[0, 8, 0, 0]} label="Inside a pixel: from photon to number" caption={<>A photon is focused by the <b>microlens</b>, passes a <b>color filter</b>, and, with probability QE (quantum efficiency), frees one electron in the <b>photodiode</b>. Electrons collect in a well that holds at most the <b>full-well capacity</b>. At readout the charge is converted to a voltage (adding <b>read noise</b>), amplified by a gain (ISO) and digitized by the <b>ADC</b> into a number.</>}>
       <Arrow />
       <path d="M 18 40 q 6 -8 12 0 t 12 0 t 12 0" className="f2-photon" />
       <ellipse cx={100} cy={70} rx={24} ry={12} className="f2-microlens" />

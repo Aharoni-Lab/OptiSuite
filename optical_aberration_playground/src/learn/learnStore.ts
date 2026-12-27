@@ -20,7 +20,7 @@ export type Drawer =
   | { kind: 'glossary'; query?: string }
   | null;
 
-export type LearnPage = { kind: 'home' } | { kind: 'order' } | { kind: 'chapter'; id: string } | { kind: 'confusions'; id?: string } | { kind: 'glossary'; id?: string } | { kind: 'games'; id?: string };
+export type LearnPage = { kind: 'home' } | { kind: 'order' } | { kind: 'chapter'; id: string; section?: string } | { kind: 'lookalikes'; id?: string } | { kind: 'confusions'; id?: string } | { kind: 'glossary'; id?: string } | { kind: 'games'; id?: string };
 
 const LS = {
   tourDone: 'oap-tour-done',
@@ -56,6 +56,9 @@ interface LearnState {
   setWelcome: (open: boolean) => void;
   setTourDone: (v: boolean) => void;
   setRestore: (r: LearnState['restore']) => void;
+  /** the site-wide search dialog */
+  searchOpen: boolean;
+  setSearch: (open: boolean) => void;
   /** the workspace's learning companion panel */
   companionOpen: boolean;
   setCompanionOpen: (v: boolean) => void;
@@ -89,6 +92,8 @@ export const useLearn = create<LearnState>((set, get) => ({
   setWelcome: (open) => { if (!open) write(LS.welcome, '1'); set({ welcomeOpen: open }); },
   setTourDone: (v) => { write(LS.tourDone, v ? '1' : '0'); set({ tourDone: v }); },
   setRestore: (restore) => set({ restore }),
+  searchOpen: false,
+  setSearch: (searchOpen) => set({ searchOpen }),
   companionOpen: read(LS.companion) === null ? typeof window === 'undefined' || window.innerWidth >= 1280 : read(LS.companion) === '1',
   setCompanionOpen: (v) => { write(LS.companion, v ? '1' : '0'); set({ companionOpen: v }); },
 }));

@@ -334,11 +334,11 @@ function SlitExperiment({ model, setModel }: { model: Model; setModel: (m: Model
 /** Where each model is used in this course. */
 const IN_COURSE: Record<FamilyId, string> = {
   quantum: `Not used for computing here; it explains the photon (shot) noise of real detectors (Chapter ${chNum('sensors')}).`,
-  em: `Not computed here: the PSF ignores polarization, which is accurate below NA ≈ 0.6 (Chapter ${chNum('imaging')}).`,
-  wave: `The wavefront W, OPD, diffraction, gratings and Zernike polynomials (Chapters ${chNum('wavefronts')}, ${chNum('diffraction')}, ${chNum('zernike')} and ${chNum('seidel-zernike')}).`,
+  em: `Not computed here: the PSF ignores polarization, which is accurate below NA ≈ 0.6 (Chapter ${chNum('imaging')}). Polarization itself has its own chapter (${chNum('polarization')}).`,
+  wave: `The wavefront W, OPD, diffraction, gratings, interference, laser beams and Zernike polynomials (Chapters ${chNum('wavefronts')}, ${chNum('diffraction')}, ${chNum('interference')}, ${chNum('beams')}, ${chNum('zernike')} and ${chNum('seidel-zernike')}).`,
   fourier: `The PSF, MTF and simulated images (Chapters ${chNum('imaging')} and ${chNum('tradeoffs')}).`,
   ray: `Ray errors, ray fans and spot diagrams, and the Seidel aberrations (Chapters ${chNum('orders')}, ${chNum('seidel')} and ${chNum('ray-fans')}).`,
-  paraxial: `Focal length, stop, pupils, NA and f-number (Chapter ${chNum('apertures')}).`,
+  paraxial: `Image position, magnification and focal length (Chapter ${chNum('images')}); stop, pupils, NA and f-number (Chapter ${chNum('apertures')}).`,
 };
 
 /** The nested map with the selected model's figure: the opening of the first chapter. */

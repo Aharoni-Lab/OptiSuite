@@ -1,5 +1,5 @@
 /**
- * Chapter 4 — What does aberration order actually mean?
+ * Chapter: What does aberration order actually mean?
  */
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
@@ -158,10 +158,10 @@ export function NumberingTranslator({ initialKey = 'W131' }: { initialKey?: stri
   );
 }
 
-export default function Ch3() {
+export default function OrdersChapter() {
   return (
     <>
-      <LessonBlock title="Polynomials, degree and Taylor expansions" kind="exact">
+      <LessonBlock title="Polynomials, degree and Taylor expansions" kind="exact" id="degree">
         <p>A polynomial is a sum of powers: 3 + 2x − x³. Its <T id="polynomial-degree">degree</T> is the highest power (here 3). A Taylor expansion writes a smooth function as such a sum; keeping only the first terms is an approximation that is good for small arguments.</p>
         <p>Optics needs one because refraction involves sin θ. Keeping only the first term is <T id="paraxial">paraxial optics</T>; the next terms are the aberrations.</p>
         <TaylorDemo />
@@ -171,7 +171,7 @@ export default function Ch3() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Third-order rays, fourth-degree wavefronts" kind="exact">
+      <LessonBlock title="Third-order rays, fourth-degree wavefronts" kind="exact" id="third-fourth">
         <p>Take the simplest aberration, W = Aρ⁴. Chapter {chNum('wavefronts')} showed that a ray's error is set by the slope of the wavefront. The slope of ρ⁴ is 4ρ³: the <T id="aberration-order">ray aberration</T> is <b>third order</b> while the wavefront is <b>fourth degree</b>.</p>
         <Rho4Demo />
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
@@ -182,7 +182,7 @@ export default function Ch3() {
         <MoreAt level="math" what="why only even degrees appear" />
       </LessonBlock>
 
-      <LessonBlock title="One family, three counts: count the powers yourself" kind="exact">
+      <LessonBlock title="One family, three counts: count the powers yourself" kind="exact" id="three-counts">
         <p><T id="zernike">Zernike polynomials</T> (Chapter {chNum('zernike')}) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
         <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter {chNum('seidel')}, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
         <FieldPupilFigure />
@@ -193,7 +193,7 @@ export default function Ch3() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="The five primary aberrations in every numbering system" kind="exact">
+      <LessonBlock title="The five primary aberrations in every numbering system" kind="exact" id="numbering">
         <AtLevel min="math"><SeidelTable /></AtLevel>
         <Callout kind="misconception" title="Third order ≠ Zernike n = 3, fourth degree ≠ Zernike n = 4">Classical wavefront degree counts the powers of <i>both</i> the field H and the pupil ρ. Zernike radial order n counts only the power of ρ in the pupil. Coma (Hρ³) is classical degree 4 but its highest Zernike order is n = 3; distortion (H³ρ) is degree 4 but only n = 1 (tilt).</Callout>
         <p>Five different numbers get attached to the same term: ray order, wavefront degree, Zernike n, Zernike m, and a sequential index j (OSA, Noll or Fringe). Pick any term and see each:</p>

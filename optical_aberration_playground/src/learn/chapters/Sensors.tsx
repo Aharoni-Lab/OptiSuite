@@ -1,5 +1,5 @@
 /**
- * Chapter 14 — Image sensors: pixels, sampling and noise.
+ * Chapter: Image sensors: pixels, sampling and noise.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
@@ -7,7 +7,7 @@ import { AliasingDemo, DynamicRangeLab, NoiseLab, SamplingLab, SensorTable } fro
 import { PixelChainFig, PixelsPerSpotFig } from '../figures2';
 import { SENSOR_TYPE_REFS, SensorTypeSections } from '../sensorTypes';
 
-export default function Ch11() {
+export default function SensorsChapter() {
   return (
     <>
       <p>The optics form a continuous image; the sensor turns it into a grid of numbers. Three questions decide whether that grid keeps what the optics delivered: are the pixels small enough (sampling), are there enough photons in each one (noise), and can the pixel hold both the dark and the bright parts of the scene (dynamic range)? Pixel size enters all three, in opposite directions.</p>

@@ -1,5 +1,5 @@
 /**
- * Chapter 16 — Telescopes: from the ground to space. Four parts, twelve steps:
+ * Chapter: Telescopes: from the ground to space. Four parts, twelve steps:
  *   1. How a telescope forms an image: light collection, lenses versus mirrors, inside a typical
  *      telescope, and telescope designs as Seidel bookkeeping.
  *   2. What limits the image: the pupil and diffraction spikes, the atmosphere, seeing versus
@@ -20,7 +20,7 @@ import { BuildsOn, CheckYourself, PartHead, TryThis } from '../space/guide';
 
 const Step = ({ n, children }: { n: number; children: string }) => <><span className="tp-step">{n}</span>{children}</>;
 
-export default function Ch16() {
+export default function TelescopesChapter() {
   return (
     <>
       {/* ================================================================ roadmap */}
@@ -152,7 +152,7 @@ export default function Ch16() {
       </LessonBlock>
 
       <LessonBlock title={<Step n={6}>The atmosphere: why stars twinkle</Step>} kind="numerical" id="twinkle">
-        <BuildsOn items={[['wavefronts', 'wavefront error'], ['microscopy', 'adaptive optics']]} />
+        <BuildsOn items={[['wavefronts', 'wavefront error'], ['microscopy-methods', 'adaptive optics']]} />
         <p>Between the star and every ground telescope lies the whole atmosphere. Air at different temperatures has a slightly different <T id="refractive-index">refractive index</T>, and the wind keeps carrying warm and cold patches across the telescope. Each patch delays the light a little differently, so the flat wavefront arrives wrinkled, and the wrinkles change every few milliseconds. This is <T id="seeing">atmospheric seeing</T>. The wavefront stays roughly flat only over a patch about r₀ ≈ 10–20 cm wide in visible light, whatever the size of the mirror.</p>
         <TryThis
           steps={[
@@ -271,7 +271,7 @@ export default function Ch16() {
       </LessonBlock>
 
       <LessonBlock title={<Step n={12}>Coronagraphs: seeing a planet next to its star</Step>} kind="numerical" id="coronagraph">
-        <BuildsOn items={[['diffraction', 'gratings and the grating equation'], ['microscopy', 'deformable mirrors in adaptive optics']]} />
+        <BuildsOn items={[['diffraction', 'gratings and the grating equation'], ['microscopy-methods', 'deformable mirrors in adaptive optics']]} />
         <p>A planet like Jupiter reflects about a billionth (10⁻⁹) of its star’s light; an Earth-like planet about 10⁻¹⁰. A <T id="coronagraph">coronagraph</T> blocks the star’s light inside the telescope so that faint companions next to it can be seen. Roman carries a coronagraph instrument as a technology demonstration, with two <T id="deformable-mirror">deformable mirrors</T>, designed to reach <T id="high-contrast">contrasts</T> around 10⁻⁷ or better: a step toward the 10⁻¹⁰ needed for Earth-like planets. At these levels, the enemy is a wavefront error of a few nanometers: light it scatters forms <b><T id="speckle">speckles</T></b> that look like planets.</p>
         <TryThis
           steps={[
@@ -282,7 +282,7 @@ export default function Ch16() {
           notice={<>Speckles come from tiny ripples on the optics, and each ripple scatters light to one place in the image, like a grating. That is why a deformable mirror that makes the opposite ripples can clear a region of a given size.</>}
         />
         <CoronagraphLab />
-        <Callout kind="key">This is the strictest aberration budget in this course. For ordinary imaging, λ/13 is good enough. For a coronagraph, the wavefront must be controlled to a few nanometers or less at the spatial frequencies where the planets are, and a deformable mirror adjusts it continuously, like the adaptive optics in <ChapterRef id="microscopy" />.</Callout>
+        <Callout kind="key">This is the strictest aberration budget in this course. For ordinary imaging, λ/13 is good enough. For a coronagraph, the wavefront must be controlled to a few nanometers or less at the spatial frequencies where the planets are, and a deformable mirror adjusts it continuously, like the adaptive optics in <ChapterRef id="microscopy-methods" />.</Callout>
         <AtLevel min="math">
           <p>A sinusoidal phase ripple with amplitude a (radians) and f cycles across the pupil makes a pair of speckles at ±f λ/D with contrast (a/2)² each, which is the grating equation from <ChapterRef id="diffraction" /> applied to a mirror’s surface. A deformable mirror with N actuators across the pupil can make ripples up to N/2 cycles, so it controls a region out to N/2 λ/D: the dark hole.</p>
         </AtLevel>

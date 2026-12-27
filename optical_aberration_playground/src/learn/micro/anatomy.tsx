@@ -1,5 +1,5 @@
 /**
- * Chapter 15, part 2: reading an objective. Click each part of its engraving; every number the
+ * the microscopy chapter, part 2: reading an objective. Click each part of its engraving; every number the
  * microscope depends on (focal length, back aperture, field of view, resolution, brightness, the camera
  * pixel needed for Nyquist sampling) follows from it and the tube lens.
  */
@@ -55,7 +55,7 @@ export function ObjectiveCalculator() {
       </div>
       <p className="eng-text">{PART_TEXT[part](o)} <span className="muted">Typical use: {o.use}.</span></p>
       <figure className="fig">
-        <svg viewBox="0 0 340 130" role="img" aria-label="Infinity-corrected microscope: objective, parallel beam, tube lens, camera">
+        <svg viewBox="0 0 346 130" role="img" aria-label="Infinity-corrected microscope: objective, parallel beam, tube lens, camera">
           <line x1={10} y1={60} x2={334} y2={60} className="axis" />
           <line x1={xo - fo} y1={40} x2={xo - fo} y2={80} className="plane" /><text x={xo - fo} y={92} textAnchor="middle" className="tiny">sample</text>
           <ellipse cx={xo} cy={60} rx={6} ry={34} className="lens" /><text x={xo} y={18} textAnchor="middle" className="tiny">objective</text>

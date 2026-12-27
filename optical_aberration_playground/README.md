@@ -11,7 +11,7 @@ PSF, the MTF and the simulated image always agree with each other.
 It is written for two kinds of reader:
 
 - **Learners** (students, biologists building a microscope, engineers new to optics) start in **Learn
-  optics**. Fifteen chapters explain the ideas with interactive figures, worked examples and tables, at
+  optics**. Twenty-two chapters explain the ideas with interactive figures, worked examples and tables, at
   three depths: Intuition, Mathematics and Advanced.
 - **Practitioners** use the **Workspace** and the specialist modules to check a design or a measurement.
   Typical questions: what Strehl ratio a given Zernike spectrum gives, which aperture is sharpest, or
@@ -97,15 +97,18 @@ Other commands:
 
 | If you want to… | Go to |
 |---|---|
-| Learn imaging optics from the beginning | **Learn optics** → Chapter 1 (the chapters are grouped in five parts), or the **Overview** of the families of optics |
-| Understand what "third-order aberration" means | **What does "order" mean?** on the landing page, then Chapter 4 |
-| Clear up a specific point of confusion | **Learn optics** → **Common confusions** |
+| Learn imaging optics from the beginning | **Learn optics** → Chapter 1 (the chapters are grouped in six parts), or the **Overview** of the families of optics |
+| Understand what "third-order aberration" means | **What does "order" mean?** in the chapter list, then Chapter 8 |
+| Tell two similar ideas apart (étendue or radiance? polarizer or wave plate?) | **Learn optics** → **Easily confused** |
+| Clear up a specific point of confusion | **Learn optics** → **Common questions** |
+| Find anything by name | **Search** in the top bar, or Ctrl/⌘ K |
 | Practice and test yourself | **Learn optics** → **Optics games** (ten games, three levels each) |
 | Look up a term | The **Glossary** button in the top bar (searchable on every page) |
 | See every representation of one wavefront at once | **Workspace** The optical system drawing is interactive: drag its handles to change the aperture, the stop position, the field point and the focal length, and the rays take the color of the wavelength (dashed in the ultraviolet and infrared). |
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
-| Choose a lens, a camera or a microscope objective | Chapters 11, 13, 14 and 15 |
-| Read ray fans, or fix an aberration in a design | Chapters 6 and 12 |
+| Choose a lens, a camera or a microscope objective | Chapters 16, 18, 19 and 20 |
+| Read ray fans, or fix an aberration in a design | Chapters 10 and 17 |
+| Measure the aberrations or the MTF of a real lens | Chapter 15 |
 
 ### Find a topic
 
@@ -115,34 +118,41 @@ Other commands:
 | What are PV and RMS wavefront error, and which one matters? | 1 · Optical path length → PV versus RMS |
 | What are the stop, the pupils, NA and f-number? Which f and which D go into N = f/D? | 3 |
 | What are the meridional (tangential) and sagittal planes? | 3 · Meridional and sagittal planes |
-| Lateral, transverse, longitudinal, angular, radial magnification: which is which, and when do I use each? | 3 · Magnification |
+| Lateral, transverse, longitudinal, angular, radial magnification: which is which, and when do I use each? | 2 · Magnification |
 | What is telecentricity? | 3 · Telecentricity |
-| Why is spherical aberration "third order" but Zernike n = 4? | 4, 8 |
-| How are aberrations corrected? | 12 (5 · a preview) |
-| What does each Zernike term do to the image? | 7 · What each aberration does to the image |
-| How do the PSF, MTF and Strehl ratio follow from the wavefront? | 9 |
-| Why can stopping down sharpen an image, and when does it stop helping? | 10 |
-| How much light does an objective collect, and why is brightness ∝ NA⁴/M²? | 15 · NA, The equations |
-| What is an infinity-corrected objective, and what does the tube lens do? | 15 · Infinity-corrected objectives |
-| How do Köhler illumination and beam homogenizers give an even field? | 15 · Köhler, Beam homogenizers |
-| How do confocal, light-sheet and two-photon microscopes section a sample? | 15 |
-| How do aberrations matter in space telescopes like Hubble, JWST and Roman? | 16 |
-| How does a telescope work: lenses or mirrors, eyepieces, focusing, why stars twinkle? | 16 |
-| How do field of view, magnification, working distance, NA and resolution relate? | 13 · Field of view, Working distance, Spec table |
-| Does a longer focal length mean a smaller field of view, or a longer working distance? | 13 · Field of view |
-| What is the difference between depth of field and depth of focus? | 13 · Depth of field and depth of focus |
-| How do aperture, exposure time, f-number and ISO set brightness and depth of field? | 13 · Exposure |
-| What is the crop factor, and what are the sensor formats? | 13 · Sensor formats |
-| How do telephoto and macro lenses work? | 13 · Telephoto and macro |
-| How many pixels per resolved spot? What is the Nyquist rate, and what happens when you undersample? | 14 · Pixels per spot, Sampling theorem; 15 · Nyquist |
-| How do pixel size, noise and dynamic range trade off? | 14 · Noise, Dynamic range |
-| How does a diffraction grating work, what are its orders, and what does a blazed grating or a DMD do? | 2 |
-| Why does light spread through a slit (Huygens' principle)? | 2 · Huygens' principle |
-| How do I read a ray fan (ray-intercept curve), and what are tangential and sagittal errors? | 6 |
-| Two lenses have the same resolution; why do their images differ? | 9 · MTF versus resolution |
-| How do aspheric and cylindrical lenses work? | 11 |
-| How does an engineer correct or compensate each aberration? | 12 |
-| What are event cameras, rolling shutters and other sensor types? | 14 · Other kinds of sensor |
+| Why is spherical aberration "third order" but Zernike n = 4? | 8, 12 |
+| How are aberrations corrected? | 17 (9 · a preview) |
+| What does each Zernike term do to the image? | 11 · What each aberration does to the image |
+| How do the PSF, MTF and Strehl ratio follow from the wavefront? | 13 |
+| Why can stopping down sharpen an image, and when does it stop helping? | 14 |
+| How much light does an objective collect, and why is brightness ∝ NA⁴/M²? | 20 · NA, The equations |
+| What is an infinity-corrected objective, and what does the tube lens do? | 20 · Infinity-corrected objectives |
+| How do Köhler illumination and beam homogenizers give an even field? | 20 · Köhler, Beam homogenizers |
+| How do confocal, light-sheet and two-photon microscopes section a sample? | 21 |
+| How do aberrations matter in space telescopes like Hubble, JWST and Roman? | 22 |
+| How does a telescope work: lenses or mirrors, eyepieces, focusing, why stars twinkle? | 22 |
+| How do field of view, magnification, working distance, NA and resolution relate? | 18 · Field of view, Working distance, Spec table |
+| Does a longer focal length mean a smaller field of view, or a longer working distance? | 18 · Field of view |
+| What is the difference between depth of field and depth of focus? | 18 · Depth of field and depth of focus |
+| How do aperture, exposure time, f-number and ISO set brightness and depth of field? | 18 · Exposure |
+| What is the crop factor, and what are the sensor formats? | 18 · Sensor formats |
+| How do telephoto and macro lenses work? | 18 · Telephoto and macro |
+| How many pixels per resolved spot? What is the Nyquist rate, and what happens when you undersample? | 19 · Pixels per spot, Sampling theorem; 20 · Nyquist |
+| How do pixel size, noise and dynamic range trade off? | 19 · Noise, Dynamic range |
+| How does a diffraction grating work, what are its orders, and what does a blazed grating or a DMD do? | 4 |
+| Why does light spread through a slit (Huygens' principle)? | 4 · Huygens' principle |
+| How do I read a ray fan (ray-intercept curve), and what are tangential and sagittal errors? | 10 |
+| Two lenses have the same resolution; why do their images differ? | 13 · MTF versus resolution |
+| How do aspheric and cylindrical lenses work? | 16 |
+| How does an engineer correct or compensate each aberration? | 17 |
+| What are event cameras, rolling shutters and other sensor types? | 19 · Other kinds of sensor |
+| Where does an image form, and is it real or virtual? | 2 |
+| What do front, back and effective focal length mean? | 2 · Three distances that get called “focal length” |
+| Why do two beams make fringes, and what is coherence? | 5 |
+| How do polarizers and wave plates differ? | 6 |
+| Power, irradiance, radiance: what does "bright" mean? What is étendue? | 7 |
+| How small can a laser beam be focused, and what are M² and the Rayleigh range? | 7 |
+| How are aberrations measured (star test, interferometer, Shack–Hartmann sensor)? | 15 |
 
 ## The learning layer (Learn optics)
 
@@ -152,25 +162,32 @@ Other commands:
 |---|---|---|
 | | **Foundations** | |
 | 1 | Light, rays and wavefronts | Models of light; rays and wavefronts; optical path length in a glass slab and in graded-index media, with a ray tracer that shows equal optical paths at focus; PV versus RMS error; geometric versus wave optics |
-| 2 | Diffraction, Huygens' principle and gratings | Huygens wavelets and the Fresnel number; one, two and N slits as a live wave field; the grating equation, orders, dispersion and resolving power; blazed gratings and groove profiles; coherent versus incoherent illumination; the DMD as a 2D blazed grating |
-| 3 | Apertures, pupils and magnification | Aperture stop and field stop; marginal and chief rays; meridional (tangential) and sagittal planes in 3D, with the two line foci of astigmatism; lateral, longitudinal and angular magnification with a wiggling-object lab; radial versus tangential magnification under distortion; afocal telescopes and magnifying power; a which-magnification-when table; the pupil as a flat disk; NA and f-number; which f and which D; telecentricity, animated |
+| 2 | Lenses and images | Refraction and dispersion; finding the image with principal rays; real versus virtual images; lateral, longitudinal and angular magnification with a wiggling-object lab, and a which-magnification-when table; front, back and effective focal length |
+| 3 | Apertures, pupils and f-number | Aperture stop and field stop; marginal and chief rays; meridional (tangential) and sagittal planes in 3D, with the two line foci of astigmatism; the pupil as a flat disk; NA and f-number; which f and which D; telecentricity, animated |
+| | **Light as a wave** | |
+| 4 | Diffraction, Huygens' principle and gratings | Huygens wavelets and the Fresnel number; one, two and N slits as a live wave field; the grating equation, orders, dispersion and resolving power; blazed gratings and groove profiles; coherent versus incoherent illumination; the DMD as a 2D blazed grating |
+| 5 | Interference and coherence | Adding fields before squaring; a Michelson interferometer with a laser, an LED and white light; temporal versus spatial coherence; thin films and anti-reflection coatings; coherent versus incoherent imaging |
+| 6 | Polarization | Linear, circular and elliptical light; polarizers and Malus's law; wave plates; Brewster's angle; when polarization matters for imaging |
+| 7 | Light sources and laser beams | Laser versus LED; power, irradiance, intensity and radiance; étendue; Gaussian beams, the waist and the Rayleigh range; beam-width definitions and M²; how much of a lens to fill |
 | | **Describing aberrations** | |
-| 4 | What does aberration order mean? | Taylor expansions; ray order, wavefront degree and Zernike order, counted with tokens; the five numbering systems |
-| 5 | Seidel aberrations | The primary wavefront polynomial term by term; why aberrations vanish on axis; a preview of how each term is corrected |
-| 6 | Reading ray-intercept curves | Ray fans built ray by ray; tangential and sagittal fans; the signature of each aberration with spot diagrams, PSFs and a quiz; focus and best focus; a real design plot with color; OPD fans versus ray fans |
-| 7 | Zernike polynomials from first principles | Radial × angular construction; a gallery of each aberration's PSF and image; the pyramid; orthogonality; fitting; normalization and numbering conventions |
-| 8 | Seidel versus Zernike | One wavefront, two descriptions; exact decompositions; how pupil normalization changes the coefficients |
+| 8 | What does aberration order mean? | Taylor expansions; ray order, wavefront degree and Zernike order, counted with tokens; the five numbering systems |
+| 9 | Seidel aberrations | The primary wavefront polynomial term by term; why aberrations vanish on axis; a preview of how each term is corrected |
+| 10 | Reading ray-intercept curves | Ray fans built ray by ray; tangential and sagittal fans; the signature of each aberration with spot diagrams, PSFs and a quiz; focus and best focus; a real design plot with color; OPD fans versus ray fans |
+| 11 | Zernike polynomials from first principles | Radial × angular construction; a gallery of each aberration's PSF and image; the pyramid; orthogonality; fitting; normalization and numbering conventions |
+| 12 | Seidel versus Zernike | One wavefront, two descriptions; exact decompositions; how pupil normalization changes the coefficients |
 | | **Image quality** | |
-| 9 | From wavefront to PSF, MTF and image | The full imaging chain; same RMS but different images; resolution criteria; detector sampling; where the scalar model stops |
-| 10 | Aperture, diffraction and aberration trade-offs | Why stopping down sharpens and then blurs; how each term scales with aperture; the best aperture |
+| 13 | From wavefront to PSF, MTF and image | The full imaging chain; same RMS but different images; resolution criteria; detector sampling; where the scalar model stops |
+| 14 | Aperture, diffraction and aberration trade-offs | Why stopping down sharpens and then blurs; how each term scales with aperture; the best aperture |
+| 15 | Measuring aberrations and image quality | Which method answers which question; the star test, the knife edge, the interferometer, the Shack–Hartmann sensor, phase retrieval and the slanted-edge MTF, most with a lab |
 | | **Designing optical systems** | |
-| 11 | Lens types: spherical, aspheric, cylindrical and more | Spherical aberration of a spherical singlet (animated exact ray trace); the asphere sag equation and conic family; an aspheric-singlet lab with RMS spot versus k and a best-k search; one asphere versus several spheres; how aspheres are made; cylindrical lenses, line foci and crossed cylinders (Gaussian-beam footprint lab), toric lenses and diode-beam circularization; a gallery of other types; which lens when |
-| 12 | Correcting aberrations: the engineer's toolbox | The design loop; bending, splitting, stop shift, symmetry, glass choice, field flatteners, aspheres, balancing and vignetting, each with a lab; a per-aberration playbook; optimization; tolerancing; adaptive optics, correction collars and software correction |
-| 13 | Specifying an imaging system | Field of view versus focal length, sensor and distance; working distance; a specification table for standard objectives (WD, field, resolution, depth of field, pixel at the sample, brightness); depth of field versus depth of focus; aperture, exposure time and ISO in a rendered scene; sensor formats and crop factor; telephoto designs, perspective and macro lenses |
-| 14 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
+| 16 | Lens types: spherical, aspheric, cylindrical and more | Spherical aberration of a spherical singlet (animated exact ray trace); the asphere sag equation and conic family; an aspheric-singlet lab with RMS spot versus k and a best-k search; one asphere versus several spheres; how aspheres are made; cylindrical lenses, line foci and crossed cylinders (Gaussian-beam footprint lab), toric lenses and diode-beam circularization; a gallery of other types; which lens when |
+| 17 | Correcting aberrations: the engineer's toolbox | The design loop; bending, splitting, stop shift, symmetry, glass choice, field flatteners, aspheres, balancing and vignetting, each with a lab; a per-aberration playbook; optimization; tolerancing; adaptive optics, correction collars and software correction |
+| 18 | Specifying an imaging system | Field of view versus focal length, sensor and distance; working distance; a specification table for standard objectives (WD, field, resolution, depth of field, pixel at the sample, brightness); depth of field versus depth of focus; aperture, exposure time and ISO in a rendered scene; sensor formats and crop factor; telephoto designs, perspective and macro lenses |
+| 19 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
 | | **Applications** | |
-| 15 | Microscopy: from photons to pixels | The journey of a fluorescence photon; epi-fluorescence; Köhler illumination; beam homogenizers; NA and light collection; reading an objective; infinity optics and tube lenses; Nyquist sampling; microscope types; the confocal pinhole; light sheets; label-free contrast; one- and two-photon excitation; femtosecond lasers, dispersion and peak power; filter cubes; FRET and BRET; super-resolution; detectors; deconvolution; adaptive optics; miniscopes |
-| 16 | Telescopes: from the ground to space | In four parts and twelve steps, each demo with step-by-step instructions. How a telescope forms an image: light collection, lenses versus mirrors, a cutaway of four typical telescopes (every lens and mirror, focus, eyepieces, collimation), and mirror designs as Seidel bookkeeping (Cassegrain, Ritchey–Chrétien, three-mirror anastigmat). What limits the image: diffraction spikes (build a spider strut by strut; why Hubble shows 4, Webb 8 and Roman 12), the atmosphere (live turbulence, adaptive optics), seeing versus diffraction, and the wavefront error budget (Strehl, Maréchal). Space telescopes: Hubble's spherical aberration, phasing JWST's 18 segments, Roman's field-dependent PSF and weak lensing, coronagraphs and deformable mirrors. Ends with a summary map and check-yourself questions. |
+| 20 | The microscope: light, objectives and pixels | The journey of a fluorescence photon; epi-fluorescence and filter cubes; NA, light collection and brightness; reading an objective; infinity optics and tube lenses; Köhler illumination; beam homogenizers; detectors; Nyquist sampling |
+| 21 | Microscopy methods: from confocal to super-resolution | One- and two-photon excitation; microscope types; the confocal pinhole; light sheets; femtosecond lasers, dispersion and peak power; label-free contrast; FRET and BRET; super-resolution; deconvolution; adaptive optics; miniscopes |
+| 22 | Telescopes: from the ground to space | In four parts and twelve steps, each demo with step-by-step instructions. How a telescope forms an image: light collection, lenses versus mirrors, a cutaway of four typical telescopes (every lens and mirror, focus, eyepieces, collimation), and mirror designs as Seidel bookkeeping (Cassegrain, Ritchey–Chrétien, three-mirror anastigmat). What limits the image: diffraction spikes (build a spider strut by strut; why Hubble shows 4, Webb 8 and Roman 12), the atmosphere (live turbulence, adaptive optics), seeing versus diffraction, and the wavefront error budget (Strehl, Maréchal). Space telescopes: Hubble's spherical aberration, phasing JWST's 18 segments, Roman's field-dependent PSF and weak lensing, coronagraphs and deformable mirrors. Ends with a summary map and check-yourself questions. |
 
 Every chapter has:
 
@@ -180,6 +197,8 @@ Every chapter has:
   summarize trade-offs and typical values.
 - **Honest labels:** each result is tagged as an exact relation, a physical approximation, a numerical
   result or an illustration.
+- **Goals, an outline and a self-check:** what you will be able to do, which chapters it builds on, a
+  page outline that follows your scrolling, and questions at the end.
 - **References** to standard texts.
 - **Explore in workspace,** a button that loads a matching configuration. A banner then lets you restore
   your previous configuration.
@@ -191,7 +210,7 @@ Every chapter has:
   simulation, crossing beams (why two light beams pass through each other unchanged although they form
   fringes where they overlap: superposition, and energy redistributed rather than exchanged), and a short
   look at nonlinear optics.
-- **What does "order" mean?** The landing page, its own page and Chapter 4 share one interactive picture.
+- **What does "order" mean?** Its own page and Chapter 8 share one interactive picture.
   Each Seidel term is drawn as tokens: one for each power of the field H and of the pupil ρ. Three buttons
   count the tokens three ways:
   - Every power of H and ρ gives the wavefront degree: 4 for all five terms.
@@ -199,7 +218,10 @@ Every chapter has:
   - With the object point fixed, only the powers of ρ count. This is the Zernike radial order: 4, 3, 2, 2, 1.
 
   A disclosure adds the azimuthal order m and the OSA, Noll and Fringe indices.
-- **Common confusions.** Twenty-three questions that often trip people up, each answered with a figure and
+- **Easily confused.** Twenty-four sets of ideas that look or sound alike, drawn side by side with the
+  differences in a table and one practical test to tell them apart. A picture quiz checks whether you can.
+- **Site search.** Ctrl/⌘ K finds chapters, sections, glossary terms, comparisons and questions.
+- **Common questions.** Twenty-four questions that often trip people up, each answered with a figure and
   a live demonstration. Examples: "Is third-order Seidel the same as Zernike n = 3?", "Which focal length
   and which diameter go into N = f/D?", "What is the difference between depth of field and depth of
   focus?", "Do smaller pixels always give a sharper image?" and "Does raising the ISO make the sensor more
@@ -219,7 +241,7 @@ Every chapter has:
   - **Photon budget:** resolve two fluorescent spots before they bleach by choosing the objective, the camera, the exposure and the power.
 
   Best scores are kept in `localStorage`.
-- **Glossary.** 155 terms, searchable from the top bar on every page. Each entry has a plain explanation,
+- **Glossary.** 225 terms, searchable from the top bar on every page. Each entry has a plain explanation,
   a formal definition, equations, a figure where useful, misconceptions, related terms, its chapter and an
   experiment. Underlined terms in the lessons and in the workspace module introductions open it. Many
   entries have an animation: orthogonality (perpendicular arrows, then a sweep that adds up the product of
@@ -263,7 +285,7 @@ The top bar has five entries, in the order a newcomer would use them: **Learn op
 
 | Entry | What it shows |
 |---|---|
-| **Learn optics** | The Fundamentals described above: chapters, overview, common confusions and glossary. |
+| **Learn optics** | The Fundamentals described above: chapters, overview, easily confused ideas, common questions, games and glossary. |
 | **Workspace** | Opens with a short start-here guide (pick a starting aberration, change one thing, watch what it does) and an **Essentials** view of five panels: optical system, wavefront, PSF, MTF and image. **All panels** shows twelve linked panels: optical system, entrance and exit pupil, 2D and 3D wavefront, Seidel and Zernike coefficients, PSF, PSF profiles and encircled energy, through-focus, MTF, image formation and performance metrics. Drag panel headers to rearrange them, expand any panel to full screen, and export each one as PNG or SVG. |
 | *Labs: apertures and pupils* | |
 | **Aperture · NA · f/#** | A paraxial lab: choose what is held constant; infinite and finite conjugates; stop, entrance pupil and exit pupil; when NA ≈ 1/(2N) holds. |
@@ -298,7 +320,7 @@ All conventions and model assumptions are in [`docs/CONVENTIONS.md`](docs/CONVEN
   unit energy, and the Strehl ratio is relative to the same pupil without aberration.
 - **Paraxial model:** a thin lens with a separate stop, either aplanatic (sine condition) or a flat thin
   lens. It is a schematic, not a ray-traced lens design.
-- **Lesson formulas** (Chapters 13–15): first-order thin-lens and paraxial relations unless a figure says
+- **Lesson formulas** (Chapters 18–20): first-order thin-lens and paraxial relations unless a figure says
   otherwise. Catalog values for objectives and sensors are representative, not taken from one manufacturer.
 
 ## Code layout
@@ -312,9 +334,11 @@ src/viz/           canvas heatmaps, SVG line plots, Three.js surface, bar chart,
 src/ui/            shared controls (sliders, panels, KaTeX, info tips)
 src/modules/       one file per tab
 src/learn/         Fundamentals: lesson kit, glossary, equation inspector, panel help,
-                   common confusions, figures, learning companion, welcome dialog and tour
-src/learn/chapters/  the sixteen chapters
-src/learn/micro/   microscopy labs (Chapter 15) and their physics
+                   common questions, figures, section index, chapter quizzes, site search, learning companion, welcome dialog and tour
+src/learn/chapters/  the twenty-two chapters; index.ts sets their order and numbers
+src/learn/basics/  labs for images, interference, polarization, beams and measuring
+src/learn/lookalikes/  the "Easily confused" comparisons, their drawings and the quiz
+src/learn/micro/   microscopy labs (Chapters 20 and 21) and their physics
 src/learn/*.tsx    other lesson labs: optical path, f-number, telecentricity, Zernike gallery,
                    aberration correction, field of view, depth of field, exposure, camera
                    lenses, image sensors, lens types (lensMath.ts holds the shared first-order
@@ -327,7 +351,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 315 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 345 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -360,7 +384,10 @@ Fresnel reflection, and slowing to c/n).
 `tests/learn.test.ts` and `tests/learn-ui.test.tsx` (jsdom) cover the learning layer:
 
 - **Links:** every glossary link and related term resolves, and every confusion has a figure.
-- **Chapters:** all sixteen chapters have an Explore button, references and depth levels.
+- **Chapters:** all twenty-two chapters have an Explore button, references and depth levels, and the section
+  index matches the sections on each page.
+- **Basics** (`tests/basics.test.ts`): the physics behind the image, interference, polarization, beam and
+  measuring labs.
 - **Lesson physics:**
   - graded-index rays refocus with equal optical paths;
   - the thin-lens field of view, depth of field, hyperfocal distance and exposure value;
