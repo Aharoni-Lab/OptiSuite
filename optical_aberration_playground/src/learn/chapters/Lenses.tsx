@@ -1,6 +1,8 @@
 /**
  * Chapter: Lens types: spherical, aspheric, cylindrical and more.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { AnamorphicFig, AsphereComparison, AsphereLab, ConicFamilyFig, CylLensLab, LensGallery, SphericalAberrationAnim } from '../lenses';
@@ -13,6 +15,7 @@ export default function LensesChapter() {
       <LessonBlock title="Why most lenses are spherical, and what it costs" kind="numerical" id="spherical">
         <p>A sphere is the only curved surface that fits onto itself in every position. When a glass blank and a grinding tool are rubbed against each other with random strokes, high spots wear away until both are matching spheres, one convex and one concave. Spherical surfaces can therefore be ground and polished to a small fraction of a wavelength with simple machines, many lenses at a time, and checked against a reference surface. A spherical surface is described by a single number, its radius.</p>
         <p>The price is that a sphere does not bring parallel rays to one point. Rays far from the axis are bent a little too strongly and cross the axis in front of the rays near the center: <T id="spherical-aberration">spherical aberration</T>. The <T id="paraxial">paraxial</T> <T id="focal-length">focal length</T> is defined by the central rays only; the edge rays have their own, shorter focus. Watch it in an exact ray trace:</p>
+        <Try id="spherical" />
         <SphericalAberrationAnim />
         <p>Spherical aberration grows quickly with the beam size: the longitudinal spread between the foci grows as h², the blur in the focal plane as h³ (h is the ray height in the lens). Halving the aperture shrinks the blur 8×, which is why stopping a lens down sharpens it until diffraction takes over. With spherical surfaces only, designers reduce it by:</p>
         <ul>
@@ -34,30 +37,35 @@ export default function LensesChapter() {
       <LessonBlock title="Aspheric lenses: changing the shape toward the edge" kind="exact" id="aspheric">
         <p>An <T id="asphere">asphere</T> is a surface of revolution that is not a sphere. Near the axis it has the same curvature as a sphere (so the same paraxial focal length), but toward the edge it departs from the sphere, usually by a few micrometers to a millimeter, just enough to send each zone's rays to the same point. The most important family is the conics: their shape is set by the vertex radius R and one more number, the <T id="conic-constant">conic constant</T> k.</p>
         <ConicFamilyFig />
-        <table className="calc-table">
-          <thead><tr><th>Conic constant</th><th>Surface</th><th>Perfect for</th></tr></thead>
-          <tbody>
-            <tr><td>k &gt; 0</td><td>oblate ellipsoid (steeper than the sphere at the edge)</td><td>rarely used alone</td></tr>
-            <tr><td>k = 0</td><td>sphere</td><td>object at the center of curvature or the aplanatic points</td></tr>
-            <tr><td>−1 &lt; k &lt; 0</td><td>prolate ellipsoid</td><td>k = −1/n²: focusing parallel light from air to a point inside glass of index n</td></tr>
-            <tr><td>k = −1</td><td>paraboloid</td><td>a mirror focusing parallel light (telescope mirrors, satellite dishes)</td></tr>
-            <tr><td>k &lt; −1</td><td>hyperboloid</td><td>k = −n²: the exit surface of a lens whose flat side faces the parallel beam</td></tr>
-          </tbody>
-        </table>
+        <Fold title="What each conic constant means">
+          <table className="calc-table">
+            <thead><tr><th>Conic constant</th><th>Surface</th><th>Perfect for</th></tr></thead>
+            <tbody>
+              <tr><td>k &gt; 0</td><td>oblate ellipsoid (steeper than the sphere at the edge)</td><td>rarely used alone</td></tr>
+              <tr><td>k = 0</td><td>sphere</td><td>object at the center of curvature or the aplanatic points</td></tr>
+              <tr><td>−1 &lt; k &lt; 0</td><td>prolate ellipsoid</td><td>k = −1/n²: focusing parallel light from air to a point inside glass of index n</td></tr>
+              <tr><td>k = −1</td><td>paraboloid</td><td>a mirror focusing parallel light (telescope mirrors, satellite dishes)</td></tr>
+              <tr><td>k &lt; −1</td><td>hyperboloid</td><td>k = −n²: the exit surface of a lens whose flat side faces the parallel beam</td></tr>
+            </tbody>
+          </table>
+        </Fold>
         <p>The lab below is an exact ray trace through a plano-convex N-BK7 lens (f = 50 mm) whose curved surface is a conic. Change k and the added A₄r⁴ term, turn the lens around, open the aperture, and press <b>Find the best k</b>: it searches numerically for the conic constant that gives the smallest RMS spot.</p>
+        <Try id="aspheric" />
         <AsphereLab />
         <p>Two things to notice. With the flat side toward the beam the rays travel undeviated inside the glass and only the last surface focuses; the best k comes out at −n² = −2.30 and the spot is perfect to numerical precision. With the curved side first the best conic is a prolate ellipsoid near k ≈ −0.58, not −1/n² = −0.43, because the flat exit surface adds its own small spherical aberration that the first surface compensates. A residual remains (higher order), but it is far below the diffraction limit.</p>
         <h4>One asphere instead of several spheres</h4>
         <AsphereComparison />
         <p>This is why a phone camera, with no room for extra elements, uses five to eight lenses that are all strongly aspheric, why laser-diode collimators are single molded aspheres, and why aspheres in a camera zoom can replace two or three spherical elements.</p>
-        <h4>How aspheres are made</h4>
-        <ul>
-          <li><b>Precision glass molding</b>: a glass preform is heated above its transition temperature and pressed in a polished aspheric mold. High volume and low unit cost once the mold exists (laser collimators, camera lenses); limited to diameters of a few centimeters and to low-transition-temperature glasses.</li>
-          <li><b>Plastic injection molding</b> (PMMA, polycarbonate, cyclo-olefin polymers): the cheapest and lightest; used in phones and consumer optics. Plastics change their index with temperature about ten times more than glass, and some absorb water.</li>
-          <li><b>Single-point diamond turning</b>: a lathe with a diamond tool cuts the shape directly in plastics, metals (mirrors) and infrared crystals such as germanium and zinc selenide. It cannot cut most optical glasses.</li>
-          <li><b>Computer-controlled polishing and magnetorheological finishing (MRF)</b>: a small tool or a magnetically stiffened polishing fluid removes material point by point, guided by interferometric measurements. Slow and expensive, but reaches the highest accuracy in any glass and large sizes.</li>
-          <li><b>Hybrid aspheres</b>: a thin, molded layer of polymer on a spherical glass lens.</li>
-        </ul>
+        <Fold title="How aspheres are made">
+          <h4>How aspheres are made</h4>
+          <ul>
+            <li><b>Precision glass molding</b>: a glass preform is heated above its transition temperature and pressed in a polished aspheric mold. High volume and low unit cost once the mold exists (laser collimators, camera lenses); limited to diameters of a few centimeters and to low-transition-temperature glasses.</li>
+            <li><b>Plastic injection molding</b> (PMMA, polycarbonate, cyclo-olefin polymers): the cheapest and lightest; used in phones and consumer optics. Plastics change their index with temperature about ten times more than glass, and some absorb water.</li>
+            <li><b>Single-point diamond turning</b>: a lathe with a diamond tool cuts the shape directly in plastics, metals (mirrors) and infrared crystals such as germanium and zinc selenide. It cannot cut most optical glasses.</li>
+            <li><b>Computer-controlled polishing and magnetorheological finishing (MRF)</b>: a small tool or a magnetically stiffened polishing fluid removes material point by point, guided by interferometric measurements. Slow and expensive, but reaches the highest accuracy in any glass and large sizes.</li>
+            <li><b>Hybrid aspheres</b>: a thin, molded layer of polymer on a spherical glass lens.</li>
+          </ul>
+        </Fold>
         <p>Measuring an asphere is harder than making it: a sphere can be compared with a reference sphere, while an asphere needs a profilometer or an interferometer with a computer-generated hologram as the null.</p>
         <Callout kind="caution" title="Perfect on axis is not perfect everywhere">An aspheric surface removes the spherical aberration it was designed for: on axis, at one wavelength, for one object distance. Set the field angle in the lab above a few degrees: the lens that was perfect on axis has a large spot from <T id="coma">coma</T> and astigmatism. The plano-hyperbolic lens in particular violates the Abbe sine condition, so its coma is large. Wide-field lenses use aspheres together with several other surfaces and a well-placed stop.</Callout>
         <AtLevel min="math">
@@ -72,18 +80,21 @@ export default function LensesChapter() {
 
       <LessonBlock title="Cylindrical lenses: focusing in one direction only" kind="exact" id="cylindrical">
         <p>A <T id="cylindrical-lens">cylindrical lens</T> is curved in one direction and flat in the other, like a slice of a glass rod. It has optical power only across its curved direction: rays in that plane are focused, rays in the perpendicular plane pass as through a flat plate. A round collimated beam therefore does not come to a point but to a <b>line</b>, oriented along the lens's flat (non-powered) direction. Move the observation plane through the focus:</p>
+        <Try id="cylindrical" />
         <CylLensLab />
         <p>Two crossed cylinders with the same focal length act like one spherical lens. With different focal lengths they give two line foci at different distances and a smallest, round spot between them. That is exactly the focus of an eye or a lens with <T id="astigmatism">astigmatism</T>: a cylindrical lens deliberately adds astigmatism, and a cylinder of the opposite sign cancels it.</p>
         <AnamorphicFig />
-        <h4>Where cylindrical and toric lenses are used</h4>
-        <ul>
-          <li><b>Eyeglasses for astigmatism</b>: the prescription "sphere S, cylinder C, axis α" is a toric surface (different curvatures in two perpendicular directions), a spherical lens plus a cylindrical one.</li>
-          <li><b>Laser-diode beam shaping</b>: circularizing the elliptical, astigmatic diode beam (figure above), and anamorphic prism or lens pairs that stretch one direction only.</li>
-          <li><b>Light sheets and laser lines</b>: a cylindrical lens focuses a laser into a thin sheet for <T id="light-sheet">light-sheet microscopy</T>, and into a line for machine vision and laser-line scanners (where a Powell lens, a rounded roof prism, is often used instead because it spreads the light more uniformly along the line).</li>
-          <li><b>Anamorphic cinema lenses</b>: squeeze a wide scene horizontally onto the film or sensor and stretch it back in projection.</li>
-          <li><b>Astigmatic focus sensing</b>: a weak cylindrical lens in front of a quadrant detector makes the spot elongated one way above focus and the other way below it. CD and DVD players use it for autofocus, and 3D single-molecule localization microscopy uses it to read the depth of each molecule from the shape of its spot.</li>
-          <li><b>Spectrometers and line-scan cameras</b>: matching a slit or a line of pixels.</li>
-        </ul>
+        <Fold title="Where cylindrical and toric lenses are used">
+          <h4>Where cylindrical and toric lenses are used</h4>
+          <ul>
+            <li><b>Eyeglasses for astigmatism</b>: the prescription "sphere S, cylinder C, axis α" is a toric surface (different curvatures in two perpendicular directions), a spherical lens plus a cylindrical one.</li>
+            <li><b>Laser-diode beam shaping</b>: circularizing the elliptical, astigmatic diode beam (figure above), and anamorphic prism or lens pairs that stretch one direction only.</li>
+            <li><b>Light sheets and laser lines</b>: a cylindrical lens focuses a laser into a thin sheet for <T id="light-sheet">light-sheet microscopy</T>, and into a line for machine vision and laser-line scanners (where a Powell lens, a rounded roof prism, is often used instead because it spreads the light more uniformly along the line).</li>
+            <li><b>Anamorphic cinema lenses</b>: squeeze a wide scene horizontally onto the film or sensor and stretch it back in projection.</li>
+            <li><b>Astigmatic focus sensing</b>: a weak cylindrical lens in front of a quadrant detector makes the spot elongated one way above focus and the other way below it. CD and DVD players use it for autofocus, and 3D single-molecule localization microscopy uses it to read the depth of each molecule from the shape of its spot.</li>
+            <li><b>Spectrometers and line-scan cameras</b>: matching a slit or a line of pixels.</li>
+          </ul>
+        </Fold>
         <AtLevel min="math">
           <p>A thin cylindrical lens of focal length f<sub>x</sub> adds the phase of a lens in x only; crossed cylinders add one in each direction. A Gaussian beam of waist w₀ at the lens has, a distance z behind it, the 1/e² half-widths</p>
           <div className="eq-box"><Tex block>{"W(x,y)=-\\frac{x^{2}}{2f_x}-\\frac{y^{2}}{2f_y},\\qquad w_{x}(z)=w_{0}\\sqrt{\\Big(1-\\frac{z}{f_x}\\Big)^{2}+\\Big(\\frac{z}{z_R}\\Big)^{2}},\\quad z_R=\\frac{\\pi w_0^{2}}{\\lambda},\\qquad z_{\\text{CLC}}=\\frac{2f_xf_y}{f_x+f_y}"}</Tex></div>

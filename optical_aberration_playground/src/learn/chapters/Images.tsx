@@ -2,6 +2,8 @@
  * Chapter: lenses and images. Refraction, dispersion, the lens equation, real and virtual images,
  * magnification, and the several distances called "focal length".
  */
+import { MagnificationWalk } from '../walks/more';
+import { Fold } from '../walks/Walk';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { TryThis } from '../space/guide';
@@ -71,20 +73,33 @@ export default function ImagesChapter() {
       </LessonBlock>
 
       <LessonBlock title="Magnification: lateral, longitudinal, angular" kind="exact" id="magnification">
-        <p>"Magnification" is not one number. It depends on which direction you measure in. Lateral and transverse are two names for the same thing; longitudinal (axial) and angular magnification are different quantities, and fixed relations connect them. Place a small box in front of a lens and look at its image:</p>
-        <MagnificationLab />
+        <p>"Magnification" is not one number. It depends on which direction you measure in. Lateral and transverse are two names for the same thing; longitudinal (axial) and angular magnification are different quantities, and fixed relations connect them. The lesson takes them one at a time.</p>
+        <MagnificationWalk />
+        <Fold title="Free play: any object distance, with all numbers"><MagnificationLab /></Fold>
         <ul>
           <li><b>Lateral (transverse) magnification</b> m = h′/h compares sizes <b>across</b> the axis. Negative means inverted. This is the "40×" on an objective and what sets how big the sensor's field is at the object.</li>
           <li><b>Longitudinal (axial) magnification</b> m<sub>z</sub> = dz′/dz compares distances <b>along</b> the axis. For a lens in air it is <b>m²</b>: always positive, and much larger or smaller than m when m is far from 1. Images of 3D objects are therefore stretched or squashed in depth unless m = ±1.</li>
           <li><b>Angular magnification</b> u′/u compares <b>ray angles</b>. Between conjugate points in air it is <b>1/m</b>: a larger image is always reached by a narrower cone. That is the Lagrange invariant again (n u h is conserved), and the reason NA and magnification trade against each other.</li>
         </ul>
-        <h4>Radial and tangential magnification: when distortion is present</h4>
+        <AtLevel min="math">
+          <p>For a thin lens in air with Cartesian distances (light toward +z, object at z = −s, image at z′ = s′), 1/s′ + 1/s = 1/f gives</p>
+          <div className="eq-box"><Tex block>{"m=\\frac{h'}{h}=-\\frac{s'}{s},\\qquad m_z=\\frac{dz'}{dz}=\\frac{n'}{n}\\,m^2,\\qquad m_u=\\frac{u'}{u}=\\frac{n}{n'}\\,\\frac1m,\\qquad m\\,m_u=\\frac{n}{n'}\\ \\ (\\text{from } n\\,u\\,h=n'u'h')"}</Tex></div>
+          <p>With primary distortion h′ = m h(1 + D r²), r = h/h<sub>max</sub>: tangential m<sub>t</sub> = m(1 + D r²) and radial m<sub>r</sub> = m(1 + 3D r²). For an afocal pair separated by f₁ + f₂: θ′/θ = −f₁/f₂ and D′/D = f₂/f₁.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p>For a thick system, measure s and s′ from the principal planes, or use Newton's form x x′ = f f′, with x and x′ measured from the front and back focal points: then |m| = f/x = x′/f′ and |dx′/dx| = f f′/x² = (n′/n) m², since f′/f = n′/n. The longitudinal relation is exact only for small axial steps; for a finite depth Δz the image depth is m₁m₂Δz, the product of the lateral magnifications at the two ends. Immersion (n′ ≠ n) also rescales axial distances: focusing 10 µm into water with an air objective moves the focus by about 13 µm in the sample, a common error in z-stacks.</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Magnification that changes across the picture" kind="exact" id="local-magnification">
         <p>The lateral magnification is defined on the axis. If the lens has <T id="distortion">distortion</T>, the magnification changes with the distance from the center, and a small square in the field no longer stays square: its size <b>around</b> the axis follows the <b>tangential magnification</b> h′/h, its size <b>along</b> the radius follows the <b>radial magnification</b> dh′/dh. They are equal only without distortion.</p>
         <RadialTangentialFig />
-        <h4>Telescopes and magnifiers: magnification by angle</h4>
+      </LessonBlock>
+
+      <LessonBlock title="Magnification by angle: telescopes and magnifiers" kind="exact" id="angular-magnification">
         <p>When the object is very far away (a star) or the image is meant for the eye at infinity, sizes are not useful, because both object and image are at infinity. These instruments are rated by how much they enlarge <b>angles</b>.</p>
         <TelescopeFig />
-        <h4>Which one should I use?</h4>
+        <Fold title="Which magnification should I use? All five in one table">
         <table className="calc-table pl-which">
           <thead><tr><th>Quantity</th><th>Definition</th><th>Use it for</th><th>Example</th></tr></thead>
           <tbody>
@@ -95,14 +110,7 @@ export default function ImagesChapter() {
             <tr><td><b>Radial</b> and <b>tangential</b></td><td>dh′/dh and h′/h at field height h</td><td>local shape changes caused by distortion, far from the axis</td><td>barrel distortion in a wide-angle lens squashes faces at the edge of the frame radially</td></tr>
           </tbody>
         </table>
-        <AtLevel min="math">
-          <p>For a thin lens in air with Cartesian distances (light toward +z, object at z = −s, image at z′ = s′), 1/s′ + 1/s = 1/f gives</p>
-          <div className="eq-box"><Tex block>{"m=\\frac{h'}{h}=-\\frac{s'}{s},\\qquad m_z=\\frac{dz'}{dz}=\\frac{n'}{n}\\,m^2,\\qquad m_u=\\frac{u'}{u}=\\frac{n}{n'}\\,\\frac1m,\\qquad m\\,m_u=\\frac{n}{n'}\\ \\ (\\text{from } n\\,u\\,h=n'u'h')"}</Tex></div>
-          <p>With primary distortion h′ = m h(1 + D r²), r = h/h<sub>max</sub>: tangential m<sub>t</sub> = m(1 + D r²) and radial m<sub>r</sub> = m(1 + 3D r²). For an afocal pair separated by f₁ + f₂: θ′/θ = −f₁/f₂ and D′/D = f₂/f₁.</p>
-        </AtLevel>
-        <AtLevel min="advanced">
-          <p>For a thick system, measure s and s′ from the principal planes, or use Newton's form x x′ = f f′, with x and x′ measured from the front and back focal points: then |m| = f/x = x′/f′ and |dx′/dx| = f f′/x² = (n′/n) m², since f′/f = n′/n. The longitudinal relation is exact only for small axial steps; for a finite depth Δz the image depth is m₁m₂Δz, the product of the lateral magnifications at the two ends. Immersion (n′ ≠ n) also rescales axial distances: focusing 10 µm into water with an air objective moves the focus by about 13 µm in the sample, a common error in z-stacks.</p>
-        </AtLevel>
+        </Fold>
       </LessonBlock>
 
       <LessonBlock title="Three distances that get called “focal length”" kind="exact" id="focal-distances">

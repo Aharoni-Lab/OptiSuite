@@ -20,6 +20,9 @@ export type Drawer =
   | { kind: 'glossary'; query?: string }
   | null;
 
+/** Show a chapter one section at a time, or as one long page. */
+export type Reading = 'steps' | 'page';
+
 export type LearnPage = { kind: 'home' } | { kind: 'order' } | { kind: 'chapter'; id: string; section?: string } | { kind: 'lookalikes'; id?: string } | { kind: 'confusions'; id?: string } | { kind: 'glossary'; id?: string } | { kind: 'games'; id?: string };
 
 const LS = {
@@ -27,6 +30,7 @@ const LS = {
   welcome: 'oap-welcome-seen',
   visited: 'oap-learn-visited',
   level: 'oap-learn-level',
+  reading: 'oap-learn-reading',
   companion: 'oap-companion-open',
 };
 
@@ -37,6 +41,8 @@ const write = (k: string, v: string) => { try { ls?.setItem(k, v); } catch { /* 
 interface LearnState {
   page: LearnPage;
   level: Level;
+  reading: Reading;
+  setReading: (r: Reading) => void;
   drawer: Drawer;
   visited: string[];
   welcomeOpen: boolean;
@@ -67,6 +73,8 @@ interface LearnState {
 export const useLearn = create<LearnState>((set, get) => ({
   page: { kind: 'home' },
   level: (read(LS.level) as Level) || 'intuition',
+  reading: read(LS.reading) === 'page' ? 'page' : 'steps',
+  setReading: (reading) => { write(LS.reading, reading); set({ reading }); },
   drawer: null,
   visited: JSON.parse(read(LS.visited) ?? '[]'),
   welcomeOpen: read(LS.welcome) === null,

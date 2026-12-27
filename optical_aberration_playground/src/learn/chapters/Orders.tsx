@@ -1,6 +1,8 @@
 /**
  * Chapter: What does aberration order actually mean?
  */
+import { Try } from '../walks/tries';
+import { SubscriptWalk } from '../walks/aberrations';
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select } from '../../ui/controls';
@@ -35,7 +37,7 @@ function TaylorDemo() {
       ]} vlines={[{ x: deg, color: '#d9532c' }]} yRange={[0, 1.45]} legend="tl" />
       <table className="data">
         <thead><tr><th>truncated after</th><th>value</th><th>relative error</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.k}><td>θ<sup>{r.k}</sup> ({({ 1: 'first order, paraxial', 3: 'third order', 5: 'fifth order', 7: 'seventh order' } as Record<number, string>)[r.k]})</td><td>{r.v.toFixed(6)}</td><td>{(r.err * 100).toExponential(2)} %</td></tr>)}</tbody>
+        <tbody>{rows.map((r) => <tr key={r.k}><td>θ<sup>{r.k}</sup> ({({ 1: 'first order, paraxial', 3: 'third order', 5: 'fifth order', 7: 'seventh order' } as Record<number, string>)[r.k]})</td><td>{r.v.toFixed(6)}</td><td>{Math.abs(r.err) < 1e-6 ? 'less than 0.0001' : (r.err * 100).toFixed(Math.abs(r.err) < 1e-4 ? 4 : Math.abs(r.err) < 0.01 ? 3 : 1).replace('-', '−')} %</td></tr>)}</tbody>
       </table>
       <p className="note">Refraction follows n sin θ = n′ sin θ′. Replacing sin θ by θ (first order) gives paraxial optics: perfect imaging. The first neglected term is cubic in the ray angle or height; it produces the third-order (Seidel) aberrations. The next, fifth order, and so on. Only odd powers appear because sin θ is an odd function. <Kind k="exact" /></p>
     </div>
@@ -164,6 +166,7 @@ export default function OrdersChapter() {
       <LessonBlock title="Polynomials, degree and Taylor expansions" kind="exact" id="degree">
         <p>A polynomial is a sum of powers: 3 + 2x − x³. Its <T id="polynomial-degree">degree</T> is the highest power (here 3). A Taylor expansion writes a smooth function as such a sum; keeping only the first terms is an approximation that is good for small arguments.</p>
         <p>Optics needs one because refraction involves sin θ. Keeping only the first term is <T id="paraxial">paraxial optics</T>; the next terms are the aberrations.</p>
+        <Try id="degree" />
         <TaylorDemo />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\sin\\theta=\\theta-\\frac{\\theta^3}{3!}+\\frac{\\theta^5}{5!}-\\dots\\qquad n\\sin\\theta=n'\\sin\\theta'\\ \\Rightarrow\\ \\underbrace{n\\theta=n'\\theta'}_{\\text{first order: paraxial}}\\ +\\ \\underbrace{O(\\theta^3)}_{\\text{third order: Seidel}}\\ +\\ \\underbrace{O(\\theta^5)}_{\\text{fifth order}}"}</Tex></div>
@@ -173,6 +176,7 @@ export default function OrdersChapter() {
 
       <LessonBlock title="Third-order rays, fourth-degree wavefronts" kind="exact" id="third-fourth">
         <p>Take the simplest aberration, W = Aρ⁴. Chapter {chNum('wavefronts')} showed that a ray's error is set by the slope of the wavefront. The slope of ρ⁴ is 4ρ³: the <T id="aberration-order">ray aberration</T> is <b>third order</b> while the wavefront is <b>fourth degree</b>.</p>
+        <Try id="third-fourth" />
         <Rho4Demo />
         <Callout kind="key">"Third-order spherical aberration" (ray language) and "fourth-degree spherical aberration W₀₄₀ρ⁴" (wavefront language) are the same thing. Classical ray order = wavefront degree − 1.</Callout>
         <AtLevel min="math">
@@ -186,6 +190,7 @@ export default function OrdersChapter() {
         <p><T id="zernike">Zernike polynomials</T> (Chapter {chNum('zernike')}) are a standard set of wavefront shapes over the pupil, labeled by a radial order n (the highest power of ρ) and an azimuthal order m (how many times the pattern repeats around the pupil).</p>
         <p>The five primary (<T id="seidel">Seidel</T>) aberrations, met in detail in Chapter {chNum('seidel')}, are each a product of a power of the field coordinate H and a power of the pupil coordinate ρ. "Order" can mean three different counts of those powers. Switch between them:</p>
         <FieldPupilFigure />
+        <SubscriptWalk />
         <OrderCounter />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}W_{klm}H^k\\rho^l\\cos^m\\theta:\\qquad \\text{wavefront degree}=k+l,\\\\ \\text{ray order}=k+l-1,\\\\ \\text{highest Zernike order } n=l,\\quad |m_{\\text{Zernike}}|\\le m\\end{gathered}"}</Tex></div>
@@ -197,6 +202,7 @@ export default function OrdersChapter() {
         <AtLevel min="math"><SeidelTable /></AtLevel>
         <Callout kind="misconception" title="Third order ≠ Zernike n = 3, fourth degree ≠ Zernike n = 4">Classical wavefront degree counts the powers of <i>both</i> the field H and the pupil ρ. Zernike radial order n counts only the power of ρ in the pupil. Coma (Hρ³) is classical degree 4 but its highest Zernike order is n = 3; distortion (H³ρ) is degree 4 but only n = 1 (tilt).</Callout>
         <p>Five different numbers get attached to the same term: ray order, wavefront degree, Zernike n, Zernike m, and a sequential index j (OSA, Noll or Fringe). Pick any term and see each:</p>
+        <Try id="numbering" />
         <NumberingTranslator />
         <AtLevel min="advanced">
           <p>Sequential indices differ between conventions: Noll (1976) starts at 1 and orders sine/cosine by index parity; OSA/ANSI (Z80.28, Thibos et al. 2002) starts at 0 and orders by m from −n to n; Fringe (University of Arizona) orders by (n+|m|)/2 and is defined only for 37 terms. Always report (n, m), and the normalization, alongside any index.</p>

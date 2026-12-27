@@ -1,6 +1,9 @@
 /**
  * Chapter: Correcting aberrations: the engineer’s toolbox.
  */
+import { Fold } from '../walks/Walk';
+import { Try } from '../walks/tries';
+import { FieldCurvatureWalk } from '../walks/aberrations';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { AchromatLab, BendingLab, CorrectionTable } from '../correction';
@@ -16,8 +19,9 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="The workflow: diagnose first, then pull a lever" kind="illustrative" id="workflow">
         <WorkflowFig />
-        <p>The most common mistake in correcting a lens is to start fixing before knowing what is wrong. The first question is always: <b>which aberration dominates, and where does it come from?</b> The tools are the <T id="ray-fan">ray-intercept curves</T> (<ChapterRef id="ray-fans">chapter 14</ChapterRef> shows how to read them), the spot diagram, the wavefront map, and the <T id="seidel">Seidel sums</T> listed surface by surface, which tell you not only how much of each aberration there is but which surface produces it.</p>
+        <p>The most common mistake in correcting a lens is to start fixing before knowing what is wrong. The first question is always: <b>which aberration dominates, and where does it come from?</b> The tools are the <T id="ray-fan">ray-intercept curves</T> (<ChapterRef id="ray-fans">that chapter</ChapterRef> shows how to read them), the spot diagram, the wavefront map, and the <T id="seidel">Seidel sums</T> listed surface by surface, which tell you not only how much of each aberration there is but which surface produces it.</p>
         <p>The lab below is such a diagnosis for a simple lens. Each bar is the RMS wavefront error that one aberration contributes at the edge of the field. Change the aperture and the field and watch the ranking change.</p>
+        <Try id="workflow" />
         <DiagnoseLab />
         <p>The ranking follows directly from how each Seidel term scales with the aperture D and the field angle θ: spherical aberration ∝ D⁴, coma ∝ D³θ, astigmatism and field curvature ∝ D²θ², distortion ∝ Dθ³ (as a wavefront tilt). A fast, narrow-field lens (a microscope objective, a laser focuser) is a spherical-aberration problem; a slow, wide-field lens (a wide-angle camera lens, a scanner) is an astigmatism, field-curvature and distortion problem.</p>
         <Callout kind="key" title="Almost every lever trades one aberration for another">Bending a lens to remove coma changes its spherical aberration; moving the stop to remove astigmatism changes coma and distortion; adding a negative element to flatten the field adds spherical aberration of its own. Correction is the art of finding a set of changes whose side effects cancel. That is why the diagnosis must look at all aberrations at once, and why designers keep a table of surface contributions open at all times.</Callout>
@@ -33,6 +37,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 1: bending a lens" kind="exact" id="bending">
         <p><T id="lens-bending">Bending</T> changes the shape of a lens (how its power is shared between its two surfaces) while keeping its focal length. It is the first and cheapest lever: it costs no extra element. For a single lens the spherical aberration is a parabola in the shape factor B and coma is a straight line, so you can choose the shape of least spherical aberration or of zero coma, but you cannot reach zero spherical aberration with spherical surfaces when the object is far away.</p>
+        <Try id="bending" />
         <BendingLab />
         <p>The two special shapes lie close together (for N-BK7 and a distant object, B ≈ 0.74 for minimum spherical and B ≈ 0.83 for zero coma), so a well-bent singlet is nearly free of coma too. In a multi-element lens, bending each element is how the designer moves aberration from one place to another without touching the first-order layout.</p>
         <AtLevel min="math">
@@ -44,6 +49,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 2: splitting the power" kind="exact" id="splitting">
         <p>Spherical aberration grows with the cube of how strongly a surface bends the rays. Two lenses that each do half the bending therefore make much less than half the aberration. This is the oldest trick for fast lenses, and the lab shows the condition that is easy to forget: each element must be shaped for the beam it actually receives.</p>
+        <Try id="splitting" />
         <SplitLab />
         <AtLevel min="math">
           <p>For N thin elements in contact, each of power K/N and at the same height y, S<sub>I</sub> = Σ (y⁴(K/N)³/4) σ(B<sub>k</sub>, C<sub>k</sub>) ≈ N · N⁻³ = N⁻² times the singlet value if every σ stays similar. Element k works at conjugate factor C<sub>k</sub> = −(2k + 1) when the object is at infinity, and its best-form σ falls as 8.6 − 1.4C<sup>2</sup> for N-BK7, crossing zero near |C| ≈ 2.5: from the second element on, a meniscus can be bent to zero spherical aberration or beyond. The cost of splitting is more surfaces (reflections, weight, alignment) and more higher-order residuals between the elements.</p>
@@ -52,6 +58,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 3: moving the stop" kind="exact" id="stop">
         <p>The <T id="aperture-stop">aperture stop</T> decides which part of each lens an oblique beam passes through. On axis, every beam fills the lens symmetrically wherever the stop is, so spherical aberration does not change; off axis, a stop in front of the lens makes the oblique beam use the upper part of the lens, a stop behind it the lower part. The field aberrations therefore depend on the <T id="stop-shift">stop position</T>, and in a fully predictable way.</p>
+        <Try id="stop" />
         <StopShiftLab />
         <p>Three things to try. Press <b>coma-free stop</b> for any bending: the astigmatism curve has its minimum exactly there. Press <b>Wollaston landscape lens</b> (1812): a meniscus concave toward a front stop, the solution that cheap cameras used for a century. And notice that distortion, zero with the stop at the lens, grows quickly as the stop moves away: a single lens with a front stop has barrel distortion, with a rear stop pincushion.</p>
         <AtLevel min="math">
@@ -66,6 +73,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 4: symmetry about the stop" kind="exact" id="symmetry">
         <p>Coma, distortion and lateral color are <b>odd</b> in the field: they change sign when a ray path is turned around. If the part of the lens behind the stop is the mirror image of the part in front, the rear half undoes the front half's odd aberrations. At unit magnification the cancellation is exact; at other conjugates it is partial but still large. This is why so many classic lenses (Rapid Rectilinear, Double Gauss, Dagor, most copy and relay lenses) are nearly symmetric.</p>
+        <Try id="symmetry" />
         <SymmetryLab />
         <p>The even aberrations (spherical, astigmatism, field curvature, axial color) are not cancelled by symmetry: each half contributes the same sign and they add. They must be corrected within each half, by bending, glass choice and the other levers.</p>
         <AtLevel min="math">
@@ -75,6 +83,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 5: glass choice and achromatization" kind="exact" id="glass">
         <p>Glass bends blue light more than red (dispersion, measured by the Abbe number V; lower V means more dispersion). A single lens therefore has <T id="chromatic-aberration">axial color</T> of about f/V. The cure, since the 1750s, is the <T id="achromat">achromat</T>: a positive lens of low-dispersion crown glass and a weaker negative lens of high-dispersion flint. Their powers do not cancel, but their color errors do.</p>
+        <Try id="glass" />
         <AchromatLab />
         <p>An achromat brings two wavelengths together; the others still focus slightly apart, the <b>secondary spectrum</b>. Whether it matters depends on the depth of focus: for an f/10 telescope objective it is invisible, for a fast lens or an f/2 microscope objective it is the limit. Reducing it requires glasses whose dispersion curves have unusual shapes:</p>
         <SecondarySpectrumLab />
@@ -90,6 +99,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 6: flattening the field" kind="exact" id="field">
         <p>Even a lens free of all other aberrations images a flat object onto a curved surface, the Petzval surface. Its curvature depends only on the <T id="petzval-sum">Petzval sum</T> Σφ/n: not on bending, not on the stop position, not on the spacing of the lenses. Every positive lens curves the field toward itself; the only ways out are negative power, a different index, or a curved detector.</p>
+        <FieldCurvatureWalk />
         <PetzvalLab />
         <ul>
           <li><b>Separated positive and negative elements.</b> A negative lens where the marginal ray is low contributes its full −φ/n to the Petzval sum but little to the power; the Cooke triplet (positive, negative, positive) is the classic layout.</li>
@@ -107,6 +117,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 7: aspheres and freeforms" kind="exact" id="aspheres">
         <p>An <T id="asphere">aspheric surface</T> adds shape beyond the sphere, mostly a ρ⁴ term and higher. At or near the stop it is a pure spherical-aberration corrector: one molded asphere replaces two or three spherical elements in a laser collimator or a phone camera. Away from the stop, the same departure also acts on the field aberrations, through exactly the stop-shift equations of lever 3:</p>
+        <Try id="aspheres" />
         <AsphereStopLab />
         <p>The lens-types chapter (<ChapterRef id="lenses" />) shows the conic family, an exact asphere ray trace with a best-conic search, and how aspheres are made and measured. <T id="freeform-optic">Freeform</T> surfaces drop rotational symmetry altogether; they correct the asymmetric aberrations of tilted and folded systems (head-up displays, AR glasses, compact spectrometers, off-axis telescopes) that no symmetric surface can reach. Both cost more to make and to test, and they are sensitive to centering and to the clocking of the part.</p>
         <AtLevel min="math">
@@ -116,6 +127,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Lever 8: balancing orders against each other" kind="exact" id="balancing">
         <p>Perfect correction is never available: when the third-order sums are zero, fifth-order and higher terms remain. The designer's answer is <b>balancing</b>: deliberately leave a small amount of a lower-order aberration whose shape opposes the higher-order residual, and choose the focus so that the total wavefront is as flat as possible in the RMS sense. This is exactly what the <T id="zernike">Zernike polynomials</T> describe: each Zernike term is a power of ρ balanced by all lower powers to have the smallest RMS.</p>
+        <Try id="balancing" />
         <BalanceLab />
         <p>The quality measure behind “as flat as possible” is the <T id="rms-wavefront-error">RMS wavefront error</T>, which sets the <T id="strehl">Strehl ratio</T>: S ≈ exp[−(2πσ)²] (Maréchal), so σ ≤ λ/14 ≈ 0.07 λ means S ≥ 0.8, the usual definition of diffraction-limited.</p>
         <AtLevel min="math">
@@ -126,19 +138,20 @@ export default function CorrectingChapter() {
       </LessonBlock>
 
       <LessonBlock title="Lever 9: vignetting on purpose" kind="exact" id="vignetting">
+        <Try id="vignetting" />
         <VignetteLab />
       </LessonBlock>
 
       <LessonBlock title="A playbook, aberration by aberration" kind="illustrative" id="playbook">
         <p>The same information sorted the other way round: for each aberration, what causes it, how to recognize it, which levers act on it and what the fix costs. Click a card.</p>
         <Playbook />
-        <p>A quick overview of which tool acts on which aberration (from <ChapterRef id="seidel" />):</p>
-        <CorrectionTable />
-        <Callout kind="caution" title="Stopping down is a fix with a price">Closing the aperture reduces every aberration, spherical aberration fastest (∝ D⁴), and is the first thing a photographer tries. It also costs light (∝ D²) and widens the diffraction blur (∝ 1/D), so beyond some f-number the image gets worse again. Finding that optimum is the subject of <ChapterRef id="tradeoffs">chapter 8</ChapterRef>.</Callout>
+        <Fold title="Overview table: which tool acts on which aberration"><CorrectionTable /></Fold>
+        <Callout kind="caution" title="Stopping down is a fix with a price">Closing the aperture reduces every aberration, spherical aberration fastest (∝ D⁴), and is the first thing a photographer tries. It also costs light (∝ D²) and widens the diffraction blur (∝ 1/D), so beyond some f-number the image gets worse again. Finding that optimum is the subject of <ChapterRef id="tradeoffs" />.</Callout>
       </LessonBlock>
 
       <LessonBlock title="Computer optimization" kind="numerical" id="optimization">
         <p>Real lenses have tens of variables (curvatures, thicknesses, air spaces, glasses, aspheric coefficients) and hundreds of things to control. Since the late 1950s this has been done by computer. The designer writes a <T id="merit-function">merit function</T>: a sum of weighted squared errors (“operands”) such as the RMS spot size or wavefront error at several fields and wavelengths, plus constraints that keep the focal length, the distortion, the lens thicknesses and the overall length where they must be. The optimizer then changes the variables to make the merit function as small as possible.</p>
+        <Try id="optimization" />
         <OptimizerLab />
         <ul>
           <li><b>Damped least squares</b> (DLS, the Levenberg–Marquardt method) linearizes the operands around the current design and takes a step that would zero them, shortened by a damping factor so that the linearization stays valid. It converges fast but only to the bottom of the valley it starts in: a <b>local minimum</b>.</li>
@@ -158,6 +171,7 @@ export default function CorrectingChapter() {
 
       <LessonBlock title="Tolerancing and compensators" kind="numerical" id="tolerancing">
         <p>Every lens is made with errors: radii a fraction of a percent off, thicknesses and air gaps off by tens of micrometers, an index that differs from the catalog in the third decimal, elements decentered or tilted in their mounts. <T id="tolerancing">Tolerancing</T> predicts how much these errors cost, decides how tight each must be, and chooses which adjustments (<T id="compensator">compensators</T>) the assembly will have: usually the focus, sometimes one air space, an element that can be centered while watching the image, or a tilt.</p>
+        <Try id="tolerancing" />
         <ToleranceLab />
         <ol>
           <li><b>Sensitivity analysis</b>: perturb one parameter at a time and record the change in performance, with the compensators re-optimized.</li>
@@ -172,14 +186,21 @@ export default function CorrectingChapter() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Correcting after the fact: adaptive optics, collars and software" kind="illustrative" id="after">
+      <LessonBlock title="Correcting while you look: adaptive optics" kind="illustrative" id="after">
         <p>Some aberrations are not known when the lens is designed: they come from the atmosphere, from the sample, from a coverslip of the wrong thickness, or from the lens's own manufacturing errors. They are corrected while the system is in use.</p>
-        <h4>Adaptive optics</h4>
+        <Try id="after" />
         <AdaptiveOpticsAnim />
-        <h4>Correction collars</h4>
+      </LessonBlock>
+
+      <LessonBlock title="Correction collars on microscope objectives" kind="exact" id="collars">
+        <p>A strong objective is designed for one thickness of cover glass. If the glass is thicker or thinner, spherical aberration appears. A ring on the objective moves a lens group to cancel it. Change the glass, then turn the collar until the spot is sharp again.</p>
+        <Try id="collars" />
         <CollarLab />
-        <h4>Digital correction</h4>
+      </LessonBlock>
+
+      <LessonBlock title="Correcting in software: what works and what cannot" kind="numerical" id="digital">
         <p>Aberrations that only misplace light, distortion and lateral color, are corrected well in software: every phone and most cameras store a distortion and lateral-color profile of their lens and remap the image after capture. This is why some modern lenses are designed with deliberate distortion: the optical designer spends the degrees of freedom on sharpness and lets the software straighten the lines.</p>
+        <Try id="digital" />
         <DistortionFixFig />
         <p>Aberrations that blur, spherical, coma, astigmatism, defocus, are a different matter. Software can sharpen a known, moderate blur by deconvolution, but it cannot recover spatial frequencies the lens did not transmit:</p>
         <WienerLab />

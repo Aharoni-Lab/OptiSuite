@@ -2,6 +2,7 @@
  * Chapter: light sources and laser beams. Kinds of source, radiometric quantities, étendue, Gaussian beams,
  * beam widths, and focusing a laser.
  */
+import { Try } from '../walks/tries';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { TryThis } from '../space/guide';
@@ -12,6 +13,7 @@ export default function BeamsChapter() {
     <>
       <LessonBlock title="What makes a laser different from an LED?" kind="approx" id="sources">
         <p>Not simply its power. A 1 W LED and a 1 W laser give out the same energy per second. What differs is how many <b>directions</b>, how many <b>colors</b> and how large an <b>area</b> the light is spread over.</p>
+        <Try id="sources" />
         <SourceLab />
         <Callout kind="key">One color gives long temporal coherence. One direction from a small area gives spatial coherence, and that is what allows a tight focus. The superluminescent diode shows that the two are separate: it focuses almost like a laser but has a coherence length of only a few micrometers (<ChapterRef id="interference" />).</Callout>
       </LessonBlock>
@@ -73,6 +75,7 @@ export default function BeamsChapter() {
 
       <LessonBlock title="How wide is the beam? It depends on whom you ask" kind="exact" id="beam-width">
         <p>A Gaussian has no edge, so its width is a matter of definition. Data sheets use at least three. The 1/e² <i>diameter</i> is 1.7 times the <T id="fwhm">FWHM</T>, so mixing them up gives large errors in peak intensity.</p>
+        <Try id="beam-width" />
         <BeamWidthLab />
         <table className="calc-table">
           <thead><tr><th>Width</th><th>Where the intensity has fallen to</th><th>In units of w</th><th>Power inside</th></tr></thead>

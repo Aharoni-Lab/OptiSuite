@@ -3,6 +3,7 @@
  * wavelengths matter. Energy diagrams, power laws, a pulse-train calculator, depth in tissue and the
  * filter cube.
  */
+import { fmt } from '../../viz/format';
 import { useMemo, useState } from 'react';
 import { Kind, Segmented, Slider } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
@@ -112,17 +113,17 @@ export function PulseCalculator() {
           <text x={330} y={108} textAnchor="end" className="tiny">blue: continuous laser, same average power</text>
           {[0, 1, 2, 3].map((k) => <rect key={k} x={30 + k * 85} y={22} width={2.5} height={68} className="pulse" />)}
           <line x1={30} y1={100} x2={115} y2={100} className="dim" /><text x={72} y={108} textAnchor="middle" className="tiny">{period.toFixed(1)} ns between pulses</text>
-          <text x={10} y={12} className="tiny">pulses {tau} fs long (not to scale: ×{(period * 1e6 / tau).toExponential(1)} narrower)</text>
+          <text x={10} y={12} className="tiny">pulses {tau} fs long (not to scale: the gaps are {Number((period * 1e6 / tau).toPrecision(2)).toLocaleString('en-US')} times longer)</text>
         </svg>
       </figure>
       <table className="calc-table">
         <tbody>
-          <tr><td>Duty cycle (on-time fraction)</td><td className="num">{t.duty.toExponential(2)}</td><td>repetition rate × pulse width</td></tr>
+          <tr><td>Duty cycle (on-time fraction)</td><td className="num">{fmt(t.duty, 2)}</td><td>repetition rate × pulse width</td></tr>
           <tr><td>Peak power</td><td className="num">{t.peakPowerW >= 1000 ? `${(t.peakPowerW / 1000).toFixed(1)} kW` : `${t.peakPowerW.toFixed(0)} W`}</td><td>average ÷ duty cycle</td></tr>
-          <tr><td>Two-photon signal vs CW</td><td className="num">×{t.twoPhotonGain.toExponential(2)}</td><td>signal ∝ ⟨P²⟩ = P̄² / duty cycle</td></tr>
+          <tr><td>Two-photon signal vs CW</td><td className="num">×{Number(t.twoPhotonGain.toPrecision(3)).toLocaleString('en-US')}</td><td>signal ∝ ⟨P²⟩ = P̄² / duty cycle</td></tr>
         </tbody>
       </table>
-      <p className="note">Same average power, so the same heating, but each pulse is a {t.peakPowerW >= 1000 ? 'kilowatt' : 'watt-level'} burst: the P² process becomes {t.twoPhotonGain.toExponential(1)} times stronger. That is why two-photon microscopes use mode-locked femtosecond lasers (Ti:sapphire, ~80 MHz, ~100 fs). Pulse-shape factors of order 0.6 are ignored. <Kind k="approx" /></p>
+      <p className="note">Same average power, so the same heating, but each pulse is a {t.peakPowerW >= 1000 ? 'kilowatt' : 'watt-level'} burst: the P² process becomes about {Number(t.twoPhotonGain.toPrecision(2)).toLocaleString('en-US')} times stronger. That is why two-photon microscopes use mode-locked femtosecond lasers (Ti:sapphire, ~80 MHz, ~100 fs). Pulse-shape factors of order 0.6 are ignored. <Kind k="approx" /></p>
     </div>
   );
 }

@@ -156,6 +156,17 @@ Other commands:
 
 ## The learning layer (Learn optics)
 
+### How a chapter is read
+
+- **One section at a time.** A chapter opens on its first section, with a bar that shows where you are and Back and
+  Next buttons. **Whole page** shows everything at once; the choice is remembered.
+- **Guided lessons.** The 25 ideas that newcomers most often stumble over (wavefront error, pupils, gratings, W₁₃₁,
+  MTF, sampling, noise, Köhler illumination, the confocal pinhole and others) are taught step by step: one change to one
+  figure per step, a slider where it helps, and a short question to test the idea. Arrow keys move between steps.
+- **Try this.** Each free-play lab comes after a short list of what to do and what to notice.
+- **Folded extras.** Reference tables and side topics are closed until you open them.
+- Search, glossary terms and the "Easily confused" pages open the right section directly.
+
 ### Chapters
 
 | # | Chapter | Inside |
@@ -338,6 +349,7 @@ src/learn/         Fundamentals: lesson kit, glossary, equation inspector, panel
 src/learn/chapters/  the twenty-two chapters; index.ts sets their order and numbers
 src/learn/basics/  labs for images, interference, polarization, beams and measuring
 src/learn/lookalikes/  the "Easily confused" comparisons, their drawings and the quiz
+src/learn/walks/   the guided lessons, their player and physics, and the "Try this" lists
 src/learn/micro/   microscopy labs (Chapters 20 and 21) and their physics
 src/learn/*.tsx    other lesson labs: optical path, f-number, telecentricity, Zernike gallery,
                    aberration correction, field of view, depth of field, exposure, camera
@@ -351,7 +363,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 345 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 384 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -388,6 +400,8 @@ Fresnel reflection, and slowing to c/n).
   index matches the sections on each page.
 - **Basics** (`tests/basics.test.ts`): the physics behind the image, interference, polarization, beam and
   measuring labs.
+- **Guided lessons** (`tests/walks.test.tsx`): the physics behind them, and every step of every lesson with its sliders
+  at both ends.
 - **Lesson physics:**
   - graded-index rays refocus with equal optical paths;
   - the thin-lens field of view, depth of field, hyperfocal distance and exposure value;

@@ -45,7 +45,7 @@ export const LOOKALIKES: Lookalike[] = [
       ['A wider slit gives', 'a wider pattern', 'a narrower pattern'],
     ],
     tell: <>Make the slit narrower. If the pattern gets narrower too, you are in the near field. If it gets <b>wider</b>, you are in the far field. A lens brings the far field to its focal plane, so an in-focus star image is a far-field pattern.</>,
-    see: [['diffraction', 'slits']],
+    see: [['diffraction', 'near-far']],
   },
   {
     id: 'coherences', topic: LIGHT, title: 'Temporal or spatial coherence?', why: 'Both are called “coherence”, and losing either one makes fringes disappear.',

@@ -1,6 +1,7 @@
 /**
  * Chapter: Seidel versus Zernike: one wavefront, two descriptions.
  */
+import { Try } from '../walks/tries';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
 import { BarChart } from '../../viz/BarChart';
@@ -156,10 +157,12 @@ export default function SeidelZernikeChapter() {
     <>
       <LessonBlock title="Are Seidel and Zernike describing different aberrations?" kind="exact" id="same-thing">
         <p>No. They are two ways of writing the same wavefront. <T id="seidel">Seidel</T> (classical) terms come from expanding the lens's behavior in powers of field and pupil coordinates; they describe how aberrations arise and scale. <T id="zernike">Zernike</T> polynomials are an orthogonal basis on the pupil disk; they describe a wavefront at one field point in independent, RMS-additive pieces.</p>
+        <Try id="same-thing" />
         <DecompositionAnimator />
         <Callout kind="key">Primary spherical aberration is third order in ray language (ρ³), fourth degree as a wavefront (ρ⁴), and its highest Zernike radial order is n = 4, together with n = 2 (defocus) and n = 0 (piston) components.</Callout>
       </LessonBlock>
       <LessonBlock title="All five primary terms" kind="exact" id="all-five">
+        <p>Read each row from left to right: one Seidel term, then the Zernike modes it is made of. The first mode is the aberration itself. The others are focus, tilt or a constant, which you could remove by moving the sensor.</p>
         <EquivalenceTable />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\rho^4=\\tfrac16R_4^0+\\tfrac12R_2^0+\\tfrac13,\\qquad \\rho^3\\cos\\theta=\\tfrac13R_3^1\\cos\\theta+\\tfrac23\\rho\\cos\\theta,\\qquad \\rho^2\\cos^2\\theta=\\tfrac12\\rho^2\\cos2\\theta+\\tfrac14R_2^0+\\tfrac14"}</Tex></div>
@@ -168,10 +171,13 @@ export default function SeidelZernikeChapter() {
       </LessonBlock>
       <LessonBlock title="Same physical wavefront, different coefficients" kind="exact" id="pupil-change">
         <PupilRescaleFig />
+        <Try id="pupil-change" />
         <NormalizationChange />
         <ExploreButton module="scaling" label="Open aperture scaling" preset={(A) => { A.classical.W040 = A.wavelength; A.apertureMode = 'physical'; A.system.apertureKind = 'EPD'; A.system.apertureValue = 8; A.referenceEPD = 12.5; }} />
       </LessonBlock>
       <LessonBlock title="Power series, unnormalized and normalized Zernikes" kind="exact" id="normalized">
+        <p>Three programs can print three different lists of numbers for the same lens. Change the wavefront once and watch all three lists: the picture is always the same, only the way of writing it changes. A normalized coefficient has the advantage that it is directly the RMS of its mode.</p>
+        <Try id="normalized" />
         <ThreeRepresentations />
         <AtLevel min="math">
           <table className="calc-table">

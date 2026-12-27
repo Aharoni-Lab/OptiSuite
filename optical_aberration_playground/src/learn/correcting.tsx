@@ -386,7 +386,7 @@ export function SymmetryLab() {
         <Segmented value={mode} onChange={setMode} options={[{ value: 'sym', label: 'symmetric, 1:1' }, { value: 'inf', label: 'object at infinity' }, { value: 'asym', label: 'halves differ' }]} />
       </div>
       <div>
-        <Fig w={380} h={170} label="Two identical lenses mirrored about a central stop; at unit magnification the ray path is point-symmetric about the stop" caption={mode === 'sym' ? <>At 1:1 the rear half is the mirror image of the front half and every ray path is point-symmetric about the center of the stop. Whatever the front half does to the ray heights, the rear half undoes with the opposite sign: the odd aberrations cancel.</> : mode === 'inf' ? <>With the object at infinity the two halves work at different conjugates, so their odd aberrations no longer match: the cancellation is partial (still useful: most camera lenses are roughly symmetric).</> : <>The rear lens is bent differently: the halves are no longer mirror images and coma, distortion and lateral color reappear.</>} kind="Paraxial rays, vertical scale exaggerated.">
+        <Fig w={380} h={170} label="Two identical lenses mirrored about a central stop; at unit magnification the ray path is point-symmetric about the stop" caption={mode === 'sym' ? <>At 1:1 the rear half is the mirror image of the front half and every ray path is point-symmetric about the center of the stop. Whatever the front half does to the ray heights, the rear half undoes with the opposite sign: the odd aberrations cancel.</> : mode === 'inf' ? <>With the object at infinity the two halves work at different conjugates, so their odd aberrations no longer match: the cancellation is partial (still useful: most camera lenses are roughly symmetric).</> : <>The rear lens is bent differently: the halves are no longer mirror images and coma and distortion reappear. Lateral color stays at zero, because the shape of a thin lens does not change it.</>} kind="Paraxial rays, vertical scale exaggerated.">
           <line x1={4} y1={Y0} x2={376} y2={Y0} className="cx-axis" />
           <line x1={Xc} y1={10} x2={Xc} y2={160} className="cx-mirror" />
           <path d={thinLensPath(toX(-a), Y0, f, n, B, 9, sv, 3)} className="cx-glass" />
@@ -465,7 +465,7 @@ export function PetzvalLab() {
         <button className="btn" onClick={() => setPhi2(Math.max(-0.1, (-2 * phi1 - phi1 / n1) * n2))}>flat medial surface</button>
         <Segmented value={sensor} onChange={setSensor} options={[{ value: 'flat', label: 'flat sensor' }, { value: 'curved', label: 'curved sensor' }]} small />
       </div>
-      <LinePlot height={230} xLabel="focus position relative to the axial focus (mm, − toward the lens)" yLabel="image height (mm)" xRange={[-6, 4]} series={[
+      <LinePlot height={230} xLabel="focus shift from the axial focus (mm)" yLabel="image height (mm)" xRange={[-6, 4]} series={[
         { x: dz(s.P), y: hs, label: 'P  Petzval surface', color: AB_COLORS.field, width: 2 },
         { x: dz(s.S), y: hs, label: 'S  sagittal focus', color: '#2f6fdb', width: 1.6, dash: '5 3' },
         { x: dz(s.T), y: hs, label: 'T  tangential focus', color: '#d9532c', width: 1.6, dash: '5 3' },
@@ -495,7 +495,7 @@ export function AsphereStopLab() {
         { label: 'ΔS_II coma', value: d.SII, color: AB_COLORS.coma },
         { label: 'ΔS_III astigm.', value: d.SIII, color: AB_COLORS.astigmatism },
         { label: 'ΔS_IV Petzval', value: d.SIV, color: AB_COLORS.field },
-        { label: 'ΔS_V distortion', value: d.SV, color: AB_COLORS.distortion },
+        { label: 'ΔS_V distort.', value: d.SV, color: AB_COLORS.distortion },
       ]} />
       <p className="note">An aspheric departure adds a ρ⁴ term to one surface: a pure change ΔS_I of spherical aberration for the beam that crosses that surface. Seen through the stop-shift equations, an asphere where the chief ray is at height ȳ also adds ΔS_II = E ΔS_I, ΔS_III = E² ΔS_I and ΔS_V = E³ ΔS_I. At the stop it touches only spherical; far from the stop (eyepieces, field lenses, the rear elements of phone lenses) it is a powerful tool for coma, astigmatism and distortion. It never changes the Petzval sum. <Kind k="exact" /> (third order)</p>
     </div>
@@ -565,7 +565,7 @@ export function VignetteLab() {
         <Slider label="Clip the upper rim of the beam" value={top} min={0} max={0.45} step={0.01} onChange={setTop} />
         <Slider label="Clip the lower rim" value={bot} min={0} max={0.45} step={0.01} onChange={setBot} />
       </div>
-      <Fig w={380} h={150} label="An oblique beam through a plano-convex lens with part of the beam blocked by element rims" caption={<>Exact trace of the tangential fan of a 50 mm f/2.5 plano-convex lens. Blocked rays are faint. RMS spread at best focus: <b>{fmt(cut.rms * 1000, 3)} µm</b> instead of {fmt(full.rms * 1000, 3)} µm, keeping {fmt((100 * kept.length) / fan.length, 3)} % of the fan.</>} kind="Exact ray trace, to scale.">
+      <Fig w={380} h={150} label="An oblique beam through a plano-convex lens with part of the beam blocked by element rims" caption={<>Exact trace of the tangential fan of a 50 mm f/2.5 plano-convex lens. Blocked rays are faint. RMS spread at best focus: <b>{fmt(cut.rms * 1000, 3)} µm</b>{kept.length < fan.length ? <> instead of {fmt(full.rms * 1000, 3)} µm, keeping {fmt((100 * kept.length) / fan.length, 3)}% of the fan</> : ' with nothing clipped'}.</>} kind="Exact ray trace, to scale.">
         <line x1={4} y1={Y0} x2={376} y2={Y0} className="cx-axis" />
         <path d={exactOutline(lens[0], lens[1], 11, X0, Y0, s)} className="cx-glass" />
         {fan.filter((_, i) => i % 4 === 0).map((b, i) => {

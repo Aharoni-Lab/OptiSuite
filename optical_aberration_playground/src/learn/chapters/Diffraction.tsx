@@ -1,6 +1,9 @@
 /**
  * Chapter: Diffraction, Huygens’ principle and gratings.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
+import { ArrowsWalk, BlazeWalk, DmdWalk, GratingWalk } from '../walks/waves';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { BlazeLab, CoherenceLab, DmdFourierLab, DmdLab, FresnelLab, GratingLab, GroovePathFig, HuygensAnim, ProfileCompare, SlitLab } from '../diffraction';
@@ -20,10 +23,6 @@ export default function DiffractionChapter() {
           <li><b>Refraction.</b> Wavelets in glass travel slower (speed c/n). The part of the wavefront that enters first has advanced less than it would have in air by the time the rest arrives, so the wavefront turns. Working out the geometry gives exactly Snell’s law, n₁ sin θ₁ = n₂ sin θ₂.</li>
         </ul>
         <Callout kind="key" title="Huygens plus interference = diffraction">Huygens used the wavelets only to find where the next wavefront is. In 1818 Augustin Fresnel added the missing step: the wavelets are waves, so they <T id="interference">interfere</T>. The field at any point is the sum of all the wavelets reaching it, each with its own phase. Where they arrive in step they add (<T id="superposition">superposition</T>); where they arrive out of step they cancel. Every diffraction pattern in this chapter is that sum.</Callout>
-        <h4>Near field and far field: the Fresnel number</h4>
-        <p>How a diffraction pattern looks depends on how far you are from the opening. Close to a wide slit you see a sharp image of the slit with a few ripples at its edges. Far from a narrow slit you see a broad pattern that no longer looks like the slit at all. One number decides which: the <T id="fresnel-number">Fresnel number</T> N<sub>F</sub> = a²/(λL), with a the half-width of the opening and L the distance. Try it:</p>
-        <FresnelLab />
-        <p>When N<sub>F</sub> ≪ 1 (the <b>Fraunhofer</b> or far-field regime), the pattern keeps its shape and only grows in size with distance, so it is best described by angles. A lens brings this far-field pattern from infinity to its focal plane, which is why every pattern in the rest of the chapter is plotted against angle, and why the focus of a perfect lens is the far-field pattern of its aperture: the <T id="psf">PSF</T>.</p>
         <AtLevel min="math">
           <p>The Huygens–Fresnel principle in the form derived by Kirchhoff from the wave equation: the field at a point P behind an opening Σ is a sum of wavelets e<sup>ikr</sup>/r from every point Q of the opening, weighted by an obliquity factor K(χ) that depends on the angle χ between the wavelet direction and the normal of the wavefront,</p>
           <div className="eq-box"><Tex block>{"U(P)=\\frac{1}{i\\lambda}\\iint_{\\Sigma}U(Q)\\,\\frac{e^{ikr}}{r}\\,K(\\chi)\\,dS,\\qquad K(\\chi)=\\frac{1+\\cos\\chi}{2}\\ \\text{(Fresnel–Kirchhoff)}"}</Tex></div>
@@ -36,8 +35,17 @@ export default function DiffractionChapter() {
         </AtLevel>
       </LessonBlock>
 
+      <LessonBlock title="Near field and far field: how far away are you looking?" kind="numerical" id="near-far">
+        <p>How a diffraction pattern looks depends on how far you are from the opening. Close to a wide slit you see a sharp image of the slit with a few ripples at its edges. Far from a narrow slit you see a broad pattern that no longer looks like the slit at all. One number decides which: the <T id="fresnel-number">Fresnel number</T> N<sub>F</sub> = a²/(λL), with a the half-width of the opening and L the distance. Try it:</p>
+        <Try id="near-far" />
+        <FresnelLab />
+        <p>When N<sub>F</sub> ≪ 1 (the <b>Fraunhofer</b> or far-field regime), the pattern keeps its shape and only grows in size with distance, so it is best described by angles. A lens brings this far-field pattern from infinity to its focal plane, which is why every pattern in the rest of the chapter is plotted against angle, and why the focus of a perfect lens is the far-field pattern of its aperture: the <T id="psf">PSF</T>.</p>
+      </LessonBlock>
+
       <LessonBlock title="One slit, two slits, N slits" kind="numerical" id="slits">
         <p>Now add the wavelets in the far field. The lab below computes the wave field behind 1 to 8 slits by literally adding Huygens wavelets from points across every slit, and shows the far-field intensity against angle with the pattern as it would appear on a distant screen. Change N and watch the field organize itself into separate beams.</p>
+        <ArrowsWalk />
+        <p>The lab below does the full calculation, with slits of real width.</p>
         <SlitLab />
         <ul>
           <li><b>One slit</b> of width a: wavelets from the two halves of the slit cancel at the angle where sin θ = λ/a. The central maximum has that half-width, so a narrower slit spreads the light more. This curve is the <b>single-slit envelope</b>.</li>
@@ -59,18 +67,21 @@ export default function DiffractionChapter() {
       <LessonBlock title="The grating equation and diffraction orders" kind="exact" id="grating-equation">
         <p>A grating is a surface with many equally spaced grooves, typically 300 to 2400 per millimeter. Consider two neighboring grooves. Light that goes through (or reflects from) each of them reaches a distant point by slightly different path lengths:</p>
         <GroovePathFig />
+        <GratingWalk />
         <p>Requiring the path difference to be a whole number of wavelengths gives the <T id="grating-equation">grating equation</T>:</p>
         <div className="eq-box"><Tex block>{"d\\,(\\sin\\theta_m-\\sin\\theta_i)=m\\lambda,\\qquad m=0,\\pm1,\\pm2,\\dots"}</Tex></div>
         <p><b>Sign convention used here:</b> all angles are measured from the grating normal; an angle is positive when the beam travels toward the same side (to the right in the figures), for the incident and the diffracted beam alike. With this convention one equation serves transmission and reflection gratings. Order 0 is then the straight-through beam (transmission) or the mirror reflection (reflection), for every wavelength. Many datasheets for reflection gratings write mλ = d(sin α + sin β); that is the same equation with α = −θ<sub>i</sub> and β = θ<sub>m</sub>.</p>
         <GratingLab />
-        <ul>
-          <li><b>Which orders exist.</b> sin θ<sub>m</sub> = sin θ<sub>i</sub> + mλ/d must lie between −1 and +1. Coarse gratings (large d) have many orders, fine gratings few; if d &lt; λ/2 only order 0 remains. Orders that would need |sin θ| &gt; 1 are <b>evanescent</b>: they exist only as a field that decays within about a wavelength of the surface.</li>
-          <li><b>Dispersion.</b> Longer wavelengths are bent more. The angular dispersion dθ/dλ = m/(d cos θ<sub>m</sub>) grows with the order and the groove density, which is why order 0 is white and higher orders are wider spectra.</li>
-          <li><b>Littrow.</b> A reflection grating can send an order straight back along the incident beam: θ<sub>m</sub> = −θ<sub>i</sub>, so sin θ<sub>i</sub> = −mλ/(2d). Tuned lasers and many spectrometers use this geometry (button in the lab).</li>
-          <li><b><T id="resolving-power">Resolving power</T></b> R = λ/δλ = |m| N: two wavelengths can be told apart when their orders are separated by one order half-width. It depends on the number N of grooves lit, not on the groove density.</li>
-          <li><b>Free spectral range.</b> Wavelength λ in order m+1 falls on the same angle as λ(m+1)/m in order m. The band λ/m in order m is free of overlap; outside it, spectra from neighboring orders mix.</li>
-          <li><b>Transmission and reflection gratings</b> obey the same equation; reflection gratings (ruled or holographic, aluminum or gold coated) work from the ultraviolet to the infrared and can be blazed; transmission gratings make compact, in-line spectrometers.</li>
-        </ul>
+        <Fold title="The five ideas in full: which orders exist, dispersion, Littrow, resolving power, free spectral range">
+          <ul>
+            <li><b>Which orders exist.</b> sin θ<sub>m</sub> = sin θ<sub>i</sub> + mλ/d must lie between −1 and +1. Coarse gratings (large d) have many orders, fine gratings few; if d &lt; λ/2 only order 0 remains. Orders that would need |sin θ| &gt; 1 are <b>evanescent</b>: they exist only as a field that decays within about a wavelength of the surface.</li>
+            <li><b>Dispersion.</b> Longer wavelengths are bent more. The angular dispersion dθ/dλ = m/(d cos θ<sub>m</sub>) grows with the order and the groove density, which is why order 0 is white and higher orders are wider spectra.</li>
+            <li><b>Littrow.</b> A reflection grating can send an order straight back along the incident beam: θ<sub>m</sub> = −θ<sub>i</sub>, so sin θ<sub>i</sub> = −mλ/(2d). Tuned lasers and many spectrometers use this geometry (button in the lab).</li>
+            <li><b><T id="resolving-power">Resolving power</T></b> R = λ/δλ = |m| N: two wavelengths can be told apart when their orders are separated by one order half-width. It depends on the number N of grooves lit, not on the groove density.</li>
+            <li><b>Free spectral range.</b> Wavelength λ in order m+1 falls on the same angle as λ(m+1)/m in order m. The band λ/m in order m is free of overlap; outside it, spectra from neighboring orders mix.</li>
+            <li><b>Transmission and reflection gratings</b> obey the same equation; reflection gratings (ruled or holographic, aluminum or gold coated) work from the ultraviolet to the infrared and can be blazed; transmission gratings make compact, in-line spectrometers.</li>
+          </ul>
+        </Fold>
         <AtLevel min="math">
           <p>The grating equation is momentum (phase) matching along the surface. A periodic structure can add or remove whole multiples of its grating vector K = 2π/d to the tangential component of the wave vector:</p>
           <div className="eq-box"><Tex block>{"k\\sin\\theta_m=k\\sin\\theta_i+m\\,\\frac{2\\pi}{d}"}</Tex><Tex block>{"\\frac{d\\theta_m}{d\\lambda}=\\frac{m}{d\\cos\\theta_m},\\qquad R=\\frac{\\lambda}{\\delta\\lambda}=|m|N=\\frac{W\\,|\\sin\\theta_m-\\sin\\theta_i|}{\\lambda}\\le\\frac{2W}{\\lambda}"}</Tex></div>
@@ -83,6 +94,7 @@ export default function DiffractionChapter() {
 
       <LessonBlock title="Blazed gratings: putting the light into one order" kind="approx" id="blazed">
         <p>A plain grating spreads light over many orders, both positive and negative, most of which are wasted. A <T id="blazed-grating">blazed grating</T> fixes this with grooves shaped like a sawtooth. Each facet is a small tilted mirror. On its own, a facet would reflect light in its own mirror direction, spread by diffraction over the angular width that a mirror of its size allows: the <b>single-facet envelope</b>. The grating equation still decides where the orders are; the envelope decides how much each gets. Tilt the facets by the blaze angle θ<sub>B</sub> so that the envelope lands on one order, and that order takes almost all the light.</p>
+        <BlazeWalk />
         <BlazeLab />
         <ul>
           <li>Press play: as the blaze angle grows the envelope slides across the order positions, and the light jumps from one order to the next. The orders themselves do not move.</li>
@@ -90,9 +102,11 @@ export default function DiffractionChapter() {
           <li>In Littrow, the blaze condition is 2d sin θ<sub>B</sub> = mλ<sub>B</sub>. A grating blazed for λ<sub>B</sub> in first order is also blazed for λ<sub>B</sub>/2 in second order.</li>
           <li>Away from λ<sub>B</sub> the efficiency drops: in scalar theory to 40.5% at ⅔ λ<sub>B</sub> and at 2 λ<sub>B</sub>. Catalogs give the blaze wavelength for this reason: choose it inside the band you need, somewhat toward its short end.</li>
         </ul>
-        <h4>Other groove shapes</h4>
-        <p>Symmetric grooves cannot favor +1 over −1, so the best they can do is to split the light evenly between them. Compare a few shapes (scalar theory, thin grating):</p>
-        <ProfileCompare />
+        <Fold title="Other groove shapes">
+          <h4>Other groove shapes</h4>
+          <p>Symmetric grooves cannot favor +1 over −1, so the best they can do is to split the light evenly between them. Compare a few shapes (scalar theory, thin grating):</p>
+          <ProfileCompare />
+        </Fold>
         <AtLevel min="math">
           <p>The efficiency of order m is |c<sub>m</sub>|², with c<sub>m</sub> the Fourier coefficients of the complex reflectance or transmittance over one period. A sawtooth phase ramp of depth α waves (α = 2d sin θ<sub>B</sub>/λ in Littrow; in general α = d[sin(θ<sub>i</sub> + 2θ<sub>B</sub>) − sin θ<sub>i</sub>]/λ) gives</p>
           <div className="eq-box"><Tex block>{"\\eta_m=\\operatorname{sinc}^2\\!\\big[\\pi(m-\\alpha)\\big],\\qquad \\eta^{\\text{binary},\\,\\pi}_{\\pm1}=\\frac{4}{\\pi^{2}}=40.5\\%,\\qquad \\eta^{\\text{sine phase}}_{m}=J_m^{2}(A)\\le J_1^{2}(1.84)=33.9\\%"}</Tex></div>
@@ -106,6 +120,7 @@ export default function DiffractionChapter() {
       <LessonBlock title="Coherent and incoherent light on a grating" kind="numerical" id="coherence">
         <p>Everything so far assumed one perfectly <T id="coherence">coherent</T> plane wave: one wavelength, one direction. A laser is close to that. An LED, a lamp or the sky is not. What changes?</p>
         <p>The key fact: <b>light from different points of a source, and light of different wavelengths, does not interfere</b> (on average). Each source point and each wavelength makes its own, perfectly sharp diffraction pattern, and the camera records the sum of their <T id="intensity">intensities</T>. Use the preset buttons, then vary the sliders:</p>
+        <Try id="coherence" />
         <CoherenceLab />
         <ul>
           <li><b>Laser (coherent):</b> sharp orders, as narrow as the number of lit grooves allows.</li>
@@ -127,14 +142,17 @@ export default function DiffractionChapter() {
       <LessonBlock title="A DMD is a two-dimensional blazed grating" kind="approx" id="dmd">
         <p>A <T id="dmd">digital micromirror device</T> (DMD) is a chip covered with up to a few million aluminum micromirrors, each 5.4 to 13.7 µm across, that tilt to about +12° (ON) or −12° (OFF) about their diagonal; some newer devices tilt by ±17°. In a projector, light from a lamp or an LED comes in at twice the tilt angle (24°); ON mirrors reflect it along the device normal into the projection lens and OFF mirrors throw it away to 48°.</p>
         <p>With a laser, the same chip is something else as well: a periodic array of tilted mirrors, which is exactly a <b>blazed grating</b>, in two dimensions. The light leaves in discrete orders on a square grid of directions, spaced by λ/p (about 4° for green light and a 7.6 µm pitch). The mirror tilt fixes the blaze envelope, centered on the mirror-reflection direction. Most of the light goes into one order only if an order happens to sit at the center of that envelope: the <b>DMD blaze condition</b>. Otherwise the light is shared between up to four orders, and the "ON beam" is split.</p>
+        <DmdWalk />
         <DmdLab />
         <p>Use <b>Flip the mirrors slowly</b> to see the far-field pattern change as the mirrors rotate. The grid of dots never moves: its positions are set only by the pitch and the wavelength. What moves is the blaze envelope (+), which follows the mirror-reflection direction. When the mirrors are flat, all the light goes into order (0, 0), the direction a plain mirror would send it. As they tilt, the envelope slides along the diagonal, and the power hops from one diagonal order to the next: (0, 0), (1, 1), (2, 2) and so on. At any instant, an order is bright only if it sits under the envelope.</p>
-        <ul>
-          <li>Move the wavelength slider: the order grid shrinks or expands around the incident direction, while the blaze cross (set by the mirror tilt and the incidence angle) stays put. Efficiency into the brightest order swings between about 100% (α an integer) and 16% (α halfway between integers, light shared by four orders) in the scalar model with ideal mirrors.</li>
-          <li>For a 7.56 µm pitch, ±12° tilt and 24° incidence, the blazed wavelengths are about 725, 544 and 435 nm (orders 3, 4, 5). A 532 nm laser is close to blazed (95%); a 633 nm laser is not (26% in the best order).</li>
-          <li>Because only wavelength and incidence angle can be tuned (the tilt is fixed), laser systems choose the incidence angle so that their wavelength satisfies the blaze condition, and accept that the useful beam then leaves slightly off the normal. Two lasers of different color rarely satisfy it at the same angle.</li>
-          <li>With an LED (broadband, and spread over several degrees), each order is smeared over more than the order spacing; the orders merge, and the DMD behaves like an ordinary array of mirrors with a well-defined ON direction. That is why projectors never notice the grating.</li>
-        </ul>
+        <Fold title="Worked numbers for real chips, lasers and LEDs">
+          <ul>
+            <li>Move the wavelength slider: the order grid shrinks or expands around the incident direction, while the blaze cross (set by the mirror tilt and the incidence angle) stays put. Efficiency into the brightest order swings between about 100% (α an integer) and 16% (α halfway between integers, light shared by four orders) in the scalar model with ideal mirrors.</li>
+            <li>For a 7.56 µm pitch, ±12° tilt and 24° incidence, the blazed wavelengths are about 725, 544 and 435 nm (orders 3, 4, 5). A 532 nm laser is close to blazed (95%); a 633 nm laser is not (26% in the best order).</li>
+            <li>Because only wavelength and incidence angle can be tuned (the tilt is fixed), laser systems choose the incidence angle so that their wavelength satisfies the blaze condition, and accept that the useful beam then leaves slightly off the normal. Two lasers of different color rarely satisfy it at the same angle.</li>
+            <li>With an LED (broadband, and spread over several degrees), each order is smeared over more than the order spacing; the orders merge, and the DMD behaves like an ordinary array of mirrors with a well-defined ON direction. That is why projectors never notice the grating.</li>
+          </ul>
+        </Fold>
         <AtLevel min="math">
           <p>Treat each mirror as a flat reflector tilted by β about the diagonal. In direction cosines (s<sub>x</sub>, s<sub>y</sub>) the orders are at s<sub>in</sub> + (m<sub>x</sub>, m<sub>y</sub>)λ/p and the mirror reflection at s<sub>spec</sub>. With α = (s<sub>spec</sub> − s<sub>in</sub>)p/λ the scalar efficiencies are</p>
           <div className="eq-box"><Tex block>{"\\eta_{m_x m_y}=\\operatorname{sinc}^2\\!\\big[\\pi(m_x-\\alpha_x)\\big]\\,\\operatorname{sinc}^2\\!\\big[\\pi(m_y-\\alpha_y)\\big],\\qquad \\alpha_x=\\alpha_y=\\frac{p\\,\\sin 2\\beta}{\\sqrt2\\,\\lambda}\\ \\ \\text{(incidence }2\\beta\\text{ in the diagonal plane)}"}</Tex></div>
@@ -156,6 +174,7 @@ export default function DiffractionChapter() {
 
       <LessonBlock title="What each order carries: block orders and watch the image" kind="numerical" id="dmd-filtering">
         <p>Put a lens one focal length after the DMD. In its back focal plane, each diffraction order of the displayed pattern comes to a focus as a separate spot: the lens performs a Fourier transform. A second lens transforms back and forms the image. This is the 4f system. Anything placed in the middle plane (a stop, an iris, a slit) removes some orders and keeps the others, and the image changes in a predictable way. This is Abbe's theory of image formation: an image is built from the diffraction orders that the optics let through.</p>
+        <Try id="dmd-filtering" />
         <DmdFourierLab />
         <ul>
           <li><b>Order 0</b> is the average brightness. Blocking it removes the background: the bars vanish, because both bars and gaps end up with the same brightness (the pattern survives only as a phase), and the letter turns into its glowing edges.</li>

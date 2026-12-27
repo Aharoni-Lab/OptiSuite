@@ -1,6 +1,8 @@
 /**
  * Chapter: Understanding Seidel aberrations (interactive equation).
  */
+import { Try } from '../walks/tries';
+import { ComaWalk } from '../walks/aberrations';
 import { useState, type ReactNode } from 'react';
 import { Slider, Kind, Tex } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
@@ -194,6 +196,8 @@ export default function SeidelChapter() {
     <>
       <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact" id="polynomial">
         <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
+        <p>Each term is a recipe: a power of H, a power of ρ and a power of cos θ multiplied together. If that is not yet familiar, first go through the short lesson “How to read W₁₃₁” in <ChapterRef id="orders" />. Then click any part of the equation.</p>
+        <Try id="polynomial" />
         <SeidelEquation />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"W_{040}=\\tfrac18 S_I,\\quad W_{131}=\\tfrac12 S_{II},\\quad W_{222}=\\tfrac12 S_{III},\\quad W_{220}=\\tfrac14\\,(S_{III}+S_{IV}),\\quad W_{311}=\\tfrac12 S_V"}</Tex></div>
@@ -205,6 +209,7 @@ export default function SeidelChapter() {
       <LessonBlock title="What each primary term does to the light" kind="illustrative" id="each-term">
         <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
         <SeidelGallery />
+        <ComaWalk />
         <p className="note">Astigmatism and field curvature are differences between the <T id="tangential-sagittal">tangential and sagittal</T> foci; distortion is a magnification that changes with field, so the radial and tangential magnifications differ. Both ideas are shown in <ChapterRef id="apertures" />.</p>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}\\varepsilon=-\\frac{1}{NA'}\\nabla_{\\!\\rho}W:\\quad \\text{spherical } \\varepsilon\\propto\\rho^3;\\\\ \\text{coma } \\varepsilon_y\\propto H\\rho^2(2+\\cos2\\theta),\\ \\varepsilon_x\\propto H\\rho^2\\sin2\\theta;\\\\ \\text{astigmatism } \\varepsilon_y\\propto H^2\\rho\\cos\\theta;\\\\ \\text{distortion } \\varepsilon\\propto H^3\\end{gathered}"}</Tex></div>
@@ -212,6 +217,7 @@ export default function SeidelChapter() {
         </AtLevel>
       </LessonBlock>
       <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact" id="center">
+        <Try id="center" />
         <SymmetryDemo />
         <AtLevel min="advanced">
           <p>Stop-shift equations (Welford): moving the stop changes the chief ray, measured by the eccentricity E = Ā/A. The new sums are S<sub>I</sub>* = S<sub>I</sub>, S<sub>II</sub>* = S<sub>II</sub> + E S<sub>I</sub>, S<sub>III</sub>* = S<sub>III</sub> + 2E S<sub>II</sub> + E² S<sub>I</sub>, S<sub>IV</sub>* = S<sub>IV</sub>, S<sub>V</sub>* = S<sub>V</sub> + E(3S<sub>III</sub> + S<sub>IV</sub>) + 3E²S<sub>II</sub> + E³S<sub>I</sub>. Spherical aberration and the Petzval sum never depend on the stop; coma does only if there is spherical aberration. That is how a landscape lens corrects coma with a stop in front of it.</p>
