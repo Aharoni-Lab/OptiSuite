@@ -30,14 +30,19 @@ export function MoreAt({ level, what }: { level: Level; what: string }) {
 }
 
 export function Callout({ kind = 'note', title, children }: { kind?: 'note' | 'key' | 'misconception' | 'caution'; title?: ReactNode; children: ReactNode }) {
-  const t = title ?? { note: 'Note', key: 'Key idea', misconception: 'Common misconception', caution: 'Limitation' }[kind];
+  const t = kind === 'misconception' && typeof title === 'string' && !/^Common misconception| not |≠/.test(title) ? <>Common misconception: “{title}”</> : title ?? { note: 'Note', key: 'Key idea', misconception: 'Common misconception', caution: 'Limitation' }[kind];
   return <div className={`callout callout-${kind}`}><div className="callout-title">{t}</div><div>{children}</div></div>;
+}
+
+/** A button that flows with the text and can wrap over two lines, which a real <button> cannot. */
+function InlineButton({ onPress, className, children, ...rest }: { onPress: () => void; className: string; children: ReactNode; 'data-term-link'?: string }) {
+  return <span role="button" tabIndex={0} className={className} {...rest} onClick={(e) => { e.stopPropagation(); onPress(); }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onPress(); } }}>{children}</span>;
 }
 
 /** A clickable scientific term that opens its glossary entry in the help drawer. */
 export function T({ id, children }: { id: string; children?: ReactNode }) {
   const open = useLearn((s) => s.openDrawer);
-  return <button className="term" data-term-link={id} onClick={(e) => { e.stopPropagation(); open({ kind: 'term', id }); }}>{children ?? id}</button>;
+  return <InlineButton className="term" data-term-link={id} onPress={() => open({ kind: 'term', id })}>{children ?? id}</InlineButton>;
 }
 
 /** A link to another chapter by id; the label shows its current number, so reordering chapters never breaks the text. */
@@ -47,7 +52,7 @@ export function ChapterRef({ id, children }: { id: string; children?: ReactNode 
   const close = useLearn((s) => s.openDrawer);
   const c = chapterById(id);
   if (!c) return <>{children}</>;
-  return <button className="linkbtn" onClick={() => { go({ kind: 'chapter', id }); setModule('learn'); close(null); }}>{children ?? `Chapter ${c.num}: ${c.title}`}</button>;
+  return <InlineButton className="linkbtn" onPress={() => { go({ kind: 'chapter', id }); setModule('learn'); close(null); }}>{children ?? `Chapter ${c.num}: ${c.title}`}</InlineButton>;
 }
 
 /** Section of a lesson with an optional label of what kind of result it shows. */
@@ -119,6 +124,16 @@ export function Stepper({ steps, children, initial = 0 }: { steps: string[]; chi
 }
 
 export const REFS = {
+  hecht: 'E. Hecht, Optics, 5th ed., Pearson (2017).',
+  saleh: 'B. E. A. Saleh and M. C. Teich, Fundamentals of Photonics, 3rd ed., Wiley (2019).',
+  siegman: 'A. E. Siegman, Lasers, University Science Books (1986), ch. 16–17.',
+  malacara: 'D. Malacara (ed.), Optical Shop Testing, 3rd ed., Wiley (2007).',
+  platt: 'B. C. Platt and R. Shack, "History and principles of Shack–Hartmann wavefront sensing," J. Refract. Surg. 17, S573–S577 (2001).',
+  suiter: 'H. R. Suiter, Star Testing Astronomical Telescopes, 2nd ed., Willmann-Bell (2009).',
+  iso12233: 'ISO 12233, Photography — Electronic still picture imaging — Resolution and spatial frequency responses.',
+  iso11146: 'ISO 11146-1, Lasers and laser-related equipment — Test methods for laser beam widths, divergence angles and beam propagation ratios.',
+  goldstein: 'D. H. Goldstein, Polarized Light, 3rd ed., CRC Press (2011).',
+  boyd: 'R. W. Boyd, Radiometry and the Detection of Optical Radiation, Wiley (1983).',
   hubbleFailure: 'L. Allen et al., The Hubble Space Telescope Optical Systems Failure Report, NASA TM-103443 (1990).',
   wilsonTelescope: 'R. N. Wilson, Reflecting Telescope Optics I: Basic Design Theory and its Historical Development, 2nd ed., Springer (2004).',
   korsch: 'D. Korsch, "Closed form solution for three-mirror telescopes, corrected for spherical aberration, coma, astigmatism, and field curvature," Appl. Opt. 11, 2986–2987 (1972); D. Korsch, Reflective Optics, Academic Press (1991).',

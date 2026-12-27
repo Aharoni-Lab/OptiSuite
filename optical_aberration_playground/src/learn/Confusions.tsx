@@ -12,13 +12,13 @@ import { osaIndex } from '../engine/zernike';
 import type { Bundle } from '../engine/compute';
 import { T, useLessonConfig, ExploreButton } from './kit';
 import { DistortionGrid } from './glossary';
-import { GeomVsWave } from './chapters/Ch1Wavefronts';
-import { PupilAnatomy, SurfaceVsPupil, NaVsFnum } from './chapters/Ch3Apertures';
-import { Rho4Demo, NumberingTranslator } from './chapters/Ch4Orders';
+import { GeomVsWave } from './chapters/Wavefronts';
+import { PupilAnatomy, SurfaceVsPupil, NaVsFnum } from './chapters/Apertures';
+import { Rho4Demo, NumberingTranslator } from './chapters/Orders';
 import { OrderCounter } from './OrderCounter';
 import { FIGURES } from './figures';
-import { CoefficientExtraction } from './chapters/Ch7Zernike';
-import { DecompositionAnimator, NormalizationChange } from './chapters/Ch8SeidelZernike';
+import { CoefficientExtraction } from './chapters/Zernike';
+import { DecompositionAnimator, NormalizationChange } from './chapters/SeidelZernike';
 import { fmt } from '../viz/format';
 import { TelecentricLab } from './telecentric';
 import { WhichFocalLength } from './fnumber';
@@ -133,15 +133,23 @@ export const CONFUSION_FIGS: Record<string, string> = {
   'longer-f': 'fov-focal', 'dof-focus': 'dof-focus', 'pixels-sharp': 'pixels-per-spot', 'pv-rms': 'pv-rms', 'iso-light': 'pixel-chain', 'same-resolution': 'mtf-crossing', magnifications: 'magnification-types',
 };
 
+/** Reading order: the questions grouped by topic. */
+export const CONFUSION_TOPICS: [topic: string, ids: string[]][] = [
+  ['What “order” means', ['third-n3', 'third-fourth', 'sa-n4', 'low-order', 'higher', 'spherical-only', 'coeff-change']],
+  ['Lenses, pupils and apertures', ['surface-pupil', 'lens-pupil', 'larger-lens', 'na-fnum', 'which-f', 'longer-f', 'telecentric', 'magnifications', 'dof-focus']],
+  ['Image quality', ['diffraction-dominant', 'same-psf', 'zero-error', 'pv-rms', 'distortion', 'same-resolution']],
+  ['Cameras', ['pixels-sharp', 'iso-light']],
+];
+
 export function ConfusionsPage({ focus }: { focus?: string }) {
-  const [open, setOpen] = useState<string | null>(focus ?? CONFUSIONS[0].id);
+  const [open, setOpen] = useState<string | null>(focus ?? CONFUSION_TOPICS[0][1][0]);
   return (
     <div className="confusions">
       <p className="lead">Questions that trip up experienced researchers too. Each answer comes with a live demonstration computed by the same engine as the workspace. See also the <T id="aberration-order">aberration order</T> entry.</p>
-      {CONFUSIONS.map((c, i) => (
+      {CONFUSION_TOPICS.map(([topic, ids]) => <section key={topic}><h2 className="home-h2">{topic}</h2>{ids.map((id) => CONFUSIONS.find((c) => c.id === id)!).map((c) => (
         <div key={c.id} className={`confusion ${open === c.id ? 'open' : ''}`} id={`cf-${c.id}`}>
           <button className="confusion-q" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
-            <span className="num">{i + 1}</span><span>{c.q}</span><span className="caret">{open === c.id ? '▾' : '▸'}</span>
+            <span>{c.q}</span><span className="caret">{open === c.id ? '▾' : '▸'}</span>
           </button>
           {open === c.id && (
             <div className="confusion-body">
@@ -151,7 +159,7 @@ export function ConfusionsPage({ focus }: { focus?: string }) {
             </div>
           )}
         </div>
-      ))}
+      ))}</section>)}
       <ExploreButton label="Try it all in the workspace" preset={(A) => { A.classical.W040 = 0.3 * A.wavelength; A.classical.W131 = 0.2 * A.wavelength; A.field = { hx: 0, hy: 0.7 }; }} />
     </div>
   );

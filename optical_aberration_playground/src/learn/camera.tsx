@@ -19,7 +19,7 @@ export function SensorFormats() {
     <div className="demo">
       <div className="cols cols-12">
         <figure className="fig sf-fig">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sensor formats drawn to scale">
+          <svg viewBox={`-12 0 ${W + 24} ${H}`} role="img" aria-label="Sensor formats drawn to scale">
             <circle cx={cx} cy={cy} r={(FF_DIAG / 2) * k} className="sf-circle" />
             {SENSOR_FORMATS.map((s) => (
               <rect key={s.id} x={cx - (s.w / 2) * k} y={cy - (s.h / 2) * k} width={s.w * k} height={s.h * k}

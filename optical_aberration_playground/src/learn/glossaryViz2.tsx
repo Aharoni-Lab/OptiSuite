@@ -502,7 +502,7 @@ export function CylinderAnim() {
   const Z = (zz: number) => 40 + zz * 70;
   return (
     <div className="gv-block">
-      <svg viewBox="0 0 280 160" className="gv-svg" role="img" aria-label="A cylindrical lens focuses in one direction only, giving a line">
+      <svg viewBox="0 0 302 160" className="gv-svg" role="img" aria-label="A cylindrical lens focuses in one direction only, giving a line">
         <text x={4} y={11} className="gv-t">top view (x): no power</text>
         <ellipse cx={40} cy={40} rx={2} ry={22} fill="none" stroke="var(--border)" />
         {[-1, 0, 1].map((u) => <line key={u} x1={8} x2={Z(2)} y1={40 + u * 18} y2={40 + u * 18} stroke="#d6483c" strokeWidth={1} opacity={0.7} />)}
@@ -553,7 +553,7 @@ export function AxiconFig() {
   const ys = [-36, -24, -12, 12, 24, 36];
   return (
     <div className="gv-block">
-      <svg viewBox="0 0 280 120" className="gv-svg" role="img" aria-label="An axicon bends all rays by the same angle, forming a long line focus">
+      <svg viewBox="0 0 288 120" className="gv-svg" role="img" aria-label="An axicon bends all rays by the same angle, forming a long line focus">
         <path d="M40,20 L40,100 L58,60 Z" fill="var(--hl)" stroke="var(--accent)" />
         {ys.map((y) => { const ang = y > 0 ? -0.3 : 0.3; const x1 = 58 - (18 * Math.abs(y)) / 40; const y1 = 60 + y; return <path key={y} d={`M6,${y1}L${x1},${y1}L${x1 + 200},${y1 + ang * 200}`} stroke="#d6483c" strokeWidth={1} fill="none" opacity={0.75} />; })}
         <line x1={92} y1={60} x2={185} y2={60} stroke="var(--accent2)" strokeWidth={4} strokeLinecap="round" opacity={0.85} />
@@ -651,7 +651,7 @@ export function HuygensAnim() {
     : `M${wallX + R},4L${wallX + R},136`;
   return (
     <div className="gv-block">
-      <svg viewBox="0 0 280 140" className="gv-svg" role="img" aria-label="Secondary wavelets from points of a wavefront and their envelope">
+      <svg viewBox="0 0 306 140" className="gv-svg" role="img" aria-label="Secondary wavelets from points of a wavefront and their envelope">
         {[0, 1, 2, 3].map((k) => <line key={k} x1={wallX - 70 + ((ph * 70 + k * 23) % 70)} x2={wallX - 70 + ((ph * 70 + k * 23) % 70)} y1={8} y2={132} stroke="var(--accent)" strokeWidth={1.4} opacity={0.6} />)}
         {slit && <><rect x={wallX - 3} y={0} width={6} height={cy - gap - 4} fill="var(--muted)" /><rect x={wallX - 3} y={cy + gap + 4} width={6} height={140 - cy - gap - 4} fill="var(--muted)" /></>}
         {ys.map((y) => <g key={y}><circle cx={wallX} cy={y} r={Math.max(0.1, R)} fill="none" stroke="var(--accent2)" strokeWidth={0.8} opacity={0.55} /><circle cx={wallX} cy={y} r={2} fill="var(--accent2)" /></g>)}
@@ -696,9 +696,9 @@ export function GratingOrdersViz() {
   const gx = 90, cy = 75, L = 150;
   return (
     <div className="gv-block">
-      <svg viewBox="0 0 280 150" className="gv-svg" role="img" aria-label="A grating splits a beam into diffraction orders">
+      <svg viewBox="0 -50 280 250" className="gv-svg" role="img" aria-label="A grating splits a beam into diffraction orders">
         <line x1={10} y1={cy} x2={gx} y2={cy} stroke={col} strokeWidth={3} />
-        <line x1={gx} y1={10} x2={gx} y2={140} stroke="var(--fg)" strokeWidth={2} strokeDasharray="2 2" />
+        <line x1={gx} y1={-10} x2={gx} y2={160} stroke="var(--fg)" strokeWidth={2} strokeDasharray="2 2" />
         {orders.map(({ m, theta }) => {
           const x2 = gx + L * Math.cos(theta), y2 = cy - L * Math.sin(theta);
           return <g key={m}><line x1={gx} y1={cy} x2={x2} y2={y2} stroke={col} strokeWidth={m === 0 ? 2.6 : 1.8} opacity={m === 0 ? 0.9 : 0.8} /><text x={gx + 118 * Math.cos(theta) + 6} y={cy - 118 * Math.sin(theta) + 3} className="gv-t">m = {m > 0 ? `+${m}` : m}</text></g>;

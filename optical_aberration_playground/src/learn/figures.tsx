@@ -9,6 +9,7 @@ import { Slider } from '../ui/controls';
 import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
 import { MORE_FIGURES } from './figures2';
+import { F as PAIRS } from './lookalikes/figs';
 import { SPACE_FIGURES } from './space/spaceFigures';
 import { designPair, mtfOf } from './mtfResolutionLogic';
 
@@ -38,10 +39,11 @@ const Dot = ({ x, y, cls = '' }: { x: number; y: number; cls?: string }) => <cir
 /** Where a line through a and b reaches x. */
 const atX = (a: P, b: P, x: number): P => [x, a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])];
 
-function Fig({ children, caption, h = 160, label }: { children: ReactNode; caption: ReactNode; h?: number; label: string }) {
+/** `pad` widens the frame [left, right, top, bottom] where a label needs room beyond the drawing. */
+function Fig({ children, caption, h = 160, label, pad: [l, r, t, b] = [0, 0, 0, 0] }: { children: ReactNode; caption: ReactNode; h?: number; label: string; pad?: [number, number, number, number] }) {
   return (
     <figure className="fig">
-      <svg viewBox={`0 0 340 ${h}`} role="img" aria-label={label}>{children}</svg>
+      <svg viewBox={`${-l} ${-t} ${340 + l + r} ${h + t + b}`} role="img" aria-label={label}>{children}</svg>
       <figcaption>{caption} <span className="fig-kind">Schematic, not to scale.</span></figcaption>
     </figure>
   );
@@ -146,7 +148,7 @@ export function FieldFig() {
   const L = 170, img = 310;
   const pts = [0, 0.5, 1].map((H) => ({ H, o: [26, AX - 50 * H] as P }));
   return (
-    <Fig label="Field of view and the normalized field coordinate H" caption={<>The <b>field</b> is the set of object points the system images. <b>H</b> says where an object point is: H = 0 at the center, H = 1 at the edge of the field (the largest field it is designed for). Each point has its own beam, here drawn by its chief ray.</>}>
+    <Fig pad={[20, 0, 0, 0]} label="Field of view and the normalized field coordinate H" caption={<>The <b>field</b> is the set of object points the system images. <b>H</b> says where an object point is: H = 0 at the center, H = 1 at the edge of the field (the largest field it is designed for). Each point has its own beam, here drawn by its chief ray.</>}>
       <Axis />
       <line x1={26} y1={AX + 50} x2={26} y2={AX - 50} className="plane" />
       <line x1={img} y1={AX - 50} x2={img} y2={AX + 50} className="plane" />
@@ -162,7 +164,7 @@ export function RayWavefrontFig() {
   const F: P = [300, AX];
   const rays = [-0.3, -0.15, 0, 0.15, 0.3];
   return (
-    <Fig label="Rays are perpendicular to wavefronts" caption={<><b>Wavefronts</b> (curves) are surfaces of equal phase; <b>rays</b> (arrows) are their normals and show where the light goes. A perfect converging wave is a sphere centered on the image point.</>}>
+    <Fig pad={[0, 24, 0, 0]} label="Rays are perpendicular to wavefronts" caption={<><b>Wavefronts</b> (curves) are surfaces of equal phase; <b>rays</b> (arrows) are their normals and show where the light goes. A perfect converging wave is a sphere centered on the image point.</>}>
       <Axis x1={60} />
       {[200, 150, 100].map((R) => { const a = Math.min(0.5, 62 / R); return <path key={R} d={`M ${F[0] - R * Math.cos(a)} ${AX - R * Math.sin(a)} A ${R} ${R} 0 0 0 ${F[0] - R * Math.cos(a)} ${AX + R * Math.sin(a)}`} className="wf" />; })}
       {rays.map((s) => { const a = s; return <Ray key={s} pts={[[F[0] - 235 * Math.cos(a), AX - 235 * Math.sin(a)], F]} cls="mr faint" />; })}
@@ -207,21 +209,21 @@ export function LensAperturesFig() {
 }
 
 export function VignettingFig() {
-  const L = 120, R = 230, rim = 32, src: P = [16, 16];
-  const ys = [-30, -15, 0, 15, 30];
+  const L = 120, R = 196, rim = 32, src: P = [16, 48];
+  const ys = [-20, -10, 0, 10, 20];
   return (
     <Fig label="Vignetting: an off-axis beam clipped by a lens rim" caption={<>The beam from an off-axis point (orange) passes the stop but part of it hits the rim of a later element and is blocked (×). The image of that point gets dimmer: <b>vignetting</b>. The on-axis beam (gray) passes completely.</>}>
       <Axis />
-      <Lens x={L} h={50} /><Stop x={L} gap={34} />
+      <Lens x={L} h={50} /><Stop x={L} gap={24} />
       <g className="rim"><line x1={R} y1={AX - rim - 30} x2={R} y2={AX - rim} /><line x1={R} y1={AX + rim} x2={R} y2={AX + rim + 30} /></g>
       {ys.map((y) => <Ray key={`a${y}`} pts={[[16, AX], [L, AX + y], [326, AX - y * 0.3]]} cls="gr" />)}
       {ys.map((y) => {
         const p1: P = [L, AX + y], p2 = atX(src, p1, R);
         const blocked = Math.abs(p2[1] - AX) > rim;
         const end = blocked ? p2 : atX(src, p1, 326);
-        return <g key={`o${y}`}><Ray pts={[src, p1, end]} cls={blocked ? 'cr2 faint' : 'cr2'} />{blocked && <T x={R + 3} y={p2[1] + 3} cls="c-mr">×</T>}</g>;
+        return <g key={`o${y}`}><Ray pts={[src, p1, end]} cls={blocked ? 'cr2 faint' : 'cr2'} />{blocked && <T x={R + 5} y={p2[1] + 3} cls="c-mr">×</T>}</g>;
       })}
-      <T x={R} y={AX + rim + 44} a="middle">rim of lens 2</T>
+      <T x={R + 8} y={AX + rim + 28}>rim of lens 2</T>
     </Fig>
   );
 }
@@ -245,7 +247,7 @@ export function ConjugatesFig() {
 
 export function ParaxialFig() {
   return (
-    <Fig label="The paraxial region near the optical axis" caption={<>Rays close to the axis and at small angles (shaded band) obey sin θ ≈ θ: this is the <b>paraxial</b> region, where a lens images perfectly. Steeper rays leave it; the error they make is the aberration.</>}>
+    <Fig pad={[0, 24, 0, 0]} label="The paraxial region near the optical axis" caption={<>Rays close to the axis and at small angles (shaded band) obey sin θ ≈ θ: this is the <b>paraxial</b> region, where a lens images perfectly. Steeper rays leave it; the error they make is the aberration.</>}>
       <rect x={8} y={AX - 12} width={324} height={24} className="band" />
       <Axis />
       <Lens x={150} h={55} />
@@ -293,7 +295,7 @@ export function FieldCurvatureFig() {
   const surf = (y: number): number => L + f - (R - Math.sqrt(R * R - y * y));
   const ys = Array.from({ length: 21 }, (_, i) => -60 + i * 6);
   return (
-    <Fig label="Field curvature: the sharp image lies on a curved surface" caption={<>With <b>field curvature</b>, the points imaged sharply lie on a curved surface (solid curve), not on the flat sensor (dashed). Focus on the center and the edges blur, or the reverse.</>}>
+    <Fig pad={[0, 10, 0, 0]} label="Field curvature: the sharp image lies on a curved surface" caption={<>With <b>field curvature</b>, the points imaged sharply lie on a curved surface (solid curve), not on the flat sensor (dashed). Focus on the center and the edges blur, or the reverse.</>}>
       <Axis />
       <Lens x={L} h={55} />
       <line x1={L + f} y1={AX - 62} x2={L + f} y2={AX + 62} className="plane" strokeDasharray="4 3" />
@@ -330,7 +332,7 @@ export function FieldPupilFigure({ interactive = true, compact = false, H0 = 0.7
   const pt: P = [cP[0] + R * rho * Math.sin(t), cP[1] - R * rho * Math.cos(t)];
   return (
     <figure className={`fig fig-hp ${compact ? 'compact' : ''}`}>
-      <svg viewBox="0 0 340 168" role="img" aria-label="Field coordinate H and pupil coordinates rho and theta">
+      <svg viewBox="0 0 358 168" role="img" aria-label="Field coordinate H and pupil coordinates rho and theta">
         <T x={cF[0]} y={14} a="middle" cls="fig-title">1. Field: <tspan className="c-h">which object point</tspan></T>
         <circle cx={cF[0]} cy={cF[1]} r={R} className="disk" /><circle cx={cF[0]} cy={cF[1]} r={R / 2} className="ring" />
         <line x1={cF[0]} y1={cF[1]} x2={cF[0]} y2={cF[1] - R * H} className="vec-h" />
@@ -369,7 +371,7 @@ export function FieldPupilFigure({ interactive = true, compact = false, H0 = 0.7
 
 const line = (pts: P[]) => pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
 
-/** Chapter 1: a tilted piece of wavefront sends its ray (the normal) off the ideal image point by ε. */
+/** the wavefronts chapter: a tilted piece of wavefront sends its ray (the normal) off the ideal image point by ε. */
 export function SlopeErrorFig() {
   const F: P = [312, AX], R = 210, a = 0.2, d = 0.085;
   const Q: P = [F[0] - R * Math.cos(a), AX - R * Math.sin(a)];
@@ -400,7 +402,7 @@ export function SlopeErrorFig() {
   );
 }
 
-/** Chapter 1: geometric optics predicts a point; wave optics predicts the Airy pattern. */
+/** the wavefronts chapter: geometric optics predicts a point; wave optics predicts the Airy pattern. */
 export function PointVsAiryFig() {
   const vs = Array.from({ length: 161 }, (_, i) => -11 + (22 * i) / 160);
   const X = (v: number) => 262 + v * 6.2, Y = (I: number) => 128 - 92 * I;
@@ -422,7 +424,7 @@ export function PointVsAiryFig() {
   );
 }
 
-/** Chapter 5: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
+/** the seidel chapter: coma's comet; each pupil zone images to a circle, displaced in proportion to its size. */
 export function ComaFig() {
   const C: P = [120, 150], k = 30;
   const zones = [0.25, 0.45, 0.65, 0.85, 1];
@@ -447,7 +449,7 @@ export function ComaFig() {
   );
 }
 
-/** Chapter 5: barrel and pincushion distortion. */
+/** the seidel chapter: barrel and pincushion distortion. */
 export function DistortionFig() {
   return (
     <figure className="fig">
@@ -460,7 +462,7 @@ export function DistortionFig() {
   );
 }
 
-/** Chapter 5: what each primary term does to the image. */
+/** the seidel chapter: what each primary term does to the image. */
 export function SeidelGallery() {
   return (
     <div className="fig-grid">
@@ -469,7 +471,7 @@ export function SeidelGallery() {
   );
 }
 
-/** Chapter 7: polar pupil coordinates in the Zernike convention. */
+/** the Zernike chapter: polar pupil coordinates in the Zernike convention. */
 export function PolarPupilFig() {
   const c: P = [120, 84], R = 64, rho = 0.75, th = (50 * Math.PI) / 180;
   const p: P = [c[0] + R * rho * Math.cos(th), c[1] - R * rho * Math.sin(th)];
@@ -502,7 +504,7 @@ export function PolarPupilFig() {
   );
 }
 
-/** Chapter 8: stopping down rescales ρ, so the same wavefront gets new coefficients. */
+/** the Seidel-versus-Zernike chapter: stopping down rescales ρ, so the same wavefront gets new coefficients. */
 export function PupilRescaleFig() {
   const s = 0.6, X = (r: number) => 170 + 130 * r, Y = (w: number) => 112 - 82 * w;
   const rs = Array.from({ length: 81 }, (_, i) => -1 + i / 40);
@@ -527,11 +529,11 @@ export function PupilRescaleFig() {
   );
 }
 
-/** Chapter 9: pupil → PSF → MTF. */
+/** the imaging chapter: pupil → PSF → MTF. */
 export function ImagingChainFig() {
   const nu = Array.from({ length: 41 }, (_, i) => i / 40);
   return (
-    <Fig h={150} label="From the pupil function to the PSF and the MTF" caption={<>The <b>pupil function</b> (the aperture shape and the wavefront error W) is all the engine needs. The squared magnitude of its Fourier transform is the <b>PSF</b>, the image of a point; the image of any object is the object blurred by the PSF. The Fourier transform of the PSF is the <b>OTF</b>; its magnitude, the <b>MTF</b>, says how much contrast survives at each spatial frequency.</>}>
+    <Fig h={150} pad={[0, 8, 0, 0]} label="From the pupil function to the PSF and the MTF" caption={<>The <b>pupil function</b> (the aperture shape and the wavefront error W) is all the engine needs. The squared magnitude of its Fourier transform is the <b>PSF</b>, the image of a point; the image of any object is the object blurred by the PSF. The Fourier transform of the PSF is the <b>OTF</b>; its magnitude, the <b>MTF</b>, says how much contrast survives at each spatial frequency.</>}>
       <T x={45} y={16} a="middle" cls="fig-title">pupil function</T>
       <circle cx={45} cy={70} r={34} className="pupil-face" />
       {[12, 22, 30].map((r) => <circle key={r} cx={45} cy={70} r={r} className="ring" />)}
@@ -555,7 +557,7 @@ export function ImagingChainFig() {
   );
 }
 
-/** Chapter 9: Rayleigh criterion with two Airy patterns. */
+/** the imaging chapter: Rayleigh criterion with two Airy patterns. */
 export function RayleighFig() {
   const sep = 3.8317;
   const vs = Array.from({ length: 201 }, (_, i) => -7 + ((sep + 14) * i) / 200);
@@ -579,7 +581,7 @@ export function RayleighFig() {
   );
 }
 
-/** Chapter 10: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
+/** the trade-offs chapter: diffraction blur falls as 1/D, aberration blur rises as D³; the sum has a best aperture. */
 export function ApertureTradeoffFig() {
   const ds = Array.from({ length: 81 }, (_, i) => -1 + i / 40); // log10 D, relative
   const diff = (d: number) => 10 ** -d, ab = (d: number) => 0.25 * 10 ** (3 * d), tot = (d: number) => Math.hypot(diff(d), ab(d));
@@ -668,7 +670,7 @@ export function WaveModelFig() {
   };
   const prof = Array.from({ length: 61 }, (_, i) => { const y = -15 + i * 0.5; return [fx + 4 + 26 * airy(y * 0.9), AX + y] as P; });
   return (
-    <Fig label="Wave optics: wavefronts converging to a blurred spot" caption={<><b>Wave optics</b>: light is a wave, drawn here as its crests (wavefronts). The lens turns them into spheres shrinking toward the focus, but a wave cannot shrink to a point: the focus is a spot about λ/NA wide (the Airy pattern, right). Interference and diffraction come from this model.</>}>
+    <Fig pad={[0, 28, 0, 0]} label="Wave optics: wavefronts converging to a blurred spot" caption={<><b>Wave optics</b>: light is a wave, drawn here as its crests (wavefronts). The lens turns them into spheres shrinking toward the focus, but a wave cannot shrink to a point: the focus is a spot about λ/NA wide (the Airy pattern, right). Interference and diffraction come from this model.</>}>
       <Axis />
       <Lens x={L} h={50} />
       {[[30, AX, L, AX - half], [30, AX, L, AX + half], [L, AX - half, fx, AX], [L, AX + half, fx, AX]].map(([x1, y1, x2, y2], i) => <line key={`c${i}`} x1={x1} y1={y1} x2={x2} y2={y2} className="ext" />)}
@@ -717,7 +719,7 @@ export function EmModelFig() {
   const xs = Array.from({ length: 25 }, (_, i) => 30 + i * 11.5);
   const bx = -0.55, by = 0.32; // oblique projection of the out-of-plane direction
   return (
-    <Fig label="Electromagnetic optics: electric and magnetic fields oscillating at right angles" caption={<><b>Electromagnetic optics</b>: light is two linked vector fields, the electric field <b className="c-mr">E</b> and the magnetic field <b className="c-r">B</b>, at right angles to each other and to the direction of travel, governed by Maxwell's equations. The direction of E is the <i>polarization</i>; it matters for reflections, thin films, gratings, structures about as small as λ, and tight (high-NA) focusing.</>}>
+    <Fig pad={[0, 12, 0, 0]} label="Electromagnetic optics: electric and magnetic fields oscillating at right angles" caption={<><b>Electromagnetic optics</b>: light is two linked vector fields, the electric field <b className="c-mr">E</b> and the magnetic field <b className="c-r">B</b>, at right angles to each other and to the direction of travel, governed by Maxwell's equations. The direction of E is the <i>polarization</i>; it matters for reflections, thin films, gratings, structures about as small as λ, and tight (high-NA) focusing.</>}>
       <line x1={20} y1={y0} x2={330} y2={y0} className="axis" />
       {xs.map((x) => { const e = A * Math.sin(k * (x - 30)); return <line key={`e${x}`} x1={x} y1={y0} x2={x} y2={y0 - e} className="c-mr-s" strokeWidth={1.3} />; })}
       <polyline points={xs.map((x) => `${x},${y0 - A * Math.sin(k * (x - 30))}`).join(' ')} className="c-mr-s" strokeWidth={2} />
@@ -745,7 +747,7 @@ export function QuantumModelFig() {
     return <polyline points={pts.join(' ')} className="c-t-s" strokeWidth={1.5} />;
   };
   return (
-    <Fig label="Quantum optics: an image built from individual photon detections" caption={<><b>Quantum optics</b>: light is detected in lumps, photons of energy hν, one at a time. The wave decides only the <i>probability</i> of where each photon lands; with few photons the image is grainy (shot noise, √N). Needed for photon counting, very low light, lasers and quantum light sources.</>}>
+    <Fig pad={[0, 8, 0, 0]} label="Quantum optics: an image built from individual photon detections" caption={<><b>Quantum optics</b>: light is detected in lumps, photons of energy hν, one at a time. The wave decides only the <i>probability</i> of where each photon lands; with few photons the image is grainy (shot noise, √N). Needed for photon counting, very low light, lasers and quantum light sources.</>}>
       <Axis x2={det - 4} />
       <Lens x={L} h={50} />
       <Dot x={28} y={AX} />
@@ -805,6 +807,34 @@ export function MtfCrossingFig() {
   );
 }
 
+/** Drawings shared with the "Easily confused" page, with a caption for use on their own. */
+const PAIR_CAPTIONS: Partial<Record<keyof typeof PAIRS, string>> = {
+  refraction: 'Entering glass, the ray turns toward the normal.',
+  dispersion: 'Violet is turned most.',
+  scattering: 'Every particle sends light in all directions.',
+  tir: 'Past the critical angle, no light gets out.',
+  brewster: 'At Brewster’s angle only one polarization is reflected.',
+  real: 'The rays meet, so a screen shows the image.',
+  virtual: 'The rays only seem to come from the dashed arrow.',
+  focalPlane: 'Parallel light meets in the focal plane.',
+  imagePlane: 'Light from a near object meets farther back.',
+  defocus: 'Every point is blurred by the same amount.',
+  axial: 'Each color has its own focus on the axis.',
+  lateral: 'Each color lands at its own height.',
+  cos4: 'Brightness across the field of a perfect lens.',
+  temporal: 'Many colors: only the central fringes stay sharp.',
+  spatial: 'A large source: all fringes are equally weak.',
+  polarizer: 'Part of the field is removed.',
+  waveplate: 'The shape of the oscillation changes and no light is lost.',
+  irradiance: 'Power landing on a surface.',
+  radiance: 'Power leaving a surface toward the eye.',
+  fwhm: 'Width at half of the peak.',
+  e2: 'Width at 13.5% of the peak.',
+  lsf: 'The smeared image of a thin line.',
+  esf: 'The smeared image of an edge.',
+};
+const PAIR_FIGURES = Object.fromEntries(Object.entries(PAIR_CAPTIONS).map(([k, c]) => [`la-${k}`, () => <figure className="fig">{PAIRS[k as keyof typeof PAIRS]()}<figcaption>{c}</figcaption></figure>]));
+
 export const FIGURES: Record<string, () => ReactNode> = {
   'mtf-crossing': () => <MtfCrossingFig />,
   'magnification-types': () => <MagnificationTypesFig />,
@@ -842,4 +872,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   'maxwell-loop': () => <MaxwellLoopFig />,
   ...MORE_FIGURES,
   ...SPACE_FIGURES,
+  ...PAIR_FIGURES,
 };

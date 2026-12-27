@@ -1,5 +1,5 @@
 /**
- * MTF versus resolution (Chapter 9): what contrast and spatial frequency mean, two systems with the
+ * MTF versus resolution (the imaging chapter): what contrast and spatial frequency mean, two systems with the
  * same "resolution" and very different images, and how to specify a system properly.
  */
 import { chNum } from './chapters';

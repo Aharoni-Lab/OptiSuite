@@ -1,5 +1,5 @@
 /**
- * Figures, animations and interactive labs for Chapter 2 (diffraction, Huygens’ principle and
+ * Figures, animations and interactive labs for the diffraction chapter (diffraction, Huygens’ principle and
  * gratings): the Huygens construction (plane wave, slit, refraction), the Fresnel-number regimes,
  * a wavelet-sum wave field behind 1…N slits with its far field, the grating equation with order
  * beams and white-light spectra, blazed and other groove profiles, coherent versus incoherent
@@ -582,7 +582,7 @@ export function BlazeLab() {
         <line x1={incS[0]} y1={incS[1]} x2={fc[0]} y2={fc[1]} className="df-ray" markerEnd="url(#df-arrow2)" />
         <line x1={fc[0]} y1={fc[1]} x2={outE[0]} y2={outE[1]} className="df-ray df-ray-out" markerEnd="url(#df-arrow2)" />
         <defs><marker id="df-arrow2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" className="df-arrowhead" /></marker></defs>
-        <text x={fc[0] + 58 * nrm[0]} y={fc[1] + 58 * nrm[1] - 2} className="df-tiny">facet normal</text>
+        <text x={fc[0] + 58 * nrm[0]} y={Math.max(10, fc[1] + 58 * nrm[1] - 2)} className="df-tiny">facet normal</text>
         <text x={10} y={138} className="df-tiny">facet tilted by θB = {fmt(thB, 3)}°; one period d = {fmt(d, 3)} µm</text>
         <text x={10} y={150} className="df-tiny">the facet reflects like a mirror toward θ = θi + 2θB = {fmt(facetDir, 3)}°</text>
       </Fig>

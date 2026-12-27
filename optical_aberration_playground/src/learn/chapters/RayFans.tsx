@@ -1,11 +1,11 @@
 /**
- * Chapter 6 — Reading ray-intercept curves (ray fans).
+ * Chapter: Reading ray-intercept curves (ray fans).
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { DesignPlot, FanBuilder, FanQuizGame, FocusLab, OpdVsRay, SignatureGallery, TanSagFig, TanSagPlots } from '../rayFans';
 
-export default function Ch14() {
+export default function RayFansChapter() {
   return (
     <>
       <p>A <T id="ray-fan">ray-intercept curve</T> (also called a ray fan, a transverse ray aberration plot, or an H-tan U plot) is the most compact picture of what a lens does wrong. Lens-design programs print one for every design, and an experienced designer can name the <T id="seidel">aberrations</T> in it at a glance. At first sight it is just a few wiggly lines with unlabeled axes. This chapter builds the plot one ray at a time, shows what each axis means, gives the signature of every primary aberration, and ends with a real multi-field, multi-color plot and a 30-second reading checklist.</p>

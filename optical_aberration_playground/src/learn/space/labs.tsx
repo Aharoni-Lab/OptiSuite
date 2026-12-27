@@ -165,27 +165,6 @@ export function DesignsLab() {
   );
 }
 
-/* ------------------------------------------------------------------ diffraction spikes */
-
-type Ap = 'hubble' | 'jwst' | 'clear';
-export function SpikesLab() {
-  const [ap, setAp] = useState<Ap>('jwst');
-  const N = 256, D = 100;
-  const p = useMemo(() => (ap === 'jwst' ? jwstPupil(N, D) : ap === 'hubble' ? circlePupil(N, D, 0.33, true) : circlePupil(N, D)), [ap]);
-  const img = useMemo(() => psf(p), [p]);
-  const peak = perfectPeak(p);
-  return (
-    <div className="demo">
-      <Segmented value={ap} onChange={setAp} options={[{ value: 'jwst', label: 'JWST-like: 18 hexagons, 3 struts' }, { value: 'hubble', label: 'Hubble-like: obscured circle, 4 vanes' }, { value: 'clear', label: 'clear circle' }]} />
-      <div className="sp-pair">
-        <figure><Heatmap data={crop(p.amp, N, 60)} nx={120} ny={120} cmap="gray" vmin={0} vmax={1} colorbar={false} axes={false} aspect={1} origin="upper" maxWidth={220} /><figcaption>pupil (what the star sees)</figcaption></figure>
-        <figure><Heatmap data={crop(img, N, 64)} nx={128} ny={128} cmap="inferno" log logDecades={5} vmin={peak * 1e-5} vmax={peak} colorbar={false} axes={false} aspect={1} origin="upper" maxWidth={260} /><figcaption>star image, log scale (perfectly aligned)</figcaption></figure>
-      </div>
-      <p className="note">{ap === 'jwst' ? 'Six bright spikes come from the hexagon edges (each straight edge sends light perpendicular to itself); the vertical strut adds the two fainter horizontal spikes, for eight in all.' : ap === 'hubble' ? 'The four vanes of the spider make the familiar four-pointed cross; the central obscuration moves a little light from the core into the rings.' : 'A clear circle gives only rings: the Airy pattern.'} Spikes are not aberrations: they appear even in a perfect telescope, and are set by the shape of the pupil.</p>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ JWST phasing */
 
 export function PhasingLab() {

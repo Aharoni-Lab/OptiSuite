@@ -1,11 +1,11 @@
 /**
- * Chapter 2 — Diffraction, Huygens’ principle and gratings.
+ * Chapter: Diffraction, Huygens’ principle and gratings.
  */
 import { Tex } from '../../ui/controls';
-import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
+import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { BlazeLab, CoherenceLab, DmdFourierLab, DmdLab, FresnelLab, GratingLab, GroovePathFig, HuygensAnim, ProfileCompare, SlitLab } from '../diffraction';
 
-export default function Ch13() {
+export default function DiffractionChapter() {
   return (
     <>
       <p>Light that passes an edge, a slit or a set of fine lines does not simply cast a sharp shadow: it spreads, and the spread-out waves add up into bright and dark bands. This is <T id="diffraction">diffraction</T>. It limits every lens (the <T id="airy">Airy pattern</T> is diffraction by the round lens opening), and it is also the most useful tool for taking light apart by color: a <T id="diffraction-grating">diffraction grating</T> sends each wavelength in a different direction. This chapter builds diffraction from one simple idea, Huygens’ principle, then goes from one slit to many, to the grating equation, to gratings that put nearly all their light into one beam, to what changes when the light is not a laser, and finally to the digital micromirror device, a grating that many people use without thinking of it as one.</p>
@@ -202,7 +202,7 @@ export default function Ch13() {
             <li><b>"A grating blazed at 500 nm only works at 500 nm."</b> Efficiency falls off gradually: in scalar theory it is still about 40% at ⅔ and 2 times the blaze wavelength.</li>
           </ul>
         </Callout>
-        <p>Related reading in this course: the Airy pattern as the far-field diffraction of a round pupil (chapter 7), why stopping a lens down eventually makes it less sharp (chapter 8), and Abbe’s view of microscope resolution as collecting diffraction orders (chapter 9).</p>
+        <p>Related reading in this course: the Airy pattern as the far-field diffraction of a round pupil (<ChapterRef id="imaging" />), why stopping a lens down eventually makes it less sharp (<ChapterRef id="tradeoffs" />), and Abbe’s view of microscope resolution as collecting diffraction orders (chapter 9).</p>
         <MoreAt level="math" what="the Huygens–Fresnel integral, the N-slit formula, efficiencies and the DMD blaze condition" />
       </LessonBlock>
 

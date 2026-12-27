@@ -1,5 +1,5 @@
 /**
- * Chapter 15, part 4: fluorescence, one- and two-photon excitation, lasers, and why pulses and long
+ * the microscopy chapter, part 4: fluorescence, one- and two-photon excitation, lasers, and why pulses and long
  * wavelengths matter. Energy diagrams, power laws, a pulse-train calculator, depth in tissue and the
  * filter cube.
  */

@@ -54,7 +54,7 @@ export function InfinityLab() {
         <Toggle label="Insert a 2 mm filter or prism after the objective" value={filter} onChange={setFilter} />
       </div>
       <figure className="fig inf-fig">
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Light path of an infinity-corrected or a finite microscope">
+        <svg viewBox={`-8 0 ${W + 8} ${H}`} role="img" aria-label="Light path of an infinity-corrected or a finite microscope">
           <line x1={4} y1={Y} x2={W - 4} y2={Y} className="axis" />
           <line x1={xS} y1={Y - 30} x2={xS} y2={Y + 30} className="coverslip" /><text x={xS} y={Y + 44} textAnchor="middle" className="tiny">sample</text>
           <rect x={xO - 6} y={Y - 34} width={22} height={68} rx={4} className="inf-obj" /><text x={xO + 5} y={Y - 40} textAnchor="middle" className="tiny">objective</text>

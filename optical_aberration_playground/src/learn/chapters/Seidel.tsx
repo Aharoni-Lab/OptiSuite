@@ -1,5 +1,5 @@
 /**
- * Chapter 5 — Understanding Seidel aberrations (interactive equation).
+ * Chapter: Understanding Seidel aberrations (interactive equation).
  */
 import { useState, type ReactNode } from 'react';
 import { Slider, Kind, Tex } from '../../ui/controls';
@@ -189,10 +189,10 @@ function HigherOrder() {
   );
 }
 
-export default function Ch4() {
+export default function SeidelChapter() {
   return (
     <>
-      <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact">
+      <LessonBlock title="The primary Seidel wavefront polynomial" kind="exact" id="polynomial">
         <p>For a centered, rotationally symmetric system, the five primary (third-order) aberrations are the terms of one polynomial in the field position H and the pupil coordinates (ρ, θ):</p>
         <SeidelEquation />
         <AtLevel min="math">
@@ -202,7 +202,7 @@ export default function Ch4() {
         <FieldPupilFigure />
         <Callout kind="key">Each subscript is an exponent: W<sub>klm</sub> multiplies H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>θ. Read the subscript and you know how the term depends on field and pupil.</Callout>
       </LessonBlock>
-      <LessonBlock title="What each primary term does to the light" kind="illustrative">
+      <LessonBlock title="What each primary term does to the light" kind="illustrative" id="each-term">
         <p>Each term has a recognizable signature in the rays and in the image. These sketches show the classic pictures; the sliders below and the Seidel module compute them exactly.</p>
         <SeidelGallery />
         <p className="note">Astigmatism and field curvature are differences between the <T id="tangential-sagittal">tangential and sagittal</T> foci; distortion is a magnification that changes with field, so the radial and tangential magnifications differ. Both ideas are shown in <ChapterRef id="apertures" />.</p>
@@ -211,7 +211,7 @@ export default function Ch4() {
           <p>The coma formula is why its spot is a comet: each ring of the pupil (fixed ρ) maps to a circle of radius ρ² whose center is shifted by 2ρ², and θ goes around that circle twice. The circles fill a 60° wedge three units long and two wide.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact">
+      <LessonBlock title="Why aberrations disappear at the center of the field" kind="exact" id="center">
         <SymmetryDemo />
         <AtLevel min="advanced">
           <p>Stop-shift equations (Welford): moving the stop changes the chief ray, measured by the eccentricity E = Ā/A. The new sums are S<sub>I</sub>* = S<sub>I</sub>, S<sub>II</sub>* = S<sub>II</sub> + E S<sub>I</sub>, S<sub>III</sub>* = S<sub>III</sub> + 2E S<sub>II</sub> + E² S<sub>I</sub>, S<sub>IV</sub>* = S<sub>IV</sub>, S<sub>V</sub>* = S<sub>V</sub> + E(3S<sub>III</sub> + S<sub>IV</sub>) + 3E²S<sub>II</sub> + E³S<sub>I</sub>. Spherical aberration and the Petzval sum never depend on the stop; coma does only if there is spherical aberration. That is how a landscape lens corrects coma with a stop in front of it.</p>
@@ -223,13 +223,13 @@ export default function Ch4() {
         <p>Before correcting an aberration you have to recognize it; <ChapterRef id="ray-fans" /> shows how to read it from ray fans. The levers themselves, with a lab for each, are in <ChapterRef id="correcting" />.</p>
       </LessonBlock>
       <AtLevel min="math">
-        <LessonBlock title="Higher-order classical terms (wavefront degree 6, ray order 5)" kind="exact">
+        <LessonBlock title="Higher-order classical terms (wavefront degree 6, ray order 5)" kind="exact" id="higher-order">
           <p>The next order of the expansion adds nine new terms (W₀₆₀, which does not depend on field, and eight field-dependent ones), plus a field-dependent piston W₆₀₀ (a constant over the pupil that does not affect the image). Their pupil powers go up to 6 (fifth-order spherical W₀₆₀); terms such as W₃₃₁ are still cubic in the pupil. See <T id="seidel">Seidel</T> and <T id="aberration-order">aberration order</T>.</p>
           <HigherOrder />
         </LessonBlock>
       </AtLevel>
       <AtLevel min="advanced">
-        <LessonBlock title="Assumptions behind the expansion">
+        <LessonBlock title="Assumptions behind the expansion" id="assumptions">
           <p>The expansion assumes rotational symmetry about the optical axis, so W depends only on H², ρ² and H⃗·ρ⃗. Tilted or decentered elements, freeform surfaces and misalignment break this and add terms such as on-axis coma (nodal aberration theory, Thompson 2005). W<sub>220</sub> here is the sagittal field curvature W<sub>220S</sub> = W<sub>220P</sub> + W<sub>222</sub>/2 so that W<sub>222</sub> alone carries the tangential–sagittal difference (Wyant & Creath; Sasián). The engine evaluates these terms exactly; their link to ray errors uses ε = −∇W/NA′.</p>
           <References items={[REFS.hopkins, REFS.welford, REFS.sasian, REFS.wyant, 'K. P. Thompson, "Description of the third-order optical aberrations of near-circular pupil optical systems without symmetry," J. Opt. Soc. Am. A 22, 1389–1401 (2005).']} />
         </LessonBlock>

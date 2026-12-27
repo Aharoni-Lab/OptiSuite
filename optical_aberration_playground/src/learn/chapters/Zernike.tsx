@@ -1,5 +1,5 @@
 /**
- * Chapter 7 — Zernike polynomials from first principles.
+ * Chapter: Zernike polynomials from first principles.
  */
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select, useAnimation } from '../../ui/controls';
@@ -193,10 +193,10 @@ function ConventionTable() {
   );
 }
 
-export default function Ch5() {
+export default function ZernikeChapter() {
   return (
     <>
-      <LessonBlock title="Start with simple shapes" kind="exact">
+      <LessonBlock title="Start with simple shapes" kind="exact" id="shapes">
         <p>Any smooth wavefront over the pupil can be built from simple surfaces. In polar pupil coordinates (ρ, θ) they become a power of ρ times a cosine or sine of a multiple of θ.</p>
         <PolarPupilFig />
         <ShapesStepper />
@@ -205,7 +205,7 @@ export default function Ch5() {
           <p>Every polar shape ρ<sup>n</sup>cos mθ is an ordinary polynomial in x and y, provided n − m is even and non-negative, which is exactly the rule of the Zernike pyramid.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="Building a Zernike polynomial: radial × angular" kind="exact">
+      <LessonBlock title="Building a Zernike polynomial: radial × angular" kind="exact" id="build">
         <p><T id="zernike">Zernike polynomials</T> are these shapes rearranged so that each one is <T id="orthogonality">orthogonal</T> to all the others over the unit disk. Each is a radial polynomial R(ρ) of order n times an angular function of order m.</p>
         <ZernikeBuilder />
         <AtLevel min="math">
@@ -227,20 +227,20 @@ export default function Ch5() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Why the pyramid has its shape" kind="exact">
+      <LessonBlock title="Why the pyramid has its shape" kind="exact" id="pyramid">
         <MiniPyramid />
         <AtLevel min="math">
           <p>Allowed modes: n ≥ 0, |m| ≤ n, n − |m| even. Row n has n + 1 modes, so all orders up to n hold (n + 1)(n + 2)/2 polynomials: 15 up to n = 4, 28 up to n = 6, 66 up to n = 10. The OSA index is j = (n(n + 2) + m)/2.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="Orthogonality, seen as an overlap" kind="exact">
+      <LessonBlock title="Orthogonality, seen as an overlap" kind="exact" id="orthogonality">
         <Orthogonality />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\frac1\\pi\\int_0^{2\\pi}\\!\\!\\int_0^1 Z_j(\\rho,\\theta)\\,Z_k(\\rho,\\theta)\\,\\rho\\,d\\rho\\,d\\theta=\\delta_{jk}"}</Tex></div>
           <p>The factor ρ is the area element of the disk: orthogonality is with respect to area, not radius, which is why the radial polynomials are not simply Legendre polynomials in ρ.</p>
         </AtLevel>
       </LessonBlock>
-      <LessonBlock title="Finding the coefficients of any wavefront" kind="exact">
+      <LessonBlock title="Finding the coefficients of any wavefront" kind="exact" id="coefficients">
         <CoefficientExtraction />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"c_j=\\frac1\\pi\\iint W\\,Z_j\\,\\rho\\,d\\rho\\,d\\theta,\\qquad \\sigma_W^2=\\sum_{j\\ge1}c_j^2,\\qquad \\text{PV}\\ne\\text{RMS}"}</Tex></div>
@@ -251,7 +251,7 @@ export default function Ch5() {
         </AtLevel>
         <Callout kind="note">Standard Zernike polynomials are defined on a uniformly illuminated circular disk. On an annulus, a rectangle or with Gaussian illumination they lose orthogonality (see Pupil shapes).</Callout>
       </LessonBlock>
-      <LessonBlock title="Normalization and numbering conventions" kind="exact">
+      <LessonBlock title="Normalization and numbering conventions" kind="exact" id="conventions">
         <p>The same polynomial can carry three different index numbers, and two different coefficient values depending on <T id="normalization">normalization</T>. Software packages differ; always check which convention a coefficient list uses.</p>
         <ConventionTable />
         <AtLevel min="advanced">

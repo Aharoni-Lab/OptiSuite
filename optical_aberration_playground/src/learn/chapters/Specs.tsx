@@ -1,5 +1,5 @@
 /**
- * Chapter 13 — Specifying an imaging system: field of view, working distance, magnification,
+ * Chapter: Specifying an imaging system: field of view, working distance, magnification,
  * depth of field, exposure, sensor formats, telephoto and macro lenses.
  */
 import { chNum } from '.';
@@ -11,7 +11,7 @@ import { ExposureLab } from '../exposure';
 import { CropDemo, LensTypesTable, MacroDemo, PerspectiveDemo, SensorFormats, TelephotoFig } from '../camera';
 import { FovFocalFig, WorkingDistanceFig } from '../figures2';
 
-export default function Ch10() {
+export default function SpecsChapter() {
   return (
     <>
       <p>The earlier chapters asked how sharp an image can be. This one asks the practical questions that come first when you choose or buy optics: how much of the object will I see, how far away can the lens be, how deep is the sharp zone, and how bright is the picture? Almost all of it follows from three numbers, the focal length, the f-number (or NA) and the sensor size, through the thin-lens equation.</p>

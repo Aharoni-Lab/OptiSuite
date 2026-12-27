@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 /** Interaction tests for the learning layer: equation inspector, panel help button, glossary drawer, tour restore. */
+import { QUIZ } from '../src/learn/quiz';
+import { LOOKALIKES } from '../src/learn/lookalikes/data';
 import { describe, it, expect, afterEach, beforeAll } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 import { EquationInspector } from '../src/learn/EquationInspector';
-import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Ch5Seidel';
+import { seidelEquationParts, seidelEquationInfo, TERM_META } from '../src/learn/chapters/Seidel';
 import { Panel, registerHelp } from '../src/ui/controls';
 import { useLearn } from '../src/learn/learnStore';
 import { resolveHelpId } from '../src/learn/panelHelp';
@@ -87,7 +89,7 @@ describe('contextual help', () => {
     fireEvent.change(screen.getByLabelText(/search the glossary/i), { target: { value: 'strehl' } });
     fireEvent.click(screen.getAllByRole('button', { name: /strehl ratio/i })[0]);
     expect(container.querySelector('[data-term="strehl"]')).toBeTruthy();
-    fireEvent.click(container.querySelector('button.term[data-term-link="rms-wavefront-error"]')!);
+    fireEvent.click(container.querySelector('[data-term-link="rms-wavefront-error"]')!);
     expect(container.querySelector('[data-term="rms-wavefront-error"]')).toBeTruthy();
     fireEvent.click(screen.getByTitle('Back'));
     expect(container.querySelector('[data-term="strehl"]')).toBeTruthy();
@@ -293,7 +295,7 @@ describe('glossary overview: families of optics', () => {
   });
 });
 
-describe('Chapter 9: microscopy', () => {
+describe('microscopy chapters', () => {
   it('renders every section with figures, no NaN, and responds to its controls', async () => {
     (globalThis as any).requestAnimationFrame ??= (f: FrameRequestCallback) => setTimeout(() => f(performance.now()), 16) as unknown as number;
     (globalThis as any).cancelAnimationFrame ??= (id: number) => clearTimeout(id);
@@ -301,9 +303,10 @@ describe('Chapter 9: microscopy', () => {
     const ctx2d = new Proxy({}, { get: (_t, k) => (k === 'createImageData' || k === 'getImageData' ? (a: number, b: number, c?: number, d?: number) => img(c ?? a, d ?? b) : k === 'measureText' ? () => ({ width: 10 }) : () => {}), set: () => true });
     const orig = HTMLCanvasElement.prototype.getContext;
     (HTMLCanvasElement.prototype as any).getContext = () => ctx2d;
-    const { default: Ch9 } = await import('../src/learn/chapters/Ch15Microscopy');
+    const { default: Scope } = await import('../src/learn/chapters/Microscope');
+    const { default: Methods } = await import('../src/learn/chapters/MicroscopyMethods');
     useLearn.setState({ level: 'advanced' });
-    const { container } = render(<Ch9 />);
+    const { container } = render(<><Scope /><Methods /></>);
     expect(container.querySelectorAll('.lesson-block, section').length).toBeGreaterThan(5);
     expect(container.querySelectorAll('svg').length).toBeGreaterThan(15);
     expect(container.innerHTML).not.toMatch(/NaN|Infinity(?!-corrected)/);
@@ -369,5 +372,78 @@ describe('top bar navigation', () => {
     const nums = LAB_GROUPS.flatMap((g) => g.items).map((i) => chapterById(chapterForModule(i.id))!.num);
     expect(nums).toEqual([...nums].sort((a, b) => a - b));
     expect(NAV_ENTRIES.filter((e) => e.step).map((e) => e.step)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('every chapter page, the look-alike page and search', () => {
+  const stubCanvas = () => {
+    (globalThis as any).requestAnimationFrame ??= (f: FrameRequestCallback) => setTimeout(() => f(performance.now()), 16) as unknown as number;
+    (globalThis as any).cancelAnimationFrame ??= (id: number) => clearTimeout(id);
+    const img = (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(4 * w * h) });
+    const ctx = new Proxy({}, { get: (_t, k) => (k === 'createImageData' || k === 'getImageData' ? (a: number, b: number, c?: number, d?: number) => img(c ?? a, d ?? b) : k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => undefined), set: () => true });
+    const orig = HTMLCanvasElement.prototype.getContext;
+    (HTMLCanvasElement.prototype as any).getContext = () => ctx;
+    return () => { HTMLCanvasElement.prototype.getContext = orig; };
+  };
+  const NEW = { Images: 6, Interference: 5, Polarization: 5, Beams: 6, Measuring: 7 };
+  it('the new chapters render at every depth, and every slider and choice keeps the numbers finite', async () => {
+    const restore = stubCanvas();
+    for (const [name, blocks] of Object.entries(NEW)) {
+      const { default: C } = await import(`../src/learn/chapters/${name}.tsx`);
+      for (const level of ['intuition', 'math', 'advanced'] as const) {
+        useLearn.setState({ level });
+        const { container } = render(<C />);
+        expect(container.querySelectorAll('.lesson-block').length, name).toBe(blocks);
+        expect(container.querySelectorAll('svg').length, name).toBeGreaterThan(3);
+        expect(container.querySelector('.katex-error'), name).toBeNull();
+        if (level === 'advanced') {
+          for (const r of container.querySelectorAll<HTMLInputElement>('input[type=range]')) for (const v of [r.min, r.max]) {
+            act(() => { fireEvent.change(r, { target: { value: v } }); });
+            expect(container.innerHTML, `${name}: ${r.getAttribute('aria-label')} = ${v}`).not.toMatch(/NaN|undefined/);
+          }
+          const n = container.querySelectorAll('.segmented button, .bx-chips button, .bx-side button').length;
+          for (let i = 0; i < n; i++) { const b = container.querySelectorAll<HTMLElement>('.segmented button, .bx-chips button, .bx-side button')[i]; if (b) act(() => { fireEvent.click(b); }); expect(container.innerHTML, `${name}: button ${i}`).not.toMatch(/NaN|undefined/); }
+        }
+        cleanup();
+      }
+    }
+    useLearn.setState({ level: 'intuition' });
+    restore();
+  }, 60000);
+  it('a chapter page shows its goals, an outline, a quiz and its look-alikes', async () => {
+    const restore = stubCanvas();
+    const { default: Learn } = await import('../src/learn/Learn');
+    useLearn.getState().go({ kind: 'chapter', id: 'images' });
+    const { container } = render(<Learn />);
+    await waitFor(() => expect(container.querySelector('#check-yourself')).toBeTruthy());
+    expect(container.querySelector('.ch-goals')?.textContent).toContain('three rays');
+    await waitFor(() => expect(container.querySelectorAll('.ch-outline li').length).toBe(7));
+    const right = QUIZ.images[0].a[0], wrong = QUIZ.images[0].a[1];
+    fireEvent.click(screen.getByRole('button', { name: wrong })); expect(container.querySelector('.qz-why')?.textContent).toContain('Not quite');
+    fireEvent.click(screen.getByRole('button', { name: right })); expect(container.querySelector('.qz-why')?.textContent).toContain('Right.');
+    fireEvent.click(screen.getByRole('button', { name: 'Real or virtual image?' }));
+    expect(useLearn.getState().page).toEqual({ kind: 'lookalikes', id: 'real-virtual' });
+    restore();
+  });
+  it('the look-alike page draws every set, and the quiz runs to a result', async () => {
+    const { LookalikesPage } = await import('../src/learn/lookalikes/LookalikesPage');
+    const { container } = render(<LookalikesPage />);
+    expect(container.querySelectorAll('.la-card').length).toBe(LOOKALIKES.length);
+    expect(container.querySelectorAll('.la-card svg').length).toBe(LOOKALIKES.reduce((n, l) => n + l.items.length, 0));
+    expect(container.innerHTML).not.toMatch(/NaN|undefined/);
+    fireEvent.click(screen.getByRole('button', { name: 'Picture quiz' }));
+    for (let i = 0; i < 10; i++) { fireEvent.click(container.querySelector('.la-opts button')!); fireEvent.click(container.querySelector('.la-quiz .btn.primary')!); }
+    expect(container.querySelector('.la-quiz h3')?.textContent).toMatch(/of 10 right/);
+  });
+  it('the search dialog opens a section with the keyboard', async () => {
+    const { default: SearchDialog } = await import('../src/learn/SearchDialog');
+    let closed = false;
+    render(<SearchDialog close={() => { closed = true; }} />);
+    const box = screen.getByRole('combobox');
+    fireEvent.change(box, { target: { value: 'slanted edge mtf' } });
+    expect(screen.getAllByRole('option')[0].textContent).toContain('MTF from one photograph');
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(useLearn.getState().page).toEqual({ kind: 'chapter', id: 'measuring', section: 'slanted-edge' });
+    expect(closed).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Chapter 12 — Correcting aberrations: the engineer’s toolbox.
+ * Chapter: Correcting aberrations: the engineer’s toolbox.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
@@ -9,7 +9,7 @@ import {
   SecondarySpectrumLab, SplitLab, StopShiftLab, SymmetryLab, ToleranceLab, VignetteLab, WienerLab, WorkflowFig,
 } from '../correcting';
 
-export default function Ch15() {
+export default function CorrectingChapter() {
   return (
     <>
       <p>The earlier chapters explain what each aberration is and how it looks. This chapter is about the other half of the job: how an optical engineer removes an aberration, or reduces it until it no longer matters, and in which order to try things. There is no single trick. There is a set of levers, each of which acts strongly on some aberrations and weakly or in the opposite direction on others, and a workflow for using them. Every lab below computes real numbers: third-order (Seidel) sums traced surface by surface, exact ray traces, an actual optimizer and a Monte Carlo tolerance analysis.</p>
@@ -108,7 +108,7 @@ export default function Ch15() {
       <LessonBlock title="Lever 7: aspheres and freeforms" kind="exact" id="aspheres">
         <p>An <T id="asphere">aspheric surface</T> adds shape beyond the sphere, mostly a ρ⁴ term and higher. At or near the stop it is a pure spherical-aberration corrector: one molded asphere replaces two or three spherical elements in a laser collimator or a phone camera. Away from the stop, the same departure also acts on the field aberrations, through exactly the stop-shift equations of lever 3:</p>
         <AsphereStopLab />
-        <p>The lens-types chapter (<ChapterRef id="lenses">chapter 12</ChapterRef>) shows the conic family, an exact asphere ray trace with a best-conic search, and how aspheres are made and measured. <T id="freeform-optic">Freeform</T> surfaces drop rotational symmetry altogether; they correct the asymmetric aberrations of tilted and folded systems (head-up displays, AR glasses, compact spectrometers, off-axis telescopes) that no symmetric surface can reach. Both cost more to make and to test, and they are sensitive to centering and to the clocking of the part.</p>
+        <p>The lens-types chapter (<ChapterRef id="lenses" />) shows the conic family, an exact asphere ray trace with a best-conic search, and how aspheres are made and measured. <T id="freeform-optic">Freeform</T> surfaces drop rotational symmetry altogether; they correct the asymmetric aberrations of tilted and folded systems (head-up displays, AR glasses, compact spectrometers, off-axis telescopes) that no symmetric surface can reach. Both cost more to make and to test, and they are sensitive to centering and to the clocking of the part.</p>
         <AtLevel min="math">
           <p>A departure Δz = A₄r⁴ on a surface between indices n and n′ adds a wavefront error of about (n′ − n)A₄r⁴ for a ray crossing at height r = yρ, so |ΔW₀₄₀| ≈ |n′ − n| |A₄| y⁴ for the marginal ray height y there, and ΔS<sub>II</sub> = EΔS<sub>I</sub>, ΔS<sub>III</sub> = E²ΔS<sub>I</sub>, ΔS<sub>V</sub> = E³ΔS<sub>I</sub>, ΔS<sub>IV</sub> = 0 with E = ȳ/y at that surface.</p>
         </AtLevel>
@@ -132,7 +132,7 @@ export default function Ch15() {
       <LessonBlock title="A playbook, aberration by aberration" kind="illustrative" id="playbook">
         <p>The same information sorted the other way round: for each aberration, what causes it, how to recognize it, which levers act on it and what the fix costs. Click a card.</p>
         <Playbook />
-        <p>A quick overview of which tool acts on which aberration (from <ChapterRef id="seidel">chapter 4</ChapterRef>):</p>
+        <p>A quick overview of which tool acts on which aberration (from <ChapterRef id="seidel" />):</p>
         <CorrectionTable />
         <Callout kind="caution" title="Stopping down is a fix with a price">Closing the aperture reduces every aberration, spherical aberration fastest (∝ D⁴), and is the first thing a photographer tries. It also costs light (∝ D²) and widens the diffraction blur (∝ 1/D), so beyond some f-number the image gets worse again. Finding that optimum is the subject of <ChapterRef id="tradeoffs">chapter 8</ChapterRef>.</Callout>
       </LessonBlock>

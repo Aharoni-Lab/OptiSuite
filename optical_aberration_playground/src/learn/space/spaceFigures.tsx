@@ -7,10 +7,11 @@
 import type { ReactNode } from 'react';
 import { airy } from '../../engine/fourier';
 
-function Fig({ children, caption, w = 480, h = 200, label, scale = 'Schematic, not to scale.' }: { children: ReactNode; caption: ReactNode; w?: number; h?: number; label: string; scale?: string }) {
+/** `pad` widens the frame [left, right, top, bottom] where a label needs room beyond the drawing. */
+function Fig({ children, caption, w = 480, h = 200, label, scale = 'Schematic, not to scale.', pad: [l, r, t, b] = [0, 0, 0, 0] }: { children: ReactNode; caption: ReactNode; w?: number; h?: number; label: string; scale?: string; pad?: [number, number, number, number] }) {
   return (
     <figure className="fig fig-wide sp-gfig">
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label}>{children}</svg>
+      <svg viewBox={`${-l} ${-t} ${w + l + r} ${h + t + b}`} role="img" aria-label={label}>{children}</svg>
       <figcaption>{caption} <span className="fig-kind">{scale}</span></figcaption>
     </figure>
   );
@@ -51,7 +52,7 @@ export function ArcsecondFig() {
 export function SeeingFig() {
   const wave = (y0: number, amp: number, seed: number) => pts(Array.from({ length: 41 }, (_, i) => [150 + i * 3, y0 + amp * Math.sin(i * 0.55 + seed) * Math.sin(i * 0.17 + seed * 2)]));
   return (
-    <Fig h={230} caption={<><b>Seeing</b>: turbulent air wrinkles the flat wavefront from a star, so a ground telescope sees a blurred, moving spot. Above the air, the image is limited only by diffraction.</>} label="Starlight crossing the turbulent atmosphere before reaching a ground telescope, compared with a space telescope">
+    <Fig h={230} caption={<><b>Seeing</b>: turbulent air wrinkles the flat wavefront from a star, so a ground telescope sees a blurred, moving spot. Above the air, the image is limited only by diffraction.</>} pad={[8, 0, 0, 0]} label="Starlight crossing the turbulent atmosphere before reaching a ground telescope, compared with a space telescope">
       <Star x={210} y={16} r={8} />
       <text x={226} y={20} className="tiny">a star: a point, very far away</text>
       {[40, 52, 64].map((y) => <polyline key={y} points={wave(y, 0, 0)} stroke={BLUE} />)}
@@ -118,7 +119,7 @@ export function MarechalFig() {
 
 export function SegmentPistonFig() {
   return (
-    <Fig h={190} caption={<><b>Piston</b>: one segment sits higher than its neighbors, so its light is delayed and no longer adds in step with the rest.</>} label="Three mirror segments, the middle one raised, and the step it puts in the reflected wavefront">
+    <Fig h={190} caption={<><b>Piston</b>: one segment sits higher than its neighbors, so its light is delayed and no longer adds in step with the rest.</>} pad={[0, 10, 0, 0]} label="Three mirror segments, the middle one raised, and the step it puts in the reflected wavefront">
       <Arr id="sg-a2" />
       {[[60, 120], [180, 108], [300, 120]].map(([x, y], i) => <rect key={i} x={x} y={y} width={110} height={14} rx={2} style={fill(i === 1 ? ORANGE : '#c9a43a', 0.7)} />)}
       <line x1={175} x2={175} y1={108} y2={120} stroke="currentColor" />
@@ -137,7 +138,7 @@ export function SegmentPistonFig() {
 export function SpeckleFig() {
   const ripple = pts(Array.from({ length: 81 }, (_, i) => [30 + i * 2.2, 110 + 6 * Math.sin((i / 80) * 2 * Math.PI * 4)]));
   return (
-    <Fig h={200} caption={<><b>Speckles</b>: a nanometer ripple on a mirror scatters starlight into faint spots next to the star, at a distance set by the ripple’s spatial frequency.</>} label="A rippled mirror surface and the pair of speckles it scatters next to a hidden star">
+    <Fig h={200} caption={<><b>Speckles</b>: a nanometer ripple on a mirror scatters starlight into faint spots next to the star, at a distance set by the ripple’s spatial frequency.</>} pad={[0, 16, 0, 0]} label="A rippled mirror surface and the pair of speckles it scatters next to a hidden star">
       <polyline points={ripple} stroke="#c9a43a" strokeWidth={3} />
       <text x={30} y={140} className="tiny">mirror surface with a tiny ripple:</text>
       <text x={30} y={152} className="tiny">4 cycles across the mirror, nanometers high</text>
@@ -212,7 +213,7 @@ export function PsfEllipticityFig() {
 
 export function NullCorrectorFig() {
   return (
-    <Fig h={190} caption={<>A <b>null corrector</b> lets an interferometer check an aspheric mirror against its design shape.</>} label="Testing an aspheric mirror with an interferometer and a null corrector">
+    <Fig h={190} caption={<>A <b>null corrector</b> lets an interferometer check an aspheric mirror against its design shape.</>} pad={[0, 24, 0, 14]} label="Testing an aspheric mirror with an interferometer and a null corrector">
       <Arr id="sg-a4" />
       <rect x={20} y={80} width={60} height={34} rx={4} style={fill('var(--muted)', 0.3)} />
       <text x={50} y={128} textAnchor="middle" className="tiny">interferometer</text>
@@ -225,7 +226,8 @@ export function NullCorrectorFig() {
       <text x={392} y={12} textAnchor="middle" className="tiny">mirror under test</text>
       <g transform="translate(440,40)"><rect x={-18} y={-16} width={36} height={32} rx={3} style={fill('var(--bg)')} stroke="var(--border)" />{[-10, -4, 2, 8].map((y) => <line key={y} x1={-14} x2={14} y1={y} y2={y} stroke={BLUE} />)}</g>
       <text x={440} y={70} textAnchor="middle" className="tiny">straight fringes = “perfect”</text>
-      <text x={20} y={176} className="tiny">If the null corrector itself is wrong (Hubble’s had a lens 1.3 mm out of place), the mirror is polished perfectly to the wrong shape.</text>
+      <text x={20} y={176} className="tiny">If the null corrector itself is wrong (Hubble’s had a lens 1.3 mm out of place),</text>
+      <text x={20} y={190} className="tiny">the mirror is polished perfectly to the wrong shape.</text>
     </Fig>
   );
 }
@@ -250,7 +252,7 @@ export function SegmentedMirrorFig() {
   const a = 22, cs: P[] = [];
   for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) { const s = -q - r; if (Math.max(Math.abs(q), Math.abs(r), Math.abs(s)) > 2 || (q === 0 && r === 0)) continue; cs.push([1.5 * a * q, Math.sqrt(3) * a * (r + q / 2)]); }
   return (
-    <Fig h={210} caption={<>A <b>segmented mirror</b> is built from many smaller mirrors that are aligned to act as one.</>} label="A segmented primary mirror of 18 hexagons">
+    <Fig h={210} caption={<>A <b>segmented mirror</b> is built from many smaller mirrors that are aligned to act as one.</>} pad={[0, 8, 0, 0]} label="A segmented primary mirror of 18 hexagons">
       <g transform="translate(130,105)">
         {cs.map(([x, y], i) => <polygon key={i} points={pts(hex(x, y, a - 1.5))} style={fill('#d4a72c', 0.8)} stroke="#a9811a" />)}
         <circle r={10} style={fill('var(--bg)')} stroke="var(--muted)" />
@@ -297,7 +299,7 @@ export function WeakLensingFig() {
   const gal: [number, number, number][] = [];
   for (let k = 0; k < 14; k++) { const ang = (k / 14) * 2 * Math.PI + 0.2 * (k % 3), r = 52 + (k % 4) * 18; gal.push([r * Math.cos(ang), r * Math.sin(ang), (ang * 180) / Math.PI + 90]); }
   return (
-    <Fig h={220} caption={<><b>Weak lensing</b>: mass in front stretches the images of galaxies behind it around itself, by about 1%.</>} label="Background galaxies stretched tangentially around a foreground mass">
+    <Fig h={220} caption={<><b>Weak lensing</b>: mass in front stretches the images of galaxies behind it around itself, by about 1%.</>} pad={[0, 36, 0, 0]} label="Background galaxies stretched tangentially around a foreground mass">
       <g transform="translate(150,110)">
         <circle r={22} style={fill('#7d6bb5', 0.25)} />
         <circle r={10} style={fill('#7d6bb5', 0.5)} />
@@ -440,7 +442,7 @@ export function PlosslFig() {
   const fields: [number, string][] = [[40, BLUE], [0, GREEN], [-40, ORANGE]];
   const slope = 1 / 9;
   return (
-    <Fig h={252} caption={<>A <b>Plössl eyepiece</b> is four lenses in two identical achromatic doublets, each a crown-glass lens cemented to a flint-glass lens, with the crown sides facing each other. The telescope's image lies at the field stop; each point of it leaves the eyepiece as a parallel beam, and all the beams cross at the exit pupil, where you put your eye.</>} label="Cross-section of a Plössl eyepiece: field stop, two doublets, rays from three field points crossing at the exit pupil, and the eye">
+    <Fig pad={[0, 16, 0, 0]} h={252} caption={<>A <b>Plössl eyepiece</b> is four lenses in two identical achromatic doublets, each a crown-glass lens cemented to a flint-glass lens, with the crown sides facing each other. The telescope's image lies at the field stop; each point of it leaves the eyepiece as a parallel beam, and all the beams cross at the exit pupil, where you put your eye.</>} label="Cross-section of a Plössl eyepiece: field stop, two doublets, rays from three field points crossing at the exit pupil, and the eye">
       <Arr id="pl-a1" />
       <text x={10} y={16} className="fig-title">Plössl eyepiece: 4 lenses in 2 doublets</text>
       <rect x={318} y={26} width={10} height={8} style={fill(CROWN, 0.35)} stroke={CROWN} strokeWidth={0.8} />

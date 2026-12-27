@@ -1,5 +1,5 @@
 /**
- * Chapter 1 — Light, rays and wavefronts.
+ * Chapter: Light, rays and wavefronts.
  */
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
@@ -181,10 +181,10 @@ function PvRmsTable() {
   );
 }
 
-export default function Ch1() {
+export default function WavefrontsChapter() {
   return (
     <>
-      <LessonBlock title="Which model of light does this course use?" kind="illustrative">
+      <LessonBlock title="Which model of light does this course use?" kind="illustrative" id="models">
         <p>There is one physics of light and several models of it, each simpler than the one around it and valid in a narrower range. Aberration theory needs four of them: <T id="paraxial">paraxial optics</T> to lay out the system, <T id="ray-optics">ray optics</T> for ray errors, <T id="wave-optics">wave optics</T> for the wavefront W, and <T id="fourier-optics">Fourier optics</T> for the PSF and MTF. Click a box to see what each model pictures.</p>
         <CourseModels />
         <AtLevel min="math">
@@ -196,7 +196,7 @@ export default function Ch1() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative">
+      <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative" id="rays">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
         <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter {chNum('apertures')}). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
         <div className="fig-grid"><RayWavefrontFig /><OpdFig /></div>
@@ -232,7 +232,7 @@ export default function Ch1() {
           <p>The last equation is the ray equation: in a homogeneous medium ∇n = 0 and rays are straight; otherwise they curve toward increasing n. For an index that depends only on the height y it becomes y″ = (1 + y′²)(∂n/∂y)/n, which the graded-index view integrates. A parabolic profile n = n₀(1 − g²r²/2) gives, for paraxial rays, y(z) = y₀cos(gz) + (y′₀/g)sin(gz): every ray from an axial point returns to the axis after a half pitch π/g. For steep rays the parabola focuses slightly short (it has spherical aberration); the profile n₀ sech(gr), which the demonstration uses and which equals the parabola near the axis, focuses every meridional ray exactly.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter {chNum('microscopy')} use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
+          <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter {chNum('microscopy-methods')} use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
         </AtLevel>
         <h4 id="rms-opd">Summarizing a wavefront: peak-to-valley and RMS</h4>
         <p>The OPD W is a whole map over the pupil. Two numbers are used to summarize it. The <T id="peak-to-valley">peak-to-valley</T> (PV) is the highest point minus the lowest. The <T id="rms-wavefront-error">RMS wavefront error</T> σ is the standard deviation of W over the pupil area. Change the shape and the amount below and compare them.</p>
@@ -248,7 +248,7 @@ export default function Ch1() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Geometric optics versus wave optics: when does diffraction matter?" kind="numerical">
+      <LessonBlock title="Geometric optics versus wave optics: when does diffraction matter?" kind="numerical" id="when-diffraction">
         <p>Geometric (ray) optics predicts that a perfect lens focuses to a point. Light is a wave, so even a perfect lens forms a blurred spot, the <T id="airy">Airy pattern</T>, whose size is set by the wavelength and the <T id="na">NA</T>. The PSF below is computed by the wave model (<T id="psf">PSF</T>); the dots are where the rays land.</p>
         <div className="fig-grid"><RayModelFig /><WaveModelFig /></div>
         <PointVsAiryFig />
@@ -259,7 +259,7 @@ export default function Ch1() {
         <AtLevel min="advanced">
           <p>The ray spot is computed from the same wavefront by ε = −∇W/NA′ on a grid of pupil points; the PSF is |FT{'{'}A·e<sup>i2πW/λ</sup>{'}'}|² with the scalar Debye model. The two converge in the limit of large aberration (stationary-phase approximation of the diffraction integral) — a geometric-optics regime that is never reached for W of a fraction of a wave.</p>
         </AtLevel>
-        <p>Where the spreading of light comes from, how it makes the bright and dark orders of a grating, and how coherence changes it, is the subject of the next chapter, <ChapterRef id="diffraction" />.</p>
+        <p>Where the spreading of light comes from, how it makes the bright and dark orders of a grating, and how coherence changes it, is the subject of <ChapterRef id="diffraction" />.</p>
         <ExploreButton what="balanced spherical aberration" preset={(A) => { A.classical.W040 = 2 * A.wavelength; A.classical.W020 = -2 * A.wavelength; }} />
       </LessonBlock>
 

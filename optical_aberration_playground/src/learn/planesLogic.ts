@@ -1,5 +1,5 @@
 /**
- * First-order relations behind the meridional/sagittal and magnification lessons (Chapter 3):
+ * First-order relations behind the meridional/sagittal and magnification lessons (the apertures chapter):
  * thin-lens conjugates, lateral, longitudinal and angular magnification, radial versus tangential
  * magnification under distortion, and an afocal (Keplerian) telescope.
  *
