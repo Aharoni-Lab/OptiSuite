@@ -243,8 +243,8 @@ def main():
         L.append(f"| {NAMES[rd]} | {len(ce)} | {ce.mean():+.2f} % | {np.median(np.abs(ce)):.2f} % | "
                  f"{np.percentile(np.abs(ce), 95):.2f} % | {np.percentile(fine, 95) if len(fine) else float('nan'):.2f} % | "
                  f"{np.median(pe):.2f} % | {np.median(secs[rd]):.0f} s |")
-    L.extend(["", "Times are wall time per read with 10 reads running at once on a 14-core laptop, so slower "
-              "than on an idle machine.", ""])
+    L.extend(["", "Times are wall time per read with many reads running at once, so slower than on an idle "
+              "machine; they don't compare between sets run on different machines.", ""])
 
     # breakdown by factor
     L.extend(["## Where each reader goes wrong", "",

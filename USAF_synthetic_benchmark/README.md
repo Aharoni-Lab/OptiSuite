@@ -7,6 +7,9 @@ them with no hints (no pixel size, no group):
 - **`images_micro/`, microscopy** (`rm_`): a diffraction-limited objective with Seidel aberrations (defocus,
   spherical, coma, astigmatism, field curvature) and vignetting. The blur changes across the field.
 
+A third set, **`images_obstructed/`** (`ro_`), has 400 of the microscopy images again, each with something on the bars. See
+[The obstructed set](#the-obstructed-set).
+
 For every image there is a picture with each reader's boxes and scan lines and the contrast curves against
 the truth (see [Pictures for every image](#pictures-for-every-image)).
 
@@ -310,6 +313,61 @@ chosen with the centroid placement, so the seeds give the same images as before.
 (95th percentile 0.9–2.8 %) at every Airy radius. On the benchmark, both readers' contrast is within 2 % of
 it at the 95th percentile.
 
+## The obstructed set
+
+The two sets above keep dust and fibers clear of the bars, so nothing in them tests whether a reader notices that it can't
+measure a bar set. `obstruct.py` renders microscopy images again with one thing over a bar set: a speck, a fiber, a smear, a
+bubble or the edge of a mount. It is painted before the blur, so the optics smear it as they smear the bars. Optics, framing
+and camera are the source image's; the noise is new. The printed numbers are in one font on every machine.
+
+A bar set with more than a quarter of its measured region covered counts as unmeasurable (`cover_fail`). The true limit
+steps over those, and is otherwise the clean sets' limit: the last element that passes before the first that fails. On 5
+images nothing measurable is left; the right answer there is no limit, and a reader that gives none is scored exact.
+
+Half the set (`--target any`) has the obstruction anywhere, mostly off the limit. The other half has it on the limit element.
+The first two images are specks on the limit. In this order, since images already there are skipped:
+
+```bash
+python3 obstruct.py --from images_micro --n 2 --target limit --kinds speck
+python3 obstruct.py --from images_micro --n 200 --target any
+python3 obstruct.py --from images_micro --start 200 --n 200 --target limit --cover 0.30 0.90 --seed 20261218
+```
+
+### What leaving out blocked bars changes
+
+The registration reader on the same images, with the check for blocked light off (`COVER_FAIL = float("inf")`, which gives
+`main`'s answers) and on:
+
+| Images | Off: exact | On: exact | Better / worse |
+|---|---|---|---|
+| Obstructed, all 400 | 244 (61 %) | **301 (75 %)** | 62 / 5 |
+| – the limit is hidden, 180 | 83 (46 %) | **134 (74 %)** | 54 / 3 |
+| – the limit isn't hidden, 220 | 161 (73 %) | **167 (76 %)** | 8 / 2 |
+| Microscopy, 500 | 414 | 415 | 1 / 0 |
+| Realistic, 500 | 449 | 449 | 0 / 0 |
+
+| Obstruction | Images | Off: exact | On: exact |
+|---|---|---|---|
+| Speck | 80 | 53 | 67 |
+| Fiber | 86 | 64 | 76 |
+| Smear | 83 | 41 | 57 |
+| Bubble | 83 | 59 | 61 |
+| Edge | 68 | 27 | 40 |
+
+The matched filter has no such check. It reads 224 of the 400 exactly, and 73 of the 180 where the limit is hidden.
+Full tables: [results/images_obstructed/summary.md](results/images_obstructed/summary.md).
+
+What it doesn't do:
+
+- **Bubbles** hardly benefit: 2 more of 83.
+- **A straight edge** is recognized on 28 of the 68 images that have one. On the others, the bar sets behind it can still be
+  left out one by one.
+- **Clean images** sometimes get a note that a bar set is blocked: 36 of 500 microscopy, 19 of 500 realistic. The limit
+  changed on 3 of the 1,000: one became right, one went from no answer to one element off, and one from four elements
+  off to no answer. No clean image was given a straight edge.
+- **It can go wrong**: 5 of the 400 obstructed images were right without it and aren't with it, by one or two elements.
+- **The reader was tuned on these images**, the obstructed ones included. There is no held-out set.
+
 ## Pictures for every image
 
 `make_report_images.py <set>` writes one picture per image to `runs/<set>/report/<image>.jpg`, with an
@@ -353,11 +411,19 @@ python3 run_readers.py --images images_micro --workers 10
 ```
 
 ```bash
+python3 run_readers.py --images images_obstructed --workers 10
+```
+
+```bash
 python3 score.py images
 ```
 
 ```bash
 python3 score.py images_micro
+```
+
+```bash
+python3 score.py images_obstructed
 ```
 
 ```bash
@@ -396,4 +462,4 @@ python3 eval_aberrations.py --limit 60
 - `make_report_images.py <set>` writes the per-image pictures, `index.html` and
   `results/<set>/sample_sheet.jpg`.
 
-`images/`, `images_micro/` and `runs/` are not committed; the seeds regenerate them exactly.
+`images/`, `images_micro/`, `images_obstructed/` and `runs/` are not committed; the seeds regenerate them exactly.
