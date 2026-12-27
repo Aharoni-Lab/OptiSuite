@@ -1,6 +1,8 @@
 /**
  * Chapter: Image sensors: pixels, sampling and noise.
  */
+import { Try } from '../walks/tries';
+import { NoiseWalk, SamplingWalk } from '../walks/imaging';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { AliasingDemo, DynamicRangeLab, NoiseLab, SamplingLab, SensorTable } from '../sensor';
@@ -38,6 +40,7 @@ export default function SensorsChapter() {
       <LessonBlock title="Pixel size and resolution: how many pixels per spot?" kind="numerical" id="pixels-per-spot">
         <p>Three different things are called "resolution". The <b>optical resolution</b> is the smallest detail the lens can pass (set by λ and NA, or by the f-number). The <b>pixel pitch</b> is how finely the sensor samples the image. The <b>pixel count</b> (megapixels) is how many samples fit on the chip, and so how large a field you cover at that sampling. A sharp picture needs the pixels to be small compared with the optical spot, but there is no gain beyond about 2 pixels per smallest period.</p>
         <PixelsPerSpotFig />
+        <Try id="pixels-per-spot" />
         <SamplingLab />
         <table className="calc-table">
           <thead><tr><th>Pixels per Airy radius</th><th>Sampling</th><th>What you get</th></tr></thead>
@@ -59,6 +62,7 @@ export default function SensorsChapter() {
 
       <LessonBlock title="The sampling theorem and aliasing" kind="exact" id="sampling-theorem">
         <p>Why two pixels per period? A grid of pixels can only record a pattern unambiguously if it has at least two samples per period of the finest detail: the <T id="nyquist">Nyquist</T> limit. A finer pattern does not just vanish; its samples are identical to those of a coarser one, so it shows up as a false pattern, an <T id="aliasing">alias</T>.</p>
+        <SamplingWalk />
         <AliasingDemo />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"f_s=\\frac1p,\\qquad f_N=\\frac{f_s}{2},\\qquad f_{\\text{alias}}=\\big|\\,f-k f_s\\,\\big|\\ \\ (k\\text{ the nearest integer to } f/f_s)"}</Tex></div>
@@ -71,6 +75,7 @@ export default function SensorsChapter() {
 
       <LessonBlock title="Noise, signal-to-noise ratio and pixel size" kind="exact" id="sensor-noise">
         <p>Light arrives as photons at random times, so a pixel that expects N photons gets N ± √N: <T id="shot-noise">shot noise</T>, which no sensor can avoid. The sensor adds its own <T id="read-noise">read noise</T> and dark noise. Change the light, the pixel size and the sensor below.</p>
+        <NoiseWalk />
         <NoiseLab />
         <table className="calc-table">
           <thead><tr><th /><th>Small pixels (e.g. 1 µm)</th><th>Large pixels (e.g. 6.5 µm)</th></tr></thead>
@@ -94,6 +99,7 @@ export default function SensorsChapter() {
 
       <LessonBlock title="Dynamic range and bit depth" kind="exact" id="dynamic-range">
         <p>The <T id="dynamic-range">dynamic range</T> is the ratio between the brightest signal a pixel can record (its full well) and the dimmest it can tell from noise (the read-noise floor). It decides whether a bright cell body and its dim processes, or a sunlit sky and a shaded face, fit in one exposure.</p>
+        <Try id="dynamic-range" />
         <DynamicRangeLab />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\text{DR}=\\frac{\\text{FW}}{\\sigma_r},\\qquad \\text{stops}=\\log_2\\text{DR},\\qquad \\text{dB}=20\\log_{10}\\text{DR},\\qquad \\text{bits}\\gtrsim\\log_2\\text{DR},\\qquad \\sigma_q=\\frac{K}{\\sqrt{12}}"}</Tex></div>

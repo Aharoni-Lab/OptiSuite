@@ -30,7 +30,7 @@ export function MoreAt({ level, what }: { level: Level; what: string }) {
 }
 
 export function Callout({ kind = 'note', title, children }: { kind?: 'note' | 'key' | 'misconception' | 'caution'; title?: ReactNode; children: ReactNode }) {
-  const t = kind === 'misconception' && typeof title === 'string' && !/^Common misconception| not |≠/.test(title) ? <>Common misconception: “{title}”</> : title ?? { note: 'Note', key: 'Key idea', misconception: 'Common misconception', caution: 'Limitation' }[kind];
+  const t = kind === 'misconception' && typeof title === 'string' && !/^Common misconception| not |≠/.test(title) ? <>Common misconception: {title.startsWith('“') ? title : `“${title}”`}</> : title ?? { note: 'Note', key: 'Key idea', misconception: 'Common misconception', caution: 'Limitation' }[kind];
   return <div className={`callout callout-${kind}`}><div className="callout-title">{t}</div><div>{children}</div></div>;
 }
 

@@ -4,6 +4,7 @@ import { GLOSSARY, glossaryById, searchGlossary } from '../src/learn/glossary';
 import { PANEL_HELP, helpById, resolveHelpId } from '../src/learn/panelHelp';
 import { CHAPTERS, PARTS, PART_QUESTIONS, chapterById, chapterForModule } from '../src/learn/chapters';
 import { SECTIONS } from '../src/learn/sections';
+import { TERM_SECTION, termSection } from '../src/learn/termSections';
 import { QUIZ } from '../src/learn/quiz';
 import { LOOKALIKES, TOPICS } from '../src/learn/lookalikes/data';
 import { CONFUSIONS, CONFUSION_TOPICS } from '../src/learn/Confusions';
@@ -382,7 +383,7 @@ describe('sections, quizzes, look-alikes and search', () => {
   const file = (id: string) => { const name = indexSrc.match(new RegExp(`id: '${id}'[\\s\\S]*?import\\('\\./(\\w+)'\\)`))![1]; return learnFiles[`../src/learn/chapters/${name}.tsx`]; };
   it('the section index matches the chapter files, in order', () => {
     for (const c of CHAPTERS) {
-      const src = file(c.id), blocks = src.match(/<LessonBlock [^\n]*/g)!;
+      const src = file(c.id) + (c.id === 'sensors' ? learnFiles['../src/learn/sensorTypes.tsx'] : ''), blocks = src.match(/<LessonBlock [^\n]*/g)!;
       const ids = blocks.map((b) => b.match(/ id="([^"]+)"/)?.[1]);
       expect(SECTIONS[c.id].map(([s]) => s), c.id).toEqual(ids);
       const plain = (s: string) => s.replace(/['’]/g, '’').replace(/&amp;/g, '&');
@@ -397,6 +398,9 @@ describe('sections, quizzes, look-alikes and search', () => {
       for (const q of QUIZ[c.id]) { expect(new Set(q.a).size, q.q).toBe(3); expect(q.why.length).toBeGreaterThan(20); }
     }
     for (const id of Object.keys(QUIZ)) expect(chapterById(id), id).toBeTruthy();
+  });
+  it('every glossary term with a section points to a section of its own chapter', () => {
+    for (const t of Object.keys(TERM_SECTION)) expect(termSection(t, glossaryById(t)?.chapter), `${t} (${glossaryById(t)?.chapter})`).toBe(TERM_SECTION[t]);
   });
   it('every look-alike set is complete and its links exist', () => {
     expect(new Set(LOOKALIKES.map((l) => l.id)).size).toBe(LOOKALIKES.length);

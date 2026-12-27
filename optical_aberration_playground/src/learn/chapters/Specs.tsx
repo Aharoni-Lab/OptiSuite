@@ -2,6 +2,8 @@
  * Chapter: Specifying an imaging system: field of view, working distance, magnification,
  * depth of field, exposure, sensor formats, telephoto and macro lenses.
  */
+import { Try } from '../walks/tries';
+import { DepthWalk } from '../walks/pupils';
 import { chNum } from '.';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
@@ -19,6 +21,7 @@ export default function SpecsChapter() {
       <LessonBlock title="Field of view: what the focal length and the sensor decide" kind="exact" id="fov">
         <p>The <T id="field-of-view">field of view</T> is the part of the world that lands on the sensor. The sensor sits about one focal length behind the lens, so it subtends an angle of about sensor size ÷ f. A longer focal length therefore sees a narrower angle and magnifies more. Change the lens, the distance and the sensor below; the right-hand view shows how much of the object fills the frame, with something familiar for scale.</p>
         <FovFocalFig />
+        <Try id="fov" />
         <FovLab />
         <Callout kind="key" title="Does a longer focal length mean a smaller field of view and a longer working distance?">Smaller field: yes, if the sensor and the distance stay the same (the angle goes as 1/f). Longer working distance: only if you keep the same magnification. For the same framing, a lens of twice the focal length must stand twice as far away. That is why a 100 mm macro lens leaves more room in front of an insect than a 50 mm one at the same 1:1 magnification, and why long-working-distance objectives have long focal lengths or large front optics.</Callout>
         <AtLevel min="math">
@@ -53,6 +56,7 @@ export default function SpecsChapter() {
 
       <LessonBlock title="Magnification, NA, f-number, field and resolution: one table" kind="exact" id="spec-table">
         <p>These quantities are tied together, so you cannot choose them freely. For a microscope objective on a camera: the field is the sensor size ÷ M; the resolution is 0.61λ/NA; the image-side cone has a working f-number M/(2NA); the pixel at the sample is the camera pixel ÷ M; the depth of field goes as 1/NA². The table computes them for common objectives; set your own in the last row.</p>
+        <Try id="spec-table" />
         <SpecTable />
         <p className="note">M here is the lateral magnification. Distances along the axis scale by M², not M (a 40× objective maps 1 µm of sample depth to 1.6 mm at the camera); the kinds of magnification and when to use each are in <ChapterRef id="apertures" />.</p>
         <Callout kind="key" title="Reading the table">Moving down the table, magnification buys a smaller field and smaller pixels at the sample; NA buys resolution and brightness but costs depth of field and working distance. The image-side f-number M/(2NA) links the two worlds: it is what the camera sees, and it sets which pixel size samples the image correctly (Chapter {chNum('sensors')}). A 60×/1.4 objective presents an f/21 cone to the camera.</Callout>
@@ -67,6 +71,7 @@ export default function SpecsChapter() {
 
       <LessonBlock title="Depth of field and depth of focus" kind="exact" id="dof">
         <p>Two terms that are often swapped. The <T id="depth-of-field">depth of field</T> is on the <b>object</b> side: the range of object distances that look sharp at once. The <T id="depth-of-focus">depth of focus</T> is on the <b>image</b> side: how far the sensor (or film, or retina) can move before the image of one object looks blurred. Both are set by the cone of light, so by the aperture.</p>
+        <DepthWalk />
         <DofFig />
         <DofLab />
         <Callout kind="misconception" title="A smaller aperture is always sharper because the depth of field is larger">It is sharper over a deeper range, up to a point. Stopping down narrows the cone, so the defocus blur shrinks as 1/N, but diffraction grows as N. Past the f-number where the Airy spot reaches the circle of confusion (the warning in the camera tab), everything, including the focused plane, gets softer. In a microscope the same trade-off is unavoidable: halving the resolvable distance (twice the NA) cuts the depth of field to a quarter.</Callout>
@@ -82,6 +87,7 @@ export default function SpecsChapter() {
 
       <LessonBlock title="Aperture, exposure time, ISO and brightness" kind="illustrative" id="exposure">
         <p>The <T id="f-number">f-number</T> N = f/D sets how much light reaches each square millimeter of the sensor: the aperture area grows as D² and the image area as f², so the irradiance goes as (D/f)² = 1/N². That is why every lens at f/4 gives the same exposure, whatever its focal length. The <T id="exposure">exposure</T> is that irradiance times the exposure time. ISO does not add light; it only sets how strongly the collected signal is amplified.</p>
+        <Try id="exposure" />
         <ExposureLab />
         <table className="calc-table">
           <thead><tr><th>Setting</th><th>One stop more light</th><th>Side effect</th></tr></thead>
@@ -105,6 +111,7 @@ export default function SpecsChapter() {
       <LessonBlock title="Sensor formats and the crop factor" kind="exact" id="sensor-format">
         <p>The <T id="sensor-format">sensor format</T> is the size of the sensor's light-sensitive area. A lens projects a circular image; the sensor keeps the rectangle in the middle of it. The <T id="crop-factor">crop factor</T> compares the sensor's diagonal with full frame (36 × 24 mm, 43.3 mm diagonal).</p>
         <SensorFormats />
+        <Try id="sensor-format" />
         <CropDemo />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"k=\\frac{43.27\\ \\text{mm}}{\\text{diagonal}},\\qquad f_{\\text{equiv}}=k\\,f,\\qquad N_{\\text{equiv (DoF, total light)}}=k\\,N"}</Tex></div>
@@ -114,13 +121,21 @@ export default function SpecsChapter() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Telephoto, perspective and macro lenses" kind="exact" id="telephoto-macro">
+      <LessonBlock title="Telephoto and wide-angle lenses" kind="exact" id="telephoto">
         <p>A <T id="telephoto">telephoto</T> lens is a long-focus lens built to be shorter than its focal length: a positive front group and a negative rear group move the principal plane P′ out in front of the glass (Chapter {chNum('apertures')} shows the trace).</p>
         <TelephotoFig />
         <LensTypesTable />
+      </LessonBlock>
+
+      <LessonBlock title="Perspective comes from where you stand" kind="exact" id="perspective">
         <p>Long lenses are said to "compress" perspective. The perspective actually comes from where the camera stands; the lens only decides how much of the view is kept.</p>
+        <Try id="perspective" />
         <PerspectiveDemo />
+      </LessonBlock>
+
+      <LessonBlock title="Macro lenses: getting close costs light and depth" kind="exact" id="macro">
         <p>A <T id="macro-lens">macro lens</T> is designed to focus close enough to image small objects at about life size (magnification 1:1, the object the same size on the sensor as in reality) and is corrected for those short distances. Close up, every rule above changes:</p>
+        <Try id="macro" />
         <MacroDemo />
         <Callout kind="misconception" title="A macro lens has more depth of field because it is a longer lens">At the same magnification and effective f-number, the depth of field is the same for every focal length: it depends on m and N(1 + m) only. A longer macro lens gives more working distance and a narrower background, not more depth.</Callout>
         <AtLevel min="math">

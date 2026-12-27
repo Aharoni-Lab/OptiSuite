@@ -304,17 +304,7 @@ export function MtfResolutionMini() {
   const { A, B } = useMemo(() => designPair(), []);
   const { s, a, b } = useImages(A, B, 'bars', ONE);
   const openChapter = useOpenChapter();
-  const go = () => {
-    openChapter('imaging');
-    let n = 0;
-    // the chapter loads lazily and its computed figures grow as they finish, so re-align a few times
-    const tick = () => {
-      const el = document.getElementById('mtf-vs-resolution');
-      if (el) for (const ms of [0, 400, 1000, 2000]) setTimeout(() => el.scrollIntoView({ block: 'start' }), ms);
-      else if (n++ < 40) setTimeout(tick, 100);
-    };
-    setTimeout(tick, 100);
-  };
+  const go = () => openChapter('imaging', 'mtf-vs-resolution');
   return (
     <div className="demo mr-root">
       <div>

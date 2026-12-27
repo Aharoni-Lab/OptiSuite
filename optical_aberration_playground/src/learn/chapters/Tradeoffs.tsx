@@ -1,6 +1,7 @@
 /**
  * Chapter: Aperture, NA, diffraction and aberration trade-offs.
  */
+import { Try } from '../walks/tries';
 import { useMemo, useState } from 'react';
 import { Slider, Select, Tex, Kind, Stat } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
@@ -94,6 +95,7 @@ export default function TradeoffsChapter() {
       <LessonBlock title="One iris, two competing effects" kind="numerical" id="iris">
         <p>Opening the aperture collects more light and raises the <T id="na">NA</T>, which shrinks the diffraction blur (∝ 1/D). But for a given lens the wavefront aberrations grow quickly with aperture: <T id="spherical-aberration">spherical aberration</T> as D⁴. So a lens can be <i>diffraction-limited</i> when stopped down and <i>aberration-limited</i> when wide open. Somewhere between lies the sharpest aperture.</p>
         <ApertureTradeoffFig />
+        <Try id="iris" />
         <ApertureChallenge />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\sigma_W=0.0745\\,W_{040}(D_0)\\Big(\\frac{D}{D_0}\\Big)^4\\le\\frac{\\lambda}{14}\\ \\Rightarrow\\ D_{\\max}=D_0\\left(\\frac{0.96\\,\\lambda}{W_{040}(D_0)}\\right)^{1/4}"}</Tex></div>
@@ -105,6 +107,7 @@ export default function TradeoffsChapter() {
         <Callout kind="key">Stopping down an aberrated lens improves its image because the aberration blur shrinks quickly (spherical: wavefront ∝ D⁴, ray blur ∝ D³) while the diffraction blur grows only as 1/D. Stopping down a perfect lens only makes it worse.</Callout>
       </LessonBlock>
       <LessonBlock title="How each primary term scales with aperture" kind="exact" id="scaling">
+        <p>Close the iris to half its diameter. Each aberration shrinks by a different factor, given by the power of ρ in its formula: spherical aberration (ρ⁴) falls to 1/16, coma (ρ³) to 1/8, astigmatism and field curvature (ρ²) to 1/4. The blur in the image shrinks by one power less, because it follows the slope. Distortion stays: it moves the image point without blurring it.</p>
         <table className="data">
           <thead><tr><th>term</th><th>pupil power l</th><th>wavefront ∝</th><th>image blur ε ∝ W/NA ∝</th></tr></thead>
           <tbody>

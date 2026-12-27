@@ -1,6 +1,8 @@
 /**
  * Chapter: Zernike polynomials from first principles.
  */
+import { Try } from '../walks/tries';
+import { BalanceWalk, OverlapWalk } from '../walks/aberrations';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, Select, useAnimation } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
@@ -208,6 +210,7 @@ export default function ZernikeChapter() {
       <LessonBlock title="Building a Zernike polynomial: radial × angular" kind="exact" id="build">
         <p><T id="zernike">Zernike polynomials</T> are these shapes rearranged so that each one is <T id="orthogonality">orthogonal</T> to all the others over the unit disk. Each is a radial polynomial R(ρ) of order n times an angular function of order m.</p>
         <ZernikeBuilder />
+        <BalanceWalk />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'\\begin{gathered}Z_n^m = N_n^m R_n^{|m|}(\\rho)\\begin{cases}\\cos m\\theta & m\\ge0\\\\ \\sin|m|\\theta & m<0\\end{cases},\\\\ R_n^{|m|}(\\rho)=\\sum_{s=0}^{(n-|m|)/2}\\frac{(-1)^s(n-s)!}{s!\\,(\\frac{n+|m|}2-s)!\\,(\\frac{n-|m|}2-s)!}\\rho^{n-2s},\\\\ N_n^m=\\sqrt{\\frac{2(n+1)}{1+\\delta_{m0}}}\\end{gathered}'}</Tex></div>
           <p>R<sub>n</sub><sup>|m|</sup>(1) = 1, so the unnormalized polynomial equals ±1 at the edge; N<sub>n</sub><sup>m</sup> makes the pupil-averaged square equal to 1, so a normalized coefficient is directly the RMS of that term.</p>
@@ -216,6 +219,7 @@ export default function ZernikeChapter() {
       </LessonBlock>
       <LessonBlock title="What each aberration does to the image" kind="numerical" id="zernike-gallery">
         <p>A Zernike mode is a shape of the wavefront. What you actually see is its effect on the focused spot. For every mode up to n = 4, here is the wavefront, where the rays land (each ray is deflected by the local slope of the wavefront), and the diffraction image of a point (<T id="psf">PSF</T>), all with the same RMS error and on the same scale. Increase the amount and compare.</p>
+        <Try id="zernike-gallery" />
         <ZernikeGallery />
         <Callout kind="key">Same RMS, same Strehl, different blur: at small amounts the peak of the PSF depends only on the RMS (Maréchal), but the shape of the blur is the signature of the mode: a line for astigmatism, a comet for coma, a three- or four-pointed star for trefoil and quadrafoil, rings and a halo for spherical aberration.</Callout>
         <AtLevel min="math">
@@ -228,12 +232,15 @@ export default function ZernikeChapter() {
       </LessonBlock>
 
       <LessonBlock title="Why the pyramid has its shape" kind="exact" id="pyramid">
+        <p>Each row holds the shapes with the same highest power n of ρ. Moving sideways changes m, how often the pattern repeats around the pupil. The rows get longer because a higher power leaves room for more repeats, and every second place is empty because n and m must be both even or both odd.</p>
         <MiniPyramid />
         <AtLevel min="math">
           <p>Allowed modes: n ≥ 0, |m| ≤ n, n − |m| even. Row n has n + 1 modes, so all orders up to n hold (n + 1)(n + 2)/2 polynomials: 15 up to n = 4, 28 up to n = 6, 66 up to n = 10. The OSA index is j = (n(n + 2) + m)/2.</p>
         </AtLevel>
       </LessonBlock>
       <LessonBlock title="Orthogonality, seen as an overlap" kind="exact" id="orthogonality">
+        <p>Zernike modes are chosen so that no mode contains any part of another. The lesson shows what that means with pictures; the lab after it lets you try any pair.</p>
+        <OverlapWalk />
         <Orthogonality />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\frac1\\pi\\int_0^{2\\pi}\\!\\!\\int_0^1 Z_j(\\rho,\\theta)\\,Z_k(\\rho,\\theta)\\,\\rho\\,d\\rho\\,d\\theta=\\delta_{jk}"}</Tex></div>
@@ -241,6 +248,8 @@ export default function ZernikeChapter() {
         </AtLevel>
       </LessonBlock>
       <LessonBlock title="Finding the coefficients of any wavefront" kind="exact" id="coefficients">
+        <p>Given a measured wavefront, how much of each mode is in it? Multiply the wavefront by the mode, average over the pupil, and read off the coefficient. Do this for every mode, add the pieces back together, and the original wavefront returns.</p>
+        <Try id="coefficients" />
         <CoefficientExtraction />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"c_j=\\frac1\\pi\\iint W\\,Z_j\\,\\rho\\,d\\rho\\,d\\theta,\\qquad \\sigma_W^2=\\sum_{j\\ge1}c_j^2,\\qquad \\text{PV}\\ne\\text{RMS}"}</Tex></div>

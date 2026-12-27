@@ -131,7 +131,7 @@ export function TwoPhotonLaserLab() {
             <tr><td>Energy per pulse</td><td className="num">{fmtSI(r.pulseEnergyJ, 'J')}</td></tr>
             <tr><td>Peak power</td><td className="num">{fmtSI(r.peakW, 'W')}</td></tr>
             <tr><td>Peak intensity at the focus</td><td className="num">{(r.peakIntensity / 1e13).toFixed(r.peakIntensity < 1e14 ? 1 : 0)} GW/cm²</td></tr>
-            <tr><td>Duty cycle (fraction of time the laser is on)</td><td className="num">{(s.repMHz * 1e6 * r.tauSample * 1e-15).toExponential(1)}</td></tr>
+            <tr><td>Duty cycle (fraction of time the laser is on)</td><td className="num">one part in {Number((1 / (s.repMHz * 1e6 * r.tauSample * 1e-15)).toPrecision(2)).toLocaleString('en-US')}</td></tr>
             <tr><td>Excitation probability per pulse (P² law / actual)</td><td className="num">{r.p.toFixed(r.p < 0.01 ? 4 : 3)} / {r.excited.toFixed(3)}</td></tr>
             <tr><td>Detected photons per pixel (bright cell)</td><td className="num"><b>{r.signal.toFixed(1)}</b>{r.unsatSignal > 1.3 * r.signal && <span className="muted"> (P² law alone: {r.unsatSignal.toFixed(0)})</span>}</td></tr>
           </tbody>

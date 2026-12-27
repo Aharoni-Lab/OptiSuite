@@ -1,6 +1,9 @@
 /**
  * Chapter: Apertures and pupils.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
+import { ApertureWalk, PlanesWalk } from '../walks/pupils';
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind } from '../../ui/controls';
@@ -162,8 +165,9 @@ export default function AperturesChapter() {
     <>
       <LessonBlock title="Which part of the lens limits the light?" kind="exact" id="limits">
         <p>Light from an object point fills a cone. The opening that limits that cone is the <T id="aperture-stop">aperture stop</T>, which need not be the lens rim. What you see of the stop from the front is the <T id="entrance-pupil">entrance pupil</T>; from the back, the <T id="exit-pupil">exit pupil</T>. Aberrations are described on the exit pupil.</p>
-        <PupilAnatomy />
-        <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
+        <ApertureWalk />
+        <Fold title="Free play: every term on one diagram, with all the controls"><PupilAnatomy /></Fold>
+        <Callout kind="misconception" title="A bigger lens does not mean a bigger entrance pupil">Increase the lens clear aperture in the diagram above: the entrance pupil, NA and f-number do not change, because the stop still limits the beam. A larger lens only helps by reducing <T id="vignetting">vignetting</T> of oblique beams. Reduce it below the beam size and the lens itself starts clipping.</Callout>
         <p>The diagram is drawn with <T id="paraxial">paraxial (Gaussian) optics</T>: rays close to the axis at small angles, where sin θ ≈ θ and a thin lens simply bends every ray by −y/f. In this model every image is perfect; aberrations, from Chapter {chNum('orders')} on, are exactly how real rays depart from it.</p>
         <ParaxialFig />
         <AtLevel min="math">
@@ -178,6 +182,7 @@ export default function AperturesChapter() {
 
       <LessonBlock title="Building the pupils, step by step" kind="exact" id="pupil-builder">
         <p>The entrance and exit pupils are not parts you can touch: they are <b>images of the stop</b>. The animation below constructs them the way you would on paper, with the two rays every thin lens obeys. Then it shows why they matter: the marginal ray aims at the edge of the entrance pupil, the chief ray at its center, and both leave as if they came from the exit pupil. Drag anything and the construction follows.</p>
+        <Try id="pupil-builder" />
         <PupilBuilder />
         <Callout kind="key" title="Three rules to remember">
           <ul>
@@ -199,6 +204,7 @@ export default function AperturesChapter() {
         <p>Two rays are enough to describe the size of a beam and the size of the image. The <T id="marginal-ray">marginal ray</T> sets how wide the cone of light is (the NA); the <T id="chief-ray">chief ray</T> sets where an off-axis point lands and how big the field is.</p>
         <ChiefMarginalFig />
         <p>Aberration formulas use two matching normalized coordinates: <T id="field-coordinate">H</T> says which object point (how far along the chief-ray direction you are in the field) and <T id="pupil-coordinates">(ρ, θ)</T> say which ray of that point's beam (where it crosses the pupil, the marginal ray being ρ = 1).</p>
+        <Try id="two-rays" />
         <FieldPupilFigure />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\mathcal H = n\\,\\bar u\\,y - n\\,u\\,\\bar y = \\text{const through the system},\\qquad h' = -\\frac{\\mathcal H}{n'u'}\\ \\ \\text{(image height, where } y=0)"}</Tex></div>
@@ -215,6 +221,8 @@ export default function AperturesChapter() {
           <li>The <b>meridional plane</b>, also called the <b>tangential plane</b>, contains the <b>optical axis</b> and the <b>object point</b>. The chief ray lies in it. Rays in this plane form the <b>tangential fan</b>. For a point straight above the axis it is the vertical plane, the plane of every side-view drawing in this course.</li>
           <li>The <b>sagittal plane</b> contains the <b>chief ray</b> and is <b>perpendicular</b> to the meridional plane. Rays in it form the <b>sagittal fan</b>. It is tilted with the chief ray, and it changes from surface to surface as the chief ray bends.</li>
         </ul>
+        <PlanesWalk />
+        <p>Here is the same beam in three dimensions.</p>
         <PlanesAnim />
         <p>Press play: as the object point circles the axis, both planes turn with it. They are defined by where the object point is, not by the lens. Then add astigmatism. The tangential fan comes to a focus first (T), the sagittal fan later (S), and at each focus the beam is a short line, not a point. The two lines are perpendicular to each other, and each is perpendicular to the plane of the fan that has just focused.</p>
         <Callout kind="misconception" title="The tangential focus is not a tangential line">At the tangential focus the tangential rays have met, so the spread you see comes from the sagittal rays: the line lies across the meridional plane, tangent to a circle around the axis. At the sagittal focus the line points at the axis (radial). Lens test charts with spokes and circles use exactly this: a lens with astigmatism renders the circles sharp at one focus and the spokes sharp at the other.</Callout>
@@ -232,6 +240,7 @@ export default function AperturesChapter() {
 
       <LessonBlock title="Numerical aperture and f-number" kind="exact" id="na-fnum">
         <NaFnumFig />
+        <Try id="na-fnum" />
         <NaVsFnum />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}NA' = n'\\sin\\alpha', \\qquad N = \\frac{f'}{D_{EP}}, \\qquad N_w = \\frac{1}{2NA'} \\approx \\Big(1-\\frac{m}{m_p}\\Big)N\\ (m<0\\text{ for a real image}),\\\\ NA'_{\\text{aplanatic}} = \\frac{n' D}{2f'},\\\\ NA = |m|\\,NA'\\ (\\text{sine condition})\\end{gathered}"}</Tex></div>
@@ -245,6 +254,7 @@ export default function AperturesChapter() {
 
       <LessonBlock title="N = f/D: which f, and which D?" kind="exact" id="which-f">
         <p>The f-number is N = f/D, but a real lens has several lengths and several diameters. The <b>f</b> is the <T id="effective-focal-length">effective focal length</T> (EFL): measured from the rear principal plane P′, an imaginary plane where the lens "seems" to bend the light, not from any piece of glass. The <b>D</b> is the diameter of the <T id="entrance-pupil">entrance pupil</T>: the iris as seen through the front of the lens, not the iris itself and not the front glass. Switch between the layouts.</p>
+        <Try id="which-f" />
         <WhichFocalLength />
         <Callout kind="misconception" title="The focal length is the distance from the lens to the sensor">Only for a single thin lens focused at infinity. A telephoto lens is shorter than its focal length; a wide-angle (retrofocus) lens has its focus farther from the glass than its focal length. The number printed on the lens (50 mm, 200 mm) is always the EFL.</Callout>
         <AtLevel min="math">
@@ -257,8 +267,9 @@ export default function AperturesChapter() {
         <MoreAt level="math" what="the two-lens formulas" />
       </LessonBlock>
 
-      <LessonBlock title="Telecentricity: where the stop sits decides the perspective\" kind="exact" id="telecentric">
+      <LessonBlock title="Telecentricity: where the stop sits decides the perspective" kind="exact" id="telecentric">
         <p>The <T id="chief-ray">chief ray</T> from every object point passes through the center of the stop, and in object space it points at the center of the <T id="entrance-pupil">entrance pupil</T>. So the entrance pupil is the camera's center of perspective: objects shrink with their distance from it. Put the stop at the lens's back focal point and the entrance pupil goes to infinity: every chief ray comes in parallel to the axis, and size no longer depends on distance. That is a <T id="telecentric">telecentric</T> lens. Try the four settings, then slide the stop through them.</p>
+        <Try id="telecentric" />
         <TelecentricLab />
         <Callout kind="key" title="One sentence to remember">Telecentric means "the pupil is at infinity" on that side: the chief rays are parallel to the axis there, so moving the object (object-side) or the sensor (image-side) along the axis blurs the image but does not change its size or position.</Callout>
         <table className="calc-table">

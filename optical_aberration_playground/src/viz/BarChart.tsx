@@ -15,7 +15,7 @@ export function BarChart({ bars, height = 170, yLabel, onClickBar, highlight }: 
     return () => ro.disconnect();
   }, []);
   const m = { l: 44, r: 6, t: 14, b: 34 };
-  const pw = W - m.l - m.r, ph = height - m.t - m.b;
+  const pw = Math.max(0, W - m.l - m.r), ph = height - m.t - m.b;
   let mx = 0;
   for (const b of bars) mx = Math.max(mx, Math.abs(b.value), Math.abs(b.ghost ?? 0));
   if (mx === 0) mx = 1;

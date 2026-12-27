@@ -3,6 +3,8 @@
  * shutter (simulated propeller), event cameras (a live DVS simulation next to a frame camera and an
  * x–t plot), and a gallery of special sensors. The math lives in sensorTypesLogic.ts (tested).
  */
+import { EventWalk } from './walks/more';
+import { Fold } from './walks/Walk';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Kind, Segmented, Slider, Tex, Toggle } from '../ui/controls';
 import { LinePlot } from '../viz/LinePlot';
@@ -695,10 +697,12 @@ export function SensorTypeSections() {
       </LessonBlock>
 
       <LessonBlock title="Event cameras: pixels that report only changes" kind="numerical" id="event-camera">
-        <p>An <T id="event-camera">event camera</T> (dynamic vision sensor, DVS) has no frames and no exposure time. Each pixel works on its own, continuously: it converts its light to the logarithm of the intensity, remembers the value at its last event, and as soon as the log intensity has risen or fallen by more than a contrast threshold C (typically 10–50%) it emits an <b>event</b>: its address (x, y), a time stamp t with microsecond resolution, and a polarity (ON for brighter, OFF for darker). Then it resets its reference and waits again.</p>
-        <EventPixelFig />
-        <p>The result is a sparse stream of events produced only where and when something changes. Compare it with a conventional camera below.</p>
+        <p>An <T id="event-camera">event camera</T> (dynamic vision sensor, DVS) has no frames and no exposure time. Every pixel works on its own and speaks up only when its light changes. Here is what one pixel does:</p>
+        <EventWalk />
+        <Fold title="Free play: one pixel with your own threshold"><EventPixelFig /></Fold>
+        <p>Many such pixels together give a sparse stream of events, only where and when something changes. Compare it with an ordinary camera:</p>
         <EventCameraLab />
+        <Fold title="Advantages and limitations">
         <table className="calc-table">
           <thead><tr><th>Advantages</th><th>Limitations</th></tr></thead>
           <tbody>
@@ -708,6 +712,7 @@ export function SensorTypeSections() {
             <tr><td><b>Very little data and power for static scenes</b>: only the changes are transmitted.</td><td><b>New algorithms</b>: events are not images; they are processed one by one, as time surfaces, or binned into frames or voxel grids for neural networks (including spiking ones).</td></tr>
           </tbody>
         </table>
+        </Fold>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"L(\\mathbf{x},t)=\\ln I(\\mathbf{x},t),\\qquad \\big|L(\\mathbf{x}_k,t_k)-L(\\mathbf{x}_k,t_{\\text{last}})\\big|\\ \\ge\\ C\\ \\Rightarrow\\ e_k=(x_k,y_k,t_k,p_k),\\quad p_k=\\operatorname{sign}\\Delta L"}</Tex></div>
           <p>Using the logarithm means that the event depends on the relative change ΔI/I ≈ C, not on the absolute brightness: the same edge gives the same events in sunlight and in shade. Summing the events of a pixel recovers its log intensity up to a constant, L(t) ≈ L(0) + C Σ p<sub>k</sub>, which is how images are reconstructed (with drift from noise and threshold mismatch).</p>
@@ -722,7 +727,7 @@ export function SensorTypeSections() {
       <LessonBlock title="A gallery of other sensors" kind="illustrative" id="sensor-gallery">
         <p>Beyond the color or monochrome frame camera, sensors are built to measure other things about light: single photons and their arrival times, distance, color without a mosaic, polarization, wavelengths that silicon cannot see, and heat.</p>
         <SensorGallery />
-        <SensorComparisonTable />
+        <Fold title="All sensor types side by side"><SensorComparisonTable /></Fold>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"d_{\\text{dToF}}=\\frac{c\\,\\Delta t}{2},\\qquad d_{\\text{iToF}}=\\frac{c\\,\\varphi}{4\\pi f_{\\text{mod}}},\\qquad d_{\\max}=\\frac{c}{2f_{\\text{mod}}},\\qquad \\text{DoLP}=\\frac{\\sqrt{S_1^2+S_2^2}}{S_0},\\qquad \\text{AoLP}=\\tfrac12\\operatorname{atan2}(S_2,S_1)"}</Tex></div>
           <p>The cut-off wavelength of a photodiode follows from its bandgap, λ<sub>c</sub> = hc/E<sub>g</sub> ≈ 1.24 µm·eV / E<sub>g</sub>: 1.1 µm for silicon (1.12 eV), 1.7 µm for InGaAs (0.75 eV). Thermal sensors have no cut-off of this kind: they respond to absorbed power.</p>

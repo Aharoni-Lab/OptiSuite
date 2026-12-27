@@ -107,7 +107,7 @@ const MAP: { group: string; items: Item[] }[] = [
 export function MicroscopyMap() {
   const [open, setOpen] = useState<string | null>(null);
   const goPage = useLearn((s) => s.go);
-  const go = (id: string) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); else { const c = chapterOfSection(id); if (c) goPage({ kind: 'chapter', id: c, section: id }); } };
+  const go = (id: string) => { const c = chapterOfSection(id); if (c) goPage({ kind: 'chapter', id: c, section: id }); };
   return (
     <div className="micro-map">
       {MAP.map((g) => (

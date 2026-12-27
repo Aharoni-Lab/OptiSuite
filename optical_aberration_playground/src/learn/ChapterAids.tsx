@@ -16,9 +16,10 @@ export function ChapterGoals({ c }: { c: Chapter }) {
 }
 
 const headingText = (s: Element) => { const h = s.querySelector('h3')?.cloneNode(true) as HTMLElement | undefined; h?.querySelectorAll('.kind, .tp-step').forEach((k) => k.remove()); return h?.textContent?.trim() ?? ''; };
-/** Reads the sections from the rendered chapter, so it always matches the depth level, and follows the scroll position. */
-export function Outline({ root, scroller }: { root: RefObject<HTMLElement | null>; scroller: () => HTMLElement | null }) {
-  const [items, setItems] = useState<{ id: string; title: string }[]>([]), [cur, setCur] = useState('');
+export interface Sec { id: string; title: string }
+/** Reads the sections from the rendered chapter, so the list always matches the depth level, and follows the scroll position. */
+export function useSections(root: RefObject<HTMLElement | null>, scroller: () => HTMLElement | null) {
+  const [items, setItems] = useState<Sec[]>([]), [cur, setCur] = useState('');
   useEffect(() => {
     const el = root.current, sc = scroller();
     if (!el || !sc) return;
@@ -31,12 +32,39 @@ export function Outline({ root, scroller }: { root: RefObject<HTMLElement | null
     sc.addEventListener('scroll', spy, { passive: true });
     return () => { mo?.disconnect(); sc.removeEventListener('scroll', spy); };
   }, [root, scroller]);
+  return { items, cur };
+}
+
+/** Where the reader is in a chapter shown one section at a time. */
+export function SectionBar({ items, cur, onGo }: { items: Sec[]; cur: string; onGo: (id: string) => void }) {
+  const k = items.findIndex((i) => i.id === cur);
+  if (items.length < 2 || k < 0) return null;
+  return (
+    <div className="ch-secbar" role="group" aria-label="Sections of this chapter">
+      <span>Section {k + 1} of {items.length}</span>
+      <div>{items.map((i, j) => <button key={i.id} title={i.title} aria-label={`Section ${j + 1}: ${i.title}`} aria-current={j === k ? 'step' : undefined} className={j === k ? 'on' : j < k ? 'done' : ''} onClick={() => onGo(i.id)} />)}</div>
+    </div>
+  );
+}
+export function SectionNav({ items, cur, onGo }: { items: Sec[]; cur: string; onGo: (id: string) => void }) {
+  const k = items.findIndex((i) => i.id === cur);
+  if (items.length < 2 || k < 0) return null;
+  const p = items[k - 1], n = items[k + 1];
+  return (
+    <nav className="ch-secnav" aria-label="Previous and next section">
+      {p ? <button className="btn" onClick={() => onGo(p.id)}>← <span>{p.title}</span></button> : <span />}
+      {n && <button className="btn primary" onClick={() => onGo(n.id)}><span>Next: {n.title}</span> →</button>}
+    </nav>
+  );
+}
+
+export function Outline({ items, cur, onGo }: { items: Sec[]; cur: string; onGo: (id: string) => void }) {
   if (items.length < 2) return null;
   return (
     <nav className="ch-outline" aria-label="On this page">
       <details open={typeof window !== 'undefined' && window.innerWidth >= 1240}>
         <summary>On this page</summary>
-        <ol>{items.map((i) => <li key={i.id} className={i.id === cur ? 'on' : ''}><button aria-current={i.id === cur ? 'location' : undefined} onClick={() => document.getElementById(i.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{i.title}</button></li>)}</ol>
+        <ol>{items.map((i) => <li key={i.id} className={i.id === cur ? 'on' : ''}><button aria-current={i.id === cur ? 'location' : undefined} onClick={() => onGo(i.id)}>{i.title}</button></li>)}</ol>
       </details>
     </nav>
   );
