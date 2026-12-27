@@ -6,32 +6,32 @@
 
 | Reader | Images | Exact | Within 1 | Off by ≥ 1 group | No answer / crash | Mean abs. error | Mean signed error |
 |---|---|---|---|---|---|---|---|
-| Registration | 500 | 378 (76 %) | 450 (90 %) | 15 (3 %) | 8 | 0.71 | -0.18 |
-| Matched filter | 500 | 334 (67 %) | 401 (80 %) | 45 (9 %) | 28 | 1.43 | +0.00 |
+| Registration | 500 | 421 (84 %) | 474 (95 %) | 10 (2 %) | 7 | 0.42 | -0.07 |
+| Matched filter | 500 | 407 (81 %) | 458 (92 %) | 15 (3 %) | 22 | 0.53 | +0.43 |
 
 ### Images whose limit is bounded (the next finer element is in view)
 
 | Reader | Images | Exact | Within 1 | Off by ≥ 1 group | No answer / crash | Mean abs. error | Mean signed error |
 |---|---|---|---|---|---|---|---|
-| Registration | 426 | 321 (75 %) | 389 (91 %) | 9 (2 %) | 5 | 0.60 | -0.02 |
-| Matched filter | 426 | 285 (67 %) | 348 (82 %) | 31 (7 %) | 23 | 1.20 | -0.09 |
+| Registration | 426 | 358 (84 %) | 409 (96 %) | 6 (1 %) | 4 | 0.35 | +0.02 |
+| Matched filter | 426 | 345 (81 %) | 394 (92 %) | 10 (2 %) | 17 | 0.47 | +0.37 |
 
 ### The two readers together (within 1 element counts as right)
 
 | | Images |
 |---|---|
-| Both right | 387 |
-| Only registration right | 63 |
-| Only matched filter right | 14 |
-| Both wrong | 36 |
-| Same answer from both | 396, of which exactly right 317 (80 %) |
+| Both right | 445 |
+| Only registration right | 29 |
+| Only matched filter right | 13 |
+| Both wrong | 13 |
+| Same answer from both | 444, of which exactly right 392 (88 %) |
 
 ### Contrast and pixel size (images where the reader numbers the groups right)
 
 | Reader | Bar sets | Contrast error: mean | median abs. | 95th pct abs. | at line width < 2 px: 95th pct abs. | Pixel size error: median abs. | Median time per read |
 |---|---|---|---|---|---|---|---|
-| Registration | 19512 | +0.09 % | 0.46 % | 1.81 % | 3.02 % | 1.09 % | 16 s |
-| Matched filter | 17214 | +0.18 % | 0.44 % | 1.85 % | 2.98 % | 0.66 % | 22 s |
+| Registration | 20314 | +0.22 % | 0.33 % | 1.78 % | 3.10 % | 1.07 % | 18 s |
+| Matched filter | 19626 | +0.24 % | 0.28 % | 1.72 % | 2.98 % | 0.64 % | 24 s |
 
 Times are wall time per read with 10 reads running at once on a 14-core laptop, so slower than on an idle machine.
 
@@ -43,116 +43,116 @@ Share of images read exactly right / within 1 element, by property of the image.
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| 1.5–4 px | 207 | 71 % / 89 % / 2 % | 60 % / 78 % / 8 % |
-| < 1.5 px | 114 | 75 % / 88 % / 4 % | 71 % / 83 % / 9 % |
-| ≥ 4 px | 179 | 82 % / 93 % / 3 % | 72 % / 80 % / 10 % |
+| 1.5–4 px | 207 | 82 % / 94 % / 2 % | 78 % / 91 % / 2 % |
+| < 1.5 px | 114 | 81 % / 96 % / 2 % | 79 % / 94 % / 4 % |
+| ≥ 4 px | 179 | 89 % / 95 % / 2 % | 87 % / 91 % / 3 % |
 
 **Line width at the limit**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| 2–4 px | 144 | 78 % / 93 % / 1 % | 75 % / 90 % / 4 % |
-| < 2 px | 78 | 73 % / 96 % / 1 % | 69 % / 90 % / 6 % |
-| ≥ 4 px | 278 | 75 % / 87 % / 4 % | 62 % / 72 % / 12 % |
+| 2–4 px | 144 | 87 % / 98 % / 1 % | 88 % / 97 % / 1 % |
+| < 2 px | 78 | 77 % / 99 % / 0 % | 76 % / 97 % / 0 % |
+| ≥ 4 px | 278 | 85 % / 92 % / 3 % | 80 % / 87 % / 5 % |
 
 **Largest aberration**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| astigmatism | 71 | 82 % / 96 % / 3 % | 70 % / 87 % / 10 % |
-| coma | 49 | 80 % / 96 % / 0 % | 63 % / 78 % / 12 % |
-| defocus | 7 | 100 % / 100 % / 0 % | 86 % / 86 % / 14 % |
-| field curvature | 183 | 77 % / 87 % / 4 % | 72 % / 81 % / 7 % |
-| none ≥ ¼ wave | 21 | 81 % / 90 % / 0 % | 81 % / 90 % / 5 % |
-| spherical | 169 | 69 % / 88 % / 3 % | 58 % / 76 % / 10 % |
+| astigmatism | 71 | 89 % / 99 % / 1 % | 86 % / 97 % / 0 % |
+| coma | 49 | 86 % / 96 % / 0 % | 88 % / 94 % / 0 % |
+| defocus | 7 | 100 % / 100 % / 0 % | 100 % / 100 % / 0 % |
+| field curvature | 183 | 85 % / 95 % / 3 % | 84 % / 92 % / 3 % |
+| none ≥ ¼ wave | 21 | 90 % / 100 % / 0 % | 90 % / 100 % / 0 % |
+| spherical | 169 | 80 % / 92 % / 2 % | 73 % / 87 % / 6 % |
 
 **Field curvature (edge, waves)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| < ½ | 290 | 78 % / 91 % / 3 % | 68 % / 81 % / 11 % |
-| ½–1 | 113 | 70 % / 90 % / 3 % | 63 % / 80 % / 8 % |
-| ≥ 1 | 97 | 76 % / 86 % / 3 % | 69 % / 78 % / 5 % |
+| < ½ | 290 | 84 % / 94 % / 2 % | 83 % / 91 % / 3 % |
+| ½–1 | 113 | 85 % / 97 % / 0 % | 79 % / 93 % / 3 % |
+| ≥ 1 | 97 | 82 % / 94 % / 3 % | 80 % / 91 % / 2 % |
 
 **Astigmatism (edge, waves)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| < ½ | 385 | 76 % / 89 % / 3 % | 68 % / 79 % / 9 % |
-| ≥ ½ | 115 | 73 % / 92 % / 3 % | 63 % / 83 % / 8 % |
+| < ½ | 385 | 84 % / 95 % / 2 % | 82 % / 92 % / 2 % |
+| ≥ ½ | 115 | 85 % / 96 % / 2 % | 78 % / 89 % / 5 % |
 
 **Coma (edge, waves)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| < ½ | 414 | 75 % / 89 % / 4 % | 67 % / 80 % / 10 % |
-| ≥ ½ | 86 | 77 % / 93 % / 0 % | 66 % / 81 % / 6 % |
+| < ½ | 414 | 84 % / 95 % / 2 % | 81 % / 92 % / 3 % |
+| ≥ ½ | 86 | 86 % / 95 % / 1 % | 85 % / 92 % / 3 % |
 
 **Spherical (waves)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| < ½ | 272 | 83 % / 93 % / 3 % | 76 % / 86 % / 8 % |
-| ≥ ½ | 228 | 67 % / 86 % / 4 % | 56 % / 74 % / 10 % |
+| < ½ | 272 | 89 % / 97 % / 1 % | 89 % / 96 % / 1 % |
+| ≥ ½ | 228 | 79 % / 93 % / 3 % | 73 % / 87 % / 6 % |
 
 **Mechanical vignetting**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| no | 143 | 71 % / 89 % / 5 % | 64 % / 79 % / 9 % |
-| yes | 357 | 77 % / 90 % / 2 % | 68 % / 81 % / 9 % |
+| no | 143 | 83 % / 94 % / 2 % | 77 % / 89 % / 3 % |
+| yes | 357 | 85 % / 95 % / 2 % | 83 % / 93 % / 3 % |
 
 **Light**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| one color | 222 | 75 % / 88 % / 5 % | 65 % / 78 % / 11 % |
-| white | 278 | 76 % / 92 % / 2 % | 68 % / 82 % / 7 % |
+| one color | 222 | 83 % / 93 % / 4 % | 82 % / 93 % / 4 % |
+| white | 278 | 85 % / 96 % / 1 % | 81 % / 90 % / 3 % |
 
 **Rotation**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| oblique | 182 | 77 % / 91 % / 2 % | 67 % / 79 % / 11 % |
-| within 10° of square | 318 | 75 % / 89 % / 4 % | 67 % / 81 % / 8 % |
+| oblique | 182 | 87 % / 96 % / 1 % | 81 % / 90 % / 5 % |
+| within 10° of square | 318 | 82 % / 94 % / 3 % | 82 % / 92 % / 2 % |
 
 **Mirrored**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| no | 270 | 74 % / 88 % / 3 % | 65 % / 79 % / 10 % |
-| yes | 230 | 77 % / 92 % / 3 % | 69 % / 81 % / 7 % |
+| no | 270 | 84 % / 94 % / 2 % | 83 % / 92 % / 4 % |
+| yes | 230 | 84 % / 95 % / 2 % | 80 % / 91 % / 2 % |
 
 **Polarity**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| bright-bars | 257 | 73 % / 88 % / 3 % | 64 % / 79 % / 9 % |
-| dark-bars | 243 | 79 % / 92 % / 3 % | 70 % / 81 % / 9 % |
+| bright-bars | 257 | 81 % / 93 % / 2 % | 79 % / 91 % / 4 % |
+| dark-bars | 243 | 87 % / 97 % / 2 % | 84 % / 93 % / 2 % |
 
 **Bit depth / format**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| 12-bit PNG | 85 | 81 % / 89 % / 5 % | 75 % / 86 % / 7 % |
-| 16-bit PNG | 95 | 75 % / 91 % / 4 % | 64 % / 77 % / 13 % |
-| 8-bit PNG | 235 | 76 % / 90 % / 3 % | 66 % / 80 % / 9 % |
-| JPEG | 85 | 71 % / 91 % / 1 % | 62 % / 80 % / 8 % |
+| 12-bit PNG | 85 | 87 % / 95 % / 4 % | 88 % / 96 % / 2 % |
+| 16-bit PNG | 95 | 81 % / 94 % / 4 % | 74 % / 86 % / 6 % |
+| 8-bit PNG | 235 | 85 % / 94 % / 1 % | 84 % / 93 % / 2 % |
+| JPEG | 85 | 82 % / 96 % / 0 % | 76 % / 89 % / 2 % |
 
 **Elements in frame (G2–G7)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| 12–23 | 180 | 78 % / 93 % / 1 % | 69 % / 83 % / 9 % |
-| < 12 | 55 | 58 % / 64 % / 22 % | 49 % / 53 % / 24 % |
-| ≥ 24 | 265 | 78 % / 93 % / 0 % | 69 % / 84 % / 6 % |
+| 12–23 | 180 | 86 % / 96 % / 1 % | 86 % / 95 % / 3 % |
+| < 12 | 55 | 75 % / 80 % / 13 % | 71 % / 75 % / 7 % |
+| ≥ 24 | 265 | 85 % / 97 % / 0 % | 80 % / 93 % / 2 % |
 
 **Limit bounded (next element in view)**
 
 | Value | Images | Registration: exact / within 1 / group off | Matched filter: exact / within 1 / group off |
 |---|---|---|---|
-| no | 74 | 77 % / 82 % / 8 % | 66 % / 72 % / 19 % |
-| yes | 426 | 75 % / 91 % / 2 % | 67 % / 82 % / 7 % |
+| no | 74 | 85 % / 88 % / 5 % | 84 % / 86 % / 7 % |
+| yes | 426 | 84 % / 96 % / 1 % | 81 % / 92 % / 2 % |
 
 ## Failures by kind
 
@@ -160,25 +160,25 @@ Share of images read exactly right / within 1 element, by property of the image.
 
 | Kind | Images | Examples |
 |---|---|---|
-| other small error (2–5 elements, or +1) | 65 | rm_0000.png (G6E6→G7E1), rm_0009.png (G6E2→G6E3), rm_0010.png (G7E1→G7E2), rm_0019.png (G6E5→G7E2) |
-| one element coarser | 34 | rm_0004.jpg (G7E1→G6E6), rm_0012.png (G7E5→G7E4), rm_0035.jpg (G6E5→G6E4), rm_0053.png (G6E3→G6E2) |
-| off by 2 groups (the self-similar nesting) | 10 | rm_0013.png (G7E2→G5E2), rm_0124.png (G4E6→G2E5), rm_0138.png (G5E6→G3E6), rm_0196.png (G7E6→G5E6) |
-| no answer: not located | 6 | rm_0065.png (G6E2→none), rm_0133.png (G7E1→none), rm_0205.png (G6E2→none), rm_0236.png (G4E4→none) |
-| off by another whole group or more | 5 | rm_0014.png (G5E6→G2E3), rm_0109.png (G6E2→G3E5), rm_0143.png (G7E4→G3E5), rm_0189.png (G7E4→G6E1) |
+| other small error (2–5 elements, or +1) | 41 | rm_0000.png (G6E6→G7E1), rm_0009.png (G6E2→G6E3), rm_0010.png (G7E1→G7E2), rm_0022.jpg (G6E4→G6E5) |
+| one element coarser | 21 | rm_0004.jpg (G7E1→G6E6), rm_0055.jpg (G6E3→G6E2), rm_0064.png (G4E5→G4E4), rm_0074.png (G7E5→G7E4) |
+| off by another whole group or more | 5 | rm_0014.png (G5E6→G2E3), rm_0109.png (G6E2→G7E6), rm_0143.png (G7E4→G3E5), rm_0189.png (G7E4→G6E1) |
+| no answer: not located | 5 | rm_0065.png (G6E2→none), rm_0133.png (G7E1→none), rm_0236.png (G4E4→none), rm_0429.png (G4E1→none) |
+| off by 2 groups (the self-similar nesting) | 5 | rm_0124.png (G4E6→G2E5), rm_0205.png (G6E2→G4E2), rm_0396.png (G4E3→G6E3), rm_0463.png (G3E3→G5E3) |
 | no answer: no element of the template lands inside the image | 1 | rm_0395.jpg (G6E1→none) |
 | no answer: the coarsest element in view already fails | 1 | rm_0456.png (G5E5→none) |
 
-Its warning that another pose fits almost as well flags 10 of the 15 group-level errors, and fires on 18 of the 450 reads within one element.
+Its warning that another pose fits almost as well flags 5 of the 10 group-level errors, and fires on 7 of the 474 reads within one element.
 
 **Matched filter**
 
 | Kind | Images | Examples |
 |---|---|---|
-| other small error (2–5 elements, or +1) | 63 | rm_0000.png (G6E6→G7E1), rm_0009.png (G6E2→G5E6), rm_0010.png (G7E1→G7E2), rm_0019.png (G6E5→G7E2) |
-| one element coarser | 30 | rm_0004.jpg (G7E1→G6E6), rm_0012.png (G7E5→G7E4), rm_0053.png (G6E3→G6E2), rm_0055.jpg (G6E3→G6E2) |
-| off by 2 groups (the self-similar nesting) | 25 | rm_0014.png (G5E6→G7E6), rm_0038.png (G6E6→G4E6), rm_0041.png (G4E5→G6E5), rm_0073.jpg (G2E1→G4E1) |
-| off by another whole group or more | 20 | rm_0039.png (G7E1→G3E3), rm_0045.png (G7E3→G6E1), rm_0088.png (G3E5→G7E5), rm_0106.jpg (G5E4→G4E2) |
+| other small error (2–5 elements, or +1) | 37 | rm_0000.png (G6E6→G7E1), rm_0009.png (G6E2→G6E3), rm_0010.png (G7E1→G7E2), rm_0022.jpg (G6E4→G6E5) |
+| one element coarser | 19 | rm_0004.jpg (G7E1→G6E6), rm_0055.jpg (G6E3→G6E2), rm_0064.png (G4E5→G4E4), rm_0074.png (G7E5→G7E4) |
 | crash: Could not identify groups from the layout; please pass --pixel | 13 | rm_0013.png (G7E2→crash), rm_0015.png (G6E4→crash), rm_0049.jpg (G6E6→crash), rm_0112.png (G7E3→crash) |
+| off by 2 groups (the self-similar nesting) | 10 | rm_0073.jpg (G2E1→G4E1), rm_0146.png (G4E1→G6E1), rm_0201.png (G5E3→G7E3), rm_0220.png (G5E4→G7E4) |
 | crash: Could not pair horizontal/vertical bar sets into elements. | 8 | rm_0017.png (G5E2→crash), rm_0174.png (G5E1→crash), rm_0260.jpg (G4E2→crash), rm_0338.jpg (G7E5→crash) |
-| no answer | 7 | rm_0048.png (G7E4→none), rm_0093.jpg (G4E5→none), rm_0148.png (G4E5→none), rm_0354.png (G3E4→none) |
+| off by another whole group or more | 5 | rm_0141.png (G6E3→G7E6), rm_0252.jpg (G3E5→G6E1), rm_0263.png (G3E3→G7E3), rm_0348.png (G2E1→G3E1) |
+| no answer | 1 | rm_0205.png (G6E2→none) |
 

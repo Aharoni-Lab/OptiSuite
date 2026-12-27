@@ -4,7 +4,7 @@ MTF50 and MTF10 errors are relative to the true value; the curve error is in MTF
 
 | Method | Failed | MTF50 within 5 % / 10 % | MTF50 error, median / 90th pct | MTF10 within 10 % | Curve RMS, median / 90th pct | Directional MTF50 error, median | Coverage, median | Time, median |
 |---|---|---|---|---|---|---|---|---|
-| Fourier, windows (main) | 1 | 77 % / 90 % | 1.8 % / 9.8 % | 93 % | 0.010 / 0.049 | 2.4 % | 99 % | 7.6 s |
+| Fourier, windows (main) | 1 | 77 % / 90 % | 1.8 % / 9.8 % | 93 % | 0.010 / 0.049 | 2.4 % | 99 % | 7.2 s |
 | Fourier, windows, plateaus or extrapolated | 1 | 28 % / 46 % | 11.1 % / 32.3 % | 85 % | 0.046 / 0.107 | 12.2 % | 99 % | 4.9 s |
 | Fourier, windows, extrapolated only | 1 | 29 % / 46 % | 10.6 % / 32.3 % | 86 % | 0.043 / 0.099 | 11.8 % | 99 % | 4.8 s |
 | Fourier, whole circles | 1 | 27 % / 44 % | 10.6 % / 61.9 % | 77 % | 0.048 / 0.116 | 14.0 % | 85 % | 2.5 s |
@@ -19,9 +19,9 @@ The main method grades its own result. What each grade was worth:
 
 | Confidence | Images | MTF50 within 5 % / 10 % | MTF50 error, median | MTF10 within 10 % |
 |---|---|---|---|---|
-| high | 300 | 87 % / 97 % | 1.4 % | 99 % |
-| medium | 86 | 70 % / 92 % | 2.9 % | 94 % |
-| low | 113 | 54 % / 73 % | 3.1 % | 77 % |
+| high | 327 | 87 % / 97 % | 1.5 % | 100 % |
+| medium | 65 | 71 % / 94 % | 2.8 % | 98 % |
+| low | 107 | 50 % / 69 % | 3.9 % | 71 % |
 
 ## Where each method goes wrong
 
@@ -42,7 +42,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 |---|---|---|---|---|---|---|---|
 | 0.6-0.8 | 148 | 89 % / 0.011 | 39 % / 0.052 | 41 % / 0.048 | 44 % / 0.050 | 41 % / 0.072 | 16 % / 0.054 |
 | 0.8-1 | 68 | 82 % / 0.013 | 22 % / 0.076 | 22 % / 0.063 | 21 % / 0.069 | 24 % / 0.072 | 19 % / 0.044 |
-| < 0.6 | 57 | 89 % / 0.014 | 58 % / 0.044 | 60 % / 0.042 | 56 % / 0.040 | 44 % / 0.071 | 14 % / 0.074 |
+| < 0.6 | 57 | 91 % / 0.014 | 58 % / 0.044 | 60 % / 0.042 | 56 % / 0.040 | 44 % / 0.071 | 14 % / 0.074 |
 | > 1 | 64 | 81 % / 0.018 | 23 % / 0.062 | 27 % / 0.063 | 27 % / 0.062 | 42 % / 0.062 | 23 % / 0.041 |
 | incoherent | 163 | 99 % / 0.007 | 66 % / 0.027 | 64 % / 0.027 | 56 % / 0.033 | 67 % / 0.043 | 23 % / 0.034 |
 
@@ -58,7 +58,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | 40x | 73 | 93 % / 0.012 | 36 % / 0.046 | 33 % / 0.045 | 42 % / 0.050 | 42 % / 0.057 | 14 % / 0.045 |
 | 4x | 89 | 89 % / 0.010 | 43 % / 0.045 | 44 % / 0.042 | 40 % / 0.047 | 48 % / 0.054 | 24 % / 0.035 |
 | 5x | 23 | 91 % / 0.010 | 48 % / 0.027 | 57 % / 0.027 | 39 % / 0.035 | 43 % / 0.058 | 13 % / 0.030 |
-| 60x | 52 | 88 % / 0.009 | 42 % / 0.053 | 48 % / 0.052 | 50 % / 0.045 | 52 % / 0.059 | 15 % / 0.049 |
+| 60x | 52 | 90 % / 0.009 | 42 % / 0.053 | 48 % / 0.052 | 50 % / 0.045 | 52 % / 0.059 | 15 % / 0.049 |
 
 **NA**
 
@@ -66,14 +66,14 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 |---|---|---|---|---|---|---|---|
 | 0.3-0.8 | 219 | 92 % / 0.010 | 50 % / 0.048 | 49 % / 0.047 | 44 % / 0.052 | 48 % / 0.062 | 19 % / 0.047 |
 | < 0.3 | 161 | 89 % / 0.010 | 45 % / 0.040 | 47 % / 0.039 | 43 % / 0.044 | 49 % / 0.058 | 22 % / 0.035 |
-| ≥ 0.8 | 120 | 89 % / 0.010 | 39 % / 0.048 | 41 % / 0.047 | 44 % / 0.046 | 45 % / 0.061 | 16 % / 0.047 |
+| ≥ 0.8 | 120 | 90 % / 0.010 | 39 % / 0.048 | 41 % / 0.047 | 44 % / 0.046 | 45 % / 0.061 | 16 % / 0.047 |
 
 **Optics**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
 | simple | 185 | 92 % / 0.010 | 49 % / 0.038 | 50 % / 0.035 | 50 % / 0.041 | 51 % / 0.054 | 16 % / 0.039 |
-| well corrected | 315 | 89 % / 0.011 | 44 % / 0.048 | 44 % / 0.048 | 40 % / 0.053 | 45 % / 0.064 | 21 % / 0.045 |
+| well corrected | 315 | 90 % / 0.011 | 44 % / 0.048 | 44 % / 0.048 | 40 % / 0.053 | 45 % / 0.064 | 21 % / 0.045 |
 
 **Airy radius (px)**
 
@@ -89,7 +89,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
 | 150-400 | 233 | 89 % / 0.010 | 45 % / 0.042 | 46 % / 0.040 | 47 % / 0.043 | 46 % / 0.062 | 16 % / 0.043 |
-| < 150 | 64 | 86 % / 0.010 | 30 % / 0.054 | 31 % / 0.054 | 25 % / 0.056 | 30 % / 0.079 | 2 % / 0.025 |
+| < 150 | 64 | 88 % / 0.010 | 30 % / 0.054 | 31 % / 0.054 | 25 % / 0.056 | 30 % / 0.079 | 2 % / 0.025 |
 | ≥ 400 | 203 | 93 % / 0.012 | 51 % / 0.048 | 51 % / 0.047 | 47 % / 0.052 | 55 % / 0.058 | 29 % / 0.045 |
 
 **Cut by the frame**
@@ -105,7 +105,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 |---|---|---|---|---|---|---|---|
 | 0.5-1 | 294 | 96 % / 0.009 | 46 % / 0.044 | 46 % / 0.042 | 42 % / 0.049 | 47 % / 0.059 | 21 % / 0.040 |
 | < 0.5 | 112 | 97 % / 0.009 | 53 % / 0.040 | 53 % / 0.035 | 54 % / 0.038 | 60 % / 0.052 | 22 % / 0.038 |
-| overexposed | 94 | 65 % / 0.029 | 37 % / 0.062 | 38 % / 0.062 | 37 % / 0.055 | 35 % / 0.072 | 11 % / 0.105 |
+| overexposed | 94 | 66 % / 0.029 | 37 % / 0.062 | 38 % / 0.062 | 37 % / 0.055 | 35 % / 0.072 | 11 % / 0.105 |
 
 **Field around the star**
 
@@ -140,7 +140,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
 | no | 398 | 91 % / 0.010 | 49 % / 0.041 | 50 % / 0.038 | 48 % / 0.043 | 48 % / 0.061 | 20 % / 0.040 |
-| yes | 102 | 87 % / 0.013 | 33 % / 0.070 | 30 % / 0.069 | 29 % / 0.068 | 45 % / 0.057 | 17 % / 0.062 |
+| yes | 102 | 88 % / 0.013 | 33 % / 0.070 | 30 % / 0.069 | 29 % / 0.068 | 45 % / 0.057 | 17 % / 0.062 |
 
 **Spoke pairs N**
 
@@ -172,14 +172,14 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
 | no | 426 | 90 % / 0.011 | 46 % / 0.047 | 47 % / 0.045 | 45 % / 0.048 | 48 % / 0.061 | 20 % / 0.044 |
-| yes | 74 | 91 % / 0.009 | 43 % / 0.041 | 43 % / 0.041 | 39 % / 0.048 | 45 % / 0.055 | 18 % / 0.046 |
+| yes | 74 | 92 % / 0.009 | 43 % / 0.041 | 43 % / 0.041 | 39 % / 0.048 | 45 % / 0.055 | 18 % / 0.046 |
 
 **Color camera**
 
 | | Images | Fourier, windows (main) | Fourier, windows, plateaus or extrapolated | Fourier, windows, extrapolated only | Fourier, whole circles | Michelson + Coltman | Spoke edges (e-SFR) |
 |---|---|---|---|---|---|---|---|
 | no | 457 | 90 % / 0.010 | 45 % / 0.047 | 46 % / 0.044 | 43 % / 0.050 | 48 % / 0.061 | 19 % / 0.044 |
-| yes | 43 | 88 % / 0.015 | 53 % / 0.038 | 51 % / 0.037 | 51 % / 0.044 | 47 % / 0.053 | 19 % / 0.044 |
+| yes | 43 | 91 % / 0.015 | 53 % / 0.038 | 51 % / 0.037 | 51 % / 0.044 | 47 % / 0.053 | 19 % / 0.044 |
 
 **Bit depth**
 
@@ -188,7 +188,7 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | 12-bit | 189 | 90 % / 0.010 | 41 % / 0.046 | 43 % / 0.042 | 41 % / 0.054 | 45 % / 0.061 | 18 % / 0.045 |
 | 16-bit | 113 | 95 % / 0.010 | 51 % / 0.044 | 52 % / 0.043 | 47 % / 0.044 | 50 % / 0.055 | 22 % / 0.042 |
 | 8-bit | 182 | 88 % / 0.012 | 45 % / 0.047 | 45 % / 0.047 | 45 % / 0.047 | 49 % / 0.063 | 18 % / 0.044 |
-| 8-bit JPEG | 16 | 75 % / 0.011 | 62 % / 0.045 | 62 % / 0.042 | 56 % / 0.040 | 50 % / 0.056 | 31 % / 0.048 |
+| 8-bit JPEG | 16 | 81 % / 0.011 | 62 % / 0.045 | 62 % / 0.042 | 56 % / 0.040 | 50 % / 0.056 | 31 % / 0.048 |
 
 ## Largest curve errors of the main method
 
@@ -207,5 +207,5 @@ Share of images with MTF50 within 10 % of the truth / median curve RMS, by prope
 | sl_0107.png | 0.075 | -8.4 % |  |
 | sl_0091.png | 0.068 | +0.0 % |  |
 | sl_0065.png | 0.052 | +8.9 % |  |
+| sl_0103.jpg | 0.052 | -9.8 % |  |
 | sl_0023.png | 0.052 | +10.1 % |  |
-| sl_0086.png | 0.051 | +0.9 % |  |

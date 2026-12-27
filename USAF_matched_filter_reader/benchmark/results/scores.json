@@ -103,8 +103,8 @@
    "yolo": "G3E6",
    "sift:auto": "no answer",
    "sift:sift": "no answer",
-   "mine": "G6E1",
-   "mine+px": "G6E1",
+   "mine": "G6E2",
+   "mine+px": "G6E2",
    "mine:fit": "G6E2",
    "mine+px:fit": "G6E2"
   },
@@ -235,10 +235,10 @@
    "yolo": "G6E5",
    "sift:auto": "G5E5",
    "sift:sift": "G5E5",
-   "mine": "G5E3",
-   "mine+px": "G5E3",
-   "mine:fit": "G5E3",
-   "mine+px:fit": "G5E3"
+   "mine": "G5E2",
+   "mine+px": "G5E2",
+   "mine:fit": "G5E2",
+   "mine+px:fit": "G5E2"
   },
   {
    "kind": "labeled",
@@ -285,19 +285,19 @@
    "Matched-filter reader, no hint": {
     "images": 15,
     "no_answer": 0,
-    "exact": 13,
+    "exact": 14,
     "within_1_element": 15,
-    "mean_abs_error_elements": 0.13,
-    "mean_signed_error_elements": -0.13,
+    "mean_abs_error_elements": 0.07,
+    "mean_signed_error_elements": -0.07,
     "worst_abs_error_elements": 1
    },
    "Matched-filter reader, pixel size given": {
     "images": 15,
     "no_answer": 0,
-    "exact": 13,
+    "exact": 14,
     "within_1_element": 15,
-    "mean_abs_error_elements": 0.13,
-    "mean_signed_error_elements": -0.13,
+    "mean_abs_error_elements": 0.07,
+    "mean_signed_error_elements": -0.07,
     "worst_abs_error_elements": 1
    },
    "Matched-filter reader + CTF fit, no hint": {
@@ -352,53 +352,53 @@
     "no_answer": 0,
     "exact": 1,
     "within_1_element": 2,
-    "mean_abs_error_elements": 2.33,
-    "mean_signed_error_elements": -2.33,
-    "worst_abs_error_elements": 4
+    "mean_abs_error_elements": 2.5,
+    "mean_signed_error_elements": -2.5,
+    "worst_abs_error_elements": 5
    },
    "Matched-filter reader, pixel size given": {
     "images": 6,
     "no_answer": 0,
     "exact": 1,
     "within_1_element": 2,
-    "mean_abs_error_elements": 2.33,
-    "mean_signed_error_elements": -2.33,
-    "worst_abs_error_elements": 4
+    "mean_abs_error_elements": 2.5,
+    "mean_signed_error_elements": -2.5,
+    "worst_abs_error_elements": 5
    },
    "Matched-filter reader + CTF fit, no hint": {
     "images": 6,
     "no_answer": 0,
     "exact": 1,
     "within_1_element": 2,
-    "mean_abs_error_elements": 2.5,
-    "mean_signed_error_elements": -2.17,
-    "worst_abs_error_elements": 4
+    "mean_abs_error_elements": 2.67,
+    "mean_signed_error_elements": -2.33,
+    "worst_abs_error_elements": 5
    },
    "Matched-filter reader + CTF fit, pixel size given": {
     "images": 6,
     "no_answer": 0,
     "exact": 1,
     "within_1_element": 2,
-    "mean_abs_error_elements": 2.5,
-    "mean_signed_error_elements": -2.17,
-    "worst_abs_error_elements": 4
+    "mean_abs_error_elements": 2.67,
+    "mean_signed_error_elements": -2.33,
+    "worst_abs_error_elements": 5
    }
   }
  },
  "contrast_accuracy": {
   "Matched-filter reader, no hint": {
    "elements": 507,
-   "mean_abs_error": 0.0047,
-   "median": 0.0021,
-   "p95": 0.0234,
-   "max": 0.0411
+   "mean_abs_error": 0.0053,
+   "median": 0.0027,
+   "p95": 0.0229,
+   "max": 0.0434
   },
   "Matched-filter reader, pixel size given": {
    "elements": 507,
-   "mean_abs_error": 0.0047,
-   "median": 0.0021,
-   "p95": 0.0234,
-   "max": 0.0411
+   "mean_abs_error": 0.0053,
+   "median": 0.0027,
+   "p95": 0.0229,
+   "max": 0.0434
   }
  },
  "unlabeled": [
@@ -407,7 +407,7 @@
    "yolo": "G6E4",
    "sift:auto": "G7E6",
    "sift:sift": "G7E1",
-   "mine": "G5E5",
+   "mine": "G4E5",
    "mine:fit": "G6E3"
   },
   {
@@ -415,7 +415,7 @@
    "yolo": "G6E2",
    "sift:auto": "G6E4",
    "sift:sift": "G5E6",
-   "mine": "G7E1",
+   "mine": "G6E4",
    "mine:fit": "G6E5"
   },
   {
@@ -447,9 +447,9 @@
   "YOLO (OmniTargetReader)": 2.0,
   "SIFT pipeline, default (auto)": 4.4,
   "SIFT pipeline, forced SIFT": 3.9,
-  "Matched-filter reader, no hint": 14.4,
-  "Matched-filter reader, pixel size given": 14.6,
-  "Matched-filter reader + CTF fit, no hint": 14.4,
-  "Matched-filter reader + CTF fit, pixel size given": 14.6
+  "Matched-filter reader, no hint": 39.45,
+  "Matched-filter reader, pixel size given": 40.4,
+  "Matched-filter reader + CTF fit, no hint": 39.45,
+  "Matched-filter reader + CTF fit, pixel size given": 40.4
  }
 }

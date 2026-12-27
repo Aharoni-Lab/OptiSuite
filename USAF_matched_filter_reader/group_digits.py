@@ -253,7 +253,7 @@ def _pair_fits(pairs: dict, swap: bool):
 
 
 def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
-                       candidates: list[int], single: bool = False) -> dict:
+                       candidates: list[int], single: bool = False, turned: bool | None = None) -> dict:
     """
     Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
     numbers. `elements` carry relative indices r and detected H/V bar-set centers (.h/.v
@@ -262,6 +262,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
     single=True (only one group pair in view, so nothing else can test the group number):
     one very clear reading (SINGLE_SCORE, SINGLE_LEAD) with none against decides. Every other
     hypothesis must then be ruled out or predict a digit the slide offers no reference for.
+    turned: whether the image's H and V sets are swapped, if the caller knows (used when the fits here can't tell).
     """
     img = np.asarray(img, dtype=np.float64)
     empty = {"best": None, "readable": 0, "votes": {f"{(K - K0) // 6:+d} groups": 0 for K in candidates},
@@ -296,11 +297,11 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             tot += _fit_err(src, dst, _fit_affine(src, dst, np.ones(len(src)))) / float(np.median(ws))
         cost[swap] = tot
     lo_, hi_ = sorted(cost.values())
-    if hi_ < MIN_TRANSPOSE_RATIO * lo_:
+    if hi_ < MIN_TRANSPOSE_RATIO * lo_ and turned is None:
         out = dict(empty)
         out["transposed"] = "undecided"
         return out
-    swap = cost[True] < cost[False]
+    swap = cost[True] < cost[False] if hi_ >= MIN_TRANSPOSE_RATIO * lo_ else turned
     fits = _pair_fits(pairs, swap)
 
     refs: dict[int, list[np.ndarray]] = {}
@@ -417,7 +418,8 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
             continue
         sc = {d: digit_score(d, crop, gh) for d in sorted(refs)}
         order = sorted(sc, key=sc.get, reverse=True)
-        r = {"label": g + off, "digit_scores": sc, "pred": pred, "vote": None, "read": None}
+        r = {"label": g + off, "digit_scores": sc, "pred": pred, "vote": None, "read": None,
+             "nine": max((_glyph_score(crop, np.rot90(c, 2), gh) for c in refs.get(6, [])), default=None)}
         if len(order) >= 2 and sc[order[0]] >= MIN_SCORE and sc[order[0]] - sc[order[1]] >= MIN_LEAD:
             r["read"] = order[0]
             r["very_clear"] = bool(sc[order[0]] >= SINGLE_SCORE and sc[order[0]] - sc[order[1]] >= SINGLE_LEAD)
@@ -458,6 +460,7 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
     out_read = [{"group_under_K0": r["label"],
                  "predicted": {hyp(K): d for K, d in r["pred"].items()},
                  "digit_scores": {str(d): round(v, 3) for d, v in r["digit_scores"].items()},
+                 "nine_score": None if r["nine"] is None else round(r["nine"], 3),   # a 9 is a 6 upside down
                  "read_as": r["read"],
                  "very_clear": bool(r.get("very_clear")),
                  "vote": None if r["vote"] is None else ("none of them" if r["vote"] == "none" else hyp(r["vote"]))}
@@ -475,6 +478,37 @@ def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
 
 DIGIT_MISMATCH = 0.60       # a group number scoring below this against a predicted digit is not that digit
 DIGIT_SURE = (0.95, 0.10)   # a reading this good, this far ahead, also rules out digits with no reference
+
+
+# What a score says about a digit: ln(how often the right digit scores this / how often a wrong one does), from 5,150
+# scores on the two benchmark sets of 500 images. The right digit scores above 0.95 nine times in ten, a wrong one
+# once in 1,500. (The slope below 0.7 is flat, and the top is capped: no single number decides against two others.)
+EVIDENCE_SCORE = (0.72, 0.775, 0.825, 0.875, 0.925, 0.96)
+EVIDENCE = (-3.3, -0.9, 0.3, 0.6, 1.5, 5.0)
+EVIDENCE_LEAD = 1.2         # the numbering must lead every other by this much
+EVIDENCE_CLEAR = 0.03       # a number whose two best predicted digits score within this says nothing: it looks like both
+BY_EVIDENCE = "all digit scores together"
+
+
+def shift_by_evidence(dg: dict) -> tuple:
+    """Weigh every score of a digit that a numbering predicts. The layout already fixes whether a group is odd or even, so
+    a 6 that looks a little like a 5 is no doubt: only the 4 and the 2 compete with it. Returns (shift, how) or (None, None)."""
+    total = {}
+    for r in dg["readings"]:
+        top = sorted((r["digit_scores"][str(d)] for d in r["predicted"].values() if str(d) in r["digit_scores"]), reverse=True)
+        if len(top) >= 2 and top[0] >= EVIDENCE_SCORE[1] and top[0] - top[1] < EVIDENCE_CLEAR:
+            continue
+        for key in dg["votes"]:
+            d = str(r["predicted"].get(key))
+            if d in r["digit_scores"]:
+                total[key] = total.get(key, 0.0) + float(np.interp(r["digit_scores"][d], EVIDENCE_SCORE, EVIDENCE))
+    if not total:
+        return None, None
+    best = max(total, key=total.get)
+    others = [total.get(key, 0.0) for key in dg["votes"] if key != best]
+    if total[best] < EVIDENCE_LEAD or (others and total[best] - max(others) < EVIDENCE_LEAD):
+        return None, None
+    return int(best.split()[0]), BY_EVIDENCE
 
 
 def shift_with_mismatches(dg: dict) -> tuple:
@@ -509,8 +543,37 @@ def shift_with_mismatches(dg: dict) -> tuple:
         evidence += used
     winners = [x for x in shifts if pos.get(x) and not ruled.get(x)]
     if len(winners) != 1 or evidence < 2:
-        return None, None
+        return shift_by_evidence(dg)
     w = winners[0]
     if any(pos.get(x) for x in shifts if x != w) or not all(ruled.get(x) for x in shifts if x != w):
-        return None, None
+        return shift_by_evidence(dg)
     return w, "clear readings and clear mismatches"
+
+
+SEVEN_MAX = (0.50, 0.60)    # a 7 scores below these against the digit the assumed numbering and any other predicts there
+NINE_MAX = 0.80             # ... and below this against an upside-down 6, or it may be a 9
+BY_SEVEN = "a number that is none of the digits 1-6, so a 7"
+
+
+def shift_by_seven(dg: dict) -> tuple:
+    """When only a 7 is legible: the slide has no element number 7 to compare it with, so it never reads as anything. But
+    a legible number that is clearly neither the 5 the assumed numbering expects, nor a 3 or 1, nor a 9, is the 7. For
+    the registration reader when nothing else decides. On 1,200 test images with known numbering, none of the 1,110
+    legible 3s and 5s scored this low; half of the 7s did. Only ever moves the numbering, never confirms it.
+    Returns (shift, how) or (None, None)."""
+    found = set()
+    for r in dg["readings"]:
+        pred = {int(key.split()[0]): d for key, d in r["predicted"].items()}
+        score = {shift: r["digit_scores"].get(str(d)) for shift, d in pred.items() if 1 <= d <= 6}
+        if 7 not in pred.values():
+            if any(v is not None and v >= EVIDENCE_SCORE[0] for v in score.values()):
+                return None, None                   # another number in view says something: not a lone 7
+            continue
+        if 0 not in score or None in score.values():
+            continue                                # already taken for a 7, or a candidate that can't be tested
+        if score[0] >= SEVEN_MAX[0] or max(score.values()) >= SEVEN_MAX[1]:
+            continue
+        if 9 in pred.values() and (r["nine_score"] is None or r["nine_score"] >= NINE_MAX):
+            continue
+        found.add(next(shift for shift, d in pred.items() if d == 7))
+    return (found.pop(), BY_SEVEN) if len(found) == 1 else (None, None)

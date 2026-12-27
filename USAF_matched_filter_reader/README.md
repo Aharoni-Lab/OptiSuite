@@ -53,10 +53,13 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
 4. **Pairing**: each element needs a horizontal and a vertical bar set of equal width next to each other, which rejects digits and noise.
 5. **Identification**: where consecutive elements do *not* sit next to each other on the slide (element 1 of every group, element 2 of even groups) fixes the element numbers. When too few neighboring elements are paired to decide (a tie, or none), the slide's own layout is fitted to the paired bar sets under each of the 12 numberings. The fit allows any rotation, either mirror image and either assignment of the image's H and V sets, and the numbering fixes the scale (line width in pixels over line width in µm). The right numbering fits to about a line width; wrong ones are tens of line widths off. It wins if it fits within 10 line widths and the runner-up fits 5× worse. On 80 synthetic images where the vote was decisive, this fit always agreed with it. When the fit can't decide either (for example, all paired elements in one column), each remaining hypothesis is tested two more ways: whether the undetected elements it predicts are really there (a 3-bar match at both predicted bar sets), and whether the printed group numbers read clearly under it. One hypothesis must win outright, or the reader still stops and asks for `--pixel-size`. On the 1,000-image [synthetic benchmark](../USAF_synthetic_benchmark/README.md) the layout fit cut these stops from 114 to 21. The remaining two-group ambiguity, because every group pair is a ¼-scale copy of the one around it, is settled by a rough pixel size (within ×/÷2) or `--coarsest-group`. Without either, the reader
    starts from the finest detected pair and then checks the spot where the next finer pair would sit: even when its bars
-   are blurred flat, a pair that exists still puts light there (about as much as three solid bars), while empty
-   background does not (with dark bars on a bright field it is shadow, not light, that the check looks for; before
-   this was handled, the bright background read as a finer pair on almost every dark-bar image, and the labels moved
-   2–6 groups too coarse). A finer pair found moves the labels two groups coarser, once: a pair two levels finer is
+   are blurred flat, a pair that exists still puts light there, in the pattern of its 24 bar sets, while empty
+   background does not. That pattern is correlated with the image after a tilted plane (uneven light) is taken out of
+   both, and 0.2 is needed (0.4 if fewer
+   than 10 bar sets make the pattern, since a few spots can match by chance). Without a finer pair it was at most
+   0.09 on 12 benchmark images and 11 photos; with one, 0.55–0.92 on 28 benchmark images and 0.30–0.69 on 6 photos
+   (real slides don't follow the layout exactly, and overexposed bars run together). (Until this version the amount of light was compared instead, and uneven light passed for a finer pair.)
+   With dark bars on a bright field it is shadow, not light, that the check looks for. A finer pair found moves the labels two groups coarser, once: a pair two levels finer is
    16× smaller and sits inside the blurred blob of the first, whose light passes the check there too (on the synthetic
    benchmark every second or third step was wrong, 37 of 37 images, while the first was right on 42 of 46). If only one pair is visible this
    check isn't possible; the printed group numbers (below) then decide, or the result says the group number was assumed.
@@ -73,9 +76,14 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    - The group number is the digit-shaped blob above its column. It is compared with every reference digit at
      equal height and equal stroke weight (group numbers are often printed bolder). It counts only when it
      reads clearly as one digit, ahead of all the others, so a blurred number never votes.
+   - A slide seen turned by about 90° is recognized from the layout as a whole when the columns next to the numbers
+     can't tell.
    - Two clear readings, none against, decide. Failing that, a numbering is also ruled out by a group number that
      clearly isn't the digit it predicts there (below 0.60 against it); one clear reading for a numbering and every
-     other numbering ruled out decide too (the registration reader's rule, `shift_with_mismatches`). With only one group pair in view nothing else can test the group
+     other numbering ruled out decide too (the registration reader's rule, `shift_with_mismatches`). Failing that as
+     well, all the scores are weighed together (`shift_by_evidence`): each says how much likelier a digit is right than
+     wrong, and the numbering that leads every other clearly enough is taken. Whether a group is odd or even is already
+     known from the layout, so a 6 that looks a little like a 5 is no doubt, only the 4 and the 2 compete with it. A number that looks like two of the predicted digits about equally counts for nothing. With only one group pair in view nothing else can test the group
      number, so every pair of the slide (groups 0–9) is a candidate and a single reading decides, but only a very
      clear one (score ≥ 0.85 and 0.18 ahead of every other digit, against 0.75 and 0.10 normally); the notes say so.
      Over all 32 test images, started from five placements each, no clear reading ever named a wrong group.
@@ -98,6 +106,12 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    a ±7 line-width window is searched for the place where both its bar sets match the 3-bar template, and each set
    is then refined on its own. If no such place is found it is left out rather than measured in the wrong spot.
    **Prediction**: elements too blurred to detect are located from the slide's geometry, so the contrast fall-off past the limit is measured.
+   **From the neighbors** (`place_from_neighbors`): a position carried from element to element drifts, and a line width off, the
+   finest bars read as no contrast. So the slide's layout is fitted to just the six nearest elements already found, the
+   missing one is searched for within 2.5 line widths of the predicted spot, and if both its bar sets match there, it
+   helps to place the next one. One too faint to match is measured where its neighbors put it.
+   **Misplaced detections** (`drop_misplaced`): a corner of the reference square or a digit can pass for bars. An element
+   without which the layout fits all the others 3 times better is dropped, before anything is derived from it.
    **Layout check**: every detected element is also compared with the position the other elements predict. If one of its
    bar sets is more than 4 line widths off while the other agrees, it was paired with the wrong feature (the reference
    square, a digit, a neighboring element), so it is moved to its predicted position and re-snapped.
@@ -110,7 +124,7 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    and JSON). Defocus blur reverses contrast past the lens's first zero, but the reversed elements read only a few
    percent, far from that test, so they still end the reading. On one photo with a flake of chrome missing over
    G5E1–G5E2 this moves the limit from G4E6 to G7E4, where the CTF fit also crosses 20 %.
-7. **Contrast**: profile across each bar set, averaged along the central 60 % of the bars, interpolated once with cubic splines on the original image.
+7. **Contrast**: profile across each bar set, read halfway along the bars from a parabola fitted over the central 70 % of their length (near its ends a blurred bar fades, so a plain average reads low), interpolated once with cubic splines on the original image, which is never changed.
    *Michelson contrast* = (I_bar − I_gap)/(I_bar + I_gap), using the 3 bar centers and 2 gaps. It is signed, so contrast reversal shows as negative. A lock-in (sine fit at the element's frequency) modulation is also reported.
    **Interpolation loss.** Interpolating between pixels, even with cubic splines, damps the finest detail: the spline's
    frequency response is sinc⁴(f)/(2/3 + 1/3·cos 2πf), which keeps 83 % of the modulation at 1.25 px lines, 97 % at
@@ -120,14 +134,14 @@ A whole-image FFT mixes all elements together and can't say *which* element stil
    reader stop one element early on a borderline element.
    An element passes when **both** horizontal and vertical lines reach the threshold.
    The reported limit is the **last passing element before the first failure**, going from coarse
-   to fine. One *isolated* failure, where the very next element passes again, is stepped over,
-   because a single element at a blurry edge of the field shouldn't end the reading. The skipped
+   to fine. One *isolated* failure, where the very next element passes again, is stepped over if it
+   reads less than 55 % of both its neighbors, as under dust or damage. A near miss ends the reading. The skipped
    element is named in the notes and in the JSON (`skipped_isolated_failures`). `--skip-isolated 0`
    stops at the very first failure; `--limit-rule finest-pass` reports the finest element that
    passes at all. Both answers are in the JSON (`result_first_fail`, `result_finest_pass`).
    Elements finer than the camera's Nyquist limit are flagged and excluded.
-   An element that wasn't found ends the reading, unless the slide layout, fitted to the detected elements
-   (to within 2 line widths), puts it outside the image. Then it is stepped over like a cut-off element and
+   An element that wasn't found ends the reading, unless its neighbors, or the slide layout fitted to the detected
+   elements (to within 2 line widths), put it outside the image. Then it is stepped over like a cut-off element and
    named in the notes. On a crop showing only the even groups, for example, G3E1 is simply out of frame.
    If the element right after the limit couldn't be located, a note says so with the limit element's contrast:
    the limit at the threshold may then be finer, and the CTF fit is the better guide.
@@ -190,7 +204,7 @@ Nyquist limit.
 
 On the 15 simulated benchmark images (`benchmark/`), the fitted crossing was within 1.6 % of the
 true frequency (mean 0.5 %), and its element matched the truth on 15/15 images (element by
-element: 13/15). The fitted σ was within 0.04 µm of the true blur.
+element: 14/15). The fitted σ was within 0.04 µm of the true blur.
 
 ### Speed
 
