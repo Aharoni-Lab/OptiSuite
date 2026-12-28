@@ -1229,6 +1229,61 @@ def lockin(u_w, prof, polarity):
     return float(polarity * a / m) if m > 0 else float("nan")
 
 
+def clipping_level(raw: np.ndarray):
+    """The value the camera clips at, or None if nothing is clipped: many pixels share the top value."""
+    top = float(raw.max())
+    return top if top > 0 and float(np.mean(raw >= top)) > 1e-4 else None
+
+
+def element_index(r) -> int:
+    return 6 * r["group"] + r["element"] - 1
+
+
+def find_limit(rows, contrast, skip_isolated=1) -> tuple:
+    """(the limit's row or None, isolated failures and obscured elements stepped over, the measured rows without the
+    obscured ones), from the rows' contrast_H and contrast_V. Sets "passes" and "obscured" in the rows."""
+    for r in rows:
+        r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
+                           and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
+        r["obscured"] = False
+    limit, skipped = None, []
+    meas = [r for r in rows if r["in_image"] and r["located"]]
+    # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
+    # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
+    # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
+    for r in meas:
+        if r["passes"] or r["above_nyquist"]:
+            continue
+        for q in ("H", "V"):
+            c = r[f"contrast_{q}"]
+            if not c < contrast:
+                continue
+            finer = sorted((o[f"contrast_{q}"] for o in meas
+                            if element_index(r) < element_index(o) <= element_index(r) + OBSCURED_SPAN
+                            and not o["above_nyquist"]
+                            and o[f"contrast_{q}"] == o[f"contrast_{q}"]), reverse=True)
+            if len(finer) >= OBSCURED_N_REF and finer[OBSCURED_N_REF - 1] >= c + OBSCURED_GAP \
+                    and finer[OBSCURED_N_REF - 1] >= contrast + OBSCURED_MIN_REF:
+                r["obscured"] = True
+    obscured = [f"G{r['group']}E{r['element']}" for r in meas if r["obscured"]]
+    meas = [r for r in meas if not r["obscured"]]
+    for i, r in enumerate(meas):
+        if r["above_nyquist"]:
+            break
+        if r["passes"]:
+            limit = r
+            continue
+        nxt = meas[i + 1] if i + 1 < len(meas) else None
+        if len(skipped) < skip_isolated and limit is not None and nxt is not None and nxt["passes"] \
+                and not nxt["above_nyquist"] \
+                and any(r[c] < contrast and r[c] < ISOLATED_RATIO * min(meas[i - 1][c], nxt[c])
+                        for c in ("contrast_H", "contrast_V")):
+            skipped.append(f"G{r['group']}E{r['element']}")
+            continue
+        break
+    return limit, skipped, obscured, meas
+
+
 def inside(M, box, shape, margin=1.0):
     c = apply(M, rect_corners(box))
     H, W = shape
@@ -1313,9 +1368,11 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
               return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
-              airy_radius_px=None, na=None, scale_guess=None):
+              airy_radius_px=None, na=None, scale_guess=None, correct_exposure=True):
     """scale_guess: µm per pixel, roughly (within x/÷1.6), from elsewhere: it settles which of the self-similar groups are
     in view, and nothing else (unlike pixel_size, which is taken as exact).
+    correct_exposure: estimate the contrast of clipped bar sets from their unclipped pixels (usaf_exposure.py); the
+    contrast as it appears in the image stays in contrast_measured_H/V, and its limit in result_uncorrected.
     plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
     scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
     mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit.
@@ -1531,6 +1588,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             if m is not None and sign * (m - bg) < 0.15 * ref:
                 v.how = "unlocated"
     rows = []
+    bar_sets = []       # what usaf_exposure.py needs of every measured bar set
     scans = {}          # (element, tag) -> scan line and reader profile, for the scan-line plot and CSV
     pf.goff = goff
     for (g, e, f_lp, lw_um, w_t) in tpl.elements:
@@ -1559,6 +1617,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 u, p = bar_profile(raw, Mc, sf.bs)
                 # the spline loses some of the finest bars' modulation: put it back (see interp_loss)
                 r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(Mc, sf.bs), 4)
+                bar_sets.append(((name, tag), Mc, sf.bs, scale_of(Mc) * sf.bs.w_t, sf.how == "matched"))
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
                 su, sv, sxy = scan_line(raw, Mc, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
@@ -1567,53 +1626,32 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                       "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
                 r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
-        r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
-                           and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
+            r[f"contrast_measured_{tag}"] = r[f"contrast_{tag}"]
         rows.append(r)
+
+    # clipped bars read less contrast than the optics delivered: correct it (usaf_exposure.py). Clipping only ever
+    # lowers the contrast, so a correction never does.
+    uncorrected, n_corrected = None, 0
+    level = clipping_level(raw)
+    if correct_exposure and level is not None:
+        t = time.time()
+        import usaf_exposure
+        uncorrected = find_limit([dict(r) for r in rows], contrast, skip_isolated)[0]
+        by_name = {f"G{r['group']}E{r['element']}": r for r in rows}
+        for (nm, tag), c in usaf_exposure.unclipped_contrasts(raw, level, bar_sets, pol).items():
+            if min(c, 1.0) > by_name[nm][f"contrast_{tag}"] + 0.005:
+                by_name[nm][f"contrast_{tag}"] = round(min(c, 1.0), 4)
+                n_corrected += 1
+        say(f"clipped at {level:g}: contrast of {n_corrected} bar sets corrected in {time.time() - t:.1f}s")
 
     # --- step 5: limit
     # coarse to fine; one isolated failure (the next measurable element passes again, and it reads less than
     # ISOLATED_RATIO of both its neighbors) is stepped over, as in the matched-filter reader (--skip-isolated): a
     # single element under dust or damage shouldn't end it. A near miss does: with a blur that changes over the
     # field, an element can pass again in the next group, and that isn't damage.
-    limit = finest = None
-    skipped = []
-    meas = [r for r in rows if r["in_image"] and r["located"]]
-    # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
-    # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
-    # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
-    k_of = lambda r: 6 * r["group"] + r["element"] - 1
-    for r in rows:
-        r["obscured"] = False
-    for r in meas:
-        if r["passes"] or r["above_nyquist"]:
-            continue
-        for q in ("H", "V"):
-            c = r[f"contrast_{q}"]
-            if not c < contrast:
-                continue
-            finer = sorted((o[f"contrast_{q}"] for o in meas
-                            if k_of(r) < k_of(o) <= k_of(r) + OBSCURED_SPAN and not o["above_nyquist"]
-                            and o[f"contrast_{q}"] == o[f"contrast_{q}"]), reverse=True)
-            if len(finer) >= OBSCURED_N_REF and finer[OBSCURED_N_REF - 1] >= c + OBSCURED_GAP \
-                    and finer[OBSCURED_N_REF - 1] >= contrast + OBSCURED_MIN_REF:
-                r["obscured"] = True
-    obscured = [f"G{r['group']}E{r['element']}" for r in meas if r["obscured"]]
-    meas = [r for r in meas if not r["obscured"]]
-    for i, r in enumerate(meas):
-        if r["above_nyquist"]:
-            break
-        if r["passes"]:
-            limit = r
-            continue
-        nxt = meas[i + 1] if i + 1 < len(meas) else None
-        if len(skipped) < skip_isolated and limit is not None and nxt is not None and nxt["passes"] \
-                and not nxt["above_nyquist"] \
-                and any(r[c] < contrast and r[c] < ISOLATED_RATIO * min(meas[i - 1][c], nxt[c])
-                        for c in ("contrast_H", "contrast_V")):
-            skipped.append(f"G{r['group']}E{r['element']}")
-            continue
-        break
+    limit, skipped, obscured, meas = find_limit(rows, contrast, skip_isolated)
+    k_of = element_index
+    finest = None
     for r in rows:
         if r["passes"]:
             finest = r
@@ -1661,7 +1699,13 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     if raw.max() in (255.0, 65535.0, 4095.0, 1023.0, 16383.0):
         sat = float(np.mean(raw >= raw.max()))
         if sat > 1e-4:
-            notes.append(f"{100 * sat:.2f} % of pixels are at full scale: clipped bars bias the contrast")
+            notes.append(f"{100 * sat:.2f} % of pixels are at full scale" + (
+                "" if n_corrected else ": clipped bars bias the contrast"))
+    if n_corrected:
+        was = f"G{uncorrected['group']}E{uncorrected['element']}" if uncorrected else "no element"
+        now = f"G{limit['group']}E{limit['element']}" if limit else "no element"
+        notes.append(f"overexposed: the contrast of {n_corrected} bar sets was corrected for clipping (an estimate from "
+                     "their unclipped pixels)" + (f"; as they appear in the image, the limit is {was}" if was != now else ""))
 
     px_bars = pixel_size_from_bars(raw, pf, tpl)
     if px_bars[3]:
@@ -1772,7 +1816,9 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     result = {
         "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
         "contrast_threshold": contrast,
-        "result": name(limit), "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
+        "result": name(limit), "result_uncorrected": name(uncorrected) if n_corrected else name(limit),
+        "clipped_pixels": round(float(np.mean(raw >= level)), 4) if level is not None else 0.0,
+        "exposure_corrected_bar_sets": n_corrected, "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
         "limit_lp_per_mm": limit["lp_per_mm"] if limit else None,
         "pixel_size_um_from_fit": round(tpl.pixel_um / pf.s_size / 2 ** goff, 4),
         "pixel_size_um_from_bars": round(px_bars[0], 5) if px_bars[0] else None,
@@ -2143,6 +2189,8 @@ def main():
                     help="isolated failures to step over (the next element passes again); 0 = stop at the first")
     ap.add_argument("--out", default=None, help="output folder (default: registration_results/ next to the image)")
     ap.add_argument("--no-plots", action="store_true")
+    ap.add_argument("--no-exposure-correction", action="store_true",
+                    help="read clipped bars as they appear, without estimating their contrast before clipping")
     ap.add_argument("--no-mtf", action="store_true", help="skip the PSF / MTF estimate")
     ap.add_argument("--aberrations", action="store_true",
                     help="fit a Seidel wavefront (defocus, spherical, coma, astigmatism, field curvature) to PSFs "
@@ -2163,7 +2211,8 @@ def main():
         out = Path(a.out) if a.out else Path(img).resolve().parent / "registration_results"
         read_usaf(img, tpl, a.contrast, a.pixel_size, a.polarity, a.black_level, out, not a.no_plots,
                   skip_isolated=a.skip_isolated, mtf=not a.no_mtf, aberrations=a.aberrations,
-                  wavelengths_um=a.wavelengths, airy_radius_px=a.airy_radius, na=a.na)
+                  wavelengths_um=a.wavelengths, airy_radius_px=a.airy_radius, na=a.na,
+                  correct_exposure=not a.no_exposure_correction)
 
 
 if __name__ == "__main__":

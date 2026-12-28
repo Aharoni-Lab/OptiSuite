@@ -40,6 +40,8 @@ Results go to `registration_results/` next to the image (or `--out`):
   the element can't pass, so it doesn't count for the limit. Its contrast is in the CSV and the plots, and its
   edges can be used for the MTF. On `USAF-Test-3` this adds G3E2 and G3E3 (vertical lines), which give the
   slanted-edge MTF across the vertical lines there.
+  `contrast_H/V` are corrected where the bars are overexposed; `contrast_measured_H/V` are the values as they appear in
+  the image, and `result_uncorrected` the limit they give. See [Overexposed images](#overexposed-images).
 - `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
   gray = outside the image or not located, thin = predicted, not matched, light blue = measured across its own
   lines only because the element's other bar set is out of view).
@@ -218,6 +220,7 @@ fine, as a set of parts:
    bars' frequency, sinc⁴(f)/(2/3 + 1/3·cos 2πf) (0.83 at 1.25 px lines, 0.97 at 1.7 px, 1 above 3 px). On 500
    realistic synthetic images this cut the bias at 1–1.5 px lines from −3.3 % to −1.0 %; the uncorrected
    reading had made the reader stop one element early on borderline elements.
+   If bars are clipped, their contrast is then corrected (see [Overexposed images](#overexposed-images)).
 6. **Limit.** Going from coarse to fine, the result is the last element whose horizontal and vertical lines
    both reach the threshold before the first one that doesn't. Elements outside the image or not located are
    skipped. One isolated failure, where the next element passes again, is stepped over and named in the notes, but
@@ -254,6 +257,45 @@ images.
 
 The `datasets_ir` link (OpenCV's loader for an image-registration dataset) has no method to reuse, so it isn't
 used.
+
+## Overexposed images
+
+Where the camera clips, the bars stay at full scale while the gaps keep filling with blurred light, so the contrast in
+the image is lower than what the optics delivered. At 2.2 times the right exposure it reads about 18 points low, and the
+limit about three elements coarse. `usaf_exposure.py` corrects this automatically whenever bars are clipped:
+
+- Each bar set's own pixels are fitted with a background plus three bars blurred by a Gaussian. A clipped pixel only asks
+  the model to be at full scale or above; the gaps and the bars' flanks and ends decide the rest.
+- Blur and brightness belong to the microscope, so a set is held near the median of the well-fitted sets of similar size.
+- The contrast is read off the model at the bar and gap centers. Only matched bar sets with clipped pixels are
+  corrected, and only upward, since clipping can't raise the contrast.
+
+The result is an **estimate of the contrast before clipping**, so an element can pass whose bars look merged in the image.
+The values as they appear are kept (`contrast_measured_H/V`, `result_uncorrected`), a note says when bar sets were
+corrected, and `--no-exposure-correction` turns it off.
+
+Tested on 24 well-exposed synthetic images that were not used to develop the method, brightened until they clip (limit at
+20 % against the truth without clipping):
+
+| Overexposed by | | Exact | Within 1 element |
+|---|---|---|---|
+| 1.5x | as it appears | 22/24 | 24/24 |
+| | corrected | 22/24 | 24/24 |
+| 2.2x | as it appears | 1/24 | 2/24 |
+| | corrected | 16/24 | 23/24 |
+
+- Of 200 images of [`USAF_synthetic_benchmark`](../USAF_synthetic_benchmark), 67 have clipped pixels and 50 get a
+  correction. No limit changes, and none should. The median contrast error of the corrected bar sets goes from 1.6 to 0.8
+  points, the 95th percentile from 4.5 to 5.2.
+- On the six labeled photos (9-10 % of the pixels clipped) five limits move finer, by 1 to 3 elements: G3E5 to G4E1,
+  G3E6 to G4E1, G4E1 to G4E4, G5E1 to G5E2, G5E2 to G5E5; G6E3 stays. The mean distance from the labels goes from 2.5 to
+  1.5 elements. The other tables on this page are from before the correction.
+- It takes about 2 s per image whose bars are clipped, and nothing otherwise.
+- It assumes the camera is linear up to where it clips and the blur is roughly Gaussian.
+- It can't fix a wrong group number. On some dark-bar images overexposed 1.8 times or more, where nearly the whole frame
+  is white, the reader numbers the groups off by 2 or more. Pass `--pixel-size` for those.
+- The MTF is measured near the limit, so when the limit moves, the MTF can come from other bar sets (on
+  `test_image_g6e1` MTF50 went from 21.8 to 31.6 lp/mm, with fewer clipped pixels in the patch).
 
 ## Results
 
