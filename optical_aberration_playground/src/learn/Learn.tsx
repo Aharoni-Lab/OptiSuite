@@ -9,7 +9,7 @@ import { GlossarySearch, TermView } from './HelpDrawer';
 import { GLOSSARY, glossaryById } from './glossary';
 import { OpticsOverview } from './OpticsOverview';
 import { Segmented } from '../ui/controls';
-import { ChapterEnd, ChapterGoals, Outline } from './ChapterAids';
+import { ChapterEnd, ChapterGoals, Outline, SectionBar, SectionNav, useSections } from './ChapterAids';
 import { LOOKALIKES } from './lookalikes/data';
 import { LookalikesPage } from './lookalikes/LookalikesPage';
 import { SearchButton } from './SiteSearch';
@@ -95,7 +95,7 @@ function LevelSwitch() {
     const main = box.current?.closest('.learn-main');
     if (!root || !main) return;
     const top = main.getBoundingClientRect().top + 60;
-    const blocks = [...root.querySelectorAll<HTMLElement>('.at-level')];
+    const blocks = [...root.querySelectorAll<HTMLElement>('.at-level')].filter((e) => e.offsetParent !== null);
     const next = blocks.find((e) => e.getBoundingClientRect().top > top + 4) ?? blocks[0];
     next?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     next?.classList.remove('at-flash'); void next?.offsetWidth; next?.classList.add('at-flash');
@@ -134,35 +134,58 @@ function useDeepLink(section?: string) {
 function ChapterPage({ id, section }: { id: string; section?: string }) {
   const c = chapterById(id);
   const go = useLearn((s) => s.go);
+  const reading = useLearn((s) => s.reading), setReading = useLearn((s) => s.setReading);
+  const page = useLearn((s) => s.page);
   const root = useRef<HTMLElement>(null);
-  useDeepLink(section);
+  const { items, cur: scrolled } = useSections(root, mainPane);
+  const steps = reading === 'steps';
+  // one section at a time: the section shown, set by the buttons, the outline or a link into the chapter
+  const [chosen, setChosen] = useState(section ?? '');
+  useEffect(() => { if (section) setChosen(section); }, [section, page]);
+  const cur = steps ? (items.some((i) => i.id === chosen) ? chosen : items[0]?.id ?? '') : scrolled;
+  const first = items.length === 0 || cur === items[0].id, last = items.length === 0 || cur === items[items.length - 1].id;
+  useDeepLink(steps ? undefined : section);
+  const onGo = (sid: string) => {
+    if (!steps) { document.getElementById(sid)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    setChosen(sid);
+    requestAnimationFrame(() => { const m = mainPane(), bar = root.current?.querySelector('.ch-secbar'); if (m && bar) m.scrollTo?.({ top: Math.max(0, m.scrollTop + bar.getBoundingClientRect().top - m.getBoundingClientRect().top - 8) }); });
+  };
+  // links inside a chapter ("#star-test") work in both reading modes
+  const inner = (e: React.MouseEvent) => { const h = (e.target as HTMLElement).closest?.('a[href^="#"]')?.getAttribute('href')?.slice(1); if (h && items.some((i) => i.id === h)) { e.preventDefault(); onGo(h); } };
+  const switchReading = (r: 'steps' | 'page') => { const k = cur; setReading(r); setChosen(k); if (r === 'page') setTimeout(() => document.getElementById(k)?.scrollIntoView({ block: 'start' }), 60); };
   if (!c) return <p>Unknown chapter.</p>;
   const C = c.component;
   const next = CHAPTERS.find((x) => x.num === c.num + 1);
   const prev = CHAPTERS.find((x) => x.num === c.num - 1);
   return (
     <div className="chapter-layout">
-    <article className="chapter" data-chapter={c.id} ref={root}>
+    <article className={`chapter ${steps ? 'ch-steps' : ''} ${first ? 'is-first' : ''} ${last ? 'is-last' : ''}`} data-chapter={c.id} ref={root} onClick={inner}>
+      {steps && cur && <style>{`.chapter.ch-steps .lesson-block:not(#${cur}), .chapter.ch-steps .tp-part:not(:has(+ #${cur})) { display: none; }`}</style>}
       <header className="chapter-head">
         <div>
           <div className="chapter-num">Chapter {c.num} · {c.part}</div>
           <h1 className="learn-title">{c.title}</h1>
           <p className="lead">{c.summary}</p>
         </div>
-        <LevelSwitch />
+        <div className="ch-view">
+          <LevelSwitch />
+          <div className="ch-reading"><span className="small muted">Show</span><Segmented small value={reading} onChange={switchReading} options={[{ value: 'steps', label: 'One section at a time' }, { value: 'page', label: 'Whole page' }]} /></div>
+        </div>
       </header>
-      <ChapterGoals c={c} />
+      {(!steps || first) && <ChapterGoals c={c} />}
+      {steps && <SectionBar items={items} cur={cur} onGo={onGo} />}
       <Suspense fallback={<div className="placeholder big">Loading chapter…</div>}>
         <C />
         <ChapterEnd id={c.id} />
       </Suspense>
+      {steps && <SectionNav items={items} cur={cur} onGo={onGo} />}
       <footer className="chapter-foot">
         {prev ? <button className="btn" onClick={() => go({ kind: 'chapter', id: prev.id })}>← {prev.num}. {prev.title}</button> : <span />}
         {next ? <button className="btn primary" onClick={() => go({ kind: 'chapter', id: next.id })}>{next.num}. {next.title} →</button>
           : <button className="btn primary" onClick={() => go({ kind: 'lookalikes' })}>Test yourself: easily confused topics →</button>}
       </footer>
     </article>
-    <Outline root={root} scroller={mainPane} />
+    <Outline items={items} cur={cur} onGo={onGo} />
     </div>
   );
 }

@@ -1,13 +1,16 @@
 /**
  * Chapter: Light, rays and wavefronts.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
+import { RmsWalk, WavefrontErrorWalk } from '../walks/waves';
 import { chNum } from '.';
 import { useMemo, useState } from 'react';
 import { Slider, Segmented, Tex, Kind, useAnimation } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
 import { LinePlot } from '../../viz/LinePlot';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T, useLessonConfig } from '../kit';
-import { OpdFig, PointVsAiryFig, RayModelFig, RayWavefrontFig, SlopeErrorFig, WaveModelFig } from '../figures';
+import { PointVsAiryFig, RayModelFig, SlopeErrorFig, WaveModelFig } from '../figures';
 import { CourseModels } from '../OpticsOverview';
 import { MiniMap, wrapPhase } from '../maps';
 import { useBundleFor } from '../../state/useBundle';
@@ -199,7 +202,8 @@ export default function WavefrontsChapter() {
       <LessonBlock title="Rays, wavefronts and optical path" kind="illustrative" id="rays">
         <p>A <T id="ray">ray</T> is the direction in which light energy travels. A <T id="wavefront">wavefront</T> is a surface of constant phase: every point on it has traveled the same <T id="opl">optical path length</T> (geometric length × refractive index) from the source. Rays are perpendicular to wavefronts, so knowing one gives the other.</p>
         <p>A perfect lens turns the incoming wave into a sphere centered on the image point. A real lens produces a wave that is slightly ahead or behind that sphere at different places in the <T id="pupil">pupil</T> (the opening the light passes through, Chapter {chNum('apertures')}). That small difference, measured in path length, is the <T id="opd">optical path difference (OPD)</T> or <T id="wavefront-error">wavefront error</T> W.</p>
-        <div className="fig-grid"><RayWavefrontFig /><OpdFig /></div>
+        <WavefrontErrorWalk />
+        <p>Now watch the same thing in motion: the wave travels to the focus, and each ray follows the piece of wave it belongs to.</p>
         <PropagationDemo />
         <SlopeErrorFig />
         <Callout kind="key">The wavefront tilts where W has a slope, so the ray (its normal) tilts too and misses the ideal image point. That is why the <T id="gradient">gradient</T> of W, not its height, sets how far a ray deviates. Try the coma section: the ray errors all go to one side.</Callout>
@@ -216,17 +220,20 @@ export default function WavefrontsChapter() {
 
       <LessonBlock title="Optical path length: why the refractive index matters" kind="exact" id="opl">
         <p>Light moves more slowly in glass than in air: at speed c/n, where n is the <T id="refractive-index">refractive index</T>. The <T id="opl">optical path length</T> (OPL) converts that slowness into a distance: it is the length light would have covered in vacuum in the same time. In a <b>homogeneous</b> medium (n the same everywhere) it is just n × the geometric length. In an <b>inhomogeneous</b> medium (n changes from place to place, as in a GRIN lens, hot air or a cell) you add up n along the path: OPL = ∫ n ds.</p>
+        <Try id="opl" />
         <OplLab />
         <Callout kind="key" title="Three things the optical path explains">(1) Phase: a wave that has traveled an OPL of L has a phase 2πL/λ, so two paths <T id="interference">interfere</T> according to the difference of their OPLs. (2) Refraction: a wavefront is a surface of equal OPL, so where n is higher the wavefront lags and turns, and the ray bends toward the higher index (Snell's law is the special case of a sharp boundary). (3) Imaging: a perfect image point is one that every ray reaches with the same OPL (Fermat's principle); the OPD W is how much a real ray's OPL differs from that.</Callout>
-        <table className="calc-table">
-          <thead><tr><th>Example (λ = 550 nm)</th><th>n</th><th>Geometric length</th><th>Extra optical path (n − 1)L</th></tr></thead>
-          <tbody>
-            <tr><td>Microscope coverslip #1.5</td><td>1.52</td><td>170 µm</td><td>88 µm ≈ 160 waves: why objectives are designed for a specific coverslip</td></tr>
-            <tr><td>A cell in water (refractive index difference)</td><td>1.36 vs 1.333</td><td>5 µm</td><td>0.14 µm ≈ 0.25 wave: invisible in brightfield, the basis of phase contrast</td></tr>
-            <tr><td>1 m of air at sea level</td><td>1.00027</td><td>1 m</td><td>0.27 mm ≈ 500 waves; temperature changes of 1 °C shift it by ~1 µm (turbulence, "seeing")</td></tr>
-            <tr><td>10 mm BK7 window in a converging beam</td><td>1.517</td><td>10 mm</td><td>shifts the focus by L(1 − 1/n) = 3.4 mm and adds spherical aberration</td></tr>
-          </tbody>
-        </table>
+        <Fold title="Four everyday examples with numbers">
+          <table className="calc-table">
+            <thead><tr><th>Example (λ = 550 nm)</th><th>n</th><th>Geometric length</th><th>Extra optical path (n − 1)L</th></tr></thead>
+            <tbody>
+              <tr><td>Microscope coverslip #1.5</td><td>1.52</td><td>170 µm</td><td>88 µm ≈ 160 waves: why objectives are designed for a specific coverslip</td></tr>
+              <tr><td>A cell in water (refractive index difference)</td><td>1.36 vs 1.333</td><td>5 µm</td><td>0.14 µm ≈ 0.25 wave: invisible in brightfield, the basis of phase contrast</td></tr>
+              <tr><td>1 m of air at sea level</td><td>1.00027</td><td>1 m</td><td>0.27 mm ≈ 500 waves; temperature changes of 1 °C shift it by ~1 µm (turbulence, "seeing")</td></tr>
+              <tr><td>10 mm BK7 window in a converging beam</td><td>1.517</td><td>10 mm</td><td>shifts the focus by L(1 − 1/n) = 3.4 mm and adds spherical aberration</td></tr>
+            </tbody>
+          </table>
+        </Fold>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"\\begin{gathered}\\text{OPL}=\\int_A^B n(\\mathbf r)\\,ds = c\\,t_{A\\to B},\\qquad \\phi = \\frac{2\\pi}{\\lambda_0}\\,\\text{OPL},\\qquad \\lambda_{\\text{medium}}=\\frac{\\lambda_0}{n},\\\\ \\text{homogeneous: OPL}=nL,\\qquad \\delta\\text{OPL}=0\\ \\text{(Fermat)},\\qquad \\frac{d}{ds}\\Big(n\\frac{d\\mathbf r}{ds}\\Big)=\\nabla n\\end{gathered}"}</Tex></div>
           <p>The last equation is the ray equation: in a homogeneous medium ∇n = 0 and rays are straight; otherwise they curve toward increasing n. For an index that depends only on the height y it becomes y″ = (1 + y′²)(∂n/∂y)/n, which the graded-index view integrates. A parabolic profile n = n₀(1 − g²r²/2) gives, for paraxial rays, y(z) = y₀cos(gz) + (y′₀/g)sin(gz): every ray from an axial point returns to the axis after a half pitch π/g. For steep rays the parabola focuses slightly short (it has spherical aberration); the profile n₀ sech(gr), which the demonstration uses and which equals the parabola near the axis, focuses every meridional ray exactly.</p>
@@ -234,8 +241,11 @@ export default function WavefrontsChapter() {
         <AtLevel min="advanced">
           <p>Two further subtleties. Pulses travel at the group velocity, governed by the group index n<sub>g</sub> = n − λ dn/dλ (about 1.55 for BK7 at 550 nm, compared with n = 1.52), so the time delay of a pulse and the phase delay of a wave differ; the femtosecond-pulse lessons in Chapter {chNum('microscopy-methods')} use this. And Fermat's principle asks for a <i>stationary</i> path, not always the shortest: in an image every ray path has the same OPL, and the path to a concave mirror's focus can be a maximum.</p>
         </AtLevel>
-        <h4 id="rms-opd">Summarizing a wavefront: peak-to-valley and RMS</h4>
+      </LessonBlock>
+
+      <LessonBlock title="One number for a whole wavefront: peak-to-valley and RMS" kind="exact" id="rms-opd">
         <p>The OPD W is a whole map over the pupil. Two numbers are used to summarize it. The <T id="peak-to-valley">peak-to-valley</T> (PV) is the highest point minus the lowest. The <T id="rms-wavefront-error">RMS wavefront error</T> σ is the standard deviation of W over the pupil area. Change the shape and the amount below and compare them.</p>
+        <RmsWalk />
         <RmsOpdLab />
         <PvRmsTable />
         <Callout kind="misconception" title="“λ/4 peak-to-valley” and “λ/14 RMS” are the same criterion">Only for pure defocus, where PV/RMS = 3.5. For coma or for higher-order and random errors the ratio is larger, so a λ/4 PV specification can be stricter or looser than λ/14 RMS. The image quality (Strehl ratio, Chapter {chNum('imaging')}) follows the RMS, which is why modern specifications quote RMS, with PV kept to catch sharp defects.</Callout>
@@ -252,6 +262,7 @@ export default function WavefrontsChapter() {
         <p>Geometric (ray) optics predicts that a perfect lens focuses to a point. Light is a wave, so even a perfect lens forms a blurred spot, the <T id="airy">Airy pattern</T>, whose size is set by the wavelength and the <T id="na">NA</T>. The PSF below is computed by the wave model (<T id="psf">PSF</T>); the dots are where the rays land.</p>
         <div className="fig-grid"><RayModelFig /><WaveModelFig /></div>
         <PointVsAiryFig />
+        <Try id="when-diffraction" />
         <GeomVsWave />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{'\\begin{gathered}r_{\\text{Airy}} = 0.61\\,\\frac{\\lambda}{NA\'}\\quad\\text{(first dark ring)},\\\\ \\text{diffraction matters when } \\sigma_{\\text{spot}} \\lesssim r_{\\text{Airy}}\\ (\\text{roughly } W_{\\text{RMS}} \\lesssim \\lambda/8\\text{–}\\lambda/4\\text{, depending on the aberration})\\end{gathered}'}</Tex></div>

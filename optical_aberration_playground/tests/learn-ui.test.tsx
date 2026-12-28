@@ -385,7 +385,7 @@ describe('every chapter page, the look-alike page and search', () => {
     (HTMLCanvasElement.prototype as any).getContext = () => ctx;
     return () => { HTMLCanvasElement.prototype.getContext = orig; };
   };
-  const NEW = { Images: 6, Interference: 5, Polarization: 5, Beams: 6, Measuring: 7 };
+  const NEW = { Images: 8, Interference: 5, Polarization: 5, Beams: 6, Measuring: 7 };
   it('the new chapters render at every depth, and every slider and choice keeps the numbers finite', async () => {
     const restore = stubCanvas();
     for (const [name, blocks] of Object.entries(NEW)) {
@@ -417,10 +417,20 @@ describe('every chapter page, the look-alike page and search', () => {
     const { container } = render(<Learn />);
     await waitFor(() => expect(container.querySelector('#check-yourself')).toBeTruthy());
     expect(container.querySelector('.ch-goals')?.textContent).toContain('three rays');
-    await waitFor(() => expect(container.querySelectorAll('.ch-outline li').length).toBe(7));
+    await waitFor(() => expect(container.querySelectorAll('.ch-outline li').length).toBe(9));
+    // one section at a time by default: the goals on the first section, the quiz on the last
+    expect(container.querySelector('.ch-secbar')?.textContent).toContain('Section 1 of 9');
+    fireEvent.click(screen.getByRole('button', { name: /^Next: Dispersion/ }));
+    expect(container.querySelector('.ch-secbar')?.textContent).toContain('Section 2 of 9');
+    expect(container.querySelector('.ch-goals')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Section 9: Check yourself' }));
     const right = QUIZ.images[0].a[0], wrong = QUIZ.images[0].a[1];
     fireEvent.click(screen.getByRole('button', { name: wrong })); expect(container.querySelector('.qz-why')?.textContent).toContain('Not quite');
     fireEvent.click(screen.getByRole('button', { name: right })); expect(container.querySelector('.qz-why')?.textContent).toContain('Right.');
+    fireEvent.click(screen.getByRole('button', { name: 'Whole page' }));
+    expect(container.querySelector('.ch-secbar')).toBeNull(); expect(container.querySelector('.ch-goals')).toBeTruthy();
+    act(() => useLearn.getState().setReading('steps'));
+    fireEvent.click(screen.getByRole('button', { name: 'Section 9: Check yourself' }));
     fireEvent.click(screen.getByRole('button', { name: 'Real or virtual image?' }));
     expect(useLearn.getState().page).toEqual({ kind: 'lookalikes', id: 'real-virtual' });
     restore();

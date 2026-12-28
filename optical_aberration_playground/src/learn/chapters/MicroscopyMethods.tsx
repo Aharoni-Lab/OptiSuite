@@ -2,6 +2,9 @@
  * Chapter: microscopy methods. One- and two-photon excitation, optical sectioning, light sheets, label-free
  * contrast, FRET, super-resolution, deconvolution, adaptive optics and the miniscope.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
+import { PhaseContrastWalk, PinholeWalk, PulseWalk } from '../walks/micro';
 import { Tex, Kind } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { ModalityTable, SectioningLab } from '../micro/sectioning';
@@ -23,6 +26,7 @@ export default function MicroscopyMethodsChapter() {
     <>
       <LessonBlock title="Fluorescence: one photon or two" kind="exact" id="photons">
         <p>A dye absorbs a photon, loses a little energy, and emits a redder photon a few nanoseconds later. In two-photon excitation, two infrared photons arriving together do the job of one visible photon. Change the wavelength and compare the energies.</p>
+        <Try id="photons" />
         <Jablonski />
         <p>Because two photons must arrive within about a femtosecond of each other, the rate of two-photon excitation goes as the <b>square</b> of the intensity. That single fact explains its strengths: excitation only at the focus, and none from scattered light.</p>
         <PowerLaw />
@@ -34,6 +38,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="Types of microscopes: where does the light come from?" kind="approx" id="sectioning">
         <p>A widefield microscope sees every fluorescent molecule in the cone, in focus or not. In a thick sample the out-of-focus ones add a haze that can swamp the in-focus signal. Each other type of microscope is a different trick for keeping only light from one plane: a pinhole (<T id="confocal">confocal</T>), nonlinear excitation (<T id="two-photon">two-photon</T>), side illumination (<T id="light-sheet">light sheet</T>) or an evanescent wave (<T id="tirf">TIRF</T>). Switch between them on the same sample and move the focus.</p>
+        <Try id="sectioning" />
         <SectioningLab />
         <ModalityTable />
         <p className="muted">Depths and damage are typical orders of magnitude in scattering tissue such as the mouse brain. <Kind k="illustrative" /></p>
@@ -41,6 +46,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="The confocal pinhole: how big should it be?" kind="numerical" id="confocal-pinhole">
         <p>In a <T id="confocal">confocal</T> microscope a laser spot scans the sample, and the fluorescence is focused back onto a pinhole in front of the detector. Light from the focal plane converges onto the pinhole; light from above or below arrives spread out and is mostly blocked. Pinhole size is measured in <T id="airy-unit">Airy units</T>: 1 AU is the diameter of the Airy disk, projected back to the sample. Change it and watch three things at once: resolution, sectioning and signal.</p>
+        <PinholeWalk />
         <ConfocalPinhole />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"h_{\\text{conf}}(\\mathbf r)=h_{\\text{ill}}(\\mathbf r)\\cdot\\big(h_{\\text{det}}\\otimes P\\big)(\\mathbf r),\\qquad 1\\ \\mathrm{AU}=\\frac{1.22\\,\\lambda}{\\mathrm{NA}},\\qquad \\text{FWHM}_{xy}\\approx\\frac{0.51\\lambda}{\\mathrm{NA}}\\to\\frac{0.37\\lambda}{\\mathrm{NA}}\\ (P\\to 0)"}</Tex></div>
@@ -53,6 +59,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="Light-sheet: light only the plane you image" kind="numerical" id="light-sheet">
         <p>A confocal still lights the whole cone above and below the focus; the pinhole only discards that light, and the dye there bleaches anyway. A <T id="light-sheet">light-sheet</T> microscope avoids lighting it at all: a thin sheet enters from the side, and a second objective at 90° images the lit plane onto a camera. The catch is that a focused beam stays thin only over a short distance. Change the sheet and look at both the side view and the camera image.</p>
+        <Try id="light-sheet" />
         <LightSheetLab />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"w(x)=w_0\\sqrt{1+\\Big(\\frac{x}{x_R}\\Big)^2},\\qquad x_R=\\frac{\\pi w_0^2 n}{\\lambda},\\qquad \\text{FOV}\\approx 2x_R\\propto w_0^2,\\qquad \\text{DOF}_{\\text{det}}\\approx\\frac{\\lambda n}{\\mathrm{NA}_{\\text{det}}^2}"}</Tex></div>
@@ -63,19 +70,21 @@ export default function MicroscopyMethodsChapter() {
         </AtLevel>
       </LessonBlock>
 
-      <LessonBlock title="Lasers and pulses" kind="approx" id="lasers">
+      <LessonBlock title="Lasers and pulses: average and peak power" kind="approx" id="lasers">
         <p>To make two-photon excitation efficient without cooking the tissue, the light is squeezed into femtosecond pulses: the same average power (and heating), but enormous peak power. Change the pulse train and watch the gain.</p>
+        <PulseWalk />
         <PulseCalculator />
-        <h4 id="two-photon-laser">Femtosecond pulses in a two-photon microscope</h4>
+      </LessonBlock>
+
+      <LessonBlock title="Femtosecond pulses in a two-photon microscope" kind="approx" id="two-photon-laser">
         <p>First, watch the ideas in slow motion: a pulse stretching in glass, the same energy delivered as a steady beam or as bursts, and pulses arriving while the beam scans across pixels.</p>
+        <Try id="two-photon-laser" />
         <PulseAnimations />
         <p>What do "80 MHz, 100 fs, 30 mW" actually do to an image? Follow the light at three time scales: one pulse lasts about 100 femtoseconds; pulses arrive every 12.5 nanoseconds; and one pixel collects light for about a microsecond, about 80 pulses. Change the settings, try the presets, and watch the photons per pixel, the image and the cost to the sample.</p>
         <TwoPhotonLaserLab />
         <Callout kind="key">Average power sets the heating; peak power sets the signal. Two-photon signal grows as P̄²/(fτ), so shorter pulses and lower repetition rates give more signal for the same heat, until each pulse excites every molecule (saturation) or the peak intensity starts to damage the tissue (∝ intensity<sup>2.5</sup>).</Callout>
         <Callout kind="misconception" title="Shorter pulses are always better">Only if they arrive short. A 50 fs pulse has a 25 nm wide spectrum, and the several centimeters of glass in an objective and scan optics (5 000–20 000 fs² of dispersion) stretch it to several hundred femtoseconds, longer than a 200 fs pulse would be after the same glass. Lasers for very short pulses come with a pre-compressor.</Callout>
-        <LaserTable />
-        <p>The other reason to use infrared is scattering: tissue scatters red and infrared light much less than blue. Compare how much light still reaches the focus unscattered at depth.</p>
-        <DepthInTissue />
+        <Fold title="Lasers used in microscopes: a comparison table"><LaserTable /></Fold>
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"P_{\\text{peak}}\\approx\\frac{\\bar P}{f\\,\\tau},\\qquad \\langle I^2\\rangle=\\frac{\\bar I^2}{f\\,\\tau}\\ \\ (\\text{two-photon gain}),\\qquad I_{\\text{ballistic}}(z)=I_0\\,e^{-z/\\ell_s}"}</Tex></div>
           <p>At 80 MHz and 100 fs the duty cycle fτ is 8×10⁻⁶: the two-photon signal is 125 000 times what the same average power would give as continuous light. ℓ<sub>s</sub> is the scattering length, about 50–100 µm in brain at 500 nm and 150–200 µm at 900 nm.</p>
@@ -87,13 +96,21 @@ export default function MicroscopyMethodsChapter() {
         </AtLevel>
       </LessonBlock>
 
+      <LessonBlock title="Why infrared goes deeper into tissue" kind="approx" id="depth-tissue">
+        <p>Short pulses are one reason two-photon microscopes use infrared lasers. The other is scattering: tissue scatters red and infrared light much less than blue. Compare how much light still reaches the focus unscattered at depth.</p>
+        <Try id="depth-tissue" />
+        <DepthInTissue />
+      </LessonBlock>
+
       <LessonBlock title="Seeing transparent cells without labels" kind="numerical" id="labelfree">
         <p>Living cells are nearly transparent: they barely absorb light, they only delay it a little (a phase shift), and cameras cannot see phase. <T id="phase-contrast">Phase contrast</T>, <T id="dic">DIC</T> and darkfield are optical tricks, done in the objective's back focal plane, that turn phase into brightness. Each image below is computed from the same cell by Fourier optics.</p>
+        <PhaseContrastWalk />
         <LabelFreeLab />
       </LessonBlock>
 
       <LessonBlock title="FRET and BRET: a ruler for molecules" kind="exact" id="fret">
         <p>Two dyes a few nanometers apart can pass energy directly from one (the donor) to the other (the acceptor), without a photon, by <T id="fret">Förster resonance energy transfer</T>. The efficiency falls with the sixth power of the distance, so the color of the light reports distances far below the diffraction limit (but not images). In <T id="bret">BRET</T> the donor is an enzyme that makes its own light.</p>
+        <Try id="fret" />
         <FretRuler />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"E=\\frac{1}{1+(r/R_0)^6},\\qquad R_0^6\\propto\\frac{\\kappa^2\\,Q_D\\,J}{n^4}"}</Tex></div>
@@ -103,6 +120,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="Beyond the diffraction limit" kind="approx" id="superres">
         <p>The PSF cannot be made much smaller than λ/(2NA), about 200–250 nm. Super-resolution methods all play the same trick: use the molecules themselves, switching them on and off so that neighbors inside one PSF are not seen at the same time (STED, PALM/STORM), or code fine detail into coarse patterns (SIM). Or make the sample bigger (expansion). Try each.</p>
+        <Try id="superres" />
         <SuperResolution />
         <SuperResTable />
         <AtLevel min="math">
@@ -114,6 +132,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="Deconvolution: undoing the blur" kind="numerical" id="deconvolution">
         <p>Every image is the sample convolved with the PSF, plus noise. If the <T id="psf">PSF</T> is known, the blur can be partly undone in software: <T id="deconvolution">deconvolution</T>. In Fourier space blurring is a multiplication by the <T id="otf">OTF</T>, so undoing it is a division, and that is where the difficulty lies. Change the blur, the light level and the method.</p>
+        <Try id="deconvolution" />
         <DeconvolutionLab />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"g=h\\otimes f+n,\\qquad \\hat F_{\\text{Wiener}}=\\frac{H^{*}\\,G}{|H|^2+K},\\qquad f^{(k+1)}=f^{(k)}\\cdot\\Big[h^{\\dagger}\\otimes\\frac{g}{h\\otimes f^{(k)}}\\Big]"}</Tex></div>
@@ -127,6 +146,7 @@ export default function MicroscopyMethodsChapter() {
 
       <LessonBlock title="Adaptive optics: correcting the sample's aberrations" kind="numerical" id="adaptive">
         <p>An objective is corrected for a perfect sample: the right coverslip, the right medium, no structure. Real tissue has a different refractive index and is full of structure, so the deeper you image, the more the wavefront is distorted, the focus spreads, and signal and resolution collapse. <T id="adaptive-optics">Adaptive optics</T> measures the distortion and puts the opposite shape on a deformable mirror in the pupil: the <T id="zernike">Zernike</T> modes of <ChapterRef id="zernike" />, now in the microscope. Increase the depth, then correct.</p>
+        <Try id="adaptive" />
         <AdaptiveOpticsLab />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"W_{\\text{residual}}=W_{\\text{sample}}+W_{\\text{mirror}},\\qquad S\\approx e^{-(2\\pi\\sigma_W)^2},\\qquad \\sigma_W^2=\\sum_j c_j^2"}</Tex></div>
@@ -137,10 +157,17 @@ export default function MicroscopyMethodsChapter() {
       <LessonBlock title="The miniscope: a microscope on a mouse's head" kind="illustrative" id="miniscope">
         <p>A <T id="miniscope">miniscope</T> packs the whole epi-fluorescence microscope (LED, filters, dichroic, objective, tube lens and CMOS sensor) into a few grams, so that neural activity can be imaged in a freely moving animal. A <T id="grin-lens">GRIN lens</T> often serves as the objective, or as an implanted relay to reach deep structures. Click through the parts.</p>
         <MiniscopeAnatomy />
-        <h4>How a GRIN lens works</h4>
+      </LessonBlock>
+
+      <LessonBlock title="How a GRIN lens works" kind="exact" id="grin">
         <p>A <T id="grin-lens">GRIN (gradient-index) lens</T> is a glass rod with flat ends that focuses because its refractive index changes inside it: highest on the axis, falling toward the edge. Choose the light going in and the length of the rod, and watch the rays and the wavefronts.</p>
+        <Try id="grin" />
         <GrinExplorer />
-        <p>Then design one: choose the sensor, magnification and NA, and see whether the field of view, pixel size and optics are balanced.</p>
+      </LessonBlock>
+
+      <LessonBlock title="Design a miniscope" kind="approx" id="miniscope-design">
+        <p>Choose the sensor, magnification and NA, and see whether the field of view, pixel size and optics are balanced.</p>
+        <Try id="miniscope-design" />
         <MiniscopeDesigner />
         <AtLevel min="advanced">
           <Callout kind="caution" title="What the simple model leaves out">GRIN optics have strong field-dependent aberrations and chromatic focal shift; tissue scattering, not diffraction, usually sets the useful resolution in one-photon miniscopes; and motion, brain pulsation and background fluorescence need computational correction (for example motion registration and source extraction such as CNMF-E).</Callout>

@@ -2,6 +2,8 @@
  * Chapter: the microscope as an instrument. Light path, filters, NA and light collection, objectives,
  * infinity optics, illumination, detectors and pixel size.
  */
+import { Try } from '../walks/tries';
+import { KohlerWalk } from '../walks/micro';
 import { chNum } from '.';
 import { Tex, Kind } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
@@ -32,17 +34,20 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="The epi-fluorescence microscope" kind="illustrative" id="epi">
         <p>Most fluorescence microscopes are <T id="epi-fluorescence">epi-fluorescence</T> microscopes: the excitation light comes down <i>through the objective</i>, and the fluorescence goes back up through the same objective. A <T id="dichroic">dichroic mirror</T> separates the two by color. Press <b>Follow the light</b> to trace a photon, click any part, and try removing the emission filter. Compare with transmitted brightfield, where light shines through the sample from below.</p>
+        <Try id="epi" />
         <EpiFluorescence />
         <Callout kind="key">Epi-illumination has two big advantages: most of the bright excitation light passes on through the sample, away from the detector, and the objective acts as its own condenser, so illumination and collection are always aligned.</Callout>
       </LessonBlock>
 
       <LessonBlock title="Separating the colors: the filter cube" kind="illustrative" id="filters">
         <p>Fluorescence is typically 10⁴ to 10⁶ times weaker than the excitation light, so it can only be seen because it has a different color. A <T id="dichroic">dichroic mirror</T> and filters split the two. Move the filter edges and see how much signal you keep, and when excitation light starts to leak through.</p>
+        <Try id="filters" />
         <FilterCube />
       </LessonBlock>
 
       <LessonBlock title="NA: how much light an objective collects" kind="exact" id="na-collection">
         <p>A fluorescent molecule emits in all directions. The objective catches only the photons heading into its cone, of half-angle α. The <T id="na">numerical aperture</T> NA = n sin α measures that cone, including the refractive index n of the medium in front of the lens. Watch the photons: at low NA almost all of them are lost.</p>
+        <Try id="na-collection" />
         <NaCollection />
         <Callout kind="key">Collection grows much faster than NA: a 1.4 oil objective gathers about 30% of all emitted photons, a 0.3 dry lens under 3%. In epi-fluorescence the NA works twice, concentrating the excitation and collecting the emission, so image brightness scales as NA⁴/M².</Callout>
         <Callout kind="misconception" title="Higher magnification means more detail">Detail is set by NA, not magnification. Magnification only spreads the image over more camera pixels; beyond what is needed to sample the PSF it adds nothing ("empty magnification") and dims the image as 1/M².</Callout>
@@ -54,6 +59,7 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="The equations: NA, resolution and brightness" kind="approx" id="equations">
         <p>All the key numbers of a microscope follow from three quantities: the numerical aperture, the refractive index of the immersion medium and the wavelength. Change them and watch every formula update.</p>
+        <Try id="equations" />
         <EquationSheet />
         <h4>Why light collection goes as NA², and brightness as NA⁴</h4>
         <p>Three things set how bright a fluorescence image is: how strongly the sample is excited, what fraction of the emitted light the objective catches, and over how large an area of the camera that light is spread. Change NA and magnification and see each factor.</p>
@@ -63,12 +69,14 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="Reading an objective" kind="exact" id="objective">
         <p>Everything engraved on an objective matters. Pick a lens, then click each part of its engraving. The calculator derives the rest, using the tube lens: focal length, beam size at the back aperture, field of view, resolution, brightness and the camera pixel needed to sample it (<T id="nyquist">Nyquist</T>).</p>
+        <Try id="objective" />
         <ObjectiveCalculator />
         <Callout kind="caution" title="Immersion and coverslips">An oil objective needs oil, and a water objective water. Using the wrong medium, or a coverslip of the wrong thickness, adds <T id="spherical-aberration">spherical aberration</T> that grows with depth and NA (Chapter {chNum('seidel')}). Imaging deep into aqueous tissue with an oil lens is the classic case: water-immersion lenses are designed for it.</Callout>
       </LessonBlock>
 
       <LessonBlock title="Infinity-corrected objectives and the tube lens" kind="exact" id="infinity">
         <p>An <T id="infinity-corrected">infinity-corrected</T> objective does not form an image by itself. It sends the light from each point of the sample out as a parallel beam; a separate <T id="tube-lens">tube lens</T> then focuses the beams onto the camera or the eyepiece. The engraved magnification is only true with the tube lens it was designed for.</p>
+        <Try id="infinity" />
         <InfinityLab />
         <Callout kind="key" title="Why the whole industry moved to infinity optics">The parallel "infinity space" between objective and tube lens can hold filter cubes, dichroic mirrors, DIC prisms, beamsplitters for a second camera or laser scanning, at any length, without shifting the focus or adding aberrations. The magnification is M = f<sub>tube</sub>/f<sub>objective</sub>, and the objective is telecentric on the sample side (its stop is in its back focal plane, Chapter {chNum('apertures')}).</Callout>
         <AtLevel min="math">
@@ -82,6 +90,7 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="Köhler illumination: even light, controlled angles" kind="approx" id="kohler">
         <p>A lamp filament or LED die is anything but uniform, yet a good microscope lights its field perfectly evenly. The trick, due to August Köhler (1893), is to <i>never</i> image the source onto the sample. Instead the source is imaged onto the condenser's aperture diaphragm, so each point of the source becomes a parallel beam crossing the whole field, while a separate field diaphragm is imaged onto the sample. Compare with critical illumination, and open and close the two diaphragms.</p>
+        <KohlerWalk />
         <KohlerDiagram />
         <h4>The condenser aperture: contrast versus resolution</h4>
         <p>The aperture diaphragm sets the range of angles that light the sample. That changes how the image is formed, from coherent (one direction of light, narrow aperture) to nearly incoherent (all directions). The image below is computed for a bar target and a transparent cell.</p>
@@ -98,6 +107,7 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="Beam homogenizers: flat illumination from any source" kind="illustrative" id="homogenizer">
         <p>Köhler illumination makes an incoherent lamp even. Lasers and LEDs need more help: a laser beam is Gaussian (bright in the middle) and <T id="coherence">coherent</T> (it interferes with itself), and an LED shows the structure of its dies. Widefield fluorescence, optogenetic stimulation, single-molecule imaging and structured illumination all want a <T id="beam-homogenizer">homogenized</T> flat-top field, so that every cell gets the same light. Pick a source and a homogenizer.</p>
+        <Try id="homogenizer" />
         <HomogenizerLab />
         <table className="calc-table">
           <thead><tr><th>Homogenizer</th><th>How it works</th><th>Strengths</th><th>Limits</th></tr></thead>
@@ -121,6 +131,7 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="Detectors: turning photons into numbers" kind="numerical" id="detectors">
         <p>The last step decides how many of the hard-won photons become useful signal. A scanning microscope uses a single, very sensitive point detector (a <T id="pmt">PMT</T>); a widefield microscope uses a camera with millions of pixels (<T id="scmos">sCMOS</T>, EMCCD). Even a perfect detector shows <T id="shot-noise">shot noise</T>; real ones add <T id="read-noise">read noise</T>, gain noise and dark counts, and miss some photons (<T id="quantum-efficiency">quantum efficiency</T>). Drag the light level down and watch which detector survives.</p>
+        <Try id="detectors" />
         <DetectorLab />
         <DetectorTable />
         <AtLevel min="math">
@@ -131,6 +142,7 @@ export default function MicroscopeChapter() {
 
       <LessonBlock title="Nyquist: how small should a pixel be?" kind="numerical" id="nyquist">
         <p>An objective delivers detail down to a certain size; a camera then chops the image into pixels. If the pixels (projected back onto the sample) are too large, they throw away detail the optics worked hard to deliver, or invent false patterns. The <T id="nyquist">Nyquist</T> criterion says how small is small enough: at least two pixels per period of the finest detail the objective passes.</p>
+        <Try id="nyquist" />
         <NyquistLab />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"f_c=\\frac{2NA}{\\lambda}\\ \\Rightarrow\\ \\Delta x_{\\text{sample}}=\\frac{p_{\\text{camera}}}{M}\\le\\frac{1}{2f_c}=\\frac{\\lambda}{4NA}"}</Tex></div>

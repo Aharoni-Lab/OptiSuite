@@ -15,12 +15,12 @@ export default function MeasuringChapter() {
         <table className="calc-table">
           <thead><tr><th>Method</th><th>What it measures directly</th><th>Needs</th><th>Best for</th></tr></thead>
           <tbody>
-            <tr><td><a className="linkbtn" href="#star-test" onClick={jump('star-test')}>Star test</a></td><td>the PSF on both sides of focus</td><td>a point source</td><td>a quick look; naming the main aberration</td></tr>
-            <tr><td><a className="linkbtn" href="#knife-edge" onClick={jump('knife-edge')}>Knife edge</a></td><td>slope of the wavefront in one direction</td><td>a razor blade</td><td>making mirrors by hand</td></tr>
-            <tr><td><a className="linkbtn" href="#interferometer" onClick={jump('interferometer')}>Interferometer</a></td><td>height of the wavefront, as fringes</td><td>a laser, a reference surface, no vibration</td><td>the most accurate surface testing</td></tr>
-            <tr><td><a className="linkbtn" href="#shack-hartmann" onClick={jump('shack-hartmann')}>Shack–Hartmann</a></td><td>slope of the wavefront at many points</td><td>a lenslet array on a camera</td><td>fast, live measurements: eyes, adaptive optics</td></tr>
-            <tr><td><a className="linkbtn" href="#phase-retrieval" onClick={jump('phase-retrieval')}>Phase retrieval</a></td><td>images, turned into a wavefront by computer</td><td>a few defocused images</td><td>systems you cannot take apart, such as space telescopes</td></tr>
-            <tr><td><a className="linkbtn" href="#slanted-edge" onClick={jump('slanted-edge')}>Slanted edge</a></td><td>MTF of lens and sensor together</td><td>a printed edge</td><td>testing cameras</td></tr>
+            <tr><td><a className="linkbtn" href="#star-test">Star test</a></td><td>the PSF on both sides of focus</td><td>a point source</td><td>a quick look; naming the main aberration</td></tr>
+            <tr><td><a className="linkbtn" href="#knife-edge">Knife edge</a></td><td>slope of the wavefront in one direction</td><td>a razor blade</td><td>making mirrors by hand</td></tr>
+            <tr><td><a className="linkbtn" href="#interferometer">Interferometer</a></td><td>height of the wavefront, as fringes</td><td>a laser, a reference surface, no vibration</td><td>the most accurate surface testing</td></tr>
+            <tr><td><a className="linkbtn" href="#shack-hartmann">Shack–Hartmann</a></td><td>slope of the wavefront at many points</td><td>a lenslet array on a camera</td><td>fast, live measurements: eyes, adaptive optics</td></tr>
+            <tr><td><a className="linkbtn" href="#phase-retrieval">Phase retrieval</a></td><td>images, turned into a wavefront by computer</td><td>a few defocused images</td><td>systems you cannot take apart, such as space telescopes</td></tr>
+            <tr><td><a className="linkbtn" href="#slanted-edge">Slanted edge</a></td><td>MTF of lens and sensor together</td><td>a printed edge</td><td>testing cameras</td></tr>
           </tbody>
         </table>
       </LessonBlock>
@@ -109,5 +109,3 @@ export default function MeasuringChapter() {
     </>
   );
 }
-
-const jump = (id: string) => (e: { preventDefault: () => void }) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };

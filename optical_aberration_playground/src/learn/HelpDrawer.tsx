@@ -9,6 +9,7 @@ import { Tex } from '../ui/controls';
 import { helpById, type PanelHelp } from './panelHelp';
 import { GLOSSARY, glossaryById, searchGlossary, GlossaryViz, type GlossaryEntry } from './glossary';
 import { chapterById } from './chapters';
+import { termSection } from './termSections';
 import { useExplore, T } from './kit';
 import { FIGURES } from './figures';
 
@@ -22,7 +23,7 @@ export function useOpenChapter() {
   const go = useLearn((s) => s.go);
   const setModule = useStore((s) => s.setModule);
   const close = useLearn((s) => s.openDrawer);
-  return (id: string) => { go({ kind: 'chapter', id }); setModule('learn'); close(null); };
+  return (id: string, section?: string) => { go({ kind: 'chapter', id, section }); setModule('learn'); close(null); };
 }
 /** Opens the glossary page, whose top is the overview of the families of optics. */
 export function useOpenOverview() {
@@ -39,11 +40,11 @@ export function useOpenExperiment() {
   return (n: number) => { setPending(n - 1); setModule('experiments'); close(null); };
 }
 
-function ChapterLink({ id }: { id: string }) {
+function ChapterLink({ id, section }: { id: string; section?: string }) {
   const open = useOpenChapter();
   const c = chapterById(id);
   if (!c) return null;
-  return <button className="chip on" onClick={() => open(id)}>Ch. {c.num}: {c.title}</button>;
+  return <button className="chip on" onClick={() => open(id, section)}>Ch. {c.num}: {c.title}</button>;
 }
 
 function OverviewLink() {
@@ -68,7 +69,7 @@ export function TermView({ e, inDrawer = true }: { e: GlossaryEntry; inDrawer?: 
       )}
       <div className="related"><span className="lbl">Related</span> {e.related.map((r) => glossaryById(r) ? <T key={r} id={r}>{glossaryById(r)!.term}</T> : null)}</div>
       <div className="row tight">
-        {e.chapter && <ChapterLink id={e.chapter} />}
+        {e.chapter && <ChapterLink id={e.chapter} section={termSection(e.id, e.chapter)} />}
         {OVERVIEW_TERMS.has(e.id) && <OverviewLink />}
         {e.experiment && <button className="btn explore" onClick={() => { explore(e.experiment!.preset, e.experiment!.module, `glossary: ${e.term}`); if (inDrawer) close(null); }}>{e.experiment.label} ↗</button>}
       </div>

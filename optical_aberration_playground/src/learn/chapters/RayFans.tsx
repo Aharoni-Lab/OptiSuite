@@ -1,6 +1,8 @@
 /**
  * Chapter: Reading ray-intercept curves (ray fans).
  */
+import { Try } from '../walks/tries';
+import { FanWalk } from '../walks/aberrations';
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { DesignPlot, FanBuilder, FanQuizGame, FocusLab, OpdVsRay, SignatureGallery, TanSagFig, TanSagPlots } from '../rayFans';
@@ -17,6 +19,7 @@ export default function RayFansChapter() {
           <li><b>Vertical axis, ε<sub>y</sub>:</b> the <T id="transverse-ray-aberration">transverse ray aberration</T>, the distance in the image plane between where the ray lands and the ideal image point, usually in µm or mm. It answers "how far does it miss, and to which side?".</li>
         </ul>
         <p>Press <b>Trace the rays</b> and watch the plot grow: each ray traced on the left becomes one dot on the right, in the same color. Then pick single rays with the slider or by hovering over the plot.</p>
+        <Try id="what" />
         <FanBuilder />
         <Callout kind="key" title="Read the plot as a list of rays">A ray fan is not a picture of the image and not a wavefront. It is a table "pupil position → miss distance" drawn as a curve. A flat line on zero means every ray hits the ideal point. Anything else tells which part of the pupil misses, by how much and in which direction.</Callout>
         <AtLevel min="math">
@@ -32,6 +35,7 @@ export default function RayFansChapter() {
           <li>the <b>tangential</b> (meridional) fan lies in the plane that contains the optical axis and the object point. With the field point on the y axis it is the line ρ<sub>x</sub> = 0 of the pupil, and the plot shows <b>ε<sub>y</sub> against ρ<sub>y</sub></b>;</li>
           <li>the <b>sagittal</b> fan crosses it at right angles, the line ρ<sub>y</sub> = 0, and the plot shows <b>ε<sub>x</sub> against ρ<sub>x</sub></b>.</li>
         </ul>
+        <Try id="tan-sag" />
         <TanSagFig />
         <p>Now compare the two plots for each aberration at full field (<T id="field-coordinate">H</T> = 1):</p>
         <TanSagPlots />
@@ -83,6 +87,7 @@ export default function RayFansChapter() {
 
       <LessonBlock title="Focus and the fan: rotating the curve" kind="numerical" id="focus">
         <p>Moving the image plane along the axis is the simplest and most important thing a fan reveals. Defocus adds a straight line through the origin, so <b>refocusing rotates the whole fan about its center</b>. A designer uses this all the time: the best image plane is the one that makes the fan as flat as possible overall, not the one where the center is flat.</p>
+        <Try id="focus" />
         <FocusLab />
         <Callout kind="key" title="How to find best focus on a fan">Imagine rotating the curve about the origin until it stays inside the narrowest horizontal band. For spherical aberration that gives the tilted S: the center slope (defocus) is opposite to the edge bend. The slope of the curve at ρ = 0 is the focus error of the central rays; the slope of a chord from the origin to a point is the focus error of that zone.</Callout>
         <AtLevel min="math">
@@ -97,6 +102,7 @@ export default function RayFansChapter() {
 
       <LessonBlock title="Reading a real design plot" kind="numerical" id="design">
         <p>A lens-design report shows a grid of fans: one row per field point (typically on axis, 0.7 field and full field), tangential on the left and sagittal on the right, and one curve per wavelength (often the F, d and C lines: blue, green, red). The plot below is computed from Seidel coefficients plus a simple <T id="chromatic-aberration">chromatic</T> model (the lens power follows the glass dispersion, Cauchy's 1/λ² law). As design programs do, each tangential curve is measured from the chief ray of the primary wavelength, so distortion does not appear here, while lateral color does. Switch the presets and open the sliders.</p>
+        <FanWalk />
         <DesignPlot />
         <Callout kind="note" title="What good looks like">Compare the curves with the Airy radius, 0.61 λ/NA′. If every curve stays within about ± the Airy radius, the geometric errors are smaller than the diffraction blur and the lens is close to diffraction-limited; then judge it by its OPD (wavefront) or MTF, not by the ray fan. If the curves are many Airy radii tall, the ray picture is the whole story. Different colors should lie on top of each other: separation at the center slope is axial color, separation at ρ = 0 is lateral color.</Callout>
         <AtLevel min="advanced">
@@ -106,6 +112,7 @@ export default function RayFansChapter() {
 
       <LessonBlock title="OPD fans: the wavefront behind the ray fan" kind="exact" id="opd-fans">
         <p>Design programs also print <b>OPD fans</b>: the wavefront error W along the same two pupil lines, in waves. The ray fan is the <T id="gradient">derivative</T> of the OPD fan, scaled by −λ/NA′: rays travel at right angles to the wavefront, so where the wavefront is tilted, the ray goes off. Move the pupil point and watch the tangent on the left set the dot on the right.</p>
+        <Try id="opd-fans" />
         <OpdVsRay />
         <p>Because of the derivative, every curve on the ray fan is one power of ρ lower than on the OPD fan: a parabola in W (defocus) is a straight line in ε, a fourth-power bowl (spherical) an S-curve, an odd cubic (coma) a U, and a tilted line (distortion) a constant. Read the OPD fan when the errors are below a wave or so (it maps directly onto <T id="strehl">Strehl ratio</T> and <T id="rms-wavefront-error">RMS wavefront error</T>); read the ray fan when the errors are large and geometric.</p>
         <AtLevel min="math">

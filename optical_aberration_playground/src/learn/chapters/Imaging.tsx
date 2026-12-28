@@ -1,6 +1,9 @@
 /**
  * Chapter: From wavefront to PSF, MTF and image formation.
  */
+import { Try } from '../walks/tries';
+import { Fold } from '../walks/Walk';
+import { MtfWalk, PupilToSpotWalk } from '../walks/imaging';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Slider, Segmented, Tex, Kind, Toggle } from '../../ui/controls';
 import { Heatmap } from '../../viz/Heatmap';
@@ -189,6 +192,7 @@ export default function ImagingChapter() {
         <p>Each step below is computed by the application's diffraction engine for the same optical configuration. Change the aberration and walk through the stages.</p>
         <ImagingChainFig />
         <p>Why a Fourier transform? This chapter uses <T id="fourier-optics">Fourier optics</T>: a lens sends every direction of light to one point of its focal plane, so the field at focus is the Fourier transform of the field across the pupil.</p>
+        <PupilToSpotWalk />
         <FourierModelFig />
         <Pipeline />
         <AtLevel min="math">
@@ -200,6 +204,8 @@ export default function ImagingChapter() {
         <Callout kind="key">A perfect lens still produces a finite spot, the <T id="airy">Airy pattern</T>, because the pupil has a finite size: the Fourier transform of a disk is not a point.</Callout>
       </LessonBlock>
       <LessonBlock title="Same RMS error, different image quality" kind="numerical" id="same-rms">
+        <p>Four wavefronts with exactly the same RMS error. The peak of the spot is nearly the same for all of them, but the light that leaves the peak goes to different places, and so the pictures look different.</p>
+        <Try id="same-rms" />
         <SameRms />
         <AtLevel min="math">
           <div className="eq-box"><Tex block>{"S\\approx e^{-(2\\pi\\sigma_W/\\lambda)^2}\\ \\ (\\text{Maréchal}),\\qquad S\\ge0.8\\iff\\sigma_W\\lesssim\\frac{\\lambda}{14}"}</Tex></div>
@@ -219,13 +225,15 @@ export default function ImagingChapter() {
       </LessonBlock>
       <LessonBlock title="MTF versus resolution: one curve or one number" kind="numerical" id="mtf-vs-resolution">
         <p>A data sheet that says a lens "resolves 200 lp/mm" gives one number. The <T id="mtf">MTF</T> gives a whole curve. They are not competing ideas: the number is read off the curve at one chosen contrast, and that choice throws most of the curve away. Two systems can have the same "resolution" and still produce images that look completely different. To see why, start from what the curve measures.</p>
-        <h4>1. Contrast (modulation)</h4>
+        <MtfWalk />
+        <Fold title="More on contrast and line pairs per millimeter">
         <p>Image a pattern of sine bars, bright and dark stripes with smoothly varying brightness. Whatever the lens, the image is again a sine pattern of the same frequency, only washed out: the bright stripes get dimmer and the dark ones lighter. The <T id="contrast-modulation">contrast</T> (or modulation) measures how strong the stripes are, from 0 (uniform gray) to 1 (black to full white). Press play and watch the bars get finer: the contrast that survives keeps falling.</p>
         <ContrastSweep />
-        <h4>2. Spatial frequency in line pairs per millimeter</h4>
+        <h4>Line pairs per millimeter</h4>
         <p>How fine the bars are is their <T id="spatial-frequency">spatial frequency</T>: the number of line pairs (one dark plus one bright line) per millimeter in the image plane. A higher frequency means a smaller feature: at ν lp/mm one line is 1/(2ν) mm wide.</p>
         <LpmmRuler />
-        <h4>3. Same resolution, different systems</h4>
+        </Fold>
+        <h4>Same resolution, different systems</h4>
         <p>The figure below is the clean version of a common data-sheet comparison. System A and System B both have 20% contrast at 200 lp/mm, so by a 20% criterion both "resolve 200 lp/mm". But A keeps high contrast at low and middle frequencies and then falls steadily, while B loses contrast almost at once and keeps a low, long tail. Move the criterion and the two "resolutions" split apart; choose an application to shade the frequencies it actually depends on.</p>
         <MtfVsResolutionLab />
         <Callout kind="key" title="The question to ask">Not "does it resolve?" but "how much contrast is left at the frequencies that matter for this sensor and this task?". <T id="limiting-resolution">Limiting resolution</T> only says where the contrast reaches some small value; the MTF says how much contrast is available everywhere below that.</Callout>
@@ -251,17 +259,20 @@ export default function ImagingChapter() {
             <li><b>"MTF above Nyquist is useful detail."</b> Above 1/(2p) the sensor cannot record the pattern; it aliases into coarse false patterns. Some MTF there is unavoidable, but it is not resolution.</li>
           </ul>
         </Callout>
-        <Callout kind="note" title="How to specify an imaging system properly">
-          <ul>
-            <li>Give MTF values at named frequencies tied to the sensor, for example "≥ 50% at ν<sub>N</sub>/2 and ≥ 20% at ν<sub>N</sub>", not a single "resolution".</li>
-            <li>State them at several field positions (center, 0.7 field, corner), since off-axis MTF usually falls first.</li>
-            <li>Give tangential and sagittal values separately; astigmatism and coma make them differ.</li>
-            <li>State the wavelength band (or spectral weighting), the object distance and the focus condition (best focus at center, or a fixed focus across the field, and the allowed defocus range).</li>
-            <li>Say whether the numbers are lens only or system (lens × sensor × electronics), how they are measured (slanted edge, sine target), and add a veiling-glare or stray-light limit if dark areas next to bright ones matter.</li>
-          </ul>
-        </Callout>
+        <Fold title="How to specify an imaging system properly">
+          <Callout kind="note" title="How to specify an imaging system properly">
+            <ul>
+              <li>Give MTF values at named frequencies tied to the sensor, for example "≥ 50% at ν<sub>N</sub>/2 and ≥ 20% at ν<sub>N</sub>", not a single "resolution".</li>
+              <li>State them at several field positions (center, 0.7 field, corner), since off-axis MTF usually falls first.</li>
+              <li>Give tangential and sagittal values separately; astigmatism and coma make them differ.</li>
+              <li>State the wavelength band (or spectral weighting), the object distance and the focus condition (best focus at center, or a fixed focus across the field, and the allowed defocus range).</li>
+              <li>Say whether the numbers are lens only or system (lens × sensor × electronics), how they are measured (slanted edge, sine target), and add a veiling-glare or stray-light limit if dark areas next to bright ones matter.</li>
+            </ul>
+          </Callout>
+        </Fold>
       </LessonBlock>
       <LessonBlock title="Detector pixels and sampling" kind="numerical" id="pixels">
+        <Try id="pixels" />
         <PixelSampling />
         <p>A detector does not record a smooth intensity: it counts <T id="photon">photons</T>. The PSF computed here is the probability of where each one lands; with N photons per pixel the count fluctuates by √N (shot noise), which matters in low light. That is the territory of <T id="quantum-optics">quantum optics</T>.</p>
         <QuantumModelFig />
