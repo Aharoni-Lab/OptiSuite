@@ -85,26 +85,28 @@ def render_ideal(polys, X0, Y0, W, H, s):
 
 class _Op:
     """y = sample(T conv g): T on the padded sub-pixel grid, g the kernel (2 R s + 1 square), samples at pixel
-    centers of the patch. T's transform is computed once; each product is then one FFT and one inverse."""
+    centers of the patch. T's transform is computed once; each product is then one FFT and one inverse. The FFTs are
+    no larger than T: a circular convolution wraps only into the first K - 1 rows and columns, which 'valid' leaves
+    out, and the adjoint's sums never reach past T's end. Single precision is enough for both."""
 
     def __init__(self, T, R, s, Hp, Wp):
         self.T, self.R, self.s, self.Hp, self.Wp = T, R, s, Hp, Wp
         self.K = 2 * R * s + 1
         self.c = (s - 1) // 2
         self.Ht, self.Wt = T.shape
-        self.shape = (sfft.next_fast_len(self.Ht + self.K - 1, True), sfft.next_fast_len(self.Wt + self.K - 1, True))
-        self.FT = sfft.rfft2(T, self.shape, workers=-1)
+        self.shape = (sfft.next_fast_len(self.Ht, True), sfft.next_fast_len(self.Wt, True))
+        self.FT = sfft.rfft2(np.asarray(T, np.float32), self.shape, workers=-1)
 
     def fwd(self, g):
-        full = sfft.irfft2(self.FT * sfft.rfft2(g, self.shape, workers=-1), self.shape, workers=-1)
+        full = sfft.irfft2(self.FT * sfft.rfft2(np.asarray(g, np.float32), self.shape, workers=-1), self.shape, workers=-1)
         K = self.K
         full = full[K - 1:self.Ht, K - 1:self.Wt]                  # 'valid': (Hp s, Wp s)
         return full[self.c::self.s, self.c::self.s][: self.Hp, : self.Wp]
 
     def adj(self, r):
-        up = np.zeros((self.Hp * self.s, self.Wp * self.s))
+        up = np.zeros((self.Hp * self.s, self.Wp * self.s), np.float32)
         up[self.c::self.s, self.c::self.s] = r
-        # out[n] = sum_m T[n + m] up[m], n < K (a correlation: no wrap, the FFT is long enough)
+        # out[n] = sum_m T[n + m] up[m], n < K (a correlation: n + m < Ht, so no wrap)
         cor = sfft.irfft2(self.FT * np.conj(sfft.rfft2(up, self.shape, workers=-1)), self.shape, workers=-1)
         return cor[: self.K, : self.K][::-1, ::-1]
 

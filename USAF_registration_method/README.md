@@ -85,7 +85,8 @@ fine, as a set of parts:
    normalized cross-correlation). Both are band-passed (difference of Gaussians) first, so uneven illumination
    and glare don't decide the result. Bright and dark bars are both tried. This is the speed-up from the Medium
    article: register small copies first, then carry the transform up to full resolution. The whole search
-   takes about 3 s. When the fine, bar-like structure (energy in a fine band-pass, which smooth blobs of
+   takes about 2 s. The template is rendered once per scale and mirroring; its quarter turns are matched by
+   turning the capture's copy instead. When the fine, bar-like structure (energy in a fine band-pass, which smooth blobs of
    light don't have) fills only a small part of the frame, the same search runs again on a box around it,
    and the best poses of both searches go on to step 2. A small target in a corner of a large, busy frame is
    found this way.
@@ -357,6 +358,12 @@ registration is slightly ahead, and fails to answer less often.**
 
 **Speed: registration is somewhat faster.** Median about 10 s per image, against 14 s for the matched filter
 (same laptop). Both suit batch analysis, not live use.
+Since those timings the registration reader has become about twice as fast. On 200 images of
+[`USAF_synthetic_benchmark`](../USAF_synthetic_benchmark) (every fifth of both sets, one thread, no MTF) the median went
+from about 15.5 s to 8 s, with 174 instead of 166 exactly right and 189 instead of 187 within one element. It does the
+same work with less repetition: the pose search renders the template once for all four quarter turns, bar sets share
+resized copies of the image, and the last alignment step works on a crop. The other tables here are from before that
+change.
 
 **Flexibility: each wins somewhere.**
 

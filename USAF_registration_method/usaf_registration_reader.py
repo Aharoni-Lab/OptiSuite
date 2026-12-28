@@ -58,6 +58,7 @@ from scipy.ndimage import map_coordinates, spline_filter
 HERE = Path(__file__).resolve().parent
 DEFAULT_TEMPLATE = HERE / "USAF1951_G2-G7_0.5um_px.png"
 ECC_CRIT = (cv2.TERM_CRITERIA_COUNT | cv2.TERM_CRITERIA_EPS, 100, 1e-5)
+ECC_MARGIN = 16            # px around a bar set that ecc_polish() works on
 
 
 # --------------------------------------------------------------------------------------------------
@@ -318,6 +319,12 @@ class Pyramid:
             self.cache[key] = (self.norm - bgm).astype(np.float32)
         return self.cache[key]
 
+    @staticmethod
+    def level(f: float) -> float:
+        """The nearest downsampling factor at or just below f on a grid of 4 % steps, for get(). The part fits ask for a
+        slightly different factor per bar set and pose; on the grid they share the resized copies."""
+        return max(1.0, 1.04 ** math.floor(math.log(max(f, 1.0)) / math.log(1.04) + 1e-9))
+
     def get(self, f: float):
         """(image downsampled by about f, P) where P (3x3) maps capture px to that image's px exactly
         (cv2.resize puts output pixel centers at (i + 0.5) * f - 0.5, and the size is rounded)."""
@@ -357,10 +364,9 @@ def ncc(win: np.ndarray, patch: np.ndarray, min_sd=0.02) -> np.ndarray:
     (OpenCV returns 1 for a flat window, which would win every search)."""
     r = cv2.matchTemplate(win, patch, cv2.TM_CCOEFF_NORMED)
     h, w = patch.shape
-    s1 = cv2.boxFilter(win, -1, (w, h), anchor=(0, 0), borderType=cv2.BORDER_CONSTANT)
-    s2 = cv2.boxFilter(win * win, -1, (w, h), anchor=(0, 0), borderType=cv2.BORDER_CONSTANT)
-    sd = np.sqrt(np.maximum(s2 - s1 * s1, 0))[: r.shape[0], : r.shape[1]]
-    r[(sd < min_sd) | ~np.isfinite(r)] = -1
+    n = float(h * w)
+    s1, s2 = (a[h:, w:] - a[:-h, w:] - a[h:, :-w] + a[:-h, :-w] for a in cv2.integral2(win, sdepth=cv2.CV_64F))
+    r[(s2 / n - (s1 / n) ** 2 < min_sd * min_sd) | ~np.isfinite(r)] = -1
     return r
 
 
@@ -419,29 +425,41 @@ def pose_search(cap: Pyramid, tpl: Template, s_lo, s_hi, polarity="auto", width=
     pols = {"auto": (1, -1), "bright": (1,), "dark": (-1,)}[polarity]
     out = []
     scales = np.exp(np.arange(math.log(s_lo), math.log(s_hi) + 1e-9, math.log(step)))
+    # The template is rendered and band-passed (the expensive part) once per scale and mirroring. Its quarter
+    # turns are matched by turning the small capture the other way instead: turned[q] is the capture turned by
+    # -q * 90 degrees, and Q maps small-capture px to its px.
+    turned = []
+    for q, Q in enumerate(([[1, 0, 0], [0, 1, 0]], [[0, 1, 0], [-1, 0, w - 1]],
+                           [[-1, 0, w - 1], [0, -1, h - 1]], [[0, -1, h - 1], [1, 0, 0]])):
+        turned.append((np.ascontiguousarray(np.rot90(small, q)), np.linalg.inv(h3(np.array(Q, float)))))
+    pad = (max(w, h) + 1) // 2
+    x_c = np.array([(W - 1) / 2, (H - 1) / 2])
     for mirror in (False, True):
-        for q in range(4):
-            th = th0 + q * math.pi / 2
-            for s in scales:
-                A = Pk[:2, :2] @ similarity(s, th, mirror)
-                c = rect_corners(tpl.bounds) @ A.T
-                mn, mx = c.min(0), c.max(0)
-                pad = np.array([w, h]) * 0.5
-                t = -mn + pad
-                size = (int(mx[0] - mn[0] + 2 * pad[0]) + 1, int(mx[1] - mn[1] + 2 * pad[1]) + 1)
-                Mk = h3(np.hstack([A, t[:, None]]))
-                canvas = bandpass(tpl.render(Mk, size), sigma)
-                r = ncc(canvas, small, min_sd=1e-4)
+        for s in scales:
+            A = Pk[:2, :2] @ similarity(s, th0, mirror)
+            c = rect_corners(tpl.bounds) @ A.T
+            mn, mx = c.min(0), c.max(0)
+            size = (int(mx[0] - mn[0]) + 2 * pad + 1, int(mx[1] - mn[1]) + 2 * pad + 1)
+            Mk = h3(np.hstack([A, (pad - mn)[:, None]]))
+            canvas = bandpass(tpl.render(Mk, size), sigma)
+            for q, (cap_q, Q_inv) in enumerate(turned):
+                # the capture may extend past the template by half its own size
+                ox, oy = pad - cap_q.shape[1] // 2, pad - cap_q.shape[0] // 2
+                r = ncc(canvas[oy:size[1] - oy, ox:size[0] - ox], cap_q, min_sd=1e-4)
                 r[r <= -0.999] = 0              # flat canvas (ncc() marks it -1)
+                th = th0 + q * math.pi / 2
+                lin = similarity(s, th, mirror)
                 for p in pols:
                     if p > 0:
                         _, best, _, loc = cv2.minMaxLoc(r)
                     else:
                         best, _, loc, _ = cv2.minMaxLoc(r)
                         best = -best
-                    # template px -> canvas -> small capture (minus loc) -> full capture
-                    T = np.array([[1, 0, -loc[0]], [0, 1, -loc[1]], [0, 0, 1.0]])
-                    out.append(Pose(float(best), float(s), float(th), mirror, p, Pk_inv @ T @ Mk))
+                    # template px -> canvas -> turned capture (minus loc) -> small capture -> full capture; only the
+                    # place of the capture's center is taken from it, so that the linear part is exactly a similarity
+                    T = np.array([[1, 0, -loc[0] - ox], [0, 1, -loc[1] - oy], [0, 0, 1.0]])
+                    x_t = apply(np.linalg.inv(Pk_inv @ Q_inv @ T @ Mk), [x_c])[0]
+                    out.append(Pose(float(best), float(s), float(th), mirror, p, sim_M(lin, x_t, x_c)))
     out.sort(key=lambda c: -c.score)
     return out
 
@@ -492,12 +510,21 @@ def ecc_polish(cap: Pyramid, tpl: Template, M: np.ndarray, box, w_t, f, polarity
                                    polarity=polarity)
     # the patch's offset in img_f
     off = apply(Mf, [box[:2]])[0] - apply(M_tp, [box[:2]])[0]
-    W0 = np.float32([[1, 0, off[0]], [0, 1, off[1]]])
+    # ECC filters the whole image it is given: give it the patch's surroundings only. fit_parts takes moves up to
+    # 0.3 line widths (3 px here), so ECC_MARGIN px around it are plenty.
+    (h, w), (ph, pw) = img.shape, patch.shape
+    x0, y0 = (int(np.clip(math.floor(o) - ECC_MARGIN, 0, n)) for o, n in zip(off, (w, h)))
+    x1, y1 = (int(np.clip(math.ceil(o) + d + ECC_MARGIN, 0, n)) for o, d, n in zip(off, (pw, ph), (w, h)))
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        return None, 0.0
+    img = img[y0:y1, x0:x1]
+    W0 = np.float32([[1, 0, off[0] - x0], [0, 1, off[1] - y0]])
     try:
         cc, Wr = cv2.findTransformECC(patch, img, W0, cv2.MOTION_TRANSLATION, ECC_CRIT, None, 3)
     except cv2.error:
         return None, 0.0
-    Mn = np.linalg.inv(P) @ h3(Wr.astype(float)) @ M_tp
+    Wr = Wr.astype(float) + [[0, 0, x0], [0, 0, y0]]
+    Mn = np.linalg.inv(P) @ h3(Wr) @ M_tp
     return Mn, float(cc)
 
 
@@ -680,7 +707,7 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
             if w_c < 0.6:
                 fits[bs.key] = SetFit(bs, M_pred, -1.0, "too-small")
                 continue
-            fb = max(1.0, w_c / 4.0)
+            fb = cap.level(w_c / 4.0)
             if w_c >= 6 and len(scales) < 6:
                 rs = np.exp(np.linspace(math.log(0.85), math.log(1.18), 12)) if len(scales) < 2 else \
                     np.array([0.95, 0.975, 1.0, 1.025, 1.05])
@@ -704,7 +731,7 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
                 if len(scales) >= 2:
                     s_size = float(np.median(scales))
             # polish with ECC (translation), at full resolution up to 10 px per line
-            fe = max(1.0, w_c / 10.0)
+            fe = cap.level(w_c / 10.0)
             Mp, cc = ecc_polish(cap, tpl, M, bs.box, bs.w_t, fe, pol, psf) if w_c >= 1.5 else (None, 0.0)
             if Mp is not None and np.linalg.norm(apply(Mp, [xt]) - apply(M, [xt])) < 0.3 * w_c:
                 M = Mp
@@ -732,7 +759,7 @@ def fit_parts(cap: Pyramid, tpl: Template, pose: Pose, s_size_hint=None, psf=Non
             continue
 
         # --- step 2: the pair's block
-        f = max(1.0, min(block_c / 350.0, psets[-1].w_t * s_use / 1.5))
+        f = cap.level(min(block_c / 350.0, psets[-1].w_t * s_use / 1.5))
         if s_size is None:
             ratios = np.exp(np.linspace(math.log(0.75), math.log(1.35), 15))
         else:
