@@ -187,6 +187,16 @@ fine, as a set of parts:
    On the example it finds σ ≈ 7.7 px and clipping at 55 %, and the second fit matches 72 of 72 bar sets
    instead of 51. σ is reported in µm (`blur_sigma_um`).
 
+   **Columns that locked one element off** (`refit_columns`). Neighboring elements differ by only 12 % in size, so in a
+   small or blurred image a whole column can settle one element along, on bars that match almost as well. It then shows:
+   fewer than half of a group's sets match, or most of them measure another size than the pixel size asks for. In that
+   case every column is searched again up to 18 line widths along, and moves only if at least four sets (and 60 %) are
+   found there and match clearly better in total. The corner element 1 of an even group sits apart from its column, so it
+   is then looked for on its own: both of its bar sets have to match after the same shift. This fixed two small site test images (`SIFT_ref_image` read G2E6
+   and now G4E6, a screenshot G4E5 and now G5E1) and left the other 22 as they were. It doesn't
+   rescue every small image: of 41 images shrunk to 400 and to 650 px, 34 had every bar set in the right place at each
+   size, the same as without it.
+
    **Along the bars**, the last step places each matched set by its own bar ends (`along_polish`). Along them,
    the only cue is the two bar ends, and the area-based fits get pulled off by anything the model lacks. On the STIMscope photo, the brightness falls steadily
    along the vertical bars, so the model slid toward the bright top and the boxes sat 2–3 px too high. Each end

@@ -158,6 +158,10 @@ class BarSet:
 
 
 WHITE_FRAME = 0.85         # dark bars with at least this share of the pixels clipped: the fine bars are washed out
+COLUMN_MIN_PX = 1.0        # refit_columns: smallest line width it works on,
+COLUMN_REACH = 18          # ... how far away it looks for a column's first set (line widths),
+COLUMN_MIN_SETS = 4        # ... bar sets a column needs,
+COLUMN_GAIN = 1.5          # ... and how much more its sets must match in all (sum of NCC) to be moved
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
@@ -865,6 +869,131 @@ def fit_sibling(cap: Pyramid, tpl: Template, pf: PartsFit, n: int) -> PartsFit:
     M = pf.pair_M[max(pf.pair_M)] if pf.pair_M else p.M
     return fit_parts(cap, tpl, Pose(p.score, p.s * 4.0 ** n, p.th, p.mirror, p.polarity, M @ np.linalg.matrix_power(
         N if n > 0 else np.linalg.inv(N), abs(n))), pf.s_size * 4.0 ** n, near=True)
+
+
+def refit_columns(cap: Pyramid, tpl: Template, pf: PartsFit, psf) -> list:
+    """Find the columns of bar sets again that sit one element off, or weren't found. Slides space their elements
+    differently from the template, so a column can be predicted between two elements, and as neighbors differ by only 12 %
+    in size, all of its sets can then match the wrong ones. It shows: the bars measure another size, or hardly any set of
+    a column in view is matched. Then each column (a group without the corner element 1 of the even ones) is tried from
+    every place around it that looks like its first set, at the bar size the others agree on, and kept where its sets
+    together match clearly better. The corner element of a moved group follows. Returns the groups that were moved."""
+    H, W = cap.norm.shape
+    px, _, _, wrong = pixel_size_from_bars(cap.img, pf, tpl)
+    s_size = tpl.pixel_um / px if px and abs(math.log(tpl.pixel_um / px / pf.s_size)) < 0.12 else pf.s_size
+    A = similarity(s_size, pf.pose.th, pf.pose.mirror)
+    columns = {}
+    for g in range(tpl.pairs[0], tpl.pairs[-1] + 2):
+        sets = [v.bs for v in pf.fits.values() if v.bs.group == g and v.bs.w_t * s_size >= COLUMN_MIN_PX
+                and not (g % 2 == 0 and v.bs.element == 1)]
+        if len(sets) >= COLUMN_MIN_SETS:
+            columns[g] = sorted(sets, key=lambda b: -b.w_t)
+
+    def doubtful(g):
+        seen = [v for v in (pf.fits[b.key] for b in columns[g]) if inside(v.M, v.bs.box, (H, W))]
+        n = sum(1 for v in seen if v.how == "matched")
+        return len(seen) >= COLUMN_MIN_SETS and (n < 0.5 * len(seen)
+                                                or 2 * sum(1 for v in seen if v.bs.key in wrong) > len(seen))
+
+    if not any(doubtful(g) for g in columns):
+        return []
+
+    def grow(sets, start):
+        """The column's sets, coarse to fine, each searched near where the ones before it put it."""
+        found = {}
+        for bs in sets:
+            xt, w_c = center(bs.box), bs.w_t * s_size
+            near = sorted(found, key=lambda k: np.linalg.norm(center(pf.fits[k].bs.box) - xt))[:4]
+            src = np.array([center(pf.fits[k].bs.box) for k in near])
+            dst = np.array([apply(found[k][0], [c])[0] for k, c in zip(near, src)])
+            L = start if not near else fit_layout(src, dst, pf.pose.mirror, A) if len(near) > 2 else sim_M(A, src[0], dst[0])
+            xc = apply(L, [xt])[0]
+            if not inside(sim_M(A, xt, xc), bs.box, (H, W), margin=0.0):
+                continue
+            f = max(1.0, w_c / 4.0)
+            P = cap.get(f)[1]
+            patch, M_tp = tpl.render_patch(P[:2, :2] @ A, bs.box, bs.w_t, sigma=psf[0] * P[0, 0], clip=psf[1],
+                                           polarity=pf.pose.polarity)
+            M, sc = search_patch(cap, patch, M_tp, f, xt, xc, 2.5 * w_c, 1)
+            if M is not None and sc >= 0.6:
+                found[bs.key] = (M, sc)
+        return found
+
+    def places(bs, xc, n=8):
+        """The n best (place, NCC) for a set within COLUMN_REACH line widths of xc, two line widths or more apart."""
+        w_c = bs.w_t * s_size
+        f = max(1.0, w_c / 4.0)
+        img, P = cap.get(f)
+        patch, M_tp = tpl.render_patch(P[:2, :2] @ A, bs.box, bs.w_t, sigma=psf[0] * P[0, 0], clip=psf[1],
+                                       polarity=pf.pose.polarity)
+        r = int(COLUMN_REACH * w_c * P[0, 0])
+        x0, y0 = np.floor(apply(P, [xc])[0] - apply(M_tp, [center(bs.box)])[0]).astype(int) - r
+        win = cv2.warpAffine(img, np.float32([[1, 0, -x0], [0, 1, -y0]]),
+                             (patch.shape[1] + 2 * r + 1, patch.shape[0] + 2 * r + 1), flags=cv2.INTER_NEAREST,
+                             borderMode=cv2.BORDER_CONSTANT, borderValue=cap.bg)
+        res, out, gap = ncc(win, patch).copy(), [], max(2, int(2 * w_c * P[0, 0]))
+        to_c = np.linalg.inv(P) @ np.array([[1, 0, x0], [0, 1, y0], [0, 0, 1.0]]) @ M_tp
+        for _ in range(n):
+            _, sc, _, (x, y) = cv2.minMaxLoc(res)
+            if sc < 0.6:
+                break
+            out.append((apply(to_c, [center(bs.box)])[0] + np.array([x, y]) / [P[0, 0], P[1, 1]], sc))
+            res[max(0, y - gap):y + gap + 1, max(0, x - gap):x + gap + 1] = -1
+        return out
+
+    moved = []
+    for g, sets in columns.items():
+        now = [v for v in (pf.fits[b.key] for b in sets) if v.how == "matched"]
+        seen = [b for b in sets if inside(pf.fits[b.key].M, b.box, (H, W))]
+        if not seen:
+            continue
+        xt = center(seen[0].box)
+        tries = [grow(sets[sets.index(seen[0]):], sim_M(A, xt, x))
+                 for x, _ in places(seen[0], apply(pf.fits[seen[0].key].M, [xt])[0])]
+        best = max(tries, key=lambda f: sum(sc for _, sc in f.values()), default={})
+        gain = sum(sc for _, sc in best.values()) - sum(v.score for v in now if v.bs.key not in wrong)
+        if len(best) < max(COLUMN_MIN_SETS, 0.6 * len(sets)) or gain < COLUMN_GAIN:
+            continue
+        src = np.array([center(pf.fits[k].bs.box) for k in best])
+        dst = np.array([apply(M, [c])[0] for (M, _), c in zip(best.values(), src)])
+        L = fit_layout(src, dst, pf.pose.mirror, A)
+        for v in [v for v in pf.fits.values() if v.bs.group == g and v.bs.key not in best]:
+            if v.how != "matched" or not (g % 2 == 0 and v.bs.element == 1):
+                v.M = sim_M(A, center(v.bs.box), apply(L, [center(v.bs.box)])[0])
+                x = apply(v.M, [center(v.bs.box)])[0]
+                v.how = "predicted" if 0 <= x[0] < W and 0 <= x[1] < H else "outside"
+        for k, (M, sc) in best.items():
+            v = pf.fits[k]
+            w_c = v.bs.w_t * s_size
+            Mp, _ = ecc_polish(cap, tpl, M, v.bs.box, v.bs.w_t, max(1.0, w_c / 10.0), pf.pose.polarity, psf)
+            if Mp is not None and np.linalg.norm(apply(Mp, [center(v.bs.box)]) - apply(M, [center(v.bs.box)])) < 0.3 * w_c:
+                M = Mp
+            pf.fits[k] = SetFit(v.bs, M, sc, "matched")
+        moved.append(g)
+
+    # The corner element 1 of a moved even group sits across the pair, so its column doesn't say where: it is taken where
+    # both of its bar sets match after the same shift, away from every set already found.
+    for g in [g for g in moved if g % 2 == 0]:
+        pair = [v for v in pf.fits.values() if v.bs.group == g and v.bs.element == 1]
+        if len(pair) != 2 or not any(v.how == "predicted" or v.how == "matched" and v.score < 0.6 for v in pair):
+            continue
+        taken = [apply(v.M, [center(v.bs.box)])[0] for v in pf.fits.values() if v.how == "matched" and v not in pair]
+        w_c = pair[0].bs.w_t * s_size
+        at = [apply(v.M, [center(v.bs.box)])[0] for v in pair]
+        found = [[p for p in places(v.bs, x0) if all(np.linalg.norm(p[0] - t) > 4 * w_c for t in taken)]
+                 for v, x0 in zip(pair, at)]
+        both = [(p, q) for p in found[0] for q in found[1]
+                if np.linalg.norm((p[0] - at[0]) - (q[0] - at[1])) < 1.5 * w_c]
+        if both:
+            for v, (x, score) in zip(pair, max(both, key=lambda b: b[0][1] + b[1][1])):
+                M = sim_M(A, center(v.bs.box), x)
+                Mp, _ = ecc_polish(cap, tpl, M, v.bs.box, v.bs.w_t, max(1.0, w_c / 10.0), pf.pose.polarity, psf)
+                if Mp is not None and np.linalg.norm(apply(Mp, [center(v.bs.box)])[0] - x) < w_c:
+                    M = Mp
+                v.M, v.how, v.score = M, "matched", score
+    if moved:
+        pf.s_size = s_size
+    return moved
 
 
 def set_light(img: np.ndarray, M: np.ndarray, bs: BarSet):
@@ -1590,6 +1719,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         if n2 >= n1 - 2:
             pf = pf2
     pf.psf = (sigma, clip)
+    moved = refit_columns(cap, tpl, pf, pf.psf)
+    if moved:
+        say("columns found again a little further along, where their bars have the right size: "
+            + ", ".join(f"G{g + goff}" for g in moved))
     # along the bars, place each matched set by its own bar ends (see along_polish); after the pose is chosen,
     # so it changes only where the boxes sit along their bars, not which pose or bar sets are found
     for v in pf.fits.values():
