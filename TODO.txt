@@ -1,0 +1,5 @@
+fix configuration logic
+fix thresholding logic
+probing fucntions
+checking the analysis return fields
+compatability with miniscope

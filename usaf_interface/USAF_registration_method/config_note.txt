@@ -1,0 +1,19 @@
+image_path                  # given by ui
+tpl: Template               # in config file
+contrast=0.2                # given by ui
+pixel_size=None             # config file
+polarity="auto"             # given by ui
+black_level=0.0             # config file
+out_dir=None                # config file
+plots=True                  # given by ui
+verbose=True                # given by ui
+plot_width=None             # config file
+plot_ext=".png"             # config file
+skip_isolated=1             # config file
+return_fit=False            # config file
+scanline_csv=True           # config file
+mtf=True                    # given by ui
+aberrations=False           # given by ui
+wavelengths_um=(0.47, 0.55, 0.63)       # config file
+airy_radius_px=None                     # config file
+na=None                                 # config file

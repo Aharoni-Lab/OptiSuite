@@ -59,15 +59,15 @@ class AnalyzerResult:
     chart_type: ChartType
     image_path: str
     success: bool
-    reading: ThresholdReading
-    summary: str
+    reading: ThresholdReading                                               # reading from the analyzer
+    summary: str                                                            # display only summary from the analyzer
     confidence: float = 0.0
     warnings: list[str] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
-    contrast_curve: list[ContrastSample] = field(default_factory=list)
+    contrast_curve: list[ContrastSample] = field(default_factory=list)      # contrast curve over all samples if available
     overlay_items: list[OverlayItem] = field(default_factory=list)
     error: str | None = None
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)                  # additional metadata from the analyzer
 
     @property
     def image_name(self) -> str:

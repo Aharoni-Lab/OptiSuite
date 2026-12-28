@@ -48,15 +48,6 @@ from constants import StageEventBus, UiBus
 
 
 
-# load the usaf constants as standalone module to avoid library conflict of yolo with other libraries
-_usaf_constants_spec = importlib.util.spec_from_file_location(
-    "usaf_constants",
-    ROOT_DIR / "usaf_interface" / "usaf_registration" / "constants.py",
-)
-_usaf_constants = importlib.util.module_from_spec(_usaf_constants_spec)
-_usaf_constants_spec.loader.exec_module(_usaf_constants)
-UsafConfig = _usaf_constants.UsafConfig
-
 #main pytHON gui FOR CAM, STAGE CONNECTION
 
 

@@ -6,16 +6,6 @@ from typing import Any, TYPE_CHECKING
 
 from configuration_dialog import ConfigurationDialog
 from PyQt5.QtWidgets import QDialog
-ROOT_DIR = Path(__file__).resolve().parents[2]
-import importlib.util
-# load the usaf constants as standalone module to avoid library conflict of yolo with other libraries
-_usaf_constants_spec = importlib.util.spec_from_file_location(
-    "usaf_constants",
-    ROOT_DIR / "usaf_interface" / "usaf_registration" / "constants.py",
-)
-_usaf_constants = importlib.util.module_from_spec(_usaf_constants_spec)
-_usaf_constants_spec.loader.exec_module(_usaf_constants)
-UsafConfig = _usaf_constants.UsafConfig
 
 if TYPE_CHECKING:
     from camera_app_protocol import CameraAppHost
@@ -55,7 +45,6 @@ class ConfigurationMixin:
         except Exception as e:
             print(f"[Configuration] failed to load current configuration from {self.config_path}: {e}")
             payload["resolution"] = {}
-            payload["resolution"]["usaf_target"] = UsafConfig().export_to_dict()
 
         payload["camera"] = [
             {

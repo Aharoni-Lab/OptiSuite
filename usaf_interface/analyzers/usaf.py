@@ -175,7 +175,6 @@ class USAFAnalyzer(ResolutionAnalyzer):
             contrast_curve=curve,
             overlay_items=overlay_items,
             metadata={
-                "legacy_scores": [sample.contrast for sample in curve],
                 "scanlines": scanline_map,
                 "formula_source": "USAF 1951 / Thorlabs line-pairs formula",
             },
