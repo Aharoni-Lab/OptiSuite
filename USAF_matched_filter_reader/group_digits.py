@@ -550,6 +550,19 @@ def shift_with_mismatches(dg: dict) -> tuple:
     return w, "clear readings and clear mismatches"
 
 
+BY_CLEAR = "every clear reading agrees"
+
+
+def shift_by_clear(dg: dict) -> tuple:
+    """The numbering that every clearly read number votes for, even if it is only one. For images where nothing but the
+    numbers can tell the numberings apart (an almost white frame, see usaf_registration_reader.py). Returns (shift, how)
+    or (None, None)."""
+    votes = {r["vote"] for r in dg["readings"] if r["read_as"] is not None}
+    if len(votes) != 1 or "none of them" in votes:
+        return None, None
+    return int(votes.pop().split()[0]), BY_CLEAR
+
+
 SEVEN_MAX = (0.50, 0.60)    # a 7 scores below these against the digit the assumed numbering and any other predicts there
 NINE_MAX = 0.80             # ... and below this against an upside-down 6, or it may be a 9
 BY_SEVEN = "a number that is none of the digits 1-6, so a 7"

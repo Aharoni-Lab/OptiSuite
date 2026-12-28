@@ -157,6 +157,7 @@ class BarSet:
         return f"G{self.group}E{self.element}{self.tag}"
 
 
+WHITE_FRAME = 0.85         # dark bars with at least this share of the pixels clipped: the fine bars are washed out
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
@@ -1514,6 +1515,30 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 f"{digits['references']} -> {dec} ({time.time() - t_d:.1f}s)")
         if digits is not None:
             import group_digits             # (read_printed_groups has put its folder on the path)
+        # On an almost white frame the finer dark bars are washed out. The poses that expect them there lose to the ones
+        # that don't, right or wrong, so only the printed numbers can tell: one clear number is enough, and bars missing
+        # from the image say nothing against it. The siblings are asked too: they may cover a finer pair whose numbers
+        # are legible, which this pose doesn't know about.
+        level = clipping_level(raw)
+        white = pf.pose.polarity < 0 and level is not None and float(np.mean(raw >= level)) >= WHITE_FRAME
+        if white and digits is not None and digits["shift"] is None:
+            n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
+            said = []                       # (groups to add to this pose's labels, the digits read, how)
+            for q in [pf] + [q for q in fitsl if q is not pf and q.pose.same_family(pf.pose)]:
+                up = 2 * math.log(q.s_size / pf.s_size, 4)      # q's labels are this many groups finer than pf's
+                if abs(up - round(up)) > 0.2 or round(up) % 2 or \
+                        sum(1 for v in q.fits.values() if v.how == "matched") < 0.8 * n_m:
+                    continue
+                dg = digits if q is pf else read_printed_groups(cap, q, say)
+                if dg is None or not dg["readable"]:
+                    continue
+                sh, how = (dg["shift"], dg["decided_by"]) if dg["shift"] is not None else group_digits.shift_by_clear(dg)
+                if sh is not None:
+                    said.append((sh + round(up), dg, how))
+            if len({d for d, _, _ in said}) == 1:
+                d, dg, how = said[0]
+                digits = {**dg, "shift": d, "decided_by": how}
+                say(f"almost white frame: numbered by its clearly read numbers, {d:+d} groups")
         if digits is not None and digits["shift"]:
             d = digits["shift"]
             n_m = sum(1 for v in pf.fits.values() if v.how == "matched")
@@ -1522,7 +1547,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                    and abs(math.log(q.s_size / pf.s_size, 4) - d / 2) < 0.1
                    and sum(1 for v in q.fits.values() if v.how == "matched") >= 0.8 * n_m]
             sib = [q for q in sib if sum(1 for v in q.fits.values() if v.how == "matched") >= 0.95 * n_m]
-            if sib and digits["decided_by"] in (group_digits.BY_EVIDENCE, group_digits.BY_SEVEN) \
+            if sib and not white and digits["decided_by"] in (group_digits.BY_EVIDENCE, group_digits.BY_SEVEN) \
                     and min(q.dark for q in sib) > pf.dark + 0.2:
                 # no number read clearly, and the pose it points to puts bar sets where the image has no light
                 say("the numbers' weak evidence contradicts the light in the image: ignored")

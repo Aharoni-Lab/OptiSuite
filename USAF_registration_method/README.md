@@ -292,10 +292,23 @@ Tested on 24 well-exposed synthetic images that were not used to develop the met
   1.5 elements. The other tables on this page are from before the correction.
 - It takes about 2 s per image whose bars are clipped, and nothing otherwise.
 - It assumes the camera is linear up to where it clips and the blur is roughly Gaussian.
-- It can't fix a wrong group number. On some dark-bar images overexposed 1.8 times or more, where nearly the whole frame
-  is white, the reader numbers the groups off by 2 or more. Pass `--pixel-size` for those.
+- It can't fix a wrong group number, which is the main risk when nearly the whole frame is white (next paragraph).
 - The MTF is measured near the limit, so when the limit moves, the MTF can come from other bar sets (on
   `test_image_g6e1` MTF50 went from 21.8 to 31.6 lp/mm, with fewer clipped pixels in the patch).
+
+**Dark bars on an almost white frame** (85 % or more of the pixels clipped). The fine bars are washed out there, so the
+poses that expect them lose to ones that number the groups 2 or 4 off. Only the numbers printed on the slide can tell. On
+such frames one clearly read group number therefore decides, missing bars don't count against it, and if the best pose
+has no legible number, the numbers are also read under its siblings, which may cover a finer pair. On 88 dark-bar images of
+the synthetic benchmark, overexposed 1.8 and 2.5 times (170 almost white frames):
+
+| | Wrong group before | Wrong group now | Exact before | Exact now |
+|---|---|---|---|---|
+| First 44 images (some used to develop this) | 17/84 | 7/84 | 28 | 33 |
+| Other 44 images (not used) | 26/86 | 12/86 | 29 | 34 |
+
+Where a printed number decided, the group was right in all 130 reads. Where none was legible it was wrong in 19 of 39:
+pass `--pixel-size` for those. The 18 benchmark images that are this white by themselves read the same as before.
 
 ## Results
 

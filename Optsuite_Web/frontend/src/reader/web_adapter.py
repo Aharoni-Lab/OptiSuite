@@ -14,9 +14,8 @@ import usaf_registration_reader as reader
 # element, with 40 or more 98 % were. When the group numbering is ambiguous, half were.
 MIN_BAR_SETS = 4
 FEW_BAR_SETS = 12
-# Dark bars on an almost white frame: of 24 such simulated images 5 were numbered a group or more off, of 104 other
-# overexposed or well-exposed ones none.
-WHITE_FRAME = 0.85
+# Dark bars on an almost white frame (reader.WHITE_FRAME): of 169 such simulated reads the group was right in all 130
+# where a printed number decided it, and wrong in 19 of the 39 where none was legible.
 AMBIGUOUS_NUMBERING = "group numbering may be off by 2"       # (in the reader's note)
 
 _template = None
@@ -62,9 +61,10 @@ def analyze(path, contrast=0.2, pixel_size=None):
     if any(AMBIGUOUS_NUMBERING in n for n in r["notes"]):
         warnings.append("The group numbers could not be confirmed, so the group may be off by 2. Enter the pixel size "
                         "to settle it.")
-    elif r["polarity"] == "dark-bars" and r["clipped_pixels"] >= WHITE_FRAME and not pixel_size:
-        warnings.append("Almost the whole image is overexposed, so the group number may be wrong. Enter the pixel size "
-                        "to settle it.")
+    elif r["polarity"] == "dark-bars" and r["clipped_pixels"] >= reader.WHITE_FRAME and not pixel_size \
+            and (r["printed_group_numbers"] or {}).get("shift_groups") is None:
+        warnings.append("Almost the whole image is overexposed and no printed group number could be read, so the group may "
+                        "be wrong. Enter the pixel size to settle it.")
     if r["bar_sets_matched"] < FEW_BAR_SETS:
         warnings.append(f"Only {r['bar_sets_matched']} bar sets were matched, so this reading may be wrong. Check the "
                         "overlay" + ("." if pixel_size else ", or enter the pixel size."))
