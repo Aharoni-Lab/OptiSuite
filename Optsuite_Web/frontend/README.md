@@ -1,16 +1,26 @@
 # Frontend
 
-The Vite app uploads images to the FastAPI analysis service and displays the
-result and overlay. Start the backend before using the app.
-
-## Scripts
+A static site: the USAF image is read in the browser, and nothing is uploaded unless a signed-in user saves a
+report (to Supabase).
 
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Starts the Vite dev server. |
-| `npm run build` | Builds the production bundle into `dist/`. |
+| `npm run build` | Builds the static site into `dist/`. |
 | `npm run preview` | Serves the built `dist/` locally. |
 | `npm run lint` | Lints the source with oxlint. |
 
-Set `VITE_API_BASE_URL` to override the default backend URL,
-`http://127.0.0.1:8000`.
+## How the analysis runs
+
+- `src/reader/worker.js` is a Web Worker that starts [Pyodide](https://pyodide.org) (Python compiled to WebAssembly,
+  loaded from the jsDelivr CDN) with NumPy, SciPy, OpenCV and Pillow. That is about 35 MB on the first visit; the
+  browser caches it.
+- It runs the repository's own `USAF_registration_method/usaf_registration_reader.py`, with `usaf_exposure.py` for
+  overexposed bars (the results panel then also shows the uncorrected limit), bundled at build time. There is
+  no second copy: a change to the reader reaches the site with the next build.
+- `src/reader/web_adapter.py` turns the reader's output into the JSON the site shows and saves, and decides when to
+  warn about a reading.
+- `src/overlay.js` draws the overlay.
+
+An analysis needs about 1 GB of memory, so it is meant for a computer, not a phone. The reader's MTF and aberration
+fits are not run here; use the command line for those.

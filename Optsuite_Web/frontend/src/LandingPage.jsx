@@ -26,7 +26,7 @@ const tools = [
     name: 'Resolution',
     description: 'Find the smallest resolved element and report lp/mm with a scanline overlay.',
     href: '#/analysis',
-    image: '/sample-overlay.png',
+    image: `${import.meta.env.BASE_URL}sample-overlay.png`,
     imageAlt: 'USAF target with an annotated scanline overlay',
   },
   {
@@ -55,7 +55,7 @@ export default function LandingPage() {
     <main className="landing-main">
       <section className="landing-hero" aria-labelledby="landing-title">
         <h1 id="landing-title">Measure your microscope&apos;s resolution in the browser</h1>
-        <p>Open an image of a USAF 1951 target and get lp/mm, the resolved group and element, and an annotated overlay. Nothing to install.</p>
+        <p>Open an image of a USAF 1951 target and get lp/mm, the resolved group and element, and an annotated overlay. Nothing to install, and the image stays on your computer unless you save a report.</p>
         <a className="landing-cta" href="#/analysis"><span className="landing-play" aria-hidden="true" />Start an analysis</a>
       </section>
 

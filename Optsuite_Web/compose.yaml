@@ -23,8 +23,8 @@ services:
 
   web:
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
+      context: ..       # the site bundles the reader from the repository's USAF_* folders
+      dockerfile: Optsuite_Web/frontend/Dockerfile
       args:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}

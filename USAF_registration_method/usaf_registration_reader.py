@@ -1590,7 +1590,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     rows = []
     bar_sets = []       # what usaf_exposure.py needs of every measured bar set
     scans = {}          # (element, tag) -> scan line and reader profile, for the scan-line plot and CSV
-    pf.goff = goff
+    pf.goff, pf.scans = goff, scans
     for (g, e, f_lp, lw_um, w_t) in tpl.elements:
         name = f"G{g + goff}E{e}"
         fh, fv = pf.fits[f"G{g}E{e}H"], pf.fits[f"G{g}E{e}V"]

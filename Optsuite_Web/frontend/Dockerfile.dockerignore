@@ -1,0 +1,9 @@
+*
+!Optsuite_Web/frontend
+!USAF_registration_method/usaf_registration_reader.py
+!USAF_registration_method/usaf_exposure.py
+!USAF_registration_method/USAF1951_G2-G7_0.5um_px.*
+!USAF_matched_filter_reader/group_digits.py
+!USAF_matched_filter_reader/generate_usaf_target.py
+Optsuite_Web/frontend/node_modules
+Optsuite_Web/frontend/dist

@@ -1,35 +1,28 @@
-# USAF Registration
+# OptiSuite Web
 
-Focus scoring of USAF 1951 resolution targets, plus a web UI for uploading
-images to the FastAPI analysis service. Scoring returns a `(group, element)` pair.
-The Python scorer, models, and reference images live in `backend/usaf_registration/`;
-the web app lives in `frontend/`.
+A web page that reads the resolution limit from an image of a USAF 1951 target. It is a static site: the
+[registration reader](../USAF_registration_method) runs in the browser (see [frontend/README.md](frontend/README.md)),
+so it needs no server, and images stay on the user's computer unless they save a report. Accounts, microscope
+profiles and saved reports use Supabase and are optional.
 
-## Quick start
+`backend/` is the earlier FastAPI service with the SIFT/YOLO scorer. The site no longer calls it.
 
-Windows (PowerShell), without GNU Make:
-
-```powershell
-.\dev.cmd
-```
-
-Use `.\dev.cmd backend` to start only the FastAPI backend. The launcher
-installs Python dependencies, installs frontend dependencies if needed, then
-opens a separate backend window and runs Vite in the current terminal.
-Analysis uploads, overlays, and logs are saved under `backend/runtime-data/`
-by default. Set `USAF_DATA_DIR` to use another location.
-
-With GNU Make, Python 3, and Node installed, run from the repo root:
+## Run it
 
 ```bash
-make
+cd frontend
+npm ci
+npm run dev
 ```
 
-This creates `backend/.venv`, installs the Python and frontend dependencies, and
-launches the frontend and FastAPI backend dev servers. Use `make backend` to
-run only the backend. `make help` lists the other targets.
+For accounts and reports, copy `frontend/.env.example` to `frontend/.env` and fill in the Supabase URL and
+publishable key.
 
-## Python scorer
+## Build it
+
+`npm run build` writes the site to `frontend/dist/`. Any static host can serve that folder, from any path.
+
+## Python scorer (backend)
 
 macOS / Linux:
 
@@ -53,21 +46,7 @@ in [backend/usaf_registration/constants.py](backend/usaf_registration/constants.
 pip install itk-elastix
 ```
 
-## Web frontend
-
-The frontend uploads images to the FastAPI backend for analysis. To run just
-the frontend (with the backend started separately):
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-In the Input panel, choose **Image flipped?** before analyzing. **Auto** keeps
-orientation detection enabled; **Yes** and **No** use the selected orientation
-throughout scoring. Changing this setting after an analysis requires running
-Analyze again.
+## Model export (backend)
 
 The standalone `backend/usaf_registration/export_model.py` script is retained for
 manual ONNX exports. It is not part of the frontend build or startup flow.
@@ -88,8 +67,8 @@ Other options: `--imgsz` (default 640), `--opset` (default 17), `--out`, and
 
 ## Run the container stack
 
-The Compose stack builds the FastAPI backend and a production frontend served
-by Nginx. Nginx forwards `/api/` to the backend, so the browser uses the same
+The Compose stack builds the site, served by Nginx, and the FastAPI backend, which
+the site no longer uses. Nginx forwards `/api/` to the backend, so the browser uses the same
 origin for both. One backend API process handles jobs; its process pool has two
 analysis workers.
 

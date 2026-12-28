@@ -64,11 +64,18 @@
 .input-details { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 3px 8px; margin: 0; font-size: 12.5px; }
 .input-details dt { color: #74747c; }
 .input-details dd { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flip-options { display: flex; overflow: hidden; border: 1px solid #c9c9c3; border-radius: 3px; background: #fff; }
-.flip-options button { flex: 1; min-width: 0; height: 27px; border: 0; border-left: 1px solid #c9c9c3; background: #fff; color: #1c1c21; font-size: 12px; cursor: pointer; }
-.flip-options button:first-child { border-left: 0; }
-.flip-options button.selected { background: #e4e0f7; color: #4520b8; font-weight: 600; }
-.flip-options button:disabled { opacity: .45; cursor: default; }
+.measure-section label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12.5px; }
+.measure-section small { color: #74747c; }
+.measure-field { display: flex; align-items: center; gap: 5px; color: #5d5d66; }
+.measure-field input { width: 62px; height: 25px; padding: 0 6px; border: 1px solid #c9c9c3; border-radius: 3px; background: #fff; color: #1c1c21; font: inherit; text-align: right; }
+.measure-field input[aria-invalid="true"] { border-color: #b3261e; }
+.measure-field input:disabled { opacity: .45; }
+.measure-error { margin: 4px 0 0; color: #b3261e; font-size: 12px; }
+.result-warning { margin: 10px 0 0; padding: 7px 9px; border: 1px solid #e2c36b; border-radius: 3px; background: #fff7dd; color: #5c4400; font-size: 12.5px; }
+.result-notes { margin-top: 12px; font-size: 12px; color: #45454d; }
+.result-notes h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; }
+.result-notes ul { margin: 0; padding-left: 16px; }
+.result-notes li { margin-bottom: 4px; overflow-wrap: anywhere; }
 .style-section { border-bottom: 0; }
 .style-options { display: grid; gap: 2px; margin: 0 -6px; }
 .style-option { display: flex; align-items: center; gap: 8px; min-width: 0; width: 100%; padding: 5px 6px; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #1c1c21; text-align: left; cursor: pointer; }

@@ -89,7 +89,6 @@ export default function MicroscopeProfiles({ userId, selectedProfile, onSelect, 
         <label>Name<input value={form.name} maxLength={100} required onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label>Description <span className="microscope-character-count">{form.description.length}/100</span><textarea rows="3" maxLength={100} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
         <label>Default overlay<select value={form.overlay_style} onChange={(event) => setForm({ ...form, overlay_style: event.target.value })}><option value="classic">Yellow</option><option value="cyan_white">Cyan + white</option><option value="magenta_yellow">Magenta + yellow</option><option value="green_white">Green + white</option></select></label>
-        <label>Default flip setting<select value={form.flip_setting} onChange={(event) => setForm({ ...form, flip_setting: event.target.value })}><option value="auto">Auto</option><option value="yes">Yes</option><option value="no">No</option></select></label>
         <div className="microscope-actions"><button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save profile'}</button><button type="button" onClick={() => setEditing(null)} disabled={pending}>Cancel</button></div>
       </form>}
       {error && <p className="microscope-error" role="alert">{error}</p>}

@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { getAnalysis, getOverlayObjectUrl, uploadAnalysis } from './api.js'
 import AccountControls from './AccountControls.jsx'
 import LandingPage from './LandingPage.jsx'
 import MicroscopeProfiles from './MicroscopeProfiles.jsx'
+import { overlayStyles, overlayUrl as drawOverlay, pictureUrl } from './overlay.js'
 import { snapshotProfile } from './profileSnapshot.js'
+import { analyzeImage, previewImage, warmUp } from './reader/index.js'
 import ReportsPage from './ReportsPage.jsx'
 import { saveCharacterizationReport } from './saveReport.js'
 import { supabase } from './supabaseClient.js'
 import './App.css'
 
-const overlayStyles = [
-  { id: 'classic', name: 'Yellow', detail: '2 px lines · 2 px labels', line: '#ffe600', label: '#ffe600' },
-  { id: 'cyan_white', name: 'Cyan + white', detail: '3 px lines · 2 px labels', line: '#2ee6ff', label: '#ffffff' },
-  { id: 'magenta_yellow', name: 'Magenta + yellow', detail: '4 px lines · 3 px labels', line: '#ff3fd2', label: '#ffe600' },
-  { id: 'green_white', name: 'Green + white', detail: '2 px lines · 2 px labels', line: '#4dff6a', label: '#ffffff' },
-]
+const IMAGE_FILE = /\.(png|jpe?g|tiff?|bmp|webp)$/i
+const TIFF_FILE = /\.tiff?$/i
+const DEFAULT_CUTOFF = '20'
 
 function pageFromHash() {
   if (window.location.hash === '#/reports') return 'reports'
@@ -33,10 +31,17 @@ function formatResolution(value) {
   return `${mm.toFixed(4)} mm (${(mm * 1000).toFixed(1)} µm)`
 }
 
+// The text of an optional number field: undefined when empty, NaN when it isn't a number in range.
+function parseField(text, min, max) {
+  if (!text.trim()) return undefined
+  const value = Number(text)
+  return value >= min && value <= max ? value : NaN
+}
+
 export default function App() {
   const [page, setPage] = useState(pageFromHash)
   const fileInputRef = useRef(null)
-  const uploadRequestRef = useRef(0)
+  const requestRef = useRef(0)
   const previewObjectUrlRef = useRef(null)
   const overlayObjectUrlRef = useRef(null)
   const sessionUserIdRef = useRef(null)
@@ -45,12 +50,13 @@ export default function App() {
   const [imageDimensions, setImageDimensions] = useState('')
   const [overlayUrl, setOverlayUrl] = useState(null)
   const [overlayStyle, setOverlayStyle] = useState('classic')
-  const [flipSetting, setFlipSetting] = useState('auto')
+  const [cutoffText, setCutoffText] = useState(DEFAULT_CUTOFF)
+  const [pixelSizeText, setPixelSizeText] = useState('')
   const [selectedProfile, setSelectedProfile] = useState(null)
   const [runProfile, setRunProfile] = useState(null)
-  const [runFlipSetting, setRunFlipSetting] = useState('auto')
   const [analysisJob, setAnalysisJob] = useState(null)
   const [analysisResult, setAnalysisResult] = useState(null)
+  const [analysisPicture, setAnalysisPicture] = useState(null)
   const [phase, setPhase] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [view, setView] = useState('original')
@@ -65,16 +71,19 @@ export default function App() {
   const [savedReportKey, setSavedReportKey] = useState(null)
   const [saveNotice, setSaveNotice] = useState(null)
 
-  const busy = ['uploading', 'queued', 'running'].includes(phase)
+  const busy = ['loading', 'running'].includes(phase)
   const done = phase === 'done'
   const currentReportKey = session?.user && analysisJob ? `${session.user.id}:${analysisJob.id}` : null
+  const cutoffPercent = parseField(cutoffText, 1, 90)
+  const pixelSize = parseField(pixelSizeText, 0.001, 1000)
+  const settingsError = !(cutoffPercent > 0) ? 'The contrast cutoff must be between 1 and 90 %.'
+    : Number.isNaN(pixelSize) ? 'The pixel size must be a number in µm, or empty.' : ''
   const selectedStyle = overlayStyles.find((style) => style.id === overlayStyle)
   const statusText = errorMessage || {
     idle: 'Ready — open an image to begin',
     ready: 'Image loaded — press Analyze',
-    uploading: 'Uploading image…',
-    queued: 'Waiting in queue…',
-    running: 'Analyzing image…',
+    loading: 'Loading the analysis engine… (about 35 MB on the first visit)',
+    running: 'Analyzing image… (usually 10 to 30 seconds)',
     done: 'Analysis complete',
     error: 'Analysis failed',
   }[phase]
@@ -118,6 +127,11 @@ export default function App() {
     if (overlayObjectUrlRef.current) URL.revokeObjectURL(overlayObjectUrlRef.current)
   }, [])
 
+  // start downloading the engine as soon as the workspace opens, so the first analysis waits less
+  useEffect(() => {
+    if (page === 'workspace') warmUp().catch(() => { /* reported when an analysis is started */ })
+  }, [page])
+
   useEffect(() => {
     if (!previewUrl) return
     let cancelled = false
@@ -130,127 +144,100 @@ export default function App() {
   }, [previewUrl])
 
   useEffect(() => {
-    if (!analysisJob) return
+    if (!analysisPicture || !analysisResult) return
     let cancelled = false
-    let timeoutId
-    async function poll() {
-      try {
-        const response = await getAnalysis(analysisJob.id, analysisJob.token)
-        if (cancelled) return
-        if (response.status === 'completed') {
-          setAnalysisResult(response.result)
-          setPhase('done')
-          setView('overlay')
-          setOverlayLoading(true)
-        } else if (response.status === 'failed') {
-          setPhase('error')
-          setErrorMessage(response.error || 'Analysis failed')
-        } else {
-          setPhase(response.status === 'running' ? 'running' : 'queued')
-          timeoutId = window.setTimeout(poll, 2000)
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setPhase('error')
-          setErrorMessage(`Analysis request failed: ${error.message}`)
-        }
-      }
-    }
-    poll()
-    return () => {
-      cancelled = true
-      window.clearTimeout(timeoutId)
-    }
-  }, [analysisJob])
-
-  useEffect(() => {
-    if (!analysisJob || !analysisResult) return
-    let cancelled = false
-    getOverlayObjectUrl(analysisJob.id, analysisJob.token, overlayStyle)
+    drawOverlay(analysisPicture, analysisResult.elements, overlayStyle)
       .then((url) => {
         if (cancelled) URL.revokeObjectURL(url)
         else replaceOverlayUrl(url)
       })
       .catch((error) => {
-        if (!cancelled) setErrorMessage(`Overlay request failed: ${error.message}`)
+        if (!cancelled) setErrorMessage(`Could not draw the overlay: ${error.message}`)
       })
       .finally(() => {
         if (!cancelled) setOverlayLoading(false)
       })
     return () => { cancelled = true }
-  }, [analysisJob, analysisResult, overlayStyle])
+  }, [analysisPicture, analysisResult, overlayStyle])
+
+  function clearAnalysis() {
+    setAnalysisJob(null)
+    setAnalysisResult(null)
+    setAnalysisPicture(null)
+    replaceOverlayUrl(null)
+    setOverlayLoading(false)
+    setErrorMessage('')
+    setView('original')
+    setSaveNotice(null)
+    setSavedReportKey(null)
+    setRunProfile(null)
+  }
 
   function loadFile(file) {
     if (!file || savePending) return
-    if (!file.type.startsWith('image/')) {
-      setErrorMessage('Choose an image file to continue.')
+    if (!IMAGE_FILE.test(file.name)) {
+      setErrorMessage('Choose a PNG, TIFF, JPG, BMP or WebP image.')
       return
     }
-    ++uploadRequestRef.current
+    const requestId = ++requestRef.current
+    clearAnalysis()
     setSelectedFile(file)
-    replacePreviewUrl(URL.createObjectURL(file))
-    replaceOverlayUrl(null)
     setImageDimensions('')
-    setAnalysisJob(null)
-    setAnalysisResult(null)
-    setOverlayLoading(false)
     setPhase('ready')
-    setErrorMessage('')
-    setView('original')
     setZoom('fit')
     setJsonOpen(false)
-    setSaveNotice(null)
-    setSavedReportKey(null)
-    setRunProfile(null)
+    if (!TIFF_FILE.test(file.name)) {
+      replacePreviewUrl(URL.createObjectURL(file))
+      return
+    }
+    // most browsers can't display TIFF: the reader's own decoder makes the picture
+    replacePreviewUrl(null)
+    previewImage(file).then(pictureUrl).then((url) => {
+      if (requestId === requestRef.current) replacePreviewUrl(url)
+      else URL.revokeObjectURL(url)
+    }).catch((error) => {
+      if (requestId === requestRef.current) setErrorMessage(`Could not open this image: ${error.message}`)
+    })
   }
 
-  function submitImage() {
+  async function submitImage() {
     if (!selectedFile || busy || savePending) return
-    const requestId = ++uploadRequestRef.current
-    setPhase('uploading')
-    setErrorMessage('')
-    setAnalysisJob(null)
-    setAnalysisResult(null)
-    setOverlayLoading(false)
-    replaceOverlayUrl(null)
-    setView('original')
-    setSaveNotice(null)
-    setSavedReportKey(null)
+    if (settingsError) {
+      setErrorMessage(settingsError)
+      return
+    }
+    const requestId = previewUrl ? ++requestRef.current : requestRef.current // (a TIFF's preview may still be coming)
+    clearAnalysis()
     setRunProfile(snapshotProfile(selectedProfile))
-    setRunFlipSetting(flipSetting)
-    uploadAnalysis(selectedFile, overlayStyle, flipSetting === 'auto' ? null : flipSetting === 'yes')
-      .then((job) => {
-        if (requestId === uploadRequestRef.current) {
-          setAnalysisJob(job)
-          setPhase('queued')
-        }
+    setPhase('loading')
+    try {
+      const { result, picture } = await analyzeImage(selectedFile, { contrast: cutoffPercent / 100, pixelSize }, (next) => {
+        if (requestId === requestRef.current) setPhase(next)
       })
-      .catch((error) => {
-        if (requestId === uploadRequestRef.current) {
-          setPhase('error')
-          setErrorMessage(`Upload failed: ${error.message}`)
-        }
-      })
+      if (requestId !== requestRef.current) return
+      setAnalysisJob({ id: crypto.randomUUID() })
+      setAnalysisPicture(picture)
+      setAnalysisResult(result)
+      setPhase('done')
+      setView('overlay')
+      setOverlayLoading(true)
+    } catch (error) {
+      if (requestId !== requestRef.current) return
+      setPhase('error')
+      setErrorMessage(`Analysis failed: ${error.message}`)
+    }
   }
 
-  function changeFlipSetting(value) {
-    if (value === flipSetting || savePending) return
-    ++uploadRequestRef.current
-    setFlipSetting(value)
-    setAnalysisJob(null)
-    setAnalysisResult(null)
-    replaceOverlayUrl(null)
-    setOverlayLoading(false)
-    setView('original')
+  function changeSetting(setValue, value) {
+    if (busy || savePending) return
+    setValue(value)
+    if (!analysisResult && !errorMessage) return
+    clearAnalysis()
     setPhase(selectedFile ? 'ready' : 'idle')
-    setErrorMessage('')
-    setSaveNotice(null)
-    setSavedReportKey(null)
-    setRunProfile(null)
   }
 
   async function saveReport() {
-    if (!supabase || !currentReportKey || !selectedFile || !overlayUrl || !analysisResult || savePending || savedReportKey === currentReportKey) return
+    if (!supabase || !currentReportKey || !selectedFile || !overlayUrl || !analysisResult?.best || savePending || savedReportKey === currentReportKey) return
     if (!runProfile) {
       setSaveNotice({ type: 'error', text: 'Choose a microscope profile and analyze again before saving.' })
       return
@@ -269,8 +256,8 @@ export default function App() {
         overlayUrl,
         result: analysisResult,
         overlayStyle,
-        flipped: runFlipSetting === 'auto' ? null : runFlipSetting === 'yes',
-        profile: { ...runProfile, overlay_style: overlayStyle, flip_setting: runFlipSetting },
+        flipped: analysisResult.mirrored,
+        profile: { ...runProfile, overlay_style: overlayStyle },
         provenance: analysisResult.provenance,
       })
       setSavedReportKey(currentReportKey)
@@ -323,13 +310,20 @@ export default function App() {
   }
 
   const currentStep = !selectedFile ? 0 : done ? 3 : busy ? 2 : 1
-  const steps = ['Open an image', 'Set image options', 'Analyze and export']
+  const steps = ['Open an image', 'Set measurement options', 'Analyze and export']
   const best = analysisResult?.best
+  // overexposed images: the limit as the clipped bars appear, when correcting them changed it
+  const uncorrected = analysisResult?.limit_without_exposure_correction
+  const correctionMattered = best && analysisResult.exposure_corrected_bar_sets > 0 && uncorrected !== `G${best.group}E${best.element}`
   const resultRows = best ? [
     ['Group', best.group],
     ['Element', best.element],
     ['lp/mm', Number(best.lp_per_mm).toFixed(3)],
     ['Resolution', formatResolution(best.resolution_mm)],
+    ['Contrast', `≥ ${Math.round(analysisResult.contrast_threshold * 100)} %, both directions`],
+    ...(correctionMattered ? [['Uncorrected', `${uncorrected ?? 'none'} (overexposed)`]] : []),
+    ['Pixel size', `${Number(analysisResult.pixel_size_um).toPrecision(4)} µm/px${analysisResult.pixel_size_given ? ' (given)' : ''}`],
+    ['Mirrored', analysisResult.mirrored ? 'Yes' : 'No'],
     ['Image', analysisResult.image ? `${analysisResult.image.width} × ${analysisResult.image.height}` : imageDimensions],
   ] : []
   const shownImage = view === 'overlay' && overlayUrl ? overlayUrl : previewUrl
@@ -338,7 +332,6 @@ export default function App() {
     setSelectedProfile(profile)
     if (!analysisJob && profile) {
       setOverlayStyle(profile.overlay_style)
-      setFlipSetting(profile.flip_setting)
     }
   }
 
@@ -356,11 +349,11 @@ export default function App() {
         <a className="brand" href="#/">OptiSuite Web</a>
         <span className="toolbar-divider" />
         <button className="tool-button" type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || savePending} title="Ctrl+O">Open image…</button>
-        <button className="tool-button primary" type="button" onClick={submitImage} disabled={!selectedFile || busy || savePending} title="Ctrl+Enter"><span className="play-icon" />{busy ? 'Analyzing…' : done ? 'Re-analyze' : 'Analyze'}</button>
+        <button className="tool-button primary" type="button" onClick={submitImage} disabled={!selectedFile || busy || savePending || !!settingsError} title="Ctrl+Enter"><span className="play-icon" />{busy ? 'Analyzing…' : done ? 'Re-analyze' : 'Analyze'}</button>
         <span className="toolbar-divider" />
         <a className={`tool-button ${!overlayUrl || overlayLoading ? 'disabled' : ''}`} href={overlayUrl || undefined} download={analysisJob ? `usaf-analysis-${analysisJob.id}-overlay.png` : undefined} aria-disabled={!overlayUrl || overlayLoading} onClick={(event) => { if (!overlayUrl || overlayLoading) event.preventDefault() }}>Export overlay</a>
         <button className="tool-button" type="button" onClick={downloadResults} disabled={!analysisResult}>Export JSON</button>
-        {session?.user && <button className="tool-button account-sign-up" type="button" onClick={saveReport} title={!runProfile ? 'Select a microscope profile and analyze an image first' : undefined} disabled={!done || !runProfile || !overlayUrl || overlayLoading || savePending || savedReportKey === currentReportKey}>{savePending ? 'Saving…' : savedReportKey === currentReportKey ? 'Saved' : 'Save report'}</button>}
+        {session?.user && <button className="tool-button account-sign-up" type="button" onClick={saveReport} title={!runProfile ? 'Select a microscope profile and analyze an image first' : undefined} disabled={!done || !best || !runProfile || !overlayUrl || overlayLoading || savePending || savedReportKey === currentReportKey}>{savePending ? 'Saving…' : savedReportKey === currentReportKey ? 'Saved' : 'Save report'}</button>}
         <div className="toolbar-spacer" />
         <div className="segmented" aria-label="Image view">
           <button type="button" className={view === 'overlay' && done ? 'active' : ''} onClick={() => setView('overlay')} disabled={!overlayUrl}>Overlay</button>
@@ -399,15 +392,17 @@ export default function App() {
               </dl>
             ) : <p className="muted">No image loaded</p>}
           </section>
-          <section className="panel-section flip-section">
-            <h2>Image flipped?</h2>
-            <div className="flip-options" role="radiogroup" aria-label="Image flipped">
-              {[['auto', 'Auto'], ['yes', 'Yes'], ['no', 'No']].map(([value, label]) => (
-                <button key={value} type="button" role="radio" aria-checked={flipSetting === value} className={flipSetting === value ? 'selected' : ''} onClick={() => changeFlipSetting(value)} disabled={busy || savePending}>
-                  {label}
-                </button>
-              ))}
-            </div>
+          <section className="panel-section measure-section">
+            <h2>Measurement</h2>
+            <label title="The finest element whose horizontal and vertical lines both reach this contrast is reported">
+              <span>Contrast cutoff</span>
+              <span className="measure-field"><input inputMode="decimal" value={cutoffText} onChange={(event) => changeSetting(setCutoffText, event.target.value)} disabled={busy || savePending} aria-invalid={!(cutoffPercent > 0)} />%</span>
+            </label>
+            <label title="Camera pixel size divided by magnification. Measured from the target when left empty">
+              <span>Pixel size <small>(optional)</small></span>
+              <span className="measure-field"><input inputMode="decimal" value={pixelSizeText} placeholder="auto" onChange={(event) => changeSetting(setPixelSizeText, event.target.value)} disabled={busy || savePending} aria-invalid={Number.isNaN(pixelSize)} />µm</span>
+            </label>
+            {settingsError && <p className="measure-error" role="alert">{settingsError}</p>}
           </section>
           <section className="panel-section style-section">
             <h2>Overlay style</h2>
@@ -424,14 +419,14 @@ export default function App() {
         </aside>
 
         <section className={`viewer ${dragging ? 'dragging' : ''}`} aria-label="Image viewer" onDragOver={(event) => { event.preventDefault(); if (!savePending) setDragging(true) }} onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false) }} onDrop={(event) => { event.preventDefault(); setDragging(false); if (!busy && !savePending) loadFile(event.dataTransfer.files[0]) }}>
-          <input ref={fileInputRef} className="visually-hidden" type="file" accept="image/*" onChange={(event) => { loadFile(event.target.files?.[0]); event.target.value = '' }} />
+          <input ref={fileInputRef} className="visually-hidden" type="file" accept="image/*,.tif,.tiff" onChange={(event) => { loadFile(event.target.files?.[0]); event.target.value = '' }} />
           {!selectedFile ? (
             <button className="drop-zone" type="button" onClick={() => fileInputRef.current?.click()}>
               <strong>{dragging ? 'Release to open' : 'Drop an image here or click to browse'}</strong>
               <span>PNG, TIFF or JPG with a USAF 1951 target in frame</span>
               <span className="shortcut">or press <kbd>Ctrl</kbd> <kbd>O</kbd></span>
             </button>
-          ) : <img className={`viewer-image ${zoom === 'fit' ? 'fit' : 'actual'}`} src={shownImage} alt={view === 'overlay' && overlayUrl ? 'USAF group and element overlay' : 'Selected microscope image'} />}
+          ) : shownImage && <img className={`viewer-image ${zoom === 'fit' ? 'fit' : 'actual'}`} src={shownImage} alt={view === 'overlay' && overlayUrl ? 'USAF group and element overlay' : 'Selected microscope image'} />}
           {busy && <div className="viewer-progress" />}
           {(busy || overlayLoading) && <span className="viewer-status">{overlayLoading ? 'Rendering overlay…' : statusText}</span>}
         </section>
@@ -439,12 +434,14 @@ export default function App() {
         <aside className="side-panel right-panel">
           <section className="panel-section results-section">
             <h2>Results</h2>
-            {!best ? <p className="muted">{busy ? 'Analyzing…' : selectedFile ? 'Press Analyze to measure this image.' : 'No results yet.'}</p> : (
+            {!best ? <p className="muted">{busy ? 'Analyzing…' : done ? 'No element reaches the contrast cutoff in this image.' : selectedFile ? 'Press Analyze to measure this image.' : 'No results yet.'}</p> : (
               <div className="results-content">
-                <div className="power-card"><span>Resolving power</span><div><strong>{Number(best.lp_per_mm).toFixed(2)}</strong><span>lp/mm</span></div></div>
+                <div className="power-card"><span>Finest element at the contrast cutoff</span><div><strong>{Number(best.lp_per_mm).toFixed(2)}</strong><span>lp/mm</span></div></div>
                 <dl className="result-table">{resultRows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd title={String(value)}>{value}</dd></div>)}</dl>
               </div>
             )}
+            {analysisResult?.warnings.map((warning) => <p className="result-warning" role="alert" key={warning}>{warning}</p>)}
+            {analysisResult?.notes.length > 0 && <div className="result-notes"><h3>Notes</h3><ul>{analysisResult.notes.map((note) => <li key={note}>{note}</li>)}</ul></div>}
           </section>
           {analysisResult && <section className="json-section"><div className="json-heading"><button type="button" onClick={() => setJsonOpen(!jsonOpen)} aria-expanded={jsonOpen}><span className={jsonOpen ? 'chevron open' : 'chevron'}>▸</span> Raw JSON</button><button type="button" className="copy-button" onClick={copyResults}>{copied ? 'Copied' : 'Copy'}</button></div>{jsonOpen && <pre>{JSON.stringify(analysisResult, null, 2)}</pre>}</section>}
         </aside>
