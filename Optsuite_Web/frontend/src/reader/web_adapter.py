@@ -4,6 +4,7 @@ worker.js loads this in Pyodide next to the reader itself and calls analyze() an
 reader's output into the JSON the site shows and saves; everything measured comes from the reader."""
 import json
 import math
+import re
 
 import cv2
 import numpy as np
@@ -70,10 +71,17 @@ def analyze(path, contrast=0.2, pixel_size=None):
                         "overlay" + ("." if pixel_size else ", or enter the pixel size."))
     H, W = raw.shape
     ends = lambda scan: {"pt_a": [int(x) for x in scan["pixels_xy"][0]], "pt_b": [int(x) for x in scan["pixels_xy"][-1]]}
+    # The reader names the lines as they lie on the slide. With the slide turned by about 90 degrees its horizontal lines
+    # stand upright in the image; here "horizontal" and "vertical" are always as seen in the image.
+    horizontal, vertical = ("V", "H") if abs(math.sin(math.radians(r["rotation_deg"]))) > math.sqrt(0.5) else ("H", "V")
+    notes = [n for n in r["notes"] if AMBIGUOUS_NUMBERING not in n]
+    if horizontal == "V":
+        notes = [re.sub(r"contrast H (\S+ %), V (\S+ %)", r"contrast H \2, V \1", n) for n in notes]
+    alone = {"H": r["result_horizontal_lines"], "V": r["result_vertical_lines"]}
     elements, best = [], None
     for e in r["elements"]:
         name = f"G{e['group']}E{e['element']}"
-        h, v = pf.scans.get((name, "H")), pf.scans.get((name, "V"))
+        h, v = pf.scans.get((name, horizontal)), pf.scans.get((name, vertical))
         if not (e["in_image"] and e["located"]) or e["above_nyquist"] or h is None or v is None:
             continue
         item = {
@@ -81,7 +89,8 @@ def analyze(path, contrast=0.2, pixel_size=None):
             "resolution_mm": e["line_width_um"] / 1000,
             # an element counts as resolved only if both line directions reach the cutoff
             "contrast_score": min(e["contrast_H"], e["contrast_V"]),
-            "contrast_horizontal_lines": e["contrast_H"], "contrast_vertical_lines": e["contrast_V"],
+            "contrast_horizontal_lines": e[f"contrast_{horizontal}"],
+            "contrast_vertical_lines": e[f"contrast_{vertical}"],
             # as it appears in the image: lower where the bars are overexposed
             "contrast_measured": min(e["contrast_measured_H"], e["contrast_measured_V"]),
             "passes": e["passes"], "selected": name == r["result"],
@@ -95,10 +104,12 @@ def analyze(path, contrast=0.2, pixel_size=None):
         "contrast_threshold": contrast,
         "exposure_corrected_bar_sets": r["exposure_corrected_bar_sets"],
         "limit_without_exposure_correction": r["result_uncorrected"],
+        # each line direction alone: they differ when the image is blurrier in one direction
+        "limit_horizontal_lines": alone[horizontal], "limit_vertical_lines": alone[vertical],
         "pixel_size_um": r["pixel_size_um_given"] or r["pixel_size_um_from_bars"] or r["pixel_size_um_from_fit"],
         "pixel_size_given": pixel_size is not None,
         "mirrored": bool(r["mirrored"]), "rotation_deg": r["rotation_deg"], "polarity": r["polarity"],
         "bar_sets_matched": r["bar_sets_matched"], "warnings": warnings,
-        "notes": [n for n in r["notes"] if AMBIGUOUS_NUMBERING not in n], "seconds": r["seconds"],
+        "notes": notes, "seconds": r["seconds"],
     }
     return json.dumps(_clean(out)), W, H, _gray8(raw).tobytes()

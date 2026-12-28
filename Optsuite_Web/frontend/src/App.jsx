@@ -31,6 +31,17 @@ function formatResolution(value) {
   return `${mm.toFixed(4)} mm (${(mm * 1000).toFixed(1)} µm)`
 }
 
+/** Why the result is coarser than one line direction alone, or null when both directions agree within an element. */
+function describeDirections(horizontal, vertical, best) {
+  // "G5E4" as a count of elements: each group has six
+  const order = (name) => (name ? 6 * Number(name.slice(1, -2)) + Number(name.slice(-1)) : -Infinity)
+  const gap = order(horizontal) - order(vertical)
+  if (!(Math.abs(gap) > 1)) return null
+  const [finer, coarser, across] = gap > 0 ? ['horizontal', 'vertical', 'from side to side'] : ['vertical', 'horizontal', 'up and down']
+  if (!best) return `Only the ${finer} lines reach the cutoff, up to ${gap > 0 ? horizontal : vertical}: the image looks blurrier ${across}.`
+  return `The ${coarser} lines fade first: the image looks blurrier ${across}. The result is the finest element that is clear in both directions.`
+}
+
 // The text of an optional number field: undefined when empty, NaN when it isn't a number in range.
 function parseField(text, min, max) {
   if (!text.trim()) return undefined
@@ -315,12 +326,18 @@ export default function App() {
   // overexposed images: the limit as the clipped bars appear, when correcting them changed it
   const uncorrected = analysisResult?.limit_without_exposure_correction
   const correctionMattered = best && analysisResult.exposure_corrected_bar_sets > 0 && uncorrected !== `G${best.group}E${best.element}`
+  // each line direction alone: far apart when the image is blurrier in one direction
+  const horizontalLimit = analysisResult?.limit_horizontal_lines
+  const verticalLimit = analysisResult?.limit_vertical_lines
+  const directionNote = describeDirections(horizontalLimit, verticalLimit, best)
   const resultRows = best ? [
     ['Group', best.group],
     ['Element', best.element],
     ['lp/mm', Number(best.lp_per_mm).toFixed(3)],
     ['Resolution', formatResolution(best.resolution_mm)],
     ['Contrast', `≥ ${Math.round(analysisResult.contrast_threshold * 100)} %, both directions`],
+    ['Horizontal', `lines to ${horizontalLimit}`],
+    ['Vertical', `lines to ${verticalLimit}`],
     ...(correctionMattered ? [['Uncorrected', `${uncorrected ?? 'none'} (overexposed)`]] : []),
     ['Pixel size', `${Number(analysisResult.pixel_size_um).toPrecision(4)} µm/px${analysisResult.pixel_size_given ? ' (given)' : ''}`],
     ['Mirrored', analysisResult.mirrored ? 'Yes' : 'No'],
@@ -440,6 +457,7 @@ export default function App() {
                 <dl className="result-table">{resultRows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd title={String(value)}>{value}</dd></div>)}</dl>
               </div>
             )}
+            {directionNote && <p className="direction-note">{directionNote}</p>}
             {analysisResult?.warnings.map((warning) => <p className="result-warning" role="alert" key={warning}>{warning}</p>)}
             {analysisResult?.notes.length > 0 && <div className="result-notes"><h3>Notes</h3><ul>{analysisResult.notes.map((note) => <li key={note}>{note}</li>)}</ul></div>}
           </section>

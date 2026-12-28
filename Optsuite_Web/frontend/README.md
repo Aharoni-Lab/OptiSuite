@@ -20,6 +20,10 @@ report (to Supabase).
   no second copy: a change to the reader reaches the site with the next build.
 - `src/reader/web_adapter.py` turns the reader's output into the JSON the site shows and saves, and decides when to
   warn about a reading.
+- The result is the finest element whose horizontal **and** vertical lines reach the cutoff. The panel also shows how far
+  each direction gets alone, and says so when they are more than one element apart: a microscope is often blurrier in
+  one direction, and a by-eye reading may follow the sharper one. "Horizontal" and "vertical" are as seen in the image,
+  also when the slide is turned.
 - `src/overlay.js` draws the overlay.
 
 An analysis needs about 1 GB of memory, so it is meant for a computer, not a phone. The reader's MTF and aberration

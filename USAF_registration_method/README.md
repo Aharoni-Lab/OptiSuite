@@ -42,6 +42,8 @@ Results go to `registration_results/` next to the image (or `--out`):
   slanted-edge MTF across the vertical lines there.
   `contrast_H/V` are corrected where the bars are overexposed; `contrast_measured_H/V` are the values as they appear in
   the image, and `result_uncorrected` the limit they give. See [Overexposed images](#overexposed-images).
+  `result_horizontal_lines` and `result_vertical_lines` are the limits of each line direction alone (directions as they
+  lie on the slide, like `contrast_H/V`).
 - `<stem>_registration_overlay.png`: every fitted bar set outlined (green passes, red fails, orange = the limit,
   gray = outside the image or not located, thin = predicted, not matched, light blue = measured across its own
   lines only because the element's other bar set is out of view).

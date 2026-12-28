@@ -1414,6 +1414,17 @@ def find_limit(rows, contrast, skip_isolated=1) -> tuple:
     return limit, skipped, obscured, meas
 
 
+def direction_limits(rows, contrast, skip_isolated=1) -> dict:
+    """{"H": row or None, "V": row or None}: the limit of the horizontal and of the vertical lines alone, by the rule of
+    find_limit. Never coarser than the limit of both, where each direction reached the threshold."""
+    both, out = find_limit([dict(r) for r in rows], contrast, skip_isolated)[0], {}
+    for q in ("H", "V"):
+        one = find_limit([dict(r, contrast_H=r[f"contrast_{q}"], contrast_V=r[f"contrast_{q}"]) for r in rows],
+                         contrast, skip_isolated)[0]
+        out[q] = max((r for r in (one, both) if r is not None), key=element_index, default=None)
+    return out
+
+
 def inside(M, box, shape, margin=1.0):
     c = apply(M, rect_corners(box))
     H, W = shape
@@ -1808,6 +1819,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # single element under dust or damage shouldn't end it. A near miss does: with a blur that changes over the
     # field, an element can pass again in the next group, and that isn't damage.
     limit, skipped, obscured, meas = find_limit(rows, contrast, skip_isolated)
+    alone = direction_limits(rows, contrast, skip_isolated)
     k_of = element_index
     finest = None
     for r in rows:
@@ -1975,6 +1987,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         "image": image_path.name, "method": "template registration (OpenCV NCC + ECC, part-based)",
         "contrast_threshold": contrast,
         "result": name(limit), "result_uncorrected": name(uncorrected) if n_corrected else name(limit),
+        "result_horizontal_lines": name(alone["H"]), "result_vertical_lines": name(alone["V"]),
         "clipped_pixels": round(float(np.mean(raw >= level)), 4) if level is not None else 0.0,
         "exposure_corrected_bar_sets": n_corrected, "result_finest_pass": name(finest), "skipped_isolated_failures": skipped,
         "limit_lp_per_mm": limit["lp_per_mm"] if limit else None,
