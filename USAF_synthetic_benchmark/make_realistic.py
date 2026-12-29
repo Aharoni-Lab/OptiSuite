@@ -381,6 +381,9 @@ def render_image(p: dict, cam: Camera, rng) -> np.ndarray:
     if p["polarity"] == "dark-bars":
         opt = 1.0 - opt                                         # transmission: clear background, chrome bars
     opt = add_dirt(opt, p, cam, rng, pad)
+    if p.get("obstruction"):                  # something on the bars themselves, and its own truth: obstruct.py
+        import obstruct
+        opt = obstruct.paint(opt, p["obstruction"], cam, pad)
     opt = cv2.filter2D(opt, -1, k[::-1, ::-1], borderType=cv2.BORDER_REFLECT)
     opt = opt[pad * OS:(pad + cam.H) * OS, pad * OS:(pad + cam.W) * OS]
     img = opt.reshape(cam.H, OS, cam.W, OS).mean((1, 3)).astype(np.float64)

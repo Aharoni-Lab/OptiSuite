@@ -232,6 +232,18 @@ fine, as a set of parts:
    width off. It is stepped over wherever it is, the coarsest element in view included, and named in the notes. The finest element that
    passes at all is reported too (`result_finest_pass`).
 
+   Before any of that, failing elements whose **light is blocked** are left out: under a speck, a fiber, a smear or
+   the edge of a mount, a failure may be the dirt's and not the optics'. An element that is dimmed but still passes is
+   resolved, so it counts like any other.
+   - **A bar set** is blocked when it has lost more than a quarter of its light (`COVER_FAIL`) against the sets next
+     to it in size, both as measured and with the field's own fall-off divided out (`light_trend`). The second
+     comparison is there because sets next to each other in size can lie far apart on the slide, and a dim corner of
+     the field isn't dirt.
+   - **A straight edge** across the field (a mount, a coverslip) darkens neighbors together, so it is looked for on
+     its own. It is accepted only if at least half of the bar sets behind it have really lost light (`edge_darkens`).
+   - The notes name what was left out and how much light was missing. Where the light falls off steeply, a corner
+     can still be named.
+
 ### Why not non-rigid registration?
 
 The template and a real slide don't differ by a smooth deformation of the image; they differ **piecewise
