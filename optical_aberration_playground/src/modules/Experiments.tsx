@@ -18,7 +18,7 @@ import { osaIndex, normFactor } from '../engine/zernike';
 type View = { panel: string; cfg?: ConfigId } | { special: 'compare' | 'rayfan' | 'gram' };
 interface Ctl { label: string; target: ConfigId | 'both'; get: (c: OpticalConfig) => number; set: (c: OpticalConfig, v: number) => void; min: number; max: number; step?: number; unit?: string; log?: boolean }
 interface Experiment {
-  q: string; options: string[]; answer: number;
+  q: string; options: ReactNode[]; answer: number;
   setup: (A: OpticalConfig, B: OpticalConfig) => void;
   views: View[]; controls: Ctl[]; module?: ModuleId; moduleLabel?: string;
   observe: ReactNode; explain: ReactNode;
@@ -70,7 +70,7 @@ const EXPERIMENTS: Experiment[] = [
     views: [{ panel: 'psf' }, { panel: 'wf2d' }, { special: 'rayfan' }],
     controls: [W('W131', 'W131 coma'), Hctl],
     observe: 'The PSF has a bright core and a flare toward one side along the field direction; the tangential ray fan is U-shaped (all rays shifted one way).',
-    explain: <p>For W(−ρ⃗) = W(ρ⃗) the field E(x⃗) satisfies |E(−x⃗)| = |E(x⃗)|, so the PSF is centrosymmetric. Coma W131 H ρ³cos φ changes sign under ρ⃗ → −ρ⃗, so this symmetry is lost. Its ray error ε<sub>T</sub> ∝ 3W131Hρ² is always positive: every zone images to a ring displaced to the same side (the comatic circles). <Kind k="exact" /></p>,
+    explain: <p>For <Tex>{'W(-\\vec\\rho) = W(\\vec\\rho)'}</Tex> the field <Tex>{'E(\\vec x)'}</Tex> satisfies <Tex>{'|E(-\\vec x)| = |E(\\vec x)|'}</Tex>, so the PSF is centrosymmetric. Coma W131 H ρ³cos φ changes sign under <Tex>{'\\vec\\rho \\to -\\vec\\rho'}</Tex>, so this symmetry is lost. Its ray error ε<sub>T</sub> ∝ 3W131Hρ² is always positive: every zone images to a ring displaced to the same side (the comatic circles). <Kind k="exact" /></p>,
   },
   {
     q: 'Why can astigmatism create two different focal planes?',
@@ -117,13 +117,13 @@ const EXPERIMENTS: Experiment[] = [
   },
   {
     q: 'Can two different wavefronts produce identical intensity PSFs?',
-    options: ['No, the PSF determines the wavefront uniquely.', 'Yes: for example W and −W when W is even (W(−ρ⃗) = W(ρ⃗)), or any W and −W(−ρ⃗). This is why phase retrieval from one in-focus PSF is ambiguous.', 'Only if both are zero.'],
+    options: ['No, the PSF determines the wavefront uniquely.', <>Yes: for example W and −W when W is even (<Tex>{'W(-\\vec\\rho) = W(\\vec\\rho)'}</Tex>), or any W and <Tex>{'-W(-\\vec\\rho)'}</Tex>. This is why phase retrieval from one in-focus PSF is ambiguous.</>, 'Only if both are zero.'],
     answer: 1,
     setup: (A, B) => { zSet(A, 2, 2, 0.12); zSet(A, 4, 0, 0.08); zSet(B, 2, 2, -0.12); zSet(B, 4, 0, -0.08); },
     views: [{ special: 'compare' }],
     controls: [focusCtl('both')],
     observe: 'In focus, A and B give the same PSF and MTF even though their wavefronts have opposite sign. Add a focus shift to both: the PSFs become different, which is how phase diversity removes the ambiguity.',
-    explain: <p>The PSF of P(ρ⃗) equals that of P*(−ρ⃗) (complex conjugate, point-reflected), because |F{'{P*(−ρ)}'}| = |F{'{P}'}|*. For a real amplitude, P*(−ρ⃗) has wavefront −W(−ρ⃗). If W is even this is simply −W. A known defocus breaks the symmetry. <Kind k="exact" /></p>,
+    explain: <p>The PSF of <Tex>{'P(\\vec\\rho)'}</Tex> equals that of <Tex>{'P^*(-\\vec\\rho)'}</Tex> (complex conjugate, point-reflected), because |F{'{P*(−ρ)}'}| = |F{'{P}'}|*. For a real amplitude, <Tex>{'P^*(-\\vec\\rho)'}</Tex> has wavefront <Tex>{'-W(-\\vec\\rho)'}</Tex>. If W is even this is simply −W. A known defocus breaks the symmetry. <Kind k="exact" /></p>,
   },
   {
     q: 'Can two systems have identical RMS wavefront errors but different imaging quality?',
