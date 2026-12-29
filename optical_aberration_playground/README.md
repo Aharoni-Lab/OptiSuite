@@ -129,6 +129,7 @@ Other commands:
 | What is an infinity-corrected objective, and what does the tube lens do? | 20 · Infinity-corrected objectives |
 | How do Köhler illumination and beam homogenizers give an even field? | 20 · Köhler, Beam homogenizers |
 | How do confocal, light-sheet and two-photon microscopes section a sample? | 21 |
+| What is a lattice light-sheet microscope, and when does it beat an ordinary light sheet? | 21 · Lattice light-sheet |
 | How do aberrations matter in space telescopes like Hubble, JWST and Roman? | 22 |
 | How does a telescope work: lenses or mirrors, eyepieces, focusing, why stars twinkle? | 22 |
 | How do field of view, magnification, working distance, NA and resolution relate? | 18 · Field of view, Working distance, Spec table |
@@ -160,8 +161,8 @@ Other commands:
 
 - **One section at a time.** A chapter opens on its first section, with a bar that shows where you are and Back and
   Next buttons. **Whole page** shows everything at once; the choice is remembered.
-- **Guided lessons.** The 25 ideas that newcomers most often stumble over (wavefront error, pupils, gratings, W₁₃₁,
-  MTF, sampling, noise, Köhler illumination, the confocal pinhole and others) are taught step by step: one change to one
+- **Guided lessons.** The 27 ideas that newcomers most often stumble over (wavefront error, pupils, gratings, W₁₃₁,
+  MTF, sampling, noise, Köhler illumination, the confocal pinhole, light sheets and others) are taught step by step: one change to one
   figure per step, a slider where it helps, and a short question to test the idea. Arrow keys move between steps.
 - **Try this.** Each free-play lab comes after a short list of what to do and what to notice.
 - **Folded extras.** Reference tables and side topics are closed until you open them.
@@ -197,7 +198,7 @@ Other commands:
 | 19 | Image sensors: pixels, sampling and noise | Inside a pixel (QE, full well, read noise, gain, bit depth) and typical sensors; pixel size versus optical resolution with a Siemens star and the system MTF; the sampling theorem, aliasing and a zone plate; shot, read and dark noise and binning; dynamic range and the ADC |
 | | **Applications** | |
 | 20 | The microscope: light, objectives and pixels | The journey of a fluorescence photon; epi-fluorescence and filter cubes; NA, light collection and brightness; reading an objective; infinity optics and tube lenses; Köhler illumination; beam homogenizers; detectors; Nyquist sampling |
-| 21 | Microscopy methods: from confocal to super-resolution | One- and two-photon excitation; microscope types; the confocal pinhole; light sheets; femtosecond lasers, dispersion and peak power; label-free contrast; FRET and BRET; super-resolution; deconvolution; adaptive optics; miniscopes |
+| 21 | Microscopy methods: from confocal to super-resolution | One- and two-photon excitation; microscope types; the confocal pinhole; light sheets; lattice light-sheet; femtosecond lasers, dispersion and peak power; label-free contrast; FRET and BRET; super-resolution; deconvolution; adaptive optics; miniscopes |
 | 22 | Telescopes: from the ground to space | In four parts and twelve steps, each demo with step-by-step instructions. How a telescope forms an image: light collection, lenses versus mirrors, a cutaway of four typical telescopes (every lens and mirror, focus, eyepieces, collimation), and mirror designs as Seidel bookkeeping (Cassegrain, Ritchey–Chrétien, three-mirror anastigmat). What limits the image: diffraction spikes (build a spider strut by strut; why Hubble shows 4, Webb 8 and Roman 12), the atmosphere (live turbulence, adaptive optics), seeing versus diffraction, and the wavefront error budget (Strehl, Maréchal). Space telescopes: Hubble's spherical aberration, phasing JWST's 18 segments, Roman's field-dependent PSF and weak lensing, coronagraphs and deformable mirrors. Ends with a summary map and check-yourself questions. |
 
 Every chapter has:
@@ -229,7 +230,7 @@ Every chapter has:
   - With the object point fixed, only the powers of ρ count. This is the Zernike radial order: 4, 3, 2, 2, 1.
 
   A disclosure adds the azimuthal order m and the OSA, Noll and Fringe indices.
-- **Easily confused.** Twenty-four sets of ideas that look or sound alike, drawn side by side with the
+- **Easily confused.** Twenty-five sets of ideas that look or sound alike, drawn side by side with the
   differences in a table and one practical test to tell them apart. A picture quiz checks whether you can.
 - **Site search.** Ctrl/⌘ K finds chapters, sections, glossary terms, comparisons and questions.
 - **Common questions.** Twenty-four questions that often trip people up, each answered with a figure and
@@ -363,7 +364,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 384 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 391 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -387,7 +388,7 @@ The test suite (`npm test`, 384 tests) checks the numbers, not only that the pag
 - deconvolution against a naive inverse filter;
 - adaptive-optics Strehl ratio and Shack–Hartmann spots;
 - Köhler illumination;
-- the confocal pinhole and light-sheet scalings;
+- the confocal pinhole and light-sheet scalings, and lattice light sheets against Gaussian ones;
 - two-photon pulses, FRET distances, super-resolution scalings and detector SNR.
 
 `tests/opticsOverview.test.ts` checks the slit-diffraction limits and the Yee simulation (speed c, the

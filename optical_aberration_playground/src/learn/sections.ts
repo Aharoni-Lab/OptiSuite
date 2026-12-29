@@ -191,6 +191,7 @@ export const SECTIONS: Record<string, [id: string, title: string][]> = {
     ['sectioning', 'Types of microscopes: where does the light come from?'],
     ['confocal-pinhole', 'The confocal pinhole: how big should it be?'],
     ['light-sheet', 'Light-sheet: light only the plane you image'],
+    ['lattice-light-sheet', 'Lattice light-sheet: a thin sheet that stays thin'],
     ['lasers', 'Lasers and pulses: average and peak power'],
     ['two-photon-laser', 'Femtosecond pulses in a two-photon microscope'],
     ['depth-tissue', 'Why infrared goes deeper into tissue'],

@@ -185,3 +185,38 @@ describe('confocal pinhole and light sheet', () => {
     expect(L.energyWithin(zs, L.besselSheetProfile(zs), 1)).toBeLessThan(0.3);
   });
 });
+
+describe('lattice light sheets', () => {
+  const load = () => import('../src/learn/micro/lattice');
+  it('a Gaussian sheet from the pupil has the textbook length for its thickness', async () => {
+    const L = await load();
+    for (const na of [0.1, 0.2, 0.3]) { const s = L.sheetStats(L.sheetPupil({ kind: 'gaussian', na, ring: 0 }), 'gaussian'); expect(s.length / L.gaussianLength(s.thickness)).toBeCloseTo(1, 1); expect(s.side).toBe(0); }
+    const x = L.sheetStats(L.sheetPupil({ kind: 'gaussian', na: 0.4, ring: 0 }), 'gaussian'); expect(Number.isFinite(x.inFocus)).toBe(true);
+  });
+  it('two equally tilted waves give stripes that do not change along the beam', async () => {
+    const L = await load(), P = L.twoBeams(0.4), half = 0.488 / (4 * 0.4);
+    expect(L.frozen(P, 500, 0, 0)).toBeCloseTo(L.frozen(P, 0, 0, 0), 9); expect(L.frozen(P, 80, 0, half)).toBeCloseTo(0, 9);
+  });
+  it('a hexagonal lattice is several times longer than a Gaussian sheet of the same thickness, a square one is not', async () => {
+    const L = await load();
+    for (const [na, ring] of [[0.5, 0.05], [0.6, 0.06], [0.4, 0.05]]) {
+      const hex = L.sheetStats(L.sheetPupil({ kind: 'hex', na, ring }), 'hex'), sq = L.sheetStats(L.sheetPupil({ kind: 'square', na, ring }), 'square');
+      expect(hex.length / L.gaussianLength(hex.thickness)).toBeGreaterThan(3);
+      expect(Math.abs(sq.length / L.gaussianLength(sq.thickness) - 1)).toBeLessThan(0.1); // Chang et al. 2020
+      expect(hex.side).toBeGreaterThan(3 * sq.side); expect(sq.inFocus).toBeGreaterThan(hex.inFocus);
+    }
+  });
+  it('a thinner ring lengthens the sheet, as λ over the spread of kx; a lattice is far gentler than one swept beam', async () => {
+    const L = await load();
+    const len = (ring: number) => L.sheetStats(L.sheetPupil({ kind: 'hex', na: 0.55, ring }), 'hex').length;
+    expect(len(0.03)).toBeGreaterThan(1.7 * len(0.06));
+    const kx = (q: number) => Math.sqrt(1.333 ** 2 - q * q); expect(len(0.06) / (0.488 / (kx(0.49) - kx(0.55)))).toBeGreaterThan(0.8);
+    const peak = (kind: 'hex' | 'bessel') => L.sheetStats(L.sheetPupil({ kind, na: 0.55, ring: 0.06 }), kind).peak;
+    expect(peak('bessel')).toBeGreaterThan(20 * peak('hex'));
+  });
+  it('sweeping a frozen lattice over one period gives the shaken sheet', async () => {
+    const L = await load(), P = L.sheetPupil({ kind: 'hex', na: 0.55, ring: 0.06 });
+    const period = 0.488 / (0.52 * Math.cos(Math.PI / 6)), n = 64;
+    for (const z of [0, 0.3, 0.55]) { let s = 0; for (let i = 0; i < n; i++) s += L.frozen(P, 4, (2 * period * i) / n, z) / n; expect(s / L.swept(P, 4, z)).toBeCloseTo(1, 6); }
+  });
+});
