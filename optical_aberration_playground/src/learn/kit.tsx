@@ -185,5 +185,6 @@ export const REFS = {
   confocal: 'M. Minsky, "Memoir on inventing the confocal scanning microscope," Scanning 10, 128–138 (1988); T. Wilson and C. J. R. Sheppard, Theory and Practice of Scanning Optical Microscopy, Academic Press (1984).',
   ism: 'C. J. R. Sheppard, "Super-resolution in confocal imaging," Optik 80, 53–54 (1988); C. B. Müller and J. Enderlein, "Image scanning microscopy," Phys. Rev. Lett. 104, 198101 (2010).',
   lightsheetAdv: 'T. A. Planchon et al., "Rapid three-dimensional isotropic imaging of living cells using Bessel beam plane illumination," Nat. Methods 8, 417–423 (2011); B.-C. Chen et al., "Lattice light-sheet microscopy," Science 346, 1257998 (2014).',
+  latticeCompare: 'B.-J. Chang, K. M. Dean and R. Fiolka, "Systematic and quantitative comparison of lattice and Gaussian light-sheets," Opt. Express 28, 27052 (2020); G. Liu et al., "Characterization, comparison, and optimization of lattice light sheets," Sci. Adv. 9, eade6623 (2023).',
   janesick: 'J. R. Janesick, Photon Transfer, SPIE Press (2007); Hamamatsu Photonics, Photomultiplier Tubes: Basics and Applications, 4th ed. (2017).',
 };

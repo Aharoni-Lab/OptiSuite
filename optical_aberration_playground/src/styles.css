@@ -2120,3 +2120,11 @@ svg.gm-aim { cursor: crosshair; }
 .ch-steps:not(.is-first) > p { display: none; }
 .ch-steps:not(.is-last) .ch-pairs, .ch-steps:not(.is-last) .chapter-foot, .ch-steps:not(.is-last) > .explore, .ch-steps:not(.is-last) > .at-level, .ch-steps:not(.is-last) > .at-level-stub, .ch-steps:not(.is-last) > .more-at { display: none; }
 @media (max-width: 820px) { .ch-view { align-items: flex-start; } .ch-reading { justify-content: flex-start; } }
+
+/* light-sheet lab: pupil, end view and side view next to each other */
+.ls-views { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.55fr); gap: 12px; align-items: start; margin: 8px 0; }
+.ls-views figure { margin: 0; text-align: center; }
+.ls-views figcaption { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.ls-walk { grid-template-columns: 150px 180px; justify-content: center; }
+.ls-walk > :last-child { grid-column: 1 / -1; }
+@media (max-width: 700px) { .ls-views:not(.ls-walk) { grid-template-columns: minmax(0, 1fr); justify-items: center; } .ls-walk { grid-template-columns: 130px minmax(0, 1fr); } }

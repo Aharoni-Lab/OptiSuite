@@ -811,6 +811,7 @@ export function MtfCrossingFig() {
 const PAIR_CAPTIONS: Partial<Record<keyof typeof PAIRS, string>> = {
   refraction: 'Entering glass, the ray turns toward the normal.',
   dispersion: 'Violet is turned most.',
+  latticeSheet: 'Side view: the central layer stays thin much farther than in a focused beam, with fainter bands above and below.',
   scattering: 'Every particle sends light in all directions.',
   tir: 'Past the critical angle, no light gets out.',
   brewster: 'At Brewster’s angle only one polarization is reflected.',

@@ -20,7 +20,7 @@ const BY_SECTION: Record<string, string> = {
   fov: 'field-of-view', dof: 'depth-of-field depth-of-focus', exposure: 'exposure', 'sensor-format': 'sensor-format crop-factor', telephoto: 'telephoto', macro: 'macro-lens',
   pixel: 'pixel-pitch full-well dark-current', 'sampling-theorem': 'aliasing', 'dynamic-range': 'dynamic-range', 'ccd-cmos': 'ccd cmos-sensor emccd', 'rolling-shutter': 'rolling-shutter global-shutter', 'event-camera': 'event-camera', 'sensor-gallery': 'time-of-flight microbolometer',
   objective: 'objective immersion', nyquist: 'nyquist', filters: 'stokes-shift dichroic', detectors: 'pmt scmos spad quantum-efficiency', epi: 'epi-fluorescence', kohler: 'kohler-illumination', homogenizer: 'beam-homogenizer', infinity: 'infinity-corrected tube-lens',
-  'confocal-pinhole': 'confocal airy-unit', photons: 'two-photon', 'light-sheet': 'light-sheet', fret: 'fret bret', superres: 'super-resolution', miniscope: 'miniscope', grin: 'grin-lens', labelfree: 'phase-contrast dic', deconvolution: 'deconvolution', adaptive: 'adaptive-optics',
+  'confocal-pinhole': 'confocal airy-unit', photons: 'two-photon', 'light-sheet': 'light-sheet', 'lattice-light-sheet': 'lattice-light-sheet bessel-beam', fret: 'fret bret', superres: 'super-resolution', miniscope: 'miniscope', grin: 'grin-lens', labelfree: 'phase-contrast dic', deconvolution: 'deconvolution', adaptive: 'adaptive-optics',
   coronagraph: 'coronagraph high-contrast', seeing: 'seeing speckle',
 };
 export const TERM_SECTION: Record<string, string> = Object.fromEntries(Object.entries(BY_SECTION).flatMap(([s, ts]) => ts.split(' ').map((t) => [t, s])));

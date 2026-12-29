@@ -96,6 +96,7 @@ export function ModalityTable() {
     ['Two-photon', 'yes (excitation)', '~500–1000 µm', 'scanning', 'confined to the focus'],
     ['Three-photon', 'yes (excitation)', '> 1 mm', 'scanning, slow', 'confined; heating limits'],
     ['Light sheet', 'yes (illumination)', 'mm in cleared or clear samples', 'camera: very fast', 'very low'],
+    ['Lattice light sheet', 'yes (sheet well under 1 µm)', 'single cells, thin clear samples', 'camera: very fast', 'very low'],
     ['TIRF', '~150 nm layer', '~0.2 µm only', 'camera: fast', 'very low'],
   ];
   return (

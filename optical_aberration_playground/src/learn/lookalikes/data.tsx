@@ -310,6 +310,21 @@ export const LOOKALIKES: Lookalike[] = [
     see: [['sensors', 'sensor-noise']],
   },
   {
+    id: 'sheet-lattice', topic: MEAS, title: 'Light sheet or lattice light sheet?', why: 'Both light a sample from the side with a thin plane of light.',
+    items: [
+      { name: 'Gaussian light sheet', fig: 'gaussSheet', is: 'One focused beam, flattened or swept into a sheet.', term: 'light-sheet' },
+      { name: 'Lattice light sheet', fig: 'latticeSheet', is: 'A few tilted waves that interfere into a sheet.', term: 'lattice-light-sheet' },
+    ],
+    rows: [
+      ['Light in the pupil', 'a line', 'a few spots on a thin ring'],
+      ['Make it thinner', 'it gets much shorter', 'it can stay long, but side bands grow'],
+      ['Light outside the plane', 'little at the waist', 'side bands: weak (square) or strong (hexagonal)'],
+      ['Typical sample', 'embryos, cleared tissue', 'single living cells'],
+    ],
+    tell: <>Ask how the sheet is made. One beam focused in one direction is a Gaussian sheet. A pattern on a ring in the pupil is a lattice.</>,
+    see: [['microscopy-methods', 'light-sheet'], ['microscopy-methods', 'lattice-light-sheet']],
+  },
+  {
     id: 'irradiance-radiance', topic: MEAS, title: 'Irradiance or radiance?', why: 'Both are casually called “brightness” or “intensity”.',
     items: [
       { name: 'Irradiance', fig: 'irradiance', is: 'Power landing on each unit of area.', term: 'irradiance' },
