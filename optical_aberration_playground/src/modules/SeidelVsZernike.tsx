@@ -126,7 +126,7 @@ export default function SeidelVsZernike() {
           {['W020', 'W111', 'W000'].map((k) => <div key={k} onPointerDown={() => setFocusKey(k)}><CoeffSlider k={k} cfg={cfg} update={update} label={<span><Tex>{termLatex(k)}</Tex></span>} /></div>)}
           <div className="row tight" style={{ alignItems: 'flex-start', marginTop: 6 }}>
             <FieldPicker size={104} value={cfg.field} onChange={(f) => update((c) => { c.field = f; })} />
-            <div className="small muted" style={{ flex: 1 }}>Field point H⃗ = ({fmt(cfg.field.hx)}, {fmt(cfg.field.hy)}). Field-dependent terms scale with <Tex>{'H^k'}</Tex> and rotate with the field azimuth ψ = {fmt((psi * 180) / Math.PI)}°. At H = 0 only spherical aberration (and defocus/piston) survive.</div>
+            <div className="small muted" style={{ flex: 1 }}>Field point <Tex>{'\\vec H'}</Tex> = ({fmt(cfg.field.hx)}, {fmt(cfg.field.hy)}). Field-dependent terms scale with <Tex>{'H^k'}</Tex> and rotate with the field azimuth ψ = {fmt((psi * 180) / Math.PI)}°. At H = 0 only spherical aberration (and defocus/piston) survive.</div>
           </div>
           <div className="row tight"><button className="btn" onClick={() => update((c) => { for (const k of Object.keys(c.classical)) c.classical[k] = 0; c.classical.W040 = 0.5 * c.wavelength; c.field = { hx: 0, hy: 1 }; })}>Pure spherical (0.5 λ)</button>
             <button className="btn" onClick={() => update((c) => { for (const k of Object.keys(c.classical)) c.classical[k] = 0; c.classical.W131 = 0.5 * c.wavelength; c.field = { hx: 0, hy: 1 }; })}>Pure coma</button>
@@ -234,7 +234,7 @@ function FactList({ coeffs }: { coeffs: Record<string, number> }) {
   return (
     <ol className="small">
       <li>Third-order ray ↔ fourth-degree wavefront: ∂(ρ⁴)/∂ρ = 4ρ³; ε(ρ=1)/ε(ρ=½) = {ratio} = 2³ (cubic). <Kind k="exact" /></li>
-      <li>Ray aberration is the pupil gradient of W: ε⃗ = −∇<sub>ρ</sub>W/NA′. <Kind k="approx" /> (paraxial)</li>
+      <li>Ray aberration is the pupil gradient of W: <Tex>{'\\vec\\varepsilon = -\\nabla_{\\!\\rho} W/\\mathrm{NA}^{\\prime}'}</Tex>. <Kind k="approx" /> (paraxial)</li>
       <li>Classical degree counts field and pupil: W131 has k + l = 1 + 3 = 4. <Kind k="exact" /></li>
       <li>Zernike radial order counts the pupil only: coma (ρ³) contains n = 3 and n = 1; distortion (ρ¹) is n = 1. <Kind k="exact" /></li>
       <li>Seidel "third order" ≠ Zernike n = 3: spherical aberration is n = 4 (+2, 0). <Kind k="exact" /></li>

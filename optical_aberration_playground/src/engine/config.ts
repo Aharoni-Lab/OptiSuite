@@ -58,7 +58,7 @@ export const ASSUMPTIONS = [
   'Scalar diffraction, Fraunhofer/Debye focusing; polarization and vectorial effects ignored.',
   'Wavefront W is OPD (µm) relative to the reference sphere centered on the Gaussian image point.',
   'Pupil function P = A·exp(i2πW/λ); incoherent PSF = |F{P}|², unit energy; OTF = F{PSF} normalized at zero frequency.',
-  'Normalized pupil coordinates ρ∈[0,1], θ counter-clockwise from +x. Field vector H⃗ = (hx, hy), |H|≤1.',
+  'Normalized pupil coordinates ρ∈[0,1], θ counter-clockwise from +x. Field vector (hx, hy) of length H ≤ 1.',
   'Classical terms W_klm H^k ρ^l cos^m φ with φ = θ − ψ (ψ = field azimuth). Coefficients at full field and full reference pupil.',
   'Zernike polynomials: OSA/ANSI ordering and angle convention; convention flag says normalized (RMS) or unnormalized (edge = 1).',
   'Ray aberration ε = −∇_ρW / NA′ (paraxial relation).',
