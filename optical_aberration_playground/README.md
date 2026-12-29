@@ -108,7 +108,7 @@ Other commands:
 | Be shown around the real interface | **Tour** in the top bar (10 guided steps) |
 | Choose a lens, a camera or a microscope objective | Chapters 16, 18, 19 and 20 |
 | Read ray fans, or fix an aberration in a design | Chapters 10 and 17 |
-| Measure the aberrations or the MTF of a real lens | Chapter 15 |
+| Measure the aberrations or the MTF of a real lens, or choose a test slide | Chapter 15 |
 
 ### Find a topic
 
@@ -130,6 +130,7 @@ Other commands:
 | How do Köhler illumination and beam homogenizers give an even field? | 20 · Köhler, Beam homogenizers |
 | How do confocal, light-sheet and two-photon microscopes section a sample? | 21 |
 | What is a lattice light-sheet microscope, and when does it beat an ordinary light sheet? | 21 · Lattice light-sheet |
+| Which test slide should I use: USAF 1951, sector star, grid, Ronchi or Richardson, and what does each tell me? | 15 · Test targets, Which slide for which question |
 | How do aberrations matter in space telescopes like Hubble, JWST and Roman? | 22 |
 | How does a telescope work: lenses or mirrors, eyepieces, focusing, why stars twinkle? | 22 |
 | How do field of view, magnification, working distance, NA and resolution relate? | 18 · Field of view, Working distance, Spec table |
@@ -161,8 +162,8 @@ Other commands:
 
 - **One section at a time.** A chapter opens on its first section, with a bar that shows where you are and Back and
   Next buttons. **Whole page** shows everything at once; the choice is remembered.
-- **Guided lessons.** The 27 ideas that newcomers most often stumble over (wavefront error, pupils, gratings, W₁₃₁,
-  MTF, sampling, noise, Köhler illumination, the confocal pinhole, light sheets and others) are taught step by step: one change to one
+- **Guided lessons.** The 28 ideas that newcomers most often stumble over (wavefront error, pupils, gratings, W₁₃₁,
+  MTF, sampling, noise, Köhler illumination, the confocal pinhole, light sheets, test targets and others) are taught step by step: one change to one
   figure per step, a slider where it helps, and a short question to test the idea. Arrow keys move between steps.
 - **Try this.** Each free-play lab comes after a short list of what to do and what to notice.
 - **Folded extras.** Reference tables and side topics are closed until you open them.
@@ -190,7 +191,7 @@ Other commands:
 | | **Image quality** | |
 | 13 | From wavefront to PSF, MTF and image | The full imaging chain; same RMS but different images; resolution criteria; detector sampling; where the scalar model stops |
 | 14 | Aperture, diffraction and aberration trade-offs | Why stopping down sharpens and then blurs; how each term scales with aperture; the best aperture |
-| 15 | Measuring aberrations and image quality | Which method answers which question; the star test, the knife edge, the interferometer, the Shack–Hartmann sensor, phase retrieval and the slanted-edge MTF, most with a lab |
+| 15 | Measuring aberrations and image quality | Which method answers which question; the star test, the knife edge, the interferometer, the Shack–Hartmann sensor, phase retrieval and the slanted-edge MTF, most with a lab; test targets (USAF 1951, sector star, Ronchi ruling, distortion grid, concentric circles, slanted edge, beads, stage micrometer, Richardson slide): a guided lesson, nine slides under one simulated microscope with faults to switch on, a chooser with pros and cons, and a find-the-fault game |
 | | **Designing optical systems** | |
 | 16 | Lens types: spherical, aspheric, cylindrical and more | Spherical aberration of a spherical singlet (animated exact ray trace); the asphere sag equation and conic family; an aspheric-singlet lab with RMS spot versus k and a best-k search; one asphere versus several spheres; how aspheres are made; cylindrical lenses, line foci and crossed cylinders (Gaussian-beam footprint lab), toric lenses and diode-beam circularization; a gallery of other types; which lens when |
 | 17 | Correcting aberrations: the engineer's toolbox | The design loop; bending, splitting, stop shift, symmetry, glass choice, field flatteners, aspheres, balancing and vignetting, each with a lab; a per-aberration playbook; optimization; tolerancing; adaptive optics, correction collars and software correction |
@@ -364,7 +365,7 @@ responsive.
 
 ## Validation
 
-The test suite (`npm test`, 391 tests) checks the numbers, not only that the pages render.
+The test suite (`npm test`, 410 tests) checks the numbers, not only that the pages render.
 
 `tests/engine.test.ts` compares the numerics with analytic results:
 
@@ -390,6 +391,11 @@ The test suite (`npm test`, 391 tests) checks the numbers, not only that the pag
 - Köhler illumination;
 - the confocal pinhole and light-sheet scalings, and lattice light sheets against Gaussian ones;
 - two-photon pulses, FRET distances, super-resolution scalings and detector SNR.
+
+`tests/targets.test.tsx` photographs the nine test targets with the simulated microscope and reads the photos:
+
+- the slanted edge and the star must return the true MTF of the pupil, and the grid the true distortion and pixel size;
+- the statements about which slide shows which fault are compared with the simulation.
 
 `tests/opticsOverview.test.ts` checks the slit-diffraction limits and the Yee simulation (speed c, the
 Fresnel reflection, and slowing to c/n).

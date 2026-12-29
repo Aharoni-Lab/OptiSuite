@@ -2128,3 +2128,49 @@ svg.gm-aim { cursor: crosshair; }
 .ls-walk { grid-template-columns: 150px 180px; justify-content: center; }
 .ls-walk > :last-child { grid-column: 1 / -1; }
 @media (max-width: 700px) { .ls-views:not(.ls-walk) { grid-template-columns: minmax(0, 1fr); justify-items: center; } .ls-walk { grid-template-columns: 130px minmax(0, 1fr); } }
+
+/* test targets: photos of slides, readings, chooser and game */
+.tt-pic { margin: 0; min-width: 0; }
+.tt-pic figcaption, .tt-cap { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.tt-pic > div { position: relative; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: #000; }
+.tt-pic canvas, .tt-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tt-pic svg text { font-family: var(--font-ui); fill: inherit; stroke: none; }
+.tt-cards .segmented, .tt-lab .segmented { flex-wrap: wrap; }
+.tt-three { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: start; margin: 10px 0; }
+.tt-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tt-walk > .tt-pair { margin-bottom: 8px; max-width: 520px; margin-inline: auto; }
+.tt-plot { display: block; width: 100%; max-width: 235px; margin: 0 auto; font-family: var(--font-ui); }
+.tt-zoom { display: grid; grid-template-columns: repeat(2, minmax(0, 130px)); gap: 10px; justify-content: center; }
+.tt-strip { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.tt-thumb { border: 1px solid var(--border); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 4px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; align-items: stretch; font-size: 11.5px; text-align: center; min-width: 0; }
+.tt-thumb:hover { border-color: var(--accent); }
+.tt-thumb.on { border-color: var(--accent); background: var(--hl); box-shadow: 0 0 0 1px var(--accent); }
+.tt-badge { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.tt-badge.yes { color: #13795b; }
+.tt-badge.part { color: #8a6a00; }
+.tt-badge.no { color: #b23f1c; }
+[data-theme='dark'] .tt-badge.yes { color: #4fd1a5; }
+[data-theme='dark'] .tt-badge.part { color: #e3bf4a; }
+[data-theme='dark'] .tt-badge.no { color: #ff9a78; }
+.bx-verdict .tt-badge { font-size: 13px; margin-right: 4px; }
+.tt-choose .bx-chips { margin: 4px 0 12px; }
+.tt-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.tt-best { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.tt-best button { width: 100%; text-align: left; border: 1px solid var(--border); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 7px 10px; cursor: pointer; display: flex; flex-direction: column; font-size: 13px; }
+.tt-best button span { color: var(--muted); font-size: 12px; }
+.tt-best button.on { border-color: var(--accent); background: var(--hl); }
+.tt-card { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; margin-top: 12px; align-items: start; font-size: 13px; }
+.tt-card p { margin: 0 0 8px; }
+.tt-pc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 10px; }
+.tt-pc > div { border-left: 3px solid #1a9e77; padding-left: 10px; }
+.tt-pc > .con { border-left-color: #d9532c; }
+.tt-pc ul { margin: 3px 0 0; padding-left: 16px; }
+.tt-scroll { overflow-x: auto; }
+.tt-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.tt-takes { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-empty { border: 1px dashed var(--border); border-radius: 6px; padding: 34px 12px; text-align: center; color: var(--muted); margin: 10px 0; }
+.btn.tt-right, .btn.tt-right:disabled { border-color: #1a9e77; box-shadow: inset 0 0 0 1px #1a9e77; }
+.btn.tt-wrong { border-color: #d9532c; box-shadow: inset 0 0 0 1px #d9532c; }
+@media (max-width: 900px) { .tt-three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tt-read { grid-column: 1 / -1; } .tt-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .tt-pick, .tt-card { grid-template-columns: minmax(0, 1fr); } .tt-card > .tt-pic { max-width: 260px; } .tt-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .tt-pc { grid-template-columns: minmax(0, 1fr); } }
