@@ -12,7 +12,7 @@ Each target knows what the other doesn't:
 
 So the two are read together:
 
-  1. The USAF slide is read (../USAF_registration_method), which gives the pixel size. With it the star's MTF comes in
+  1. The USAF slide is read (../USAF_reader), which gives the pixel size. With it the star's MTF comes in
      lp/mm, and the NA (--na) gives the diffraction limit in pixels.
   2. The star is read (../Sector_star_reader), and its MTF predicts the contrast of every element of the USAF slide. Where
      prediction and measurement agree, both are right; where they don't, the images were not taken the same way (focus,
@@ -41,13 +41,14 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-for d in ("Sector_star_reader", "USAF_registration_method"):
+for d in ("Sector_star_reader", "USAF_registration_method", "USAF_reader"):
     if str(HERE.parent / d) not in sys.path:
         sys.path.insert(0, str(HERE.parent / d))
 import star_aberrations as SA  # noqa: E402
 import star_reader as SR  # noqa: E402
 import usaf_aberrations as UA  # noqa: E402
 import usaf_registration_reader as UR  # noqa: E402
+import read_usaf as U1  # noqa: E402
 
 NW = SA.NW
 REFOCUS = 0.5                 # how far the focus tends to move between the two images, waves of W020
@@ -380,6 +381,17 @@ def finer_scale(ab, star_img, g, star, px, na, wavelengths_um, condenser_na, lig
     return fine if fine["_cost"] < SCALE_COST * ab["_cost"] + 10 else None
 
 
+def read_slide(path, tpl, contrast, scale, black_level, notes):
+    """The USAF slide by the one USAF reader (../USAF_reader): (result, pf, raw)."""
+    o, fit = U1.read(path, contrast, scale, black_level=black_level, return_fit=True)
+    if fit is None:                                 # (the slide could not be fitted there: try on this side, or say why)
+        fit = UR.read_usaf(path, tpl, contrast, None, "auto", black_level, None, plots=False, verbose=False, return_fit=True,
+                           scale_guess=scale)
+    if o["confidence"] == "low":
+        notes.append("USAF slide read with low confidence: " + "; ".join(o["reasons"]))
+    return fit
+
+
 def analyze(usaf_path, star_path, tpl=None, na=None, wavelengths_um=(0.47, 0.55, 0.63), pixel_size=None, condenser_na=None,
             light="auto", contrast=0.2, cycles=None, black_level=0.0, wavefront=True, log=None):
     say = log or (lambda m: None)
@@ -398,8 +410,7 @@ def analyze(usaf_path, star_path, tpl=None, na=None, wavelengths_um=(0.47, 0.55,
             say(f"pixel size from the star's diffraction limit and the NA: about {guess:.3f} µm")
         except RuntimeError as e:
             notes.append(f"no pixel size from the star: {e}")
-    usaf = UR.read_usaf(usaf_path, tpl, contrast, pixel_size, "auto", black_level, None, plots=False, verbose=False, return_fit=True,
-                        scale_guess=guess)
+    usaf = read_slide(usaf_path, tpl, contrast, pixel_size or guess, black_level, notes)
     res, pf, raw = usaf
     px = pixel_size or res["pixel_size_um_from_bars"] or res["pixel_size_um_from_fit"]
     star_ab, unsure = None, None
@@ -415,8 +426,7 @@ def analyze(usaf_path, star_path, tpl=None, na=None, wavelengths_um=(0.47, 0.55,
             unsure = px / 4
             if rms(fine) < rms(star_ab):                                             # (a lens in focus is the likelier one)
                 say(f"the star fits pixels of {px / 4:.3f} µm as well, with a smaller wavefront error: reading the slide again")
-                again = UR.read_usaf(usaf_path, tpl, contrast, None, "auto", black_level, None, plots=False, verbose=False, return_fit=True,
-                                     scale_guess=px / 4)
+                again = read_slide(usaf_path, tpl, contrast, px / 4, black_level, [])
                 px2 = again[0]["pixel_size_um_from_bars"] or again[0]["pixel_size_um_from_fit"]
                 if 0.8 < px2 / (px / 4) < 1.25:
                     unsure, star_ab = px, None if abs(px2 / (px / 4) - 1) > 0.003 else fine

@@ -214,11 +214,13 @@ def main():
     px = a.pixel_size
     if px is None and a.camera_pixel and a.magnification:
         px = a.camera_pixel / a.magnification
+    bad = 0
     for path in a.images:
         try:
             img, g, res = read(path, a.method, px, a.cycles, a.light)
         except Exception as e:
             print(f"{path.name}: {e}")
+            bad += 1
             continue
         out = a.out or path.parent / "star_results"
         ab = None
@@ -247,7 +249,8 @@ def main():
                   + ", ".join(f"{n} {v:+.3f}" for n, v in w["zernike_rms_waves"].items()))
             for n in ab["notes"]:
                 print("      -", n)
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

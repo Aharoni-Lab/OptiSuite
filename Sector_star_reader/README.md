@@ -261,6 +261,18 @@ grade, of the images that were read:
 | medium | 97 % / 97 % (37) | 92 % / 100 % (53) | 88 % / 95 % (240) | 71 % / 94 % (65) |
 | low | 87 % / 92 % (79) | 82 % / 87 % (95) | 77 % / 84 % (175) | 50 % / 69 % (107) |
 
+The grades have since become stricter in three cases (much of the background around the spokes had to be left out, its light doesn't follow the lamp, or the light sinks a lot toward the
+star's center). If several stars are in view, the largest is read. On 240 new images, not used for tuning, made with the four generators and, for half of them, made harsh (dirt, a lamp spot,
+little light, overexposure), MTF50 was within 5 % / 10 %:
+
+| Confidence | 120 new images | 120 harsh |
+|---|---|---|
+| high | 100 % / 100 % (75 images) | 89 % / 100 % (35) |
+| medium | 77 % / 91 % (22) | 59 % / 76 % (29) |
+| low | 83 % / 87 % (23) | 78 % / 85 % (55) |
+
+One harsh star, with 144 spoke pairs, was refused.
+
 **On unseen images.** The reader was improved on the benchmark images themselves, so it was also run on 500 images from
 other seeds, not used for tuning (one of them did reveal a crash, since fixed). MTF50 within 5 % / 10 %: 97 % / 98 %
 of 100 camera photos, 96 % / 96 % of 100 single-PSF microscope images and 88 % / 94 % of 300 images through a
@@ -358,7 +370,7 @@ with the same terms and signs as the [USAF reader](../USAF_registration_method/R
 
 The condenser example (a 40x/1.3 lens under a condenser): on the image, the points where the transfer was measured; the MTF and
 the sideways shift of the spokes in four directions, measured (dots) and fitted (lines); the wavefront at the star, the frame center
-and corner; the PSF; the RMS wavefront over the field; and every term with its uncertainty. The fit gives an RMS wavefront of 0.084 waves
+and corner; the PSF; the RMS wavefront over the field; and every term with its uncertainty. The fit gives an RMS wavefront of 0.083 waves
 at the star where the truth is 0.063: this one is harder than most, with defocus 0.06 too high. The
 [astigmatic example](examples/results/astigmatic_star_aberrations.png) comes out at 0.128 (true 0.126). Both are compared
 term by term in [`aberrations.md`](examples/results/aberrations.md).
@@ -370,10 +382,11 @@ How:
 2. **The model.** The transfer function of a pupil with the wavefront W(ρ; h) at field position h: the five Seidel terms (defocus,
    spherical, coma, astigmatism, field curvature), focus tilt, coma, astigmatism and trefoil of the lens alone, and the next order
    (secondary astigmatism, spherical and coma). Each wavelength counts, with axial color. The camera's pixels, the charge spreading
-   between them and, for a color camera, its color interpolation are included.
+   between them and, for a color camera, its color interpolation are included. So is the lens's distortion, which bends the spokes: without it,
+   a star imaged with 2.5 to 5 % distortion looked like an aberration of up to several waves.
 3. **Condenser light.** Under a condenser that doesn't fill the objective's aperture, fine spokes are transferred differently
    (partially coherent light). The reader tells this from the star, and fits the condenser's aperture too, or takes it from
-   `--condenser-na`.
+   `--condenser-na`. When neither kind of light fits well, both are tried.
 4. **The fit** is robust least squares from 200 random starts or more, since quite different wavefronts can blur nearly alike.
 
 The JSON gets an `aberrations` block and the figure is `<name>_star_aberrations.png`. The result to trust is
@@ -386,17 +399,17 @@ diffraction limit given and without it):
 | Images | Diffraction limit | n | Wavefront error, median (waves RMS) | 90th percentile | True RMS, median | Error of the RMS, median | Error within the stated ± (2σ) |
 |---|---|---|---|---|---|---|---|
 | field aberrations | given | 28 | 0.007 | 0.057 | 0.213 | 0.003 | 98 % |
-| field aberrations | fitted | 28 | 0.011 | 0.114 | 0.213 | 0.003 | 95 % |
+| field aberrations | fitted | 28 | 0.011 | 0.079 | 0.213 | 0.003 | 97 % |
 | microscope, focus tilt, axial color | given | 28 | 0.012 | 0.082 | 0.053 | 0.004 | 98 % |
-| microscope, focus tilt, axial color | fitted | 28 | 0.028 | 0.131 | 0.053 | 0.015 | 96 % |
-| lab images | given | 30 | 0.035 | 0.108 | 0.082 | 0.005 | 90 % |
-| lab images | fitted | 30 | 0.042 | 0.140 | 0.082 | 0.012 | 88 % |
+| microscope, focus tilt, axial color | fitted | 28 | 0.026 | 0.137 | 0.053 | 0.014 | 96 % |
+| lab images | given | 30 | 0.035 | 0.099 | 0.082 | 0.007 | 92 % |
+| lab images | fitted | 30 | 0.041 | 0.138 | 0.082 | 0.010 | 89 % |
 
 The error is the RMS over the pupil of fitted minus true, over all 13 terms. Of 90 images the reader found no star in 4 (small ones,
 badly blurred). Lab images have terms the model leaves out, uneven light and printed spokes a little too wide, so they do worst. The stated
-uncertainties hold: 88 to 98 % of the true values lie within 2σ (95 % expected). Where the star itself was vignetted (10 images) the
+uncertainties hold: 89 to 98 % of the true values lie within 2σ (95 % expected). Where the star itself was vignetted (10 images) the
 median error is 0.028 waves, against 0.016 elsewhere. A fitted diffraction limit is within 3 % (median), but about 50 % or more off
-on a tenth of the images. A fit takes about 20 s.
+on a tenth of the images. A fit takes about 12 s.
 
 ![Fitted against true terms](benchmark/results/aberrations.png)
 

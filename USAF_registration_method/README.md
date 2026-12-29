@@ -1,5 +1,9 @@
 # USAF reader by template registration
 
+> **To read a slide, use [`../USAF_reader`](../USAF_reader).** It runs this method, checks it with the
+> [matched filter](../USAF_matched_filter_reader), and gives one answer with a confidence grade. This folder is its measuring part, and
+> can still be run on its own.
+
 Reads a microscope image of a 1951 USAF target by **fitting the ideal template to the capture** with OpenCV,
 then measuring every bar set where the fitted template says it is. It reports the finest element that still
 reaches a required contrast (default 20 %), like `../USAF_matched_filter_reader/usaf_reader.py`, but finds the

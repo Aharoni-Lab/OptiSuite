@@ -1050,10 +1050,10 @@
  "notes": [
   "the star is 32 % darker at its finest spokes than at its coarse ones, as in light from a condenser (partially coherent); corrected",
   "normalization: background level (clear, 288 sectors, floor share 0.30, 4 sectors left out)",
-  "12.2 % of the pixels near the star are at full scale or zero: clipping flattens the spokes and makes the MTF read too high; lower the exposure if possible"
+  "4.6 % of the star's pixels are at the camera's full scale: clipping flattens the spokes and makes the MTF read too high; lower the exposure if possible"
  ],
  "sigma_equiv_px": 1.1674498520616523,
- "clipped_fraction": 0.12150959905832352,
+ "clipped_fraction": 0.046185891717027534,
  "center_xy": [
   606.5136135711132,
   571.78594807451
@@ -1077,12 +1077,13 @@
   "thin_rings": 0
  },
  "margin_px": 4.5023495561849565,
- "confidence": "low",
+ "confidence": "medium",
  "confidence_reasons": [
-  "12.2 % of the pixels near the star are clipped"
+  "part of the background's light doesn't follow the lamp (stray light or a halo), so the curve's level is less certain",
+  "4.6 % of the star's pixels are clipped"
  ],
  "image": "/Users/hchorsiadmin/Documents/GitHub/OptiSuite/Sector_star_reader/examples/images/overexposed.png",
- "seconds": 8.2,
+ "seconds": 5.35,
  "B": [
   [
    0.9999959729485158,

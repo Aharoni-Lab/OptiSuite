@@ -42,6 +42,7 @@ border, the background and thin scale circles show up as steps or dips) and kept
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 from scipy import ndimage as ndi
@@ -1205,6 +1206,16 @@ def confidence(res, g):
         why.append((1, "no usable background: normalized by the spokes' own levels, which a wide blur halo lowers"))
     if DARKER in res["notes"]:
         why.append((1, DARKER))
+    m = re.search(r"floor share ([\d.]+)", norm)
+    if m and float(m.group(1)) >= 0.15:
+        why.append((1, "part of the background's light doesn't follow the lamp (stray light or a halo), so the curve's level is less certain"))
+    m = re.search(r", (\d+) sectors.*?, (\d+) sectors left out", norm)
+    if m and int(m.group(2)) >= 0.15 * (int(m.group(1)) + int(m.group(2))):
+        share = 100 * int(m.group(2)) / (int(m.group(1)) + int(m.group(2)))
+        why.append((1, f"{share:.0f} % of the background around the spokes is uneven (dirt, a fiber, another pattern) and was left out"))
+    m = next((re.search(r"is (\d+) % darker at its finest", n) for n in res["notes"] if "darker at its finest" in n), None)
+    if m and int(m.group(1)) > 40:
+        why.append((1, f"the star's center is {m.group(1)} % darker than its rim: a large correction"))
     c = res["clipped_fraction"]
     if c > 0.005:
         why.append((2 if c > 0.05 else 1, f"{100 * c:.1f} % of the star's pixels are clipped"))

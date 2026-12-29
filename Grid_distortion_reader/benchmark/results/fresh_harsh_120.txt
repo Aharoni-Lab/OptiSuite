@@ -1,0 +1,15 @@
+120 images: 117 read, 3 not {'no regular grid: few nodes, and they scatter by 1.2 px': 1, 'no grid could be followed from node to node': 2}
+kind of pattern wrong: 2, too blurred to tell: 0
+                                     median     90 %     95 %     99 %    worst
+node position, RMS (px)              0.0363   0.1540   0.2749   0.9034   0.9541
+largest distortion, error (%)        0.0019   0.0202   0.0325   0.1230   0.1375
+worst error over the field (%)       0.0042   0.0260   0.0470   0.1466   0.2413
+corner, grid reaches it (%)          0.0008   0.0023   0.0051   0.0087   0.0087
+corner, extrapolated (%)             0.0108   0.2386   0.4199   1.2214   1.2516
+pixel size error (%)                 0.0011   0.0109   0.0236   0.1274   0.1864
+center, distortion > 0.5 % (px)      0.2994   5.2381  10.2321  31.4643  62.9201
+error within the stated uncertainty: largest 100.0 %, corner 98.3 %
+confidence high      74 images, field error: 95 % within 0.0103 %, worst 0.0447 %
+confidence medium    37 images, field error: 95 % within 0.1368 %, worst 0.2413 %
+confidence low        6 images, field error: 95 % within 0.1101 %, worst 0.1348 %
+seconds per image: median 3.4, most 9.7

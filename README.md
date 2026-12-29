@@ -54,42 +54,48 @@ The plate designs are in [`Images/`](Images). Several holder versions are includ
    with soft travel limits, and can pause and resume between steps.
 3. **Autofocus.** Focus is found by scoring image sharpness (Laplacian variance, Tenengrad or
    Brenner) through a Z sweep.
-4. **Analysis.** Images are analyzed automatically. For the resolution target, a USAF reader
-   identifies every group and element and reports the finest one that still reaches the required
-   contrast (20 % by default). There are two readers: the
-   [template-registration reader](USAF_registration_method) and the
-   [matched-filter reader](USAF_matched_filter_reader). See [USAF resolution analysis](#usaf-resolution-analysis).
+4. **Analysis.** Images are analyzed automatically, one reader per target:
+
+   | Target | Reader | What it measures |
+   |---|---|---|
+   | USAF 1951 | [`USAF_reader/`](USAF_reader) | Resolution limit, contrast, pixel size, PSF, MTF, aberrations |
+   | Grid distortion target | [`Grid_distortion_reader/`](Grid_distortion_reader) | Distortion across the field, pixel size |
+   | Sector star | [`Sector_star_reader/`](Sector_star_reader) | MTF in every direction, aberrations |
+   | **Any one, two or all three** | [`Combined_analysis/`](Combined_analysis) | One result from all of them: pixel size, MTF over the field, aberrations, distortion |
+
+   Every reader grades how far its answer can be trusted, and never changes the image.
 
 ## USAF resolution analysis
 
-Give the reader one image of the USAF 1951 target. It needs no pixel size and no hint of which groups
-are in view:
+Give the [USAF reader](USAF_reader) one image of the USAF 1951 target:
 
 ```bash
-cd USAF_registration_method
+cd USAF_reader
 pip install -r requirements.txt
-python usaf_registration_reader.py my_image.png                    # 20 % contrast threshold
-python usaf_registration_reader.py my_image.png --pixel-size 2.4   # µm/px at the sample, if known
-python usaf_registration_reader.py my_image.png --aberrations --na 0.25   # also the lens's aberrations
+python read_usaf.py my_image.png                                         # 20 % contrast threshold
+python read_usaf.py my_image.png --magnification 10 --camera-pixel 3.45  # recommended: settles the group numbers
+python read_usaf.py my_image.png --aberrations --na 0.25                 # also the lens's aberrations
 ```
+
+It gives **one answer with a confidence grade**. Inside, the slide is found in two unrelated ways: the
+[registration method](USAF_registration_method) measures, and the [matched filter](USAF_matched_filter_reader) checks it, bar set
+by bar set, and corrects it where it is shown to be off. How that works, and how accurate it is:
+[USAF_reader](USAF_reader/README.md).
 
 **What you need to give.** Only the image. Everything else is optional:
 
 | Input | Needed for | If you leave it out |
 |---|---|---|
-| Pixel size at the sample (`--pixel-size`, µm/px = camera pixel ÷ magnification) | Nothing. A rough value (within ×/÷2) narrows the search; the registration reader then uses it for the MTF and aberrations in lp/mm, so give it only if it's accurate | It's measured from the target itself (`pixel_size_um_from_bars` in the JSON, or `pixel_size_um_from_fit`) and used for every µm and lp/mm |
-| Camera pixel + magnification | Only the matched-filter reader takes them as such (`--camera-pixel`, `--magnification`) | For the registration reader, divide them and give `--pixel-size` |
+| Nominal magnification and camera pixel (`--magnification`, `--camera-pixel` in µm), or a rough pixel size at the sample (`--pixel-size`) | Certain group numbers: the slide looks the same every two groups. Rough values are enough | The printed numbers and the layout decide. When they can't, the confidence is low, and the reason is given |
 | NA of the objective (`--na`) | The aberrations (`--aberrations`) only | The Airy radius is fitted, and the aberration terms are less certain. Resolution, PSF, MTF and the field map don't use it |
 | Wavelengths (`--wavelengths`) | The aberrations only | White light (0.47, 0.55, 0.63 µm) is assumed |
 | Contrast threshold (`--contrast`) | The resolution limit | 20 % |
 
-The resolution limit, the contrast per element, the PSF, the MTF (both kinds) and the field map need no
-optical parameters at all. The registration reader always finds which groups are in view; the matched-filter
-reader may stop and ask for a rough `--pixel-size` (or `--coarsest-group`) when the target's nested groups
-leave it ambiguous.
+The pixel size is always measured from the slide itself. The resolution limit, the contrast per element, the PSF, the MTF (both
+kinds) and the field map need no optical parameters at all.
 
 The [registration reader](USAF_registration_method) fits the ideal slide to the image, so it knows where every
-bar set is, and reads the printed group numbers to tell apart nested groups that look alike. From that it
+bar set is, and reads the printed group numbers to tell apart nested groups that look alike. The reader
 reports:
 
 - **The resolution limit**: the finest element that still reaches the contrast threshold, in lp/mm and µm.
@@ -115,6 +121,7 @@ reports:
 The field map is a separate command:
 
 ```bash
+cd ../USAF_registration_method
 python usaf_field_map.py my_image.png   # field_map_results/: <stem>_field.json/.csv, _field_map.png, _field_slanted_edge.png
 ```
 
@@ -154,11 +161,12 @@ smaller than a pixel here, so these coefficients describe the blur rather than t
 </p>
 </details>
 
-Output files of the reader (in `registration_results/` next to the image, or `--out`):
+Output files of the reader (in `usaf_results/`, or `--out`):
 
 | File | What it shows |
 |---|---|
-| `<stem>_registration.json` / `.csv` | Every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results (and `aberrations`, with `--aberrations`) |
+| `<stem>_usaf.json` | **The answer**: the limit, its range, pixel size, confidence and reasons, and every element's contrast |
+| `<stem>_registration.json` / `.csv` | The details of the fit: every element's contrast and pass/fail, the limit, pixel size, pose; the JSON also has the `mtf` and `mtf_slanted_edge` results (and `aberrations`, with `--aberrations`) |
 | `<stem>_registration_overlay.png` | Every fitted bar set outlined (green passes, red fails, orange the limit), with the scan lines |
 | `<stem>_registration_check.png` | The capture (green) against the fitted model (magenta): the quickest check that the fit worked |
 | `<stem>_registration_scan_zoom.png` | Close-up of the elements around the limit, pixel by pixel |
@@ -168,10 +176,10 @@ Output files of the reader (in `registration_results/` next to the image, or `--
 | `<stem>_registration_aberrations.png` | With `--aberrations`: the field points, data against the fitted model at each, the wavefront at the center, edge and corner, and the RMS wavefront across the field |
 | `<stem>_registration_scanlines.png` / `.csv` | One raw scan line through each bar set, against the reader's profile |
 
-**Accuracy** on the [synthetic benchmark](USAF_synthetic_benchmark) (1,000 images with exact truth):
+**Accuracy** on [simulated images](USAF_synthetic_benchmark) with exact truth:
 
-- **Resolution limit:** exact on 92 % of the realistic images and within one element on 98 %; on images from an
-  aberrated microscope, 84 % and 95 %.
+- **Resolution limit:** on 200 images it had not seen before, within one element of the truth on 99 % and exact on 93 %. Every
+  high-confidence answer was within one element (175 of 175 without any input, 196 of 196 with a rough scale).
 - **MTF50 from the PSF:** median error 1.5 % (realistic), 6.7 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
@@ -199,35 +207,63 @@ order, with the RMS wavefront error and Strehl ratio.
 On simulated microscope images with a known wavefront, the wavefront at the star is off by 0.007 to 0.035 waves RMS (median, by image
 set) when the NA is given.
 
-## Both targets together
+## Grid distortion target
 
-With an image of each target from the same microscope, [`USAF_and_star/`](USAF_and_star) reads them as one:
+[`Grid_distortion_reader/`](Grid_distortion_reader) reads an image of a grid distortion target: dots, crossing lines or a checkerboard,
+dark or bright, at any angle:
 
 ```bash
-cd USAF_and_star
-python combined_reader.py usaf.png star.png --na 0.3
+cd Grid_distortion_reader
+pip install -r requirements.txt
+python grid_reader.py my_grid.png               # the distortion, from the image alone
+python grid_reader.py my_grid.png --pitch 50    # and the pixel size (the grid's pitch in µm)
 ```
 
-The USAF slide gives the pixel size, so the star's MTF comes in lp/mm. The star's MTF predicts the contrast of every USAF bar,
-which checks both images against each other. And one wavefront is fitted to both: the star measures it precisely at one place, the bars
-show how it changes across the field.
+It gives the distortion across the field (barrel or pincushion) with its uncertainty, the center of distortion, the pixel size and
+true magnification, any tilt of the slide, and the coefficients to correct images with OpenCV.
 
 <p align="center">
-  <img src="USAF_and_star/example/results/pair_001_usaf__pair_001_star_combined.png" width="900" alt="Combined analysis of a USAF slide and a sector star: both images, the bars' contrast against the star's prediction, the wavefront at three places and over the frame, and the MTF from both">
+  <img src="Grid_distortion_reader/examples/results/dots_grid.png" width="900" alt="Grid reader output: the nodes of a dot grid with their shift from the ideal grid, the distortion against field height, and what the model leaves">
 </p>
 
-On 24 new simulated pairs the wavefront over the whole field is off by 0.049 waves RMS (median) with both images, 0.061 with the star
-alone and 0.132 with the USAF slide alone; the pixel size is typically within 0.04 %. It hasn't been tried on real pairs yet.
+On 200 simulated images it had not seen before (198 were read), with strong and weak distortion, the distortion anywhere in the field is off by
+0.0015 % (median) and within 0.026 % on 95 % of them; with dirt and bad light, 0.004 % and 0.047 %. On real targets it has only been tried on a few small figure panels from papers,
+where the true distortion isn't known.
+
+## One analysis from all your targets
+
+[`Combined_analysis/`](Combined_analysis) takes an image of a USAF slide, a sector star, a grid, or any one or two of them, from the same
+microscope, and gives **one result that uses every image**:
+
+```bash
+cd Combined_analysis
+pip install -r requirements.txt
+python analyze.py --usaf usaf.png --star star.png --grid grid.png --na 0.3 --pitch 50
+```
+
+One model of the lens is fitted to all images at once. The star measures it best at one place, the grid shows how it changes across the field and gives the
+distortion, and the USAF slide and the grid give the pixel size. The report says which image each number comes from and whether the images agree.
+
+<p align="center">
+  <img src="Combined_analysis/examples/results/usaf_star_grid_combined.png" width="900" alt="Combined analysis of a sector star, a USAF slide and a dot grid: the images with the places measured, the MTF from all of them, each image's own MTF against the common model, which image each aberration is known from, the wavefront, and the distortion">
+</p>
+
+On 40 simulated microscopes that were not used for tuning, the median error of the wavefront over the field fell from 0.10 waves with the USAF slide alone, 0.07 with the
+grid alone and 0.054 with the sector star alone to **0.046 with all three**, and was below 0.1 in 9 of 10. The star and the grid bring nearly all of that gain; the USAF slide
+adds an independent check, the resolution limit read from real bars, and the scale if the grid's pitch isn't known. It also reads real panels from published papers, but their true values aren't known.
 
 ## Repository layout
 
 | Folder | Contents |
 |---|---|
-| [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | Reads microscope images of a USAF 1951 target: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
-| [`USAF_registration_method/`](USAF_registration_method) | USAF reader by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
+| [`USAF_reader/`](USAF_reader) | **The USAF 1951 reader to use**: one answer with a confidence grade, from the two methods below. See its [README](USAF_reader/README.md). |
+| [`Grid_distortion_reader/`](Grid_distortion_reader) | Reads a grid distortion target (dots, lines or checkerboard): distortion, pixel size and lens-correction coefficients, with a simulator and a benchmark. See its [README](Grid_distortion_reader/README.md). |
+| [`USAF_matched_filter_reader/`](USAF_matched_filter_reader) | The USAF reader's check, by matched filtering: element identification, contrast per element, resolution limit and a contrast-curve fit, with a synthetic target generator, validation and a benchmark. See its [README](USAF_matched_filter_reader/README.md). |
+| [`USAF_registration_method/`](USAF_registration_method) | The USAF reader's measurement, by fitting the ideal slide to the image: resolution limit, contrast per element, pixel size, MTF (PSF-based and slanted edge), aberrations and a field map, with a benchmark on photos. See its [README](USAF_registration_method/README.md). |
 | [`USAF_synthetic_benchmark/`](USAF_synthetic_benchmark) | 1,000 synthetic USAF images with exact truth (realistic and aberrated microscopy) that score both readers and the MTF. See its [README](USAF_synthetic_benchmark/README.md). |
 | [`Sector_star_reader/`](Sector_star_reader) | Reads a sector (Siemens) star image: the MTF in 8 directions, MTF50 and MTF10, from the image alone (center, spoke count and tilt found automatically), and the aberrations, with a synthetic benchmark of 2,500 images (1,500 of them through microscope models) and a comparison of six methods. See its [README](Sector_star_reader/README.md). |
-| [`USAF_and_star/`](USAF_and_star) | Reads an image of each target from the same microscope together: absolute scale, a cross-check of the two, and one wavefront for the whole field, tested on 40 simulated pairs. See its [README](USAF_and_star/README.md). |
+| [`Combined_analysis/`](Combined_analysis) | **One result from any targets you have** (USAF slide, sector star, grid): pixel size, MTF over the field, aberrations and distortion, with a simulator and a test of every combination. See its [README](Combined_analysis/README.md). |
+| [`USAF_and_star/`](USAF_and_star) | The earlier analysis for a USAF slide and a sector star only; the combined analysis uses parts of it. See its [README](USAF_and_star/README.md). |
 | [`optical_aberration_playground/`](optical_aberration_playground) | Interactive web app for learning optical aberrations: Seidel and Zernike wavefronts, ray fans, diffraction PSF and MTF, aperture effects and simulated imaging, with guided experiments. Separate from the USAF readers. See its [README](optical_aberration_playground/README.md). |
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |

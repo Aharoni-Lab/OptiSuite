@@ -1,0 +1,14 @@
+150 images
+
+no input
+  all       150   exact  96.0 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  high      141   exact  95.7 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  medium      9   exact 100.0 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  pixel size: median error 0.233 %, 95 % within 1.514 %;   the true limit lies in the stated range in 100.0 %
+
+rough scale given
+  all       150   exact  95.3 %   within one element  99.3 %   2-5 off 0   a group or more off 1   no answer 0
+  high      148   exact  95.3 %   within one element  99.3 %   2-5 off 0   a group or more off 1   no answer 0
+  medium      2   exact 100.0 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  pixel size: median error 0.215 %, 95 % within 1.519 %;   the true limit lies in the stated range in 100.0 %
+    rm_0366.png truth G6E6 read G7E6 range ['G7E6', 'G7E6'] high, both agree, otherwise None
