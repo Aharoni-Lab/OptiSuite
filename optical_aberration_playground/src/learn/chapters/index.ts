@@ -104,8 +104,8 @@ const LIST: Omit<Chapter, 'num'>[] = [
   },
   {
     id: 'measuring', part: 'Image quality', title: 'Measuring aberrations and image quality',
-    summary: 'The star test, knife edge, interferometer, Shack–Hartmann sensor, phase retrieval and slanted edge: what each measures and when to use it.',
-    goals: ['name an aberration from a star test', 'explain what a Shack–Hartmann sensor and an interferometer each measure', 'get an MTF from a photograph of an edge'],
+    summary: 'The star test, knife edge, interferometer, Shack–Hartmann sensor, phase retrieval and slanted edge, and test targets (USAF 1951, sector star, Ronchi ruling, distortion grid, Richardson slide and others): what each measures and when to use it.',
+    goals: ['name an aberration from a star test', 'explain what a Shack–Hartmann sensor and an interferometer each measure', 'get an MTF from a photograph of an edge', 'choose the right test slide for a question about a microscope'],
     needs: ['imaging', 'interference'], modules: ['zernike'], component: lazy(() => import('./Measuring')),
   },
   {
