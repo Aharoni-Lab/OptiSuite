@@ -24,11 +24,12 @@ Calling one and then the other on the same image and the same options reuses tha
 from __future__ import annotations
 
 from pathlib import Path
-
+from typing import Any
+import json
 import usaf_registration_reader as R
 
+
 _template = None
-_last = None
 
 
 def _tpl() -> R.Template:
@@ -38,32 +39,81 @@ def _tpl() -> R.Template:
     return _template
 
 
-def _register(image_path, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
-              skip_isolated=1, verbose=False):
+
+
+# Defaults match read_usaf. image_path comes from the caller, not the JSON.
+_READ_USAF_DEFAULTS: dict[str, Any] = {
+    "contrast": 0.2,
+    "pixel_size": None,
+    "polarity": "auto",
+    "black_level": 0.0,
+    "out_dir": None,
+    "plots": True,
+    "verbose": True,
+    "plot_width": None,
+    "plot_ext": ".png",
+    "skip_isolated": 1,
+    "return_fit": False,
+    "scanline_csv": True,
+    "mtf": True,
+    "aberrations": False,
+    "wavelengths_um": (0.47, 0.55, 0.63),
+    "airy_radius_px": None,
+    "na": None,
+}
+
+
+def _config_parser(config_path: Path | None, contrast: float = 0.2) -> dict[str, Any]:
+    full_config = dict(_READ_USAF_DEFAULTS)
+    usaf_target: dict[str, Any] = {}
+    if config_path is not None and Path(config_path).is_file():
+        with open(config_path, "r") as file:
+            config = json.load(file)
+        if isinstance(config, dict):
+            resolution = config.get("resolution")
+            if isinstance(resolution, dict) and isinstance(resolution.get("usaf_target"), dict):
+                usaf_target = resolution["usaf_target"]
+    for key in full_config:
+        if key in usaf_target:
+            full_config[key] = usaf_target[key]
+
+        
+
+    # the UI threshold overrides the file, including when the file omits contrast
+    full_config["contrast"] = contrast
+    if isinstance(full_config["wavelengths_um"], list):
+        full_config["wavelengths_um"] = tuple(full_config["wavelengths_um"])
+    return full_config
+
+
+
+
+def _register(image_path, config_path: Path, contrast: float=0.2):
     """One registration. The last call is kept so the two wrappers share it."""
-    global _last
     image_path = Path(image_path)
-    key = (str(image_path.resolve()), float(contrast), None if pixel_size is None else float(pixel_size),
-           polarity, float(black_level), int(skip_isolated))
-    if _last is not None and _last[0] == key:
-        return _last[1]
+    config = _config_parser(config_path, contrast)
+    print(config)
+
     result, pf, raw = R.read_usaf(
-        image_path, _tpl(), contrast, pixel_size, polarity, black_level,
-        out_dir=None, plots=False, verbose=verbose, skip_isolated=skip_isolated,
-        return_fit=True, scanline_csv=False, mtf=False)
-    _last = (key, (result, pf, raw))
-    return result, pf, raw
+        image_path, _tpl(), contrast=config["contrast"], pixel_size=config["pixel_size"], polarity=config["polarity"], 
+        black_level=config["black_level"], out_dir=config["out_dir"], plots=config["plots"], verbose=config["verbose"],
+        plot_width=config["plot_width"], plot_ext=config["plot_ext"], skip_isolated=config["skip_isolated"], 
+        return_fit=config["return_fit"], scanline_csv=config["scanline_csv"], mtf=config["mtf"], 
+        aberrations=config["aberrations"], wavelengths_um=config["wavelengths_um"], airy_radius_px=config["airy_radius_px"], 
+        na=config["na"]
+    )
+
+    resolved_group_element = read_group_element(result)
+    scanlines = read_scanlines(result, pf, raw)
+    return resolved_group_element, scanlines, result, pf, raw
 
 
-def read_group_element(image_path, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
-                       skip_isolated=1, verbose=False):
+def read_group_element(result):
     """Detected resolution limit for one image.
 
     Returns {"group": int or None, "element": int or None, "name": "G3E6" or None}.
     group and element are None when no element in view reaches the contrast threshold.
     """
-    result, _, _ = _register(image_path, contrast, pixel_size, polarity, black_level,
-                             skip_isolated, verbose)
     name = result["result"]
     if not name:
         return {"group": None, "element": None, "name": None}
@@ -78,8 +128,7 @@ def _measured(row, tag, fit) -> bool:
     return bool(row.get("partly_in_view") and row.get(f"in_image_{tag}") and fit.how == "matched")
 
 
-def read_scanlines(image_path, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
-                   skip_isolated=1, verbose=False):
+def read_scanlines(result, pf, raw):
     """Endpoints of every mapped scan line, in image pixels.
 
     Each entry is one bar set in one direction::
@@ -89,8 +138,6 @@ def read_scanlines(image_path, contrast=0.2, pixel_size=None, polarity="auto", b
     ``points`` are the two ends of the line the overlay draws (the first and last pixel
     the reader reads along that line). ``lines`` is "H" or "V".
     """
-    result, pf, raw = _register(image_path, contrast, pixel_size, polarity, black_level,
-                                skip_isolated, verbose)
     goff = int(getattr(pf, "goff", 0))
     lines = []
     for row in result["elements"]:
@@ -110,16 +157,3 @@ def read_scanlines(image_path, contrast=0.2, pixel_size=None, polarity="auto", b
             })
     return lines
 
-
-if __name__ == "__main__":
-    import argparse
-    import json
-
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("image")
-    ap.add_argument("--contrast", type=float, default=0.2)
-    ap.add_argument("--pixel-size", type=float, default=None, help="µm per pixel at the sample (within x/÷2)")
-    ap.add_argument("--polarity", choices=["auto", "bright", "dark"], default="auto")
-    a = ap.parse_args()
-    print(json.dumps(read_group_element(a.image, a.contrast, a.pixel_size, a.polarity), indent=2))
-    print(json.dumps(read_scanlines(a.image, a.contrast, a.pixel_size, a.polarity), indent=2))

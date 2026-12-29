@@ -43,14 +43,14 @@ class ThresholdReading:
 @dataclass(slots=True)
 class AnalyzerConfig:
     chart_type: ChartType = "usaf"
-    contrast_threshold: float = 0.2
-    show_preview: bool = False
-    debug_mode: bool = False
+    contrast_threshold: float = 0.2                     # used
+    show_preview: bool = False                          # unused configuration option
+    debug_mode: bool = False                            # unused configuration option
     use_detection_fallback: bool = True                 # unused configuration option
-    allow_model_assist: bool = False
-    flip_mode: FlipMode = "fliped"
-    metadata: dict[str, Any] = field(default_factory=dict)
-    usaf_config_path: Path = None
+    allow_model_assist: bool = False                    # unused configuration option
+    flip_mode: FlipMode = "fliped"                      # unused configuration option
+    metadata: dict[str, Any] = field(default_factory=dict) # unused configuration option
+    config_file_path: Path = None                       # used
 
 
 @dataclass(slots=True)

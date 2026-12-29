@@ -436,7 +436,7 @@ class ResolutionApp:
                 use_detection_fallback=self.fallback_var.get(),
                 allow_model_assist=self.model_assist_var.get(),
                 flip_mode=self.flip_mode_var.get(),
-                usaf_config_path=Path(self.usaf_config_path_var.get()) if self.usaf_config_path_var != "" else None,
+                config_file_path=Path(self.usaf_config_path_var.get()) if self.usaf_config_path_var != "" else None,
             )
         )
 

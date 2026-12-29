@@ -1,5 +1,4 @@
 fix configuration logic
-fix thresholding logic
+fix thresholding logic for 
 probing fucntions
-checking the analysis return fields
 compatability with miniscope

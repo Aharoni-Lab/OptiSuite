@@ -11,20 +11,9 @@ from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, Contrast
 sys.path.append(str(Path(__file__).resolve().parents[1] / "USAF_registration_method"))
 import usaf_wrappers
 
-
 @dataclass(slots=True)
 class USAFAnalyzerConfig(AnalyzerConfig):
     chart_type: str = "usaf"
-    show_preview: bool = False
-    debug_mode: bool = False
-    use_detection_fallback: bool = True
-    allow_model_assist: bool = False
-    flip_mode: str = "auto"
-    flipped_target: bool = True
-    auto_adjust: bool = False
-    model_path: str = str()
-    imgsz: int = 2048
-    usaf_config_path: Path = None
 
 
 
@@ -34,13 +23,14 @@ class USAFAnalyzer(ResolutionAnalyzer):
 
     def __init__(self, config: USAFAnalyzerConfig | None = None):
         super().__init__(config or USAFAnalyzerConfig())
-        self.config: USAFAnalyzerConfig
+        self.config: USAFAnalyzerConfig                     # type hint only, config already initialized in base class
 
     def probe(self, context) -> float:
         """
         temp placeholder for the probe function
         """
         return 0.1
+
 
     def analyze(self, context) -> AnalyzerResult:
         warnings: list[str] = []
@@ -50,10 +40,8 @@ class USAFAnalyzer(ResolutionAnalyzer):
 
         try:
             # the wrappers reuse the same registration for the same image and threshold
-            reader_result, _, _ = usaf_wrappers._register(context.image_path, contrast=threshold)
+            resolved, scanlines, reader_result, _, _ = usaf_wrappers._register(context.image_path, config_path=self.config.config_file_path, contrast=threshold)
             warnings.extend(reader_result["notes"])
-            resolved = usaf_wrappers.read_group_element(context.image_path, contrast=threshold)
-            scanlines = usaf_wrappers.read_scanlines(context.image_path, contrast=threshold)
         except Exception as exc:
             resolved = None
             error = str(exc)
