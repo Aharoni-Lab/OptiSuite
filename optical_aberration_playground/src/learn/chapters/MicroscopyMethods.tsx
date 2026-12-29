@@ -18,6 +18,8 @@ import { DeconvolutionLab } from '../micro/deconvolution';
 import { AdaptiveOpticsLab } from '../micro/adaptive';
 import { ConfocalPinhole } from '../micro/pinhole';
 import { LightSheetLab } from '../micro/sheet';
+import { LatticeLab } from '../micro/latticeLab';
+import { LatticeWalk, LightSheetWalk } from '../walks/sheets';
 import { TwoPhotonLaserLab } from '../micro/tplaser';
 import { PulseAnimations } from '../micro/pulseanim';
 
@@ -58,7 +60,9 @@ export default function MicroscopyMethodsChapter() {
       </LessonBlock>
 
       <LessonBlock title="Light-sheet: light only the plane you image" kind="numerical" id="light-sheet">
-        <p>A confocal still lights the whole cone above and below the focus; the pinhole only discards that light, and the dye there bleaches anyway. A <T id="light-sheet">light-sheet</T> microscope avoids lighting it at all: a thin sheet enters from the side, and a second objective at 90° images the lit plane onto a camera. The catch is that a focused beam stays thin only over a short distance. Change the sheet and look at both the side view and the camera image.</p>
+        <p>A confocal still lights the whole cone above and below the focus; the pinhole only discards that light, and the dye there bleaches anyway. A <T id="light-sheet">light-sheet</T> microscope avoids lighting it at all: a thin sheet enters from the side, and a second objective at 90° images the lit plane onto a camera. The catch is that a focused beam stays thin only over a short distance. </p>
+        <LightSheetWalk />
+        <p>Now with numbers: change the sheet and look at both the side view and the camera image.</p>
         <Try id="light-sheet" />
         <LightSheetLab />
         <AtLevel min="math">
@@ -66,7 +70,44 @@ export default function MicroscopyMethodsChapter() {
           <p>The sheet is a Gaussian beam focused in one direction only. Sectioning needs a sheet no thicker than the detection depth of field over the whole field of view; for a 200 µm field at 488 nm that means w₀ ≈ 5 µm, so high-resolution light-sheets image smaller fields or tile them.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>Ways around the trade-off: scanned Bessel beams (Planchon 2011, with two-photon or structured illumination to suppress the side lobes), lattice light sheets (Chen 2014: an optical lattice whose interference cancels most of the side lobes), axially swept light sheets (the waist moves across the field synchronized with the camera's rolling shutter), and tiling. Practical artifacts: absorbing or scattering objects cast stripes along the sheet (fixed by pivoting the sheet or illuminating from both sides), and the sample must be reachable from the side (open-top and single-objective oblique designs such as OPM/SCAPE relax this).</p>
+          <p>Ways around the trade-off: scanned Bessel beams (Planchon 2011, with two-photon or structured illumination to suppress the side lobes), lattice light sheets (next section), axially swept light sheets (the waist moves across the field synchronized with the camera's rolling shutter), and tiling. Practical artifacts: absorbing or scattering objects cast stripes along the sheet (fixed by pivoting the sheet or illuminating from both sides), and the sample must be reachable from the side (open-top and single-objective oblique designs such as OPM/SCAPE relax this).</p>
+        </AtLevel>
+      </LessonBlock>
+
+      <LessonBlock title="Lattice light-sheet: a thin sheet that stays thin" kind="numerical" id="lattice-light-sheet">
+        <p>The last section ended with a dilemma: a sheet thin enough to section a single cell is too short to cover it. A <T id="lattice-light-sheet">lattice light-sheet</T> microscope makes the sheet from a few tilted waves that interfere. The pattern keeps its thin core over a longer distance, and it spreads the light over many weak points instead of one bright one. That is why it is used to film living cells in 3D for a long time.</p>
+        <LatticeWalk />
+        <Try id="lattice-light-sheet" />
+        <LatticeLab />
+        <Callout kind="key" title="A lattice does not beat diffraction">It is a trade. For the same length, the hexagonal lattice has a thinner central layer than a Gaussian sheet, but more of its light goes into side bands. The square lattice has weak side bands, and its central layer is about as thick as that of a Gaussian sheet of the same length.</Callout>
+        <Fold title="Which light sheet for which sample?">
+          <table className="calc-table">
+            <thead><tr><th>Sheet</th><th>How it is made</th><th>Strength</th><th>Price</th><th>Typical use</th></tr></thead>
+            <tbody>
+              <tr><td>Gaussian</td><td>a cylindrical lens, or a beam swept sideways</td><td>simple; no side bands</td><td>thin or long, not both</td><td>embryos, cleared tissue, large fields</td></tr>
+              <tr><td>Axially swept Gaussian</td><td>a short, thin waist is moved along the sheet, in step with the camera’s <T id="rolling-shutter">rolling shutter</T></td><td>thin everywhere, no side bands</td><td>each point is lit only part of the time</td><td>cleared tissue at even resolution</td></tr>
+              <tr><td>Bessel, swept</td><td>a ring in the pupil</td><td>thin and long</td><td>strong side bands, very bright core</td><td>single cells; with two-photon light, thicker samples</td></tr>
+              <tr><td>Square lattice</td><td>four spots on the ring</td><td>light stays near the plane; gentle</td><td>central layer no thinner than a Gaussian one</td><td>delicate cells, long movies</td></tr>
+              <tr><td>Hexagonal lattice</td><td>six spots on the ring</td><td>thinnest layer for its length; gentle</td><td>side bands; needs deconvolution</td><td>fine structure inside thin cells</td></tr>
+            </tbody>
+          </table>
+        </Fold>
+        <Fold title="Inside a lattice light-sheet microscope">
+          <ol>
+            <li>A laser beam is stretched into a line and falls on a pattern display (a spatial light modulator), which shows the lattice.</li>
+            <li>A lens sends the light onto a mask with a thin ring-shaped opening. Only the spots that lie on the ring pass.</li>
+            <li>The mask is imaged into the pupil of the illumination objective (NA 0.65 in the first instrument). A fast mirror shakes the lattice sideways.</li>
+            <li>A second objective at 90° (NA 1.1) looks at the lit plane. Both dip into the liquid around the sample, which sits on a small cover glass.</li>
+            <li>The sheet and the focus move together through the cell, or the sample moves through them.</li>
+          </ol>
+          <p>The first instrument reported about 230 nm resolution sideways and 370 nm in depth with the shaken lattice, at up to about 100 planes per second. It works best with single cells and thin, clear samples: deeper in tissue, <T id="aberration">aberrations</T> and scattering spoil the interference, unless <T id="adaptive-optics">adaptive optics</T> corrects them.</p>
+        </Fold>
+        <AtLevel min="math">
+          <div className="eq-box"><Tex block>{"k_x=\\frac{2\\pi}{\\lambda}\\sqrt{n^2-\\mathrm{NA}^2},\\qquad L\\sim\\frac{\\lambda}{\\sqrt{n^2-\\mathrm{NA}_{\\text{in}}^2}-\\sqrt{n^2-\\mathrm{NA}_{\\text{out}}^2}},\\qquad I_{\\text{sheet}}(x,z)=\\sum_{k_y}\\Big|\\sum_{k_z}A\\,e^{i(k_x x+k_z z)}\\Big|^2"}</Tex></div>
+          <p>Waves with the same NA have the same k<sub>x</sub>, so their pattern does not change along x. A ring of finite width contains a range of k<sub>x</sub>, and the length L is set by that range. Shaking the lattice along y averages out the interference between different k<sub>y</sub>, so only waves in the same column of the pupil interfere in the average.</p>
+        </AtLevel>
+        <AtLevel min="advanced">
+          <p><b>Is a lattice better than a Gaussian sheet?</b> The published answers differ. Chang, Dean and Fiolka (2020) found square lattices and Gaussian sheets of the same length practically indistinguishable, with less out-of-focus blur for the Gaussian. Liu et al. (2023) found that lattices give finer depth resolution than Gaussian sheets of similar length, and that deconvolution returns the light of the side bands to where it came from. Much depends on the exact lattice and on the measure: the full width at half maximum used in the lab above describes only the central layer, not the finest detail that the sheet can carry.</p>
         </AtLevel>
       </LessonBlock>
 
@@ -178,7 +219,7 @@ export default function MicroscopyMethodsChapter() {
         <p>These two chapters followed the fluorescence photon. Optical microscopy is much larger: open any entry for a one-line summary, or jump to the section that covers it.</p>
         <MicroscopyMap />
         <AtLevel min="advanced">
-          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree, REFS.kohler, REFS.decon, REFS.ao, REFS.confocal, REFS.ism, REFS.lightsheetAdv]} />
+          <References items={[REFS.pawley, REFS.lakowicz, REFS.denk, REFS.axelrod, REFS.huisken, REFS.forster, REFS.hell, REFS.smlm, REFS.sim, REFS.exm, REFS.janesick, REFS.miniscope, REFS.grin, REFS.labelfree, REFS.kohler, REFS.decon, REFS.ao, REFS.confocal, REFS.ism, REFS.lightsheetAdv, REFS.latticeCompare]} />
         </AtLevel>
         <MoreAt level="advanced" what="limitations and references" />
         <ExploreButton module="aperture" label="Explore NA and diffraction in the workspace" what="a high-NA objective-like configuration" preset={(A) => { A.system.apertureKind = 'NAimg'; A.system.apertureValue = 0.5; }} />
