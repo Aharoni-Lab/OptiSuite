@@ -178,8 +178,9 @@ Output files of the reader (in `usaf_results/`, or `--out`):
 
 **Accuracy** on [simulated images](USAF_synthetic_benchmark) with exact truth:
 
-- **Resolution limit:** on 200 images it had not seen before, within one element of the truth on 99 % and exact on 93 %. Every
-  high-confidence answer was within one element (175 of 175 without any input, 196 of 196 with a rough scale).
+- **Resolution limit:** on 200 images it had not seen before, within one element of the truth on 99 % and exact on 93 %.
+- **High confidence is nearly always right, but no guarantee.** On 250 newer images, with a rough scale given, the high-confidence
+  answers were within one element on 127 of 129 clean slides and 68 of 70 dirty ones. The [USAF reader](USAF_reader/README.md) has the details.
 - **MTF50 from the PSF:** median error 1.5 % (realistic), 6.7 % (aberrated microscopy).
 - **MTF50 from the slanted edge:** median error 0.1 % (realistic), 8.9 % (microscopy), where there are
   unclipped bars wide enough for the blur. Overexposed images, with the large bars clipped, get none.
