@@ -4,7 +4,7 @@
  * setting costs the sample (heating, nonlinear photodamage).
  */
 import { useMemo, useState } from 'react';
-import { Kind, Segmented, Slider, Toggle } from '../../ui/controls';
+import { Kind, Segmented, Slider, Tex, Toggle } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
 import { Heatmap } from '../../viz/Heatmap';
 import { neuronField, poissonSample, simulate, steadyState, pPerPulse, TP, type TPParams } from './twophoton';
@@ -152,10 +152,10 @@ export function TwoPhotonLaserLab() {
             ))}
             <div className="tpl-bar tpl-bar-scale small muted"><span /><span className="tpl-scale-row"><span>×0.01</span><span>×1</span><span>×100</span></span><span /></div>
           </div>
-          <p className="small muted">Heating comes from water absorbing the average power (∝ P̄). Nonlinear photodamage grows faster than the signal, roughly ∝ P̄<sup>2.5</sup>/(fτ)<sup>1.5</sup> (Hopt &amp; Neher 2001), so the goal is the needed signal with the least peak intensity: compressed pulses, just enough power, and no more pulses than the dye can use.</p>
+          <p className="small muted">Heating comes from water absorbing the average power (∝ <Tex>{'\\bar P'}</Tex>). Nonlinear photodamage grows faster than the signal, roughly ∝ <Tex>{'\\bar P^{2.5}'}</Tex>/(fτ)<sup>1.5</sup> (Hopt &amp; Neher 2001), so the goal is the needed signal with the least peak intensity: compressed pulses, just enough power, and no more pulses than the dye can use.</p>
         </div>
       </div>
-      <p className="note">Model: excitation per pulse p = δP̄²/(τf²)·(πNA²/(hcλ))² for a diffraction-limited focus (Denk, Strickler &amp; Webb 1990; Xu &amp; Webb 1996), δ = {TP.deltaGM} GM, NA {TP.na}, λ = {TP.lambdaNm} nm; at most one excitation per molecule per pulse; scattering length {TP.lsUm} µm; Gaussian pulses broadened by group-delay dispersion. Molecule count, collection efficiency and background are illustrative. <Kind k="approx" /></p>
+      <p className="note">Model: excitation per pulse p = δ<Tex>{'\\bar P^2'}</Tex>/(τf²)·(πNA²/(hcλ))² for a diffraction-limited focus (Denk, Strickler &amp; Webb 1990; Xu &amp; Webb 1996), δ = {TP.deltaGM} GM, NA {TP.na}, λ = {TP.lambdaNm} nm; at most one excitation per molecule per pulse; scattering length {TP.lsUm} µm; Gaussian pulses broadened by group-delay dispersion. Molecule count, collection efficiency and background are illustrative. <Kind k="approx" /></p>
     </div>
   );
 }

@@ -1,0 +1,15 @@
+200 images: 200 read, 0 not
+kind of pattern wrong: 0, too blurred to tell: 0
+                                     median     90 %     95 %     99 %    worst
+node position, RMS (px)              0.0130   0.0677   0.0928   0.3767   0.4988
+largest distortion, error (%)        0.0007   0.0110   0.0264   0.0880   0.4260
+worst error over the field (%)       0.0016   0.0153   0.0338   0.1283   0.4858
+corner, grid reaches it (%)          0.0003   0.0013   0.0021   0.0030   0.0039
+corner, extrapolated (%)             0.0048   0.0761   0.1972   1.4182   3.4613
+pixel size error (%)                 0.0006   0.0090   0.0148   0.0975   0.3560
+center, distortion > 0.5 % (px)      0.1497   1.7544   4.8803   9.5000  65.7467
+error within the stated uncertainty: largest 96.5 %, corner 96.0 %
+confidence high     136 images, field error: 95 % within 0.0143 %, worst 0.0395 %
+confidence medium    53 images, field error: 95 % within 0.0399 %, worst 0.4858 %
+confidence low       11 images, field error: 95 % within 0.1355 %, worst 0.1428 %
+seconds per image: median 3.1, most 17.2

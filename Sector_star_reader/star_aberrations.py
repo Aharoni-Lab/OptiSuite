@@ -162,6 +162,33 @@ def transfer(kx, ky, loc, airy, sigma=1.0, bands=WHITE, jac=False, quick=False, 
     return (H, J) if jac else H
 
 
+#: the sums' points and terms for the last wave vectors asked for: a fit asks for the same ones over and over, with other terms
+_kept: dict = {}
+KEEP_MB = 256
+
+
+def _keep(key, w, dBs):
+    size = w.nbytes + sum(d.nbytes for d in dBs)
+    room = max(1, int(KEEP_MB * 1e6 / size))
+    while len(_kept) >= room:
+        _kept.pop(next(iter(_kept)), None)
+    _kept[key] = (w, dBs)
+    return w, dBs
+
+
+def _differences(kp, cx, cy, sigma, nodes, sides):
+    """Weights of the sum over the source, and by how much each local term differs between the two pupil points, (n, NL, m)."""
+    a, u, w = _overlap(kp, sigma, nodes)
+    out = []
+    for sg, _ in sides:
+        # s = a·(±k̂) + u·k̂⊥
+        sx, sy = sg * a * cx - u * cy, sg * a * cy + u * cx
+        dB = _basis(sx + sg * kp[:, None] * cx, sy + sg * kp[:, None] * cy)
+        dB -= _basis(sx, sy)
+        out.append(dB)
+    return w, out
+
+
 def _transfer(f, ux, uy, loc, airy, sigma, bands, color, nodes, mid, H, J):
     """transfer's sums, added to H and J."""
     jac = J is not None
@@ -176,12 +203,9 @@ def _transfer(f, ux, uy, loc, airy, sigma, bands, color, nodes, mid, H, J):
         dc = 5.5 * (b - mid)                                                     # 0.1 µm from the mean
         lb = loc[on]                                                             # (a copy)
         lb[:, 0] += color * dc
-        a, u, w = _overlap(kp, sigma, nodes)
-        for sg, ws in sides:
-            # s = a·(±k̂) + u·k̂⊥
-            sx, sy = sg * a * cx - u * cy, sg * a * cy + u * cx
-            dB = _basis(sx + sg * kp[:, None] * cx, sy + sg * kp[:, None] * cy)                      # (n, NL, m)
-            dB -= _basis(sx, sy)
+        key = (kp.tobytes(), cx.tobytes(), cy.tobytes(), sigma, nodes)
+        w, dBs = _kept.get(key) or _keep(key, *_differences(kp, cx, cy, sigma, nodes, sides))
+        for (sg, ws), dB in zip(sides, dBs):
             ph = 2 * np.pi / b * np.matmul(lb[:, None, :], dB)[:, 0]
             c, s = w * np.cos(ph), w * np.sin(ph)
             H[on] += ws * (c.sum(1) - 1j * sg * s.sum(1)) / len(bands)
@@ -250,10 +274,12 @@ class StarData:
         self.color_camera = bool(q.get("color_camera", False))
         self.demosaiced = False
         self.f2 = self.kx ** 2 + self.ky ** 2
-        # what the geometry may still be off by: rotation, tilt (2), center (2); each shifts the spokes in a known way
-        n_ = self.n
+        # what the geometry may still be off by: rotation, tilt (2), center (2), distortion (2); each shifts the spokes in a known way.
+        # Distortion k|r - a|²(r - a) about any axis a, seen from the star's center c, moves a point at ρ by a shift and a tilt, by
+        # something along ρ, which doesn't show on spokes, and by k|ρ|²(c - a): the last is what's left to fit, in units of rn
+        n_, d2 = self.n, -2 * np.pi * self.rho ** 2 / rn
         self.G = np.column_stack([n_, n_ * np.cos(2 * self.phi), n_ * np.sin(2 * self.phi),
-                                  -2 * np.pi * self.kx, -2 * np.pi * self.ky])
+                                  -2 * np.pi * self.kx, -2 * np.pi * self.ky, d2 * self.kx, d2 * self.ky])
 
     def subset(self, m):
         """Every few points, for a first quick search."""
@@ -265,9 +291,10 @@ class StarData:
         return s
 
 
-# nuisance parameters of a star: ln(contrast scale), rotation, tilt (2), center (2)
-NN = 6
-NUIS_PRIOR = np.array([0.02, 0.3, 0.3, 0.3, 1.0, 1.0])
+# nuisance parameters of a star: ln(contrast scale), rotation, tilt (2), center (2), distortion (2: without it, a distorted star off
+# the axis looks like coma and defocus of several waves)
+NN = 8
+NUIS_PRIOR = np.array([0.02, 0.3, 0.3, 0.3, 1.0, 1.0, 0.01, 0.01])
 
 
 def star_residual(D: StarData, W, lna, v, sigma, color, nu, bands, jac=True, free=(True, True, True), quick=False):
@@ -348,8 +375,11 @@ def fit_light(D: StarData, airy=None, bands=WHITE, coherent=None, log=None):
     if coherent is not None:
         return _fit_star(D, airy, bands, coherent, log)
     first = _fit_star(D, airy, bands, True if D.sink > SINK_COHERENT else False, log)
-    if D.sink > SINK_COHERENT or first[1] < 0.15 * len(D.f):                    # (cost of a good fit: well below this)
+    if first[1] < 0.15 * len(D.f):                                              # (cost of a good fit: well below this)
         return first
+    if D.sink > SINK_COHERENT:                                                  # uneven light can darken the center just as well
+        other = _fit_star(D, airy, bands, False, log, 1.5 * first[4]["quick_cost"] + 10)
+        return other if other is not None and other[1] < first[1] else first
     other = _fit_star(D, airy, bands, True, log, 1.5 * first[4]["quick_cost"] + 10)
     # (over 125 fits of images with known light: 0.10 to 0.72 where there was a condenser, 0.77 or more in nearly all others)
     return other if other is not None and other[1] < 0.75 * first[1] - 10 else first

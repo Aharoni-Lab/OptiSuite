@@ -385,7 +385,7 @@ describe('every chapter page, the look-alike page and search', () => {
     (HTMLCanvasElement.prototype as any).getContext = () => ctx;
     return () => { HTMLCanvasElement.prototype.getContext = orig; };
   };
-  const NEW = { Images: 8, Interference: 5, Polarization: 5, Beams: 6, Measuring: 7 };
+  const NEW = { Images: 8, Interference: 5, Polarization: 5, Beams: 6, Measuring: 11 };
   it('the new chapters render at every depth, and every slider and choice keeps the numbers finite', async () => {
     const restore = stubCanvas();
     for (const [name, blocks] of Object.entries(NEW)) {

@@ -10,6 +10,8 @@ import { airy, mtfDiffractionLimited } from '../engine/fourier';
 import { DistortionGrid } from './glossary';
 import { MORE_FIGURES } from './figures2';
 import { F as PAIRS } from './lookalikes/figs';
+import { CARDS } from './targets/data';
+import { SlidePic } from './targets/views';
 import { SPACE_FIGURES } from './space/spaceFigures';
 import { designPair, mtfOf } from './mtfResolutionLogic';
 
@@ -834,6 +836,8 @@ const PAIR_CAPTIONS: Partial<Record<keyof typeof PAIRS, string>> = {
   lsf: 'The smeared image of a thin line.',
   esf: 'The smeared image of an edge.',
 };
+/** Test targets, drawn to scale. */
+const TARGET_FIGURES = Object.fromEntries(CARDS.map((c) => [`tt-${c.id}`, () => <figure className="fig"><div style={{ maxWidth: 230, margin: '0 auto' }}><SlidePic t={c.id} title={null} /></div><figcaption>{c.out}.</figcaption></figure>]));
 const PAIR_FIGURES = Object.fromEntries(Object.entries(PAIR_CAPTIONS).map(([k, c]) => [`la-${k}`, () => <figure className="fig">{PAIRS[k as keyof typeof PAIRS]()}<figcaption>{c}</figcaption></figure>]));
 
 export const FIGURES: Record<string, () => ReactNode> = {
@@ -874,4 +878,5 @@ export const FIGURES: Record<string, () => ReactNode> = {
   ...MORE_FIGURES,
   ...SPACE_FIGURES,
   ...PAIR_FIGURES,
+  ...TARGET_FIGURES,
 };

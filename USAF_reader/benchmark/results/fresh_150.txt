@@ -1,0 +1,22 @@
+150 images
+
+no input
+  all       150   exact  87.3 %   within one element  96.7 %   2-5 off 3   a group or more off 1   no answer 1
+  high      111   exact  91.0 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  medium     34   exact  79.4 %   within one element  91.2 %   2-5 off 3   a group or more off 0   no answer 0
+  low         4   exact  75.0 %   within one element  75.0 %   2-5 off 0   a group or more off 1   no answer 0
+  none        1   exact   0.0 %   within one element   0.0 %   2-5 off 0   a group or more off 0   no answer 1
+  pixel size: median error 0.266 %, 95 % within 1.132 %;   the true limit lies in the stated range in 98.0 %
+    rm_0000.png truth G7E4 read G7E6 range ['G7E5', 'G7E6'] medium, both agree, otherwise None
+    rm_0007.png truth G7E2 read G3E3 range ['G3E3', 'G3E3'] low, fit only, otherwise None
+    rm_0077.jpg truth G7E2 read None range [None, None] none, neither found a target, otherwise None
+    rm_0087.png truth G5E4 read G6E1 range ['G5E4', 'G6E2'] medium, both agree, otherwise None
+    rm_0092.png truth G3E5 read G3E3 range ['G3E3', 'G3E5'] medium, fit only, otherwise None
+
+rough scale given
+  all       150   exact  88.0 %   within one element  98.7 %   2-5 off 2   a group or more off 0   no answer 0
+  high      129   exact  89.1 %   within one element  98.4 %   2-5 off 2   a group or more off 0   no answer 0
+  medium     21   exact  81.0 %   within one element 100.0 %   2-5 off 0   a group or more off 0   no answer 0
+  pixel size: median error 0.269 %, 95 % within 1.138 %;   the true limit lies in the stated range in 97.3 %
+    rm_0000.png truth G7E4 read G7E6 range ['G7E5', 'G7E6'] high, both agree, otherwise None
+    rm_0092.png truth G3E5 read G3E3 range ['G3E3', 'G3E3'] high, fit only, otherwise None

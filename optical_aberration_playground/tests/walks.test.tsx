@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import * as sheets from '../src/learn/walks/sheets';
+import { TargetsWalk } from '../src/learn/walks/targets';
 import { balancedRms, chain, comaPoint, diskMean, entrancePupil, imageAt, imageBox, nArrows, phaseContrast, pixelEvents, pvRms, SLICE, sliceIntensity, strehl, through, traceThin, waveRay, yAt } from '../src/learn/walks/logic';
 import { arrayFactor } from '../src/learn/diffractionLogic';
 import { balanceFifth, bestDefocus, rmsEven } from '../src/learn/correctingLogic';
@@ -107,7 +108,7 @@ describe('every guided lesson runs through all its steps', () => {
     HTMLCanvasElement.prototype.getContext = (() => new Proxy({}, { get: (_, k) => (k === 'createImageData' ? (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }) : k === 'measureText' ? () => ({ width: 10 }) : () => undefined), set: () => true })) as never;
   });
   afterEach(cleanup);
-  const all: Record<string, () => React.JSX.Element> = { ApertureWalk, DepthWalk, PlanesWalk, KohlerWalk, PhaseContrastWalk, PinholeWalk, PulseWalk, EventWalk, MagnificationWalk, ...(sheets as object), ...(waves as object), ...(aber as object), ...(img as object) } as never;
+  const all: Record<string, () => React.JSX.Element> = { ApertureWalk, DepthWalk, PlanesWalk, KohlerWalk, PhaseContrastWalk, PinholeWalk, PulseWalk, EventWalk, MagnificationWalk, TargetsWalk, ...(sheets as object), ...(waves as object), ...(aber as object), ...(img as object) } as never;
   for (const [name, W] of Object.entries(all)) it(name, () => {
     const { container, getAllByRole } = render(<W />);
     const steps = container.querySelectorAll('.wk-dots button').length;
