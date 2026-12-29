@@ -1090,7 +1090,7 @@
  "confidence": "high",
  "confidence_reasons": [],
  "image": "/Users/hchorsiadmin/Documents/GitHub/OptiSuite/Sector_star_reader/examples/images/astigmatic.png",
- "seconds": 16.86,
+ "seconds": 10.33,
  "B": [
   [
    0.9993950965484145,
@@ -1111,23 +1111,23 @@
   "color_camera_interpolation": false,
   "axial_color_waves_per_0.1um": 0.143,
   "coefficients_waves": {
-   "W020_defocus": 0.1565,
+   "W020_defocus": 0.1564,
    "W040_spherical": 0.0869,
    "W131_coma": 0.0538,
    "W222_astigmatism": 0.006,
-   "W220_field_curvature": -0.0384
+   "W220_field_curvature": -0.0376
   },
   "focus_tilt_waves": {
-   "x": 0.0067,
+   "x": 0.0065,
    "y": -0.0041
   },
   "on_axis_coma_waves": {
-   "x": -0.1207,
+   "x": -0.1202,
    "y": -0.1808
   },
   "on_axis_astigmatism_waves": {
    "0": -0.1076,
-   "45": 0.2294
+   "45": 0.2295
   },
   "on_axis_trefoil_waves": {
    "x": -0.0169,
@@ -1149,7 +1149,7 @@
    "zernike_rms_waves": {
     "defocus": 0.0703,
     "spherical": 0.0065,
-    "coma x": -0.0134,
+    "coma x": -0.0133,
     "coma y": -0.0211,
     "astigmatism 0\u00b0": -0.0439,
     "astigmatism 45\u00b0": 0.0937,
@@ -1166,7 +1166,7 @@
    "uncertainty_rms_waves": {
     "defocus": 0.0154,
     "spherical": 0.0157,
-    "coma x": 0.0062,
+    "coma x": 0.0063,
     "coma y": 0.0063,
     "astigmatism 0\u00b0": 0.0102,
     "astigmatism 45\u00b0": 0.0105,
@@ -1188,7 +1188,7 @@
    "W040_spherical": 0.0621,
    "W131_coma": 0.0712,
    "W222_astigmatism": 0.1274,
-   "W220_field_curvature": 0.0397
+   "W220_field_curvature": 0.041
   },
   "field_covered_h": [
    0.025,

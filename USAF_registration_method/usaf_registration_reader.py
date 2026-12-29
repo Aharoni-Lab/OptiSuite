@@ -156,6 +156,7 @@ class BarSet:
         return f"G{self.group}E{self.element}{self.tag}"
 
 
+SECOND_GAP = 0.012         # two placements of a bar set agree within this; beyond it one of them is off its bars
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
@@ -1286,9 +1287,12 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
               return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
-              airy_radius_px=None, na=None, scale_guess=None):
+              airy_radius_px=None, na=None, scale_guess=None, start=None, second=None):
     """scale_guess: µm per pixel, roughly (within x/÷1.6), from elsewhere: it settles which of the self-similar groups are
     in view, and nothing else (unlike pixel_size, which is taken as exact).
+    start: poses to start from instead of searching for them (USAF_reader/read_usaf.py, from the matched filter).
+    second: {(group, element, "H" or "V"): contrast} from another placement of the same bar sets, None where that one
+    could not measure. A box off its bars can only lose contrast, so where the two differ the higher one counts.
     plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
     scanline_csv: write <stem>_registration_scanlines.csv (the values behind the scan-line plot).
     mtf: estimate the system's PSF and MTF from the registered bars (usaf_mtf.py), near the limit.
@@ -1311,7 +1315,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     Tw = tpl.shape[1]
     t = time.time()
     s_min, s_max = 0.12 * W / Tw, 16.0 * W / Tw          # whole template >= 1/8 image; finest pair <= image
-    if scale_guess:
+    if scale_guess and not start:
         # only scales that a sibling of the right one can have (the groups repeat every two, at a quarter of the size)
         s_g, near = tpl.pixel_um / scale_guess, 1.5
         poses = [p for n in range(-3, 4) for lo, hi in [(max(s_min, s_g * 4.0 ** n / near), min(4.0 * W / Tw, s_g * 4.0 ** n * near))]
@@ -1319,6 +1323,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         poses.sort(key=lambda p: -p.score)
     else:
         poses = []
+    if start:
+        poses = sorted(start, key=lambda p: -p.score)
     poses = poses or pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
     say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
 
@@ -1334,7 +1340,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
 
     # best pose per orientation family (top 2), each with its self-similar siblings s * 4^n
     fams = top_families(poses, 5 if scale_guess else 2)
-    roi = structure_roi(cap)
+    roi = structure_roi(cap) if not start else None
     if roi is not None:
         # the same search on the box around the fine structure (a small target in a large, busy frame)
         x0, y0, x1, y1 = roi
@@ -1364,6 +1370,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             # the same image content fitted by the pair n levels further in (n > 0) or out (n < 0)
             M = p.M @ np.linalg.matrix_power(N, n) if n >= 0 else p.M @ np.linalg.matrix_power(np.linalg.inv(N), -n)
             cands.append(Pose(p.score, s, p.th, p.mirror, p.polarity, M))
+    if start:
+        cands = list(poses)
     if not cands:
         cands = [fams[0]]
     say(f"  {len(cands)} candidate poses: " + ", ".join(
@@ -1540,6 +1548,18 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                       "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
                 r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
+        r["not_measurable"] = False
+        if second is not None:
+            for tag in "HV":
+                c = second.get((g + goff, e, tag))
+                if c is not None and r[f"in_image_{tag}"] and not c <= r[f"contrast_{tag}"] + SECOND_GAP:
+                    r[f"contrast_{tag}"], r[f"from_second_{tag}"] = round(float(c), 4), True
+            if not r["located"] and r.get("from_second_H") and r.get("from_second_V"):
+                r["located"] = True
+            # (cut by the frame, or under dirt: the other placement could not measure it either, but did finer ones)
+            r["not_measurable"] = r["in_image"] and all((g + goff, e, t) not in second for t in "HV") \
+                and sum(1 for (g2, e2, t), c in second.items() if t == "H" and 6 * g2 + e2 > 6 * (g + goff) + e
+                        and min(c or 0, second.get((g2, e2, "V")) or 0) >= contrast) >= 2
         r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
                            and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
         rows.append(r)
@@ -1551,7 +1571,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     # field, an element can pass again in the next group, and that isn't damage.
     limit = finest = None
     skipped = []
-    meas = [r for r in rows if r["in_image"] and r["located"]]
+    meas = [r for r in rows if r["in_image"] and r["located"] and (r["passes"] or not r["not_measurable"])]
     # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
     # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
     # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
@@ -1776,7 +1796,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         stem = image_path.stem
         (out_dir / f"{stem}_registration.json").write_text(json.dumps(result, indent=2, default=float))
         with open(out_dir / f"{stem}_registration.csv", "w", newline="") as fh:
-            wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            wr = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))   # (some rows have more: from_second_H)
             wr.writeheader()
             wr.writerows(rows)
         if plots:

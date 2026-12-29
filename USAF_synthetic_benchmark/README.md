@@ -14,6 +14,9 @@ the truth (see [Pictures for every image](#pictures-for-every-image)).
 
 ## Results
 
+These are the two methods on their own, without any input. The [USAF reader](../USAF_reader/README.md#accuracy) combines them into one
+answer, and its accuracy is there.
+
 | Set | Reader | Exact | Within 1 element | Off by ≥ 1 group | No answer / crash | Contrast error, 95th pct | Median time per read* |
 |---|---|---|---|---|---|---|---|
 | Realistic | Registration | **459 (92 %)** | **490 (98 %)** | 3 (1 %) | 5 | **1.7 %** | **19 s** |

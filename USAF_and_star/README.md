@@ -1,5 +1,8 @@
 # USAF slide and sector star, read together
 
+> **For new work use [`Combined_analysis`](../Combined_analysis):** it takes a USAF slide, a sector star, a grid, or any mix of them. This folder is the
+> earlier analysis for these two targets, and the new one uses parts of it.
+
 One analysis from two images of the same microscope: one of a USAF 1951 slide, one of a sector star. Each target knows
 what the other doesn't, so together they say more than either alone:
 
@@ -12,7 +15,7 @@ what the other doesn't, so together they say more than either alone:
 | Can the result be trusted? | – | – | the star's MTF predicts the contrast of every bar: if both agree, both are right |
 
 ```bash
-pip install -r ../USAF_registration_method/requirements.txt -r ../Sector_star_reader/requirements.txt
+pip install -r ../USAF_reader/requirements.txt -r ../Sector_star_reader/requirements.txt
 python combined_reader.py usaf.png star.png --na 0.3                       # white light
 python combined_reader.py usaf.png star.png --na 0.3 --wavelengths 0.53    # a filter
 python combined_reader.py usaf.png star.png --na 0.3 --no-wavefront        # without the wavefront, the slow part
@@ -30,7 +33,7 @@ the resolution limit come out the same.
 
 **Outputs** (in `combined_results/`, or `--out`): `<usaf>__<star>_combined.json` with everything, `_combined.png`, the figure
 below, and the star's own files (see [its README](../Sector_star_reader/README.md)). For the slide's own figures, run
-[its reader](../USAF_registration_method/README.md) on it.
+[its reader](../USAF_reader/README.md) on it.
 
 ## Example
 
@@ -43,7 +46,7 @@ Bottom: the MTF from both targets, and the terms of the wavefront.
 
 Here the slide gives 0.5473 µm per pixel (true: 0.5476), and both images resolve the slide's finest element, G7E6 (228 lp/mm). The star
 goes on: it puts the 20 % contrast limit near 590 lp/mm. The bars' contrast is what the star predicts, to 0.02 RMS. The common
-wavefront has an RMS of 0.134 waves at the star, and the condenser fills 0.67 of the aperture (true: 0.66).
+wavefront has an RMS of 0.132 waves at the star, and the condenser fills 0.65 of the aperture (true: 0.66).
 
 ## How it works
 
@@ -78,7 +81,8 @@ error is the RMS over the pupil of fitted minus true wavefront, averaged over a 
 | **both together** | **0.048** | **0.105** | **0.049** | **0.160** |
 
 The fit was tuned on the 40 pairs ([`pairs.md`](results/pairs.md)); the 24 were made afterwards, with another seed, as the check
-([`unseen_pairs.md`](results/unseen_pairs.md)). Both sets say the same: most of the information is the star's, and the slide helps
+([`unseen_pairs.md`](results/unseen_pairs.md)). These numbers are from before the star's fit allowed for distortion; none of these
+pairs has any, and with the present fit the 40 give nearly the same: 0.054 for the star alone (90th percentile 0.165) and 0.048 for both (0.103). Both sets say the same: most of the information is the star's, and the slide helps
 where the star alone goes wrong, away from where it sits. When the star alone is already within about 0.03 waves, the slide can make it
 slightly worse. For the wavefront *at the star*, the star alone is enough.
 

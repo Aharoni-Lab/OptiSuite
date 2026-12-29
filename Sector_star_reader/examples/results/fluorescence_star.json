@@ -1048,11 +1048,10 @@
  "binary": true,
  "m0": 0.8380117619338979,
  "notes": [
-  "normalization: background level (chrome, 304 sectors, floor share 0.15, 18 sectors left out)",
-  "12.8 % of the pixels near the star are at full scale or zero: clipping flattens the spokes and makes the MTF read too high; lower the exposure if possible"
+  "normalization: background level (chrome, 304 sectors, floor share 0.15, 18 sectors left out)"
  ],
  "sigma_equiv_px": 1.4528966973003308,
- "clipped_fraction": 0.1284619428579603,
+ "clipped_fraction": 0.0,
  "center_xy": [
   1491.7441897349636,
   818.4955915917996
@@ -1076,12 +1075,12 @@
   "thin_rings": 0
  },
  "margin_px": 5.358690091900993,
- "confidence": "low",
+ "confidence": "medium",
  "confidence_reasons": [
-  "12.8 % of the pixels near the star are clipped"
+  "part of the background's light doesn't follow the lamp (stray light or a halo), so the curve's level is less certain"
  ],
  "image": "/Users/hchorsiadmin/Documents/GitHub/OptiSuite/Sector_star_reader/examples/images/fluorescence.png",
- "seconds": 10.98,
+ "seconds": 9.73,
  "B": [
   [
    0.9999556484591725,
