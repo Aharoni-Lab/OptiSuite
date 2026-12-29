@@ -279,6 +279,13 @@ Other free or open tools that measure, model or teach the same things. None of t
 - [QUAREP-LiMi](https://quarep.org/): community effort on quality assessment and reproducibility in light
   microscopy, with shared protocols.
 
+**Lens design**
+
+- [MapleRay Lens Generator](https://github.com/XekBao/MapleRay-LensGenerator) (Xiangjiang Bao, MIT license):
+  Windows desktop app that searches for lens prescriptions that meet targets such as focal length, f-number
+  and field, then shows ray paths, spot diagrams and distortion. Also covers macro, telecentric, periscope
+  and anamorphic systems, and exports batches as datasets.
+
 **PSF and wavefront modeling**
 
 - [PSF Generator](https://bigwww.epfl.ch/algorithms/psfgenerator/) (EPFL): 3D microscope PSFs from
