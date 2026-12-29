@@ -140,7 +140,7 @@ const LIST: Omit<Chapter, 'num'>[] = [
   },
   {
     id: 'microscopy-methods', part: 'Applications', title: 'Microscopy methods: from confocal to super-resolution',
-    summary: 'One- and two-photon excitation, confocal, light-sheet and label-free imaging, FRET, super-resolution, deconvolution, adaptive optics and the miniscope.',
+    summary: 'One- and two-photon excitation, confocal, light-sheet, lattice light-sheet and label-free imaging, FRET, super-resolution, deconvolution, adaptive optics and the miniscope.',
     goals: ['choose a method for a thick, transparent or very small sample', 'explain how each method rejects out-of-focus light', 'say what super-resolution and deconvolution can and cannot do'],
     needs: ['microscopy', 'beams'], modules: ['imaging'], component: lazy(() => import('./MicroscopyMethods')),
   },

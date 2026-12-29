@@ -70,7 +70,7 @@ export function LightSheetLab() {
       <p className="note">
         {mode === 'widefield' && <>Epi illumination lights the whole 60 µm-thick sample, so every object adds light; most of what reaches the camera is out-of-focus haze, and every plane bleaches while you image one.</>}
         {mode === 'gaussian' && <>The sheet is thinnest at its waist and widens over the Rayleigh length x<sub>R</sub> = πw₀²n/λ. A thin sheet gives crisp sectioning only in a narrow stripe; a thicker one covers the whole field but lights more than the detection depth of field ({dof.toFixed(1)} µm). Halving the thickness quarters the field: it is the same trade-off as NA versus depth of focus, turned on its side.</>}
-        {mode === 'bessel' && <>A Bessel beam keeps a thin core over a long distance, but its rings carry most of the energy. Scanned to make a sheet, they light a broad skirt above and below the plane: long field, poor sectioning. Lattice light sheets and two-photon excitation suppress the skirt.</>}
+        {mode === 'bessel' && <>A Bessel beam keeps a thin core over a long distance, but its rings carry most of the energy. Scanned to make a sheet, they light a broad skirt above and below the plane: long field, poor sectioning. Two-photon excitation suppresses the skirt. The next section turns this beam into a lattice.</>}
         {' '}Sample: fluorescent objects scattered through ±30 µm; detection NA {LS.detNA}, λ = {LS.lambdaUm * 1000} nm, water. <Kind k="numerical" />
       </p>
     </div>
