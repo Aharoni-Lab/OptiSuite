@@ -232,10 +232,10 @@ fine, as a set of parts:
    width off. It is stepped over wherever it is, the coarsest element in view included, and named in the notes. The finest element that
    passes at all is reported too (`result_finest_pass`).
 
-   Before any of that, elements whose **light is blocked** are left out: under a speck, a fiber, a smear or the
-   edge of a mount, the contrast says nothing about the optics. Something on the slide darkens bars and gaps alike, so
-   it shows in the light, not always in the contrast.
-   - **A bar set** is left out when it has lost more than a quarter of its light (`COVER_FAIL`) against the sets next
+   Before any of that, failing elements whose **light is blocked** are left out: under a speck, a fiber, a smear or
+   the edge of a mount, a failure may be the dirt's and not the optics'. An element that is dimmed but still passes is
+   resolved, so it counts like any other.
+   - **A bar set** is blocked when it has lost more than a quarter of its light (`COVER_FAIL`) against the sets next
      to it in size, both as measured and with the field's own fall-off divided out (`light_trend`). The second
      comparison is there because sets next to each other in size can lie far apart on the slide, and a dim corner of
      the field isn't dirt.

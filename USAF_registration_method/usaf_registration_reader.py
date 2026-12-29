@@ -166,10 +166,10 @@ OBSCURED_SPAN = 12         # among the measured elements up to one group pair fi
 #: light drops. Each set's light is compared with the median of its neighbors within COVER_SPAN
 #: elements, as it is and with the field's own fall-off divided out (light_trend): neighbors in number can
 #: lie far apart on the slide, and a dim corner isn't dirt. A set missing more than COVER_FAIL both ways is
-#: dropped from the limit.
+#: dropped from the limit if it also fails. One that still passes is dimmed but resolved, and counts.
 COVER_ALONG = 0.60         # band along the bars the light is measured over
 COVER_SLICES = 24          # ... in this many slices
-COVER_FAIL = 0.25          # blocked share above which a set is dropped
+COVER_FAIL = 0.25          # blocked share above which a failing set is dropped
 COVER_SPAN = 1             # neighbors this many elements either side form the reference
 COVER_N_REF = 3            # ... when there are at least this many
 #: A straight edge across the field (mount, coverslip) darkens a set and its neighbors together, so
@@ -1294,8 +1294,9 @@ def half_plane_share(hp, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES) -> flo
 
 
 def mark_blocked(img: np.ndarray, rows: list, meas: list, lights: dict, geoms: dict) -> float:
-    """Set `covered` (see blocked_share) and `light_blocked` on the rows; a blocked one doesn't pass. Returns the share
-    of the light a straight edge across the field takes, 0 with none. `geoms`: (group, element, tag) -> (M, bar set)."""
+    """Set `covered` (see blocked_share) and `light_blocked` on the rows: a set that fails and has lost its light. One
+    that passes is never blocked, however dim: its lines are resolved. Returns the share of the light a straight edge
+    across the field takes, 0 with none. `geoms`: (group, element, tag) -> (M, bar set)."""
     for r in rows:
         r["covered"] = r["covered_H"] = r["covered_V"] = None
         r["light_blocked"] = False
@@ -1317,8 +1318,8 @@ def mark_blocked(img: np.ndarray, rows: list, meas: list, lights: dict, geoms: d
                 r[f"covered_{t}"] = share
         have = [r[f"covered_{t}"] for t in ("H", "V") if r[f"covered_{t}"] is not None]
         r["covered"] = max(have) if have else None
-        if not r["above_nyquist"] and r["covered"] is not None and r["covered"] > COVER_FAIL:
-            r["light_blocked"], r["passes"] = True, False
+        if not r["passes"] and not r["above_nyquist"] and r["covered"] is not None and r["covered"] > COVER_FAIL:
+            r["light_blocked"] = True
     return hp[3] if hp is not None else 0.0
 
 
@@ -1803,9 +1804,10 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     limit = finest = None
     skipped = []
     meas = [r for r in rows if r["in_image"] and r["located"] and (r["passes"] or not r["not_measurable"])]
-    # Blocked: something on the slide takes the light of a bar set. Its contrast says nothing about the optics, so it
-    # is left out before anything else is decided (see COVER_FAIL). Sets above Nyquist lose light steeply with
-    # frequency and can't reach the limit anyway, so they are left alone.
+    # Blocked: something on the slide takes the light of a bar set, and it fails. That may be the dirt and not the
+    # optics, so it is left out before anything else is decided (see COVER_FAIL). A dimmed set that still passes is
+    # resolved, and counts. Sets above Nyquist lose light steeply with frequency and can't reach the limit anyway, so
+    # they are left alone.
     edge = mark_blocked(raw, rows, meas, lights, geoms)
     blocked = [r for r in meas if r["light_blocked"]]
     meas = [r for r in meas if not r["light_blocked"]]
@@ -1854,7 +1856,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         notes.append(f"a straight edge across the field takes {edge:.0%} of the light behind it (the edge of a mount or a "
                      "coverslip)")
     if blocked:
-        notes.append(f"bar sets with over {COVER_FAIL:.0%} less light than those around them (something on the slide: a speck, "
+        notes.append(f"failing bar sets with over {COVER_FAIL:.0%} less light than those around them (something on the slide: a speck, "
                      "a fiber, a smear, the edge of a mount; or a dark corner), left out of the limit: "
                      + ", ".join(f"G{r['group']}E{r['element']} ({r['covered']:.0%})" for r in blocked))
     if obscured:

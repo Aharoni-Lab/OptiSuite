@@ -6,14 +6,16 @@ cover bars, so the sidecar carries two answers:
 
     truth_limit_clear   the limit from the optics alone, as in the clean sets
     truth_limit         the same limit read with the unmeasurable elements stepped over: the last one that passes
-                        before the first measurable one that fails -- what a perfect reader should report
+                        before the first measurable one that fails
     obstructed          per bar set, the covered share of the region the readers sample
 
 A bar set is unmeasurable when more than COVER_FAIL of its sampled region is covered (a convention, applied
-the same to every model). Covering an element coarser than the limit doesn't move the limit; covering the
-limit element moves it to the next coarser measurable one. Covering the element that fails first moves it finer
-if the next one passes (the blur changes over the field, so it can). The obstruction is multiplied into the
-transmission before the blur, like the dirt.
+the same to every model). A set dimmed by more than that can still be resolved, and then a reader that counts it is
+right about the optics though truth_limit skips it: so score.py scores against both limits.
+
+Covering an element coarser than the limit doesn't move the limit; covering the limit element moves it to the next
+coarser measurable one. Covering the element that fails first moves it finer if the next one passes (the blur changes
+over the field, so it can). The obstruction is multiplied into the transmission before the blur, like the dirt.
 
 Usage:
     python obstruct.py --from images_micro --n 100          # obstructed twins of the first 100

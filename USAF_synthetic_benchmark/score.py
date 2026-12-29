@@ -5,7 +5,10 @@ results/<set>/scores.csv (one row per image). <set> is images (Gaussian blur), i
 
     python score.py                  # images
     python score.py images_micro
-    python score.py images_obstructed
+    python score.py images_obstructed       # or images_obstructed_<anything>
+
+An obstructed set is scored twice: against truth_limit, which steps over the bar sets more than a quarter covered, and
+against truth_limit_clear, what the optics resolve with nothing on the slide.
 
 Error = reader's element index - truth's (6 elements = 1 group; negative = the reader says coarser than the truth).
 Where an obstruction left nothing to measure the truth is "none": answering none is exact, and any limit given is not.
@@ -25,7 +28,7 @@ HERE = Path(__file__).resolve().parent
 SET = sys.argv[1] if len(sys.argv) > 1 else "images"
 IMG = HERE / SET
 OUT = HERE / "results" / SET
-OBSTRUCTED = SET == "images_obstructed"      # twins of the microscopy set, with its optics
+OBSTRUCTED = SET.startswith("images_obstructed")      # twins of the microscopy set, with its optics
 MICRO = SET == "images_micro" or OBSTRUCTED
 NAMES = {"reg": "Registration", "mf": "Matched filter"}
 
@@ -135,15 +138,20 @@ def main():
     for img, d in truth.items():
         tk = k(d["truth_limit"])
         sha = next((r["image_sha"] for r in runs.get(img, {}).values() if r.get("image_sha")), "")
-        row = {"image": img, "image_sha": sha, "truth": ge_name(d["truth_limit"]), "bounded": d["limit_bounded"], **factors(d)}
+        row = {"image": img, "image_sha": sha, "truth": ge_name(d["truth_limit"]),
+               **({"truth_clear": ge_name(d["truth_limit_clear"])} if OBSTRUCTED else {}), "bounded": d["limit_bounded"], **factors(d)}
         for rd in ("reg", "mf"):
             r = runs.get(img, {}).get(rd)
             if r is None:
                 row[rd] = "not run"
                 row[f"{rd}_err"] = ""
+                if OBSTRUCTED:
+                    row[f"{rd}_err_clear"] = ""
                 continue
             res = r.get("result") if "error" not in r else None
             row[rd] = ge_name(res) if "error" not in r else "crash"
+            if OBSTRUCTED:
+                row[f"{rd}_err_clear"] = (k(res) - k(d["truth_limit_clear"])) if res else None
             if tk is None:              # nothing left to measure: none is the answer, a limit is a miss
                 row[f"{rd}_err"] = 0 if res is None and "error" not in r else None
             else:
@@ -189,7 +197,9 @@ def main():
         L = ["# Obstructed USAF benchmark", "",
              f"{len(truth)} twins of the microscopy set from `obstruct.py`, each with a speck, fiber, smear, bubble or edge "
              "over a bar set, blurred with the bars. A bar set with over a quarter of its measured region covered can't be "
-             "measured, so the true limit steps over it. Both readers run with no hints. Error = reader − truth in elements "
+             "measured, so the true limit (`truth_limit`) steps over it. `truth_limit_clear` is the limit with nothing on the "
+             "slide. A dimmed bar set can still be resolved, so the two can differ where a reader is right about the optics. "
+             "Tables are against `truth_limit` unless they say otherwise. Both readers run with no hints. Error = reader − truth in elements "
              "(6 = one group; negative = reads coarser).", ""]
     with_ = defaultdict(int)
     for img in truth:
@@ -200,11 +210,11 @@ def main():
         L.extend(["Read with (each image's hash is in `scores.csv`):", "",
                   *(f"- {nm}, {n} images: commit `{c}`; {lib}" for (nm, c, lib), n in sorted(with_.items())), ""])
 
-    def table(sel, title):
+    def table(sel, title, err="err"):
         L.extend([f"### {title}", "", "| Reader | Images | Exact | Within 1 | Off by ≥ 1 group | No answer / crash | "
                   "Mean abs. error | Mean signed error |", "|---|---|---|---|---|---|---|---|"])
         for rd in readers:
-            s = stats([r[f"{rd}_err"] for r in sel if r.get(rd) not in (None, "not run")])
+            s = stats([r[f"{rd}_{err}"] for r in sel if r.get(rd) not in (None, "not run")])
             if not s:
                 continue
             L.append(f"| {NAMES[rd]} | {s['n']} | {s['exact']} ({pct(s['exact'], s['n'])}) | {s['within1']} "
@@ -212,7 +222,21 @@ def main():
                      f"{s['none']} | {s['mae']:.2f} | {s['bias']:+.2f} |")
         L.append("")
 
-    table(rows, "All images")
+    if OBSTRUCTED:
+        table(rows, "All images, against `truth_limit`")
+        table(rows, "All images, against `truth_limit_clear`", "err_clear")
+        L.extend(["### Exact against each limit", "",
+                  "| Images | Number | " + " | ".join(f"{NAMES[rd]}: `truth_limit` | {NAMES[rd]}: `truth_limit_clear`"
+                                                      for rd in readers) + " |", "|---|---|" + "---|---|" * len(readers)])
+        for f in ("What it changes", "Obstruction"):
+            for v in sorted({r[f] for r in rows}):
+                sel = [r for r in rows if r[f] == v]
+                cells = [f"{s['exact']} ({pct(s['exact'], s['n'])})" if s else "–" for rd in readers for err in ("err", "err_clear")
+                         for s in [stats([r[f"{rd}_{err}"] for r in sel if r.get(rd) not in (None, "not run")])]]
+                L.append(f"| {v} | {len(sel)} | " + " | ".join(cells) + " |")
+        L.append("")
+    else:
+        table(rows, "All images")
     table([r for r in rows if r["bounded"]], "Images whose limit is bounded (the next finer element is in view)")
 
     # agreement
@@ -272,7 +296,7 @@ def main():
     if reg and OBSTRUCTED:
         cov = [img for img in reg if truth[img]["unmeasurable"]]
         real = [img for img in reg if truth[img]["params"]["obstruction"]["kind"] == "edge"]
-        L.extend(["## Blocked bars", "", f"Registration notes blocked bar sets on {len(set(dim) & set(cov))} of the {len(cov)} images that "
+        L.extend(["## Blocked bars", "", f"Registration notes failing bar sets as blocked on {len(set(dim) & set(cov))} of the {len(cov)} images that "
                   f"have any, and on {len(set(dim) - set(cov))} of the {len(reg) - len(cov)} that don't. It recognizes a straight edge on "
                   f"{len(set(edge) & set(real))} of the {len(real)} images with one, and on {len(set(edge) - set(real))} others.", ""])
     elif reg:
