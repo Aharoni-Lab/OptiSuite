@@ -12,10 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Legacy exports from export_model.py and previously copied ORT files
-public/models/
-public/ort/
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

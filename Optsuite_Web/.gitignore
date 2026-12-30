@@ -11,8 +11,7 @@ __pycache__/
 venv/
 
 # Generated analysis output and logs
-/runtime-data/
-/backend/runtime-data/
-/fft_poc/test_images/
+/archive/backend/runtime-data/
+/archive/frontend/public/models/
 logs/
 *.log

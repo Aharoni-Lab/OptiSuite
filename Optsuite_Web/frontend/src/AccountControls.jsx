@@ -121,7 +121,7 @@ export default function AccountControls({ session, sessionLoading, signOutDisabl
           <button className="account-close" type="button" aria-label="Close account dialog" onClick={() => setMode(null)} disabled={pending}>×</button>
           <h2 id="account-title">{mode === 'sign-up' ? 'Create an account' : 'Sign in'}</h2>
           <p className="account-intro">{mode === 'sign-up' ? 'Create an OptiSuite account with your email.' : 'Welcome back to OptiSuite.'}</p>
-          {!supabase ? <p className="account-message error" role="alert">Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to frontend/.env.local.</p> : (
+          {!supabase ? <p className="account-message error" role="alert">Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to frontend/.env.</p> : (
             <form onSubmit={submit}>
               <label htmlFor="account-email">Email</label>
               <input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} disabled={pending} />
