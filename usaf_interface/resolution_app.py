@@ -14,7 +14,7 @@ from PIL import Image, ImageTk
 from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ChartType, OverlayItem
 from usaf_interface.core.router import TargetRouter
 from usaf_interface.core.visualization import render_result_image
-from usaf_interface.result_ui import GridResultUI, ResultUI, UsafResultUI
+from usaf_interface.result_ui import GridResultUI, ResultUI, StarResultUI, UsafResultUI
 from usaf_interface.ui_construct import build_ui
 
 try:
@@ -46,7 +46,11 @@ class ResolutionApp:
         self.current_overlay_image: Image.Image | None = None   # a Pillow Image copy of the preview image for export purpose
 
         # one result ui per target, targets without their own use the USAF one
-        self.result_uis: dict[str, ResultUI] = {"usaf": UsafResultUI(self), "grid": GridResultUI(self)}
+        self.result_uis: dict[str, ResultUI] = {
+            "usaf": UsafResultUI(self),
+            "grid": GridResultUI(self),
+            "siemens": StarResultUI(self),
+        }
         self.active_result_ui = self.result_uis["usaf"]         # the one that is visible
 
         self.usaf_config_path_var = tk.StringVar(value=str(usaf_config_path) if usaf_config_path else "")

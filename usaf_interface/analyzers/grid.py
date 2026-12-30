@@ -59,7 +59,9 @@ class GridAnalyzer(ResolutionAnalyzer):
         threshold = self.config.contrast_threshold
 
         try:
-            grid_result, nodes, _ = grid_wrappers.read_distortion(context.image_path)
+            grid_result, nodes, _ = grid_wrappers.read_distortion(
+                context.image_path, config_path=self.config.config_file_path
+            )
         except Exception as exc:
             return AnalyzerResult(
                 analyzer_id="grid",

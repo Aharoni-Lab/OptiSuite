@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import math
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import cv2
@@ -10,13 +13,21 @@ from usaf_interface.core.contrast import dominant_frequency_1d, percentile_contr
 from usaf_interface.core.registration import detect_circle
 from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ContrastSample, OverlayItem, ThresholdReading
 
+# the modules in Sector_star_reader import each other by bare name, so the folder must be on the path
+sys.path.append(str(Path(__file__).resolve().parents[1] / "Sector_star_reader"))
+import star_wrappers
+
+# the reader grades its confidence in words, the UI shows a number
+CONFIDENCE = {"high": 0.95, "medium": 0.6, "low": 0.3}
+# BGR, matching the reader's own overlay: the spokes used, the MTF50 contour, the MTF10 ring
+REGION_COLOR = (255, 191, 0)
+MTF50_COLOR = (0, 165, 255)
+MTF10_COLOR = (60, 20, 220)
+
 
 @dataclass(slots=True)
 class SiemensAnalyzerConfig(AnalyzerConfig):
     chart_type: str = "siemens"
-    min_radius_fraction: float = 0.15
-    max_radius_fraction: float = 0.48
-    radial_steps: int = 24
 
 
 class SiemensAnalyzer(ResolutionAnalyzer):
@@ -48,94 +59,111 @@ class SiemensAnalyzer(ResolutionAnalyzer):
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold
-        warnings: list[str] = []
-        overlay_items: list[OverlayItem] = []
 
-        circle = detect_circle(context.gray_image)
-        if circle is None:
-            center = (context.gray_image.shape[1] / 2.0, context.gray_image.shape[0] / 2.0)
-            max_radius = min(context.gray_image.shape[:2]) * self.config.max_radius_fraction
-            warnings.append("No clear Siemens circle found. Falling back to image center.")
-        else:
-            center = (float(circle[0]), float(circle[1]))
-            max_radius = float(circle[2])
-            overlay_items.append(
-                OverlayItem(kind="circle", points=[(int(center[0]), int(center[1]))], radius=int(max_radius), color=(0, 255, 255), thickness=2)
+        try:
+            star_result, curves, details = star_wrappers.read_star(
+                context.image_path, config_path=self.config.config_file_path
+            )
+        except Exception as exc:
+            return AnalyzerResult(
+                analyzer_id="siemens",
+                chart_type="siemens",
+                image_path=context.image_path,
+                success=False,
+                reading=ThresholdReading(
+                    label="MTF50",
+                    value="unresolved",
+                    unit="cycles/px",
+                    threshold=threshold,
+                ),
+                summary="Star analysis failed.",
+                error=str(exc),
             )
 
-        min_radius = max(10.0, min(context.gray_image.shape[:2]) * self.config.min_radius_fraction)
-        radii = np.linspace(min_radius, max_radius, self.config.radial_steps)
-        samples: list[ContrastSample] = []
-        resolved_frequency = None
-        resolved_radius = None
-        sample_count = 720
+        mtf50 = star_result.get("mtf50")
+        mtf10 = star_result.get("mtf10")
+        mtf50_lp_mm = star_result.get("mtf50_lp_per_mm")
+        value = f"{mtf50:.4f}" if isinstance(mtf50, (int, float)) else "unresolved"
+        if isinstance(mtf50_lp_mm, (int, float)):
+            value += f" ({mtf50_lp_mm:.1f} lp/mm)"
 
-        for index, radius in enumerate(radii):
-            profile = sample_along_circle(context.normalized_gray, center, float(radius), sample_count=sample_count)
-            contrast = percentile_contrast(profile)
-            dominant_frequency, _amplitude = dominant_frequency_1d(profile, sample_spacing=1.0)
-            if dominant_frequency is None:
+        samples = []
+        for index, (frequency, contrast) in enumerate(zip(curves["freq"], curves["mtf_mean"])):
+            if not np.isfinite(contrast):
                 continue
-
-            circumference = max(1.0, 2.0 * np.pi * radius)
-            cycles_per_pixel = float(dominant_frequency * sample_count / circumference)
-            passed = contrast >= threshold
             samples.append(
                 ContrastSample(
                     index=index,
-                    label=f"radius {radius:.1f}px",
-                    frequency=cycles_per_pixel,
+                    label=f"{frequency:.3f} cycles/px",
+                    frequency=float(frequency),
                     contrast=float(contrast),
-                    threshold_passed=passed,
-                    metadata={"radius_px": float(radius)},
+                    threshold_passed=float(contrast) >= threshold,
                 )
             )
-            if passed:
-                resolved_frequency = cycles_per_pixel
-                resolved_radius = float(radius)
-
-        if resolved_radius is not None:
-            overlay_items.append(
-                OverlayItem(
-                    kind="circle",
-                    points=[(int(center[0]), int(center[1]))],
-                    radius=int(resolved_radius),
-                    color=(255, 0, 255),
-                    thickness=2,
-                )
-            )
-
-        success = bool(samples and resolved_frequency is not None)
-        reading = ThresholdReading(
-            label="Highest Siemens spatial frequency above threshold",
-            value=f"{resolved_frequency:.4f}" if resolved_frequency is not None else "unresolved",
-            numeric_value=resolved_frequency,
-            unit="cycles/pixel",
-            threshold=threshold,
-            passed=resolved_frequency is not None,
-            details={"radius_px": resolved_radius},
-        )
 
         return AnalyzerResult(
             analyzer_id="siemens",
             chart_type="siemens",
             image_path=context.image_path,
-            success=success,
-            reading=reading,
-            summary=(
-                f"Resolved Siemens star contrast to {resolved_frequency:.4f} cycles/pixel."
-                if resolved_frequency is not None
-                else "Could not find a Siemens frequency above threshold."
+            success=True,
+            reading=ThresholdReading(
+                label="MTF50",
+                value=value,
+                numeric_value=float(mtf50) if isinstance(mtf50, (int, float)) else None,
+                unit="cycles/px",
+                threshold=threshold,
+                passed=isinstance(mtf50, (int, float)),
+                details={
+                    "mtf10": mtf10,
+                    "mtf10_lp_per_mm": star_result.get("mtf10_lp_per_mm"),
+                    "cycles": star_result.get("cycles"),
+                    "center_xy": star_result.get("center_xy"),
+                },
             ),
-            confidence=0.85 if circle is not None else 0.55,
-            warnings=warnings,
-            metrics={
-                "center_x": center[0],
-                "center_y": center[1],
-                "resolved_radius_px": resolved_radius,
-            },
+            summary=(
+                f"MTF50 {value}"
+                + (f", MTF10 {mtf10:.4f} cycles/px" if isinstance(mtf10, (int, float)) else ", MTF10 unresolved")
+                + f", {star_result.get('cycles')} spoke pairs, reader confidence {star_result.get('confidence')}."
+            ),
+            confidence=CONFIDENCE.get(star_result.get("confidence"), 0.3),
+            warnings=list(star_result.get("confidence_reasons", [])) + list(star_result.get("notes", [])),
+            metrics=star_result,
             contrast_curve=samples,
-            overlay_items=overlay_items,
-            error=None if success else "No Siemens radii remained above threshold.",
+            overlay_items=self._overlay_items(details["geometry"], mtf50, mtf10, star_result.get("region", [])),
         )
+
+    def _overlay_items(self, geometry, mtf50, mtf10, region) -> list[OverlayItem]:
+        """The spokes that were measured, the MTF50 contour and the MTF10 ring, drawn the way the reader draws them."""
+        items = [
+            OverlayItem(
+                kind="point",
+                points=[(round(geometry.cx), round(geometry.cy))],
+                color=(0, 255, 255),
+                thickness=2,
+            )
+        ]
+        phi = np.linspace(0, 2 * math.pi, 180, endpoint=False)
+        # the region radii are in the star's own units; the tilt stretches them on the image
+        normalized = geometry.B / math.sqrt(abs(np.linalg.det(geometry.B)))
+        region_scale = 1.0 / np.hypot(
+            normalized[0, 0] * np.cos(phi) + normalized[0, 1] * np.sin(phi),
+            normalized[1, 0] * np.cos(phi) + normalized[1, 1] * np.sin(phi),
+        )
+        for inner, outer in region:
+            items.append(self._ring(geometry, phi, inner * region_scale, REGION_COLOR))
+            items.append(self._ring(geometry, phi, outer * region_scale, REGION_COLOR))
+        # the radius where the spokes fall to 50 % and to 10 %, from the spoke count and the frequency
+        stretch = np.abs(geometry.dtheta(phi))
+        if isinstance(mtf50, (int, float)) and mtf50 > 0:
+            items.append(self._ring(geometry, phi, geometry.cycles * stretch / (2 * math.pi * mtf50), MTF50_COLOR))
+        if isinstance(mtf10, (int, float)) and mtf10 > 0:
+            items.append(self._ring(geometry, phi, geometry.cycles * stretch / (2 * math.pi * mtf10), MTF10_COLOR))
+        return items
+
+    def _ring(self, geometry, phi, rho, color) -> OverlayItem:
+        points = [
+            (round(float(geometry.cx + r * math.cos(a))), round(float(geometry.cy + r * math.sin(a))))
+            for a, r in zip(phi, rho)
+        ]
+        return OverlayItem(kind="polygon", points=points, color=color, thickness=2)
 

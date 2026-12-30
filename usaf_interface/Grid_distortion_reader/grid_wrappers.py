@@ -13,10 +13,39 @@ FileNotFoundError when the image cannot be read.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Any
+
 import grid_reader as G
 
 
-def read_distortion(image, pitch_um=None, magnification=None, camera_pixel_um=None, pattern=None):
+# Defaults match read_grid. image comes from the caller, not the JSON.
+_READ_GRID_DEFAULTS: dict[str, Any] = {
+    "pitch_um": None,
+    "magnification": None,
+    "camera_pixel_um": None,
+    "pattern": None,
+}
+
+
+def _config_parser(config_path: Path | None) -> dict[str, Any]:
+    full_config = dict(_READ_GRID_DEFAULTS)
+    grid_target: dict[str, Any] = {}
+    if config_path is not None and Path(config_path).is_file():
+        with open(config_path, "r") as file:
+            config = json.load(file)
+        if isinstance(config, dict):
+            resolution = config.get("resolution")
+            if isinstance(resolution, dict) and isinstance(resolution.get("grid_target"), dict):
+                grid_target = resolution["grid_target"]
+    for key in full_config:
+        if key in grid_target:
+            full_config[key] = grid_target[key]
+    return full_config
+
+
+def read_distortion(image, config_path=None):
     """Read one grid target image (a path or a 2-D array). Returns (result, nodes, details).
 
     result   every measurement, as read_grid returns it. "_u" holds the parts that make up the two
@@ -26,8 +55,12 @@ def read_distortion(image, pitch_um=None, magnification=None, camera_pixel_um=No
     details  the reader's own objects: "img" (the gray image), "nodes" (the node finder's output),
              "fit" (the fit, its residuals and covariance), "model" (the lens model) and "left"
              (the smooth distortion that is not radial).
+
+    config_path is a JSON file with a "resolution" / "grid_target" section. Its keys are the
+    arguments above. An argument given here overrides the file.
     """
-    result, details = G.read_grid(image, pitch_um, magnification, camera_pixel_um, pattern)
+    config = _config_parser(config_path)
+    result, details = G.read_grid(image, config["pitch_um"], config["magnification"], config["camera_pixel_um"], config["pattern"])
     return result, node_data(details), details
 
 

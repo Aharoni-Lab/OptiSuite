@@ -37,6 +37,7 @@ class TargetRouter:
                     contrast_threshold=self.config.contrast_threshold,
                     show_preview=self.config.show_preview,
                     debug_mode=self.config.debug_mode,
+                    config_file_path=self.config.config_file_path,
                 )
             ),
             "grid": GridAnalyzer(
@@ -44,6 +45,7 @@ class TargetRouter:
                     contrast_threshold=self.config.contrast_threshold,
                     show_preview=self.config.show_preview,
                     debug_mode=self.config.debug_mode,
+                    config_file_path=self.config.config_file_path,
                 )
             ),
             "slanted_edge": SlantedEdgeAnalyzer(

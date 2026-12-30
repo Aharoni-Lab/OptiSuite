@@ -154,6 +154,21 @@
             "wavelengths_um": [0.47, 0.55, 0.63],
             "airy_radius_px": null,
             "na": null
+        },
+        "grid_target": {
+            "pitch_um": null,
+            "magnification": null,
+            "camera_pixel_um": null,
+            "pattern": null
+        },
+        "star_target": {
+            "pixel_size": null,
+            "camera_pixel": null,
+            "magnification": null,
+            "cycles": null,
+            "light": "auto",
+            "method": "fourier",
+            "aberrations": false
         }
     },
     "camera": [
