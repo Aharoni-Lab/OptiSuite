@@ -34,6 +34,10 @@ docker compose up --build -d
 Open `http://127.0.0.1:8080`. The container listens only on this computer. To reach it from another machine, put a
 TLS reverse proxy in front of it or change `WEB_BIND_ADDRESS` in `.env`.
 
+## Test images
+
+[test_images/](test_images) holds microscope photos of the target to try on the site.
+
 ## Archive
 
 [archive/](archive) holds the earlier Python backend and other files the site no longer uses.

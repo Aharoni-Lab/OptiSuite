@@ -4,6 +4,8 @@ Files OptiSuite Web no longer uses, kept for reference. Nothing here is built, i
 
 - `backend/`: the earlier FastAPI service with the SIFT/YOLO scorer and its models. The site now reads images in the
   browser instead.
+  Its test images are now in [../test_images/](../test_images); only the three reference images it loads are still here,
+  so the image list in `constants.py` points at files that have moved.
 - `frontend/`: icons and images the pages no longer show.
 
 ## Running the old backend
