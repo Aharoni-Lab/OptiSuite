@@ -162,10 +162,37 @@ COLUMN_MIN_PX = 1.0        # refit_columns: smallest line width it works on,
 COLUMN_REACH = 18          # ... how far away it looks for a column's first set (line widths),
 COLUMN_MIN_SETS = 4        # ... bar sets a column needs,
 COLUMN_GAIN = 1.5          # ... and how much more its sets must match in all (sum of NCC) to be moved
+SECOND_GAP = 0.012         # two placements of a bar set agree within this; beyond it one of them is off its bars
 OBSCURED_GAP = 0.30        # obscured element: finer elements read at least this much more contrast ...
 OBSCURED_MIN_REF = 0.15    # ... and at least threshold + this,
 OBSCURED_N_REF = 3         # at least this many of them,
 OBSCURED_SPAN = 12         # among the measured elements up to one group pair finer
+
+#: Obstructions. A speck or fiber scales bars and gaps alike, so contrast is unchanged and only the
+#: light drops. Each set's light is compared with the median of its neighbors within COVER_SPAN
+#: elements, as it is and with the field's own fall-off divided out (light_trend): neighbors in number can
+#: lie far apart on the slide, and a dim corner isn't dirt. A set missing more than COVER_FAIL both ways is
+#: dropped from the limit if it also fails. One that still passes is dimmed but resolved, and counts.
+COVER_ALONG = 0.60         # band along the bars the light is measured over
+COVER_SLICES = 24          # ... in this many slices
+COVER_FAIL = 0.25          # blocked share above which a failing set is dropped
+COVER_SPAN = 1             # neighbors this many elements either side form the reference
+COVER_N_REF = 3            # ... when there are at least this many
+#: A straight edge across the field (mount, coverslip) darkens a set and its neighbors together, so
+#: the comparison above misses it. EDGE_* looks for one step-shaped boundary in the clear-field envelope
+#: and reports the share of each set behind it. It must be a step, not a ramp like vignetting. A step is not
+#: enough: the reference square in a corner, or empty slide beside bright bars, makes one too. So the bar sets
+#: behind it must have lost the light it is said to block, against the nearest-sized sets in front (edge_darkens).
+EDGE_HALF_PLANE = True     # look for a straight edge across the field
+EDGE_ENV_R = 81            # clear-field envelope radius, px (spans a coarse bar period)
+EDGE_DS = 8                # downsampling of the envelope for the search
+EDGE_STEP_WINS = 4.0       # a step must fit this much better than a ramp
+EDGE_ALPHA = 0.4           # ... and block at least this share of the light
+EDGE_AWAY = 2.0            # levels are read this many envelope radii from the boundary
+EDGE_CONFIRM = 0.5         # a set behind it confirms the edge by losing this fraction of its blocked share ...
+EDGE_CONFIRM_SETS = 0.5    # ... and this fraction of the sets behind it must
+EDGE_N_REF = 4             # sets in front, nearest in size, that a set behind is compared with
+COVER_MIN_TREND = 6        # bar sets needed to fit the field's fall-off
 
 
 class Template:
@@ -1251,6 +1278,205 @@ def bar_profile(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=24):
     return u / w, np.sum(wt[:, None] * vals, 0)
 
 
+def region_light(img: np.ndarray, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES):
+    """Light in a bar set's region, per slice along the central COVER_ALONG of the bars.
+
+    Returns (level, dark): each slice's mean level, and the lower of its bar and gap samples (pooled,
+    this gives the camera's dark floor). See COVER_FAIL."""
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    n_across = max(41, int(5 * w * scale_of(M) * 4))
+    u = np.linspace(0, 5 * w, n_across)
+    half = COVER_ALONG / 2.0
+    v = np.linspace(0.5 - half, 0.5 + half, n_along) * 5 * w
+    U, V = np.meshgrid(u, v)
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    vals = map_coordinates(img, [c[:, 1], c[:, 0]], order=1, mode="nearest").reshape(U.shape)
+    uw = u / w
+    bars = np.array([np.interp([0.5, 2.5, 4.5], uw, row).mean() for row in vals])
+    gaps = np.array([np.interp([1.5, 3.5], uw, row).mean() for row in vals])
+    return (3 * bars + 2 * gaps) / 5.0, np.minimum(bars, gaps)
+
+
+def light_trend(light: dict, centers: dict, shape) -> dict:
+    """How the light changes across the field, at every bar set: a plane fitted to the log of their light, with little
+    weight on the sets far from it (the blocked ones). 1 at the median set; 1 everywhere with too few to fit it."""
+    keys = [q for q in light if light[q] > 1e-6]
+    if len(keys) < COVER_MIN_TREND:
+        return dict.fromkeys(light, 1.0)
+    H, W = shape
+    X = lambda ks: np.array([[1.0, *((centers[q] - (W / 2, H / 2)) / (max(H, W) / 2))] for q in ks])
+    A, y = X(keys), np.log([light[q] for q in keys])
+    wt = np.ones(len(y))
+    for _ in range(30):
+        c = np.linalg.lstsq(A * wt[:, None], y * wt, rcond=None)[0]
+        res = y - A @ c
+        s = max(1.4826 * float(np.median(np.abs(res - np.median(res)))), 0.01)
+        wt = 1.0 - np.clip(res / (4.0 * s), -1, 1) ** 2 + 1e-6
+    fit = X(list(light)) @ c
+    return dict(zip(light, np.exp(fit - np.median(fit))))
+
+
+def blocked_share(sets: list[dict], lights: dict, centers: dict, shape) -> float:
+    """Set `covered_H`, `covered_V` and `covered` (blocked share of the light, see COVER_FAIL) on the measured rows
+    `sets` (coarse to fine), and return the camera's dark floor. `lights` maps (group, element, tag) -> region_light(),
+    `centers` the same keys -> the set's place in the image, of that `shape`."""
+    dark = [d for (lv, d) in lights.values()]
+    floor = float(np.percentile(np.concatenate(dark), 1)) if dark else 0.0
+    light = {(r["group"], r["element"], t): float(np.maximum(lights[(r["group"], r["element"], t)][0] - floor, 0.0).mean())
+             for r in sets for t in ("H", "V") if (r["group"], r["element"], t) in lights}
+    trend = light_trend(light, centers, shape)
+    flat = {q: v / trend[q] for q, v in light.items()}
+    k = lambda q: 6 * q[0] + q[1]
+    for r in sets:
+        r["covered_H"] = r["covered_V"] = r["covered"] = None
+        for tag in ("H", "V"):
+            q = (r["group"], r["element"], tag)
+            near = [o for o in light if o != q and abs(k(o) - k(q)) <= COVER_SPAN]
+            if q not in light or len(near) < COVER_N_REF:
+                continue
+            refs = [float(np.median([v[o] for o in near])) for v in (light, flat)]
+            if min(refs) > 1e-6:
+                lost = min(1.0 - light[q] / refs[0], 1.0 - flat[q] / refs[1])
+                r[f"covered_{tag}"] = round(float(np.clip(lost, 0.0, 1.0)), 4)
+        have = [r[f"covered_{t}"] for t in ("H", "V") if r[f"covered_{t}"] is not None]
+        r["covered"] = max(have) if have else None
+    return floor
+
+
+def clear_field(img: np.ndarray, r: int = EDGE_ENV_R) -> np.ndarray:
+    """The level of the slide's clear field at every pixel: a max filter whose radius spans a bar period
+    returns the clear side of every set, whatever the bars under it are doing. Separable, so two passes."""
+    v = cv2.dilate(img.astype(np.float32), np.ones((1, r | 1), np.uint8))
+    return cv2.dilate(v, np.ones((r | 1, 1), np.uint8))
+
+
+def half_plane(img: np.ndarray, floor: float):
+    """Find a straight edge across the field, or return None. See EDGE_HALF_PLANE.
+
+    Returns (nx, ny, d, alpha, clear): the light is blocked where nx*x + ny*y <= d, and alpha of it is gone;
+    clear is the clear field's level in front of it, above the floor.
+    The boundary is read off the clear-field envelope, so the chart's own bars play no part in it."""
+    env = clear_field(img)
+    small = cv2.resize(env, None, fx=1.0 / EDGE_DS, fy=1.0 / EDGE_DS, interpolation=cv2.INTER_AREA)
+    small = cv2.GaussianBlur(small, (0, 0), 2.0)
+    H, W = small.shape
+    if H < 16 or W < 16:
+        return None
+    gx = cv2.Sobel(small, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(small, cv2.CV_32F, 0, 1, ksize=3)
+    Y, X = np.mgrid[0:H, 0:W].astype(np.float32)
+    nb, best = 160, None
+    for deg in range(0, 180, 2):
+        t = math.radians(deg)
+        nx, ny = math.cos(t), math.sin(t)
+        proj = X * nx + Y * ny
+        lo, hi = float(proj.min()), float(proj.max())
+        if hi - lo < 1e-6:
+            continue
+        b = np.clip(((proj - lo) / (hi - lo) * (nb - 1)).astype(np.int32), 0, nb - 1).ravel()
+        cnt = np.bincount(b, minlength=nb)
+        gn = np.divide(np.bincount(b, weights=(gx * nx + gy * ny).ravel(), minlength=nb),
+                       np.maximum(cnt, 1))
+        k = int(np.argmax(np.abs(gn)))
+        # how far a step at k beats a straight ramp, on the LEVEL profile: a vignette is a ramp
+        lev = np.divide(np.bincount(b, weights=small.ravel(), minlength=nb), np.maximum(cnt, 1))
+        keep = cnt > 20
+        xs = np.flatnonzero(keep).astype(float)
+        ys = lev[keep]
+        left, right = ys[xs <= k], ys[xs > k]
+        if left.size < 5 or right.size < 5:
+            continue
+        step_res = float(((left - left.mean()) ** 2).sum() + ((right - right.mean()) ** 2).sum())
+        A = np.stack([np.ones_like(xs), xs], 1)
+        c, *_ = np.linalg.lstsq(A, ys, rcond=None)
+        ramp_res = float(((ys - A @ c) ** 2).sum())
+        wins = ramp_res / max(step_res, 1e-9)
+        if best is None or wins > best[0]:
+            best = (wins, nx, ny, lo + (hi - lo) * k / (nb - 1), float(np.sign(gn[k])))
+    if best is None or best[0] <= EDGE_STEP_WINS:
+        return None
+    wins, nx, ny, d, sgn = best
+    d_full = d * EDGE_DS
+    Yf, Xf = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+    side = (d_full - (Xf * nx + Yf * ny)) * (1.0 if sgn > 0 else -1.0)   # > 0 where the light is blocked
+    off = EDGE_AWAY * EDGE_ENV_R
+    a, b2 = env[side > off], env[side < -off]        # read the two levels clear of the softened boundary
+    if a.size < 2000 or b2.size < 2000:                 # boundary too near a corner to stand that far off
+        a, b2 = env[side > 0], env[side <= 0]
+    if a.size < 2000 or b2.size < 2000:
+        return None
+    la, lb = float(np.median(a)) - floor, float(np.median(b2)) - floor
+    if lb <= 1e-6 or la >= lb:
+        return None
+    alpha = float(np.clip(1.0 - la / lb, 0.0, 1.0))
+    if alpha <= EDGE_ALPHA:
+        return None
+    return (nx * (1.0 if sgn > 0 else -1.0), ny * (1.0 if sgn > 0 else -1.0),
+            d_full * (1.0 if sgn > 0 else -1.0), alpha, lb)
+
+
+def edge_darkens(shares: dict, lights: dict, floor: float, clear: float) -> bool:
+    """Whether the bar sets behind a half plane are darker for it. `shares`: (group, element, tag) -> the blocked
+    share half_plane_share() gives; `lights`: the same keys -> region_light(); `clear`: the clear field's level in
+    front. With no set behind it there is nothing to confirm it, and nothing it would change. With too few in front
+    to compare with, what a set would let through is taken from the clear field: at least the two gaps' fifths."""
+    lit = {q: float(np.maximum(lights[q][0] - floor, 0.0).mean()) for q in shares if q in lights}
+    behind = [q for q in lit if shares[q] > COVER_FAIL]
+    front = [q for q in lit if shares[q] <= 0.02]
+    if not behind:
+        return False
+    k = lambda q: 6 * q[0] + q[1]
+    n_ok = 0
+    for q in behind:
+        ref = 0.4 * clear if len(front) < COVER_N_REF else \
+            float(np.median([lit[o] for o in sorted(front, key=lambda o: abs(k(o) - k(q)))[:EDGE_N_REF]]))
+        n_ok += ref > 1e-6 and 1.0 - lit[q] / ref >= EDGE_CONFIRM * shares[q]
+    return n_ok >= EDGE_CONFIRM_SETS * len(behind)
+
+
+def half_plane_share(hp, M: np.ndarray, bs: BarSet, n_along=COVER_SLICES) -> float:
+    """The share of a bar set's sampled region that falls behind the half plane, times what it blocks."""
+    nx, ny, d, alpha = hp[:4]
+    x0, y0 = bs.box[0], bs.box[1]
+    w = bs.w_t
+    u = np.linspace(0, 5 * w, max(41, int(5 * w * scale_of(M) * 4)))
+    half = COVER_ALONG / 2.0
+    v = np.linspace(0.5 - half, 0.5 + half, n_along) * 5 * w
+    U, V = np.meshgrid(u, v)
+    pts = np.stack([x0 + V, y0 + U], -1) if bs.tag == "H" else np.stack([x0 + U, y0 + V], -1)
+    c = apply(M, pts.reshape(-1, 2))
+    return float(np.mean((c[:, 0] * nx + c[:, 1] * ny) <= d)) * alpha
+
+
+def mark_blocked(img: np.ndarray, rows: list, meas: list, lights: dict, geoms: dict) -> float:
+    """Set `covered` (see blocked_share) on the rows, the share of its light a set has lost; find_limit leaves out one
+    that has lost much and also fails. Returns the share of the light a straight edge across the field takes, 0 with
+    none. `geoms`: (group, element, tag) -> (M, bar set)."""
+    for r in rows:
+        r["covered"] = r["covered_H"] = r["covered_V"] = None
+    if not meas:
+        return 0.0
+    centers = {q: apply(M, center(bs.box)[None])[0] for q, (M, bs) in geoms.items()}
+    floor = blocked_share(meas, lights, centers, img.shape)
+    hp = half_plane(img, floor) if EDGE_HALF_PLANE else None
+    shares = {}
+    if hp is not None:
+        shares = {(r["group"], r["element"], t): round(half_plane_share(hp, *geoms[(r["group"], r["element"], t)]), 4)
+                  for r in meas if not r["above_nyquist"] for t in ("H", "V") if (r["group"], r["element"], t) in geoms}
+        if not edge_darkens(shares, lights, floor, hp[4]):
+            hp, shares = None, {}
+    for r in meas:
+        for t in ("H", "V"):            # the neighbor comparison misses a straight edge: the larger of the two shares
+            share = shares.get((r["group"], r["element"], t))
+            if share is not None and (r[f"covered_{t}"] is None or share > r[f"covered_{t}"]):
+                r[f"covered_{t}"] = share
+        have = [r[f"covered_{t}"] for t in ("H", "V") if r[f"covered_{t}"] is not None]
+        r["covered"] = max(have) if have else None
+    return hp[3] if hp is not None else 0.0
+
+
 def pixel_size_from_bars(img: np.ndarray, pf, tpl: Template) -> tuple:
     """(µm per pixel, its standard error, bar sets used, sets of another size) from the bars themselves: the distance from an edge of the first
     bar to the same edge of the third is 4 line widths, whatever the blur, the exposure or the printed bars' width. The
@@ -1371,13 +1597,22 @@ def element_index(r) -> int:
 
 def find_limit(rows, contrast, skip_isolated=1) -> tuple:
     """(the limit's row or None, isolated failures and obscured elements stepped over, the measured rows without the
-    obscured ones), from the rows' contrast_H and contrast_V. Sets "passes" and "obscured" in the rows."""
+    blocked and obscured ones), from the rows' contrast_H and contrast_V. Sets "passes", "light_blocked" and "obscured" in
+    the rows; "covered" (mark_blocked) and "not_measurable" are taken from them."""
     for r in rows:
         r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
                            and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
-        r["obscured"] = False
+        r["obscured"] = r["light_blocked"] = False
     limit, skipped = None, []
-    meas = [r for r in rows if r["in_image"] and r["located"]]
+    meas = [r for r in rows if r["in_image"] and r["located"] and (r["passes"] or not r["not_measurable"])]
+    # Blocked: something on the slide takes the light of a bar set, and it fails. That may be the dirt and not the
+    # optics, so it is left out before anything else is decided (see COVER_FAIL). A dimmed set that still passes is
+    # resolved, and counts. Sets above Nyquist lose light steeply with frequency and can't reach the limit anyway, so
+    # they are left alone.
+    for r in meas:
+        r["light_blocked"] = not r["passes"] and not r["above_nyquist"] and r["covered"] is not None \
+            and r["covered"] > COVER_FAIL
+    meas = [r for r in meas if not r["light_blocked"]]
     # Obscured: a failing element that reads far below several finer ones in the same direction. Blur
     # can't do that (dust, damage, a set cut by the frame edge or measured a line width off), so it is
     # stepped over wherever it is, the coarsest element included. Same rule as the matched-filter reader.
@@ -1509,9 +1744,12 @@ def read_printed_groups(cap: Pyramid, pf: PartsFit, log=None) -> dict | None:
 def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity="auto", black_level=0.0,
               out_dir=None, plots=True, verbose=True, plot_width=None, plot_ext=".png", skip_isolated=1,
               return_fit=False, scanline_csv=True, mtf=True, aberrations=False, wavelengths_um=(0.47, 0.55, 0.63),
-              airy_radius_px=None, na=None, scale_guess=None, correct_exposure=True):
+              airy_radius_px=None, na=None, scale_guess=None, start=None, second=None, correct_exposure=True):
     """scale_guess: µm per pixel, roughly (within x/÷1.6), from elsewhere: it settles which of the self-similar groups are
     in view, and nothing else (unlike pixel_size, which is taken as exact).
+    start: poses to start from instead of searching for them (USAF_reader/read_usaf.py, from the matched filter).
+    second: {(group, element, "H" or "V"): contrast} from another placement of the same bar sets, None where that one
+    could not measure. A box off its bars can only lose contrast, so where the two differ the higher one counts.
     correct_exposure: estimate the contrast of clipped bar sets from their unclipped pixels (usaf_exposure.py); the
     contrast as it appears in the image stays in contrast_measured_H/V, and its limit in result_uncorrected.
     plot_width / plot_ext: shrink the overlay and check images (e.g. 1200, ".jpg") for galleries.
@@ -1536,7 +1774,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     Tw = tpl.shape[1]
     t = time.time()
     s_min, s_max = 0.12 * W / Tw, 16.0 * W / Tw          # whole template >= 1/8 image; finest pair <= image
-    if scale_guess:
+    if scale_guess and not start:
         # only scales that a sibling of the right one can have (the groups repeat every two, at a quarter of the size)
         s_g, near = tpl.pixel_um / scale_guess, 1.5
         poses = [p for n in range(-3, 4) for lo, hi in [(max(s_min, s_g * 4.0 ** n / near), min(4.0 * W / Tw, s_g * 4.0 ** n * near))]
@@ -1544,6 +1782,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         poses.sort(key=lambda p: -p.score)
     else:
         poses = []
+    if start:
+        poses = sorted(start, key=lambda p: -p.score)
     poses = poses or pose_search(cap, tpl, s_min, 2.0 * W / Tw, polarity)
     say(f"pose search: {len(poses)} poses in {time.time() - t:.1f}s; edge angle {math.degrees(edge_angle(cap.norm)):.2f}°")
 
@@ -1559,7 +1799,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
 
     # best pose per orientation family (top 2), each with its self-similar siblings s * 4^n
     fams = top_families(poses, 5 if scale_guess else 2)
-    roi = structure_roi(cap)
+    roi = structure_roi(cap) if not start else None
     if roi is not None:
         # the same search on the box around the fine structure (a small target in a large, busy frame)
         x0, y0, x1, y1 = roi
@@ -1589,6 +1829,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
             # the same image content fitted by the pair n levels further in (n > 0) or out (n < 0)
             M = p.M @ np.linalg.matrix_power(N, n) if n >= 0 else p.M @ np.linalg.matrix_power(np.linalg.inv(N), -n)
             cands.append(Pose(p.score, s, p.th, p.mirror, p.polarity, M))
+    if start:
+        cands = list(poses)
     if not cands:
         cands = [fams[0]]
     say(f"  {len(cands)} candidate poses: " + ", ".join(
@@ -1760,6 +2002,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     bar_sets = []       # what usaf_exposure.py needs of every measured bar set
     scans = {}          # (element, tag) -> scan line and reader profile, for the scan-line plot and CSV
     pf.goff, pf.scans = goff, scans
+    lights = {}         # (group, element, tag) -> region_light, for the blocked share (see COVER_FAIL)
+    geoms = {}          # (group, element, tag) -> (M, bar set), for the same
     for (g, e, f_lp, lw_um, w_t) in tpl.elements:
         name = f"G{g + goff}E{e}"
         fh, fv = pf.fits[f"G{g}E{e}H"], pf.fits[f"G{g}E{e}V"]
@@ -1788,6 +2032,8 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                 r[f"contrast_{tag}"] = round(michelson(u, p, pol) / interp_loss(Mc, sf.bs), 4)
                 bar_sets.append(((name, tag), Mc, sf.bs, scale_of(Mc) * sf.bs.w_t, sf.how == "matched"))
                 r[f"lockin_{tag}"] = round(lockin(u, p, pol), 4)
+                lights[(r["group"], r["element"], tag)] = region_light(raw, Mc, sf.bs)
+                geoms[(r["group"], r["element"], tag)] = (Mc, sf.bs)
                 su, sv, sxy = scan_line(raw, Mc, sf.bs)
                 r[f"scanline_contrast_{tag}"] = round(michelson(su, sv, pol), 4)
                 scans[(name, tag)] = {"u_w": su, "values": sv, "pixels_xy": sxy, "avg_u_w": u, "avg_values": p,
@@ -1795,8 +2041,27 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
                                       "gap": float(np.interp([1.5, 3.5], su, sv).mean())}
             else:
                 r[f"contrast_{tag}"] = r[f"lockin_{tag}"] = r[f"scanline_contrast_{tag}"] = float("nan")
+        r["not_measurable"] = False
+        if second is not None:
+            for tag in "HV":
+                c = second.get((g + goff, e, tag))
+                if c is not None and r[f"in_image_{tag}"] and not c <= r[f"contrast_{tag}"] + SECOND_GAP:
+                    r[f"contrast_{tag}"], r[f"from_second_{tag}"] = round(float(c), 4), True
+            if not r["located"] and r.get("from_second_H") and r.get("from_second_V"):
+                r["located"] = True
+            # (cut by the frame, or under dirt: the other placement could not measure it either, but did finer ones)
+            r["not_measurable"] = r["in_image"] and all((g + goff, e, t) not in second for t in "HV") \
+                and sum(1 for (g2, e2, t), c in second.items() if t == "H" and 6 * g2 + e2 > 6 * (g + goff) + e
+                        and min(c or 0, second.get((g2, e2, "V")) or 0) >= contrast) >= 2
+        r["passes"] = bool(r["in_image"] and r["located"] and not r["above_nyquist"]
+                           and r["contrast_H"] >= contrast and r["contrast_V"] >= contrast)
+        for tag in ("H", "V"):
             r[f"contrast_measured_{tag}"] = r[f"contrast_{tag}"]
         rows.append(r)
+
+    # the light each bar set has lost to something on the slide; find_limit leaves out those that also fail
+    edge = mark_blocked(raw, rows, [r for r in rows if r["in_image"] and r["located"]
+                                    and (r["passes"] or not r["not_measurable"])], lights, geoms)
 
     # clipped bars read less contrast than the optics delivered: correct it (usaf_exposure.py). Clipping only ever
     # lowers the contrast, so a correction never does.
@@ -1822,12 +2087,20 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
     alone = direction_limits(rows, contrast, skip_isolated)
     k_of = element_index
     finest = None
+    blocked = [r for r in rows if r["light_blocked"]]
     for r in rows:
         if r["passes"]:
             finest = r
     notes = []
     if skipped:
         notes.append("isolated failure stepped over (the next element passes): " + ", ".join(skipped))
+    if edge:
+        notes.append(f"a straight edge across the field takes {edge:.0%} of the light behind it (the edge of a mount or a "
+                     "coverslip)")
+    if blocked:
+        notes.append(f"failing bar sets with over {COVER_FAIL:.0%} less light than those around them (something on the slide: a speck, "
+                     "a fiber, a smear, the edge of a mount; or a dark corner), left out of the limit: "
+                     + ", ".join(f"G{r['group']}E{r['element']} ({r['covered']:.0%})" for r in blocked))
     if obscured:
         notes.append("obscured, stepped over (far less contrast than several finer elements, which blur can't "
                      "cause: dust, damage, the frame edge or a mislocated set): " + ", ".join(obscured))
@@ -2020,7 +2293,7 @@ def read_usaf(image_path, tpl: Template, contrast=0.2, pixel_size=None, polarity
         stem = image_path.stem
         (out_dir / f"{stem}_registration.json").write_text(json.dumps(result, indent=2, default=float))
         with open(out_dir / f"{stem}_registration.csv", "w", newline="") as fh:
-            wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+            wr = csv.DictWriter(fh, fieldnames=list(dict.fromkeys(k for r in rows for k in r)))   # (some rows have more: from_second_H)
             wr.writeheader()
             wr.writerows(rows)
         if plots:

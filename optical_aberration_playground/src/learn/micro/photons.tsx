@@ -5,7 +5,7 @@
  */
 import { fmt } from '../../viz/format';
 import { useMemo, useState } from 'react';
-import { Kind, Segmented, Slider } from '../../ui/controls';
+import { Kind, Segmented, Slider, Tex } from '../../ui/controls';
 import { LinePlot } from '../../viz/LinePlot';
 import { ballistic, photonEv, pulseTrain } from './physics';
 
@@ -120,7 +120,7 @@ export function PulseCalculator() {
         <tbody>
           <tr><td>Duty cycle (on-time fraction)</td><td className="num">{fmt(t.duty, 2)}</td><td>repetition rate × pulse width</td></tr>
           <tr><td>Peak power</td><td className="num">{t.peakPowerW >= 1000 ? `${(t.peakPowerW / 1000).toFixed(1)} kW` : `${t.peakPowerW.toFixed(0)} W`}</td><td>average ÷ duty cycle</td></tr>
-          <tr><td>Two-photon signal vs CW</td><td className="num">×{Number(t.twoPhotonGain.toPrecision(3)).toLocaleString('en-US')}</td><td>signal ∝ ⟨P²⟩ = P̄² / duty cycle</td></tr>
+          <tr><td>Two-photon signal vs CW</td><td className="num">×{Number(t.twoPhotonGain.toPrecision(3)).toLocaleString('en-US')}</td><td>signal ∝ ⟨P²⟩ = <Tex>{'\\bar P^2'}</Tex> / duty cycle</td></tr>
         </tbody>
       </table>
       <p className="note">Same average power, so the same heating, but each pulse is a {t.peakPowerW >= 1000 ? 'kilowatt' : 'watt-level'} burst: the P² process becomes about {Number(t.twoPhotonGain.toPrecision(2)).toLocaleString('en-US')} times stronger. That is why two-photon microscopes use mode-locked femtosecond lasers (Ti:sapphire, ~80 MHz, ~100 fs). Pulse-shape factors of order 0.6 are ignored. <Kind k="approx" /></p>

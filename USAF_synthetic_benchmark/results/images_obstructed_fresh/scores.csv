@@ -1,0 +1,201 @@
+image,image_sha,truth,truth_clear,bounded,Airy radius (diffraction),Line width at the limit,Largest aberration,"Field curvature (edge, waves)","Astigmatism (edge, waves)","Coma (edge, waves)",Spherical (waves),Mechanical vignetting,Light,Rotation,Mirrored,Polarity,Bit depth / format,Elements in frame (G2–G7),Limit bounded (next element in view),Obstruction,What it changes,reg,reg_err_clear,reg_err,mf,mf_err_clear,mf_err
+ro_1000.jpg,5de2d12f91d2,G6E5,G6E5,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,smear,not the limit,G6E5,0,0,G6E5,0,0
+ro_1001.jpg,28f9a0130c22,G5E5,G5E5,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one color,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,edge,not the limit,G4E1,-10,-10,G4E1,-10,-10
+ro_1002.png,78df4b28f6c1,G5E2,G5E2,True,≥ 4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,one color,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,smear,not the limit,G5E2,0,0,G5E2,0,0
+ro_1003.png,34ff8c2a90f7,G7E2,G7E2,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,no,bright-bars,16-bit PNG,12–23,yes,speck,not the limit,G7E3,1,1,G7E3,1,1
+ro_1004.png,51eb7fd42b2b,G5E5,G5E5,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,edge,not the limit,G5E5,0,0,G5E5,0,0
+ro_1005.png,91ecd0d08fcf,G6E5,G6E5,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,smear,not the limit,G6E5,0,0,G6E5,0,0
+ro_1006.png,cbaebcb86dc5,none,G6E3,True,≥ 4 px,no limit left,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one color,oblique,yes,dark-bars,8-bit PNG,12–23,yes,edge,hides the limit,none,,0,crash,,
+ro_1007.png,1c8439d29705,G7E4,G7E4,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,no,white,within 10° of square,no,bright-bars,16-bit PNG,12–23,yes,edge,not the limit,G4E6,-16,-16,G6E6,-4,-4
+ro_1008.png,e8cd6e931fa4,G6E4,G6E4,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,12-bit PNG,≥ 24,yes,fibre,not the limit,G6E4,0,0,G6E4,0,0
+ro_1009.png,486731ae0b6f,G5E4,G5E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,edge,not the limit,G5E4,0,0,G5E4,0,0
+ro_1010.png,3116a0fb5227,G7E6,G7E6,False,< 1.5 px,< 2 px,coma,< ½,< ½,≥ ½,< ½,yes,one color,within 10° of square,no,bright-bars,16-bit PNG,12–23,no,edge,not the limit,G7E6,0,0,G7E6,0,0
+ro_1011.png,2b09a8b05d20,G7E1,G7E1,True,1.5–4 px,< 2 px,spherical,½–1,< ½,< ½,≥ ½,yes,one color,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,speck,not the limit,G7E2,1,1,G7E2,1,1
+ro_1012.png,8fba5685c8ed,G4E6,G4E6,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,fibre,not the limit,G4E6,0,0,G4E6,0,0
+ro_1013.png,89d612e8ac2b,G7E1,G7E1,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,edge,not the limit,none,,,crash,,
+ro_1014.png,207f7c7caa22,G6E4,G6E4,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,fibre,not the limit,G6E4,0,0,G6E4,0,0
+ro_1015.png,1291c6ec53fb,G6E2,G6E2,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,≥ ½,< ½,no,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,bubble,not the limit,G6E2,0,0,G6E2,0,0
+ro_1016.png,a8987c717fd0,G4E3,G4E3,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,≥ ½,≥ ½,yes,one color,oblique,no,dark-bars,12-bit PNG,≥ 24,yes,speck,not the limit,G4E3,0,0,G4E3,0,0
+ro_1017.png,d001c2a97c1d,G4E3,G4E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one color,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,speck,not the limit,G4E3,0,0,G4E3,0,0
+ro_1018.jpg,a4feffaa3fd9,G7E1,G7E1,True,< 1.5 px,< 2 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,yes,bright-bars,JPEG,≥ 24,yes,fibre,not the limit,G6E6,-1,-1,G6E6,-1,-1
+ro_1019.png,9885eaafce5a,G4E6,G5E6,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,one color,within 10° of square,no,dark-bars,16-bit PNG,≥ 24,yes,edge,hides the limit,G5E2,-4,2,G5E2,-4,2
+ro_1020.png,66b88eb42090,none,G6E6,True,< 1.5 px,no limit left,field curvature,≥ 1,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,edge,hides the limit,G6E2,-4,,G6E2,-4,
+ro_1021.png,5af3d1b86d23,G5E3,G5E3,True,< 1.5 px,2–4 px,spherical,≥ 1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,fibre,not the limit,G5E4,1,1,G5E4,1,1
+ro_1022.png,2d0c89f5a6f3,G5E6,G6E1,True,≥ 4 px,2–4 px,coma,< ½,< ½,< ½,< ½,no,one color,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G5E6,-1,0,G5E6,-1,0
+ro_1023.png,f973ec483ad8,G5E4,G5E4,True,≥ 4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,yes,one color,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,fibre,not the limit,G5E4,0,0,G5E4,0,0
+ro_1024.png,cbf1538a231f,G6E3,G6E3,True,≥ 4 px,≥ 4 px,defocus,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,smear,not the limit,G6E3,0,0,G6E3,0,0
+ro_1025.png,3d86cafe31f9,G4E2,G4E2,False,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one color,oblique,no,dark-bars,8-bit PNG,12–23,no,bubble,not the limit,G4E2,0,0,G4E2,0,0
+ro_1026.png,7ee120f4ce06,G6E2,G6E3,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one color,oblique,yes,bright-bars,12-bit PNG,12–23,yes,fibre,hides the limit,G6E3,0,1,G6E3,0,1
+ro_1027.png,f170f3d834be,G7E1,G7E1,True,1.5–4 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,one color,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,edge,not the limit,G7E1,0,0,none,,
+ro_1028.png,342b8e0eff21,G7E6,G7E6,False,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,12–23,no,smear,not the limit,G7E6,0,0,G7E6,0,0
+ro_1029.jpg,51eed27f4cdd,G7E2,G7E2,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,≥ ½,< ½,no,one color,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,smear,not the limit,G7E2,0,0,G7E2,0,0
+ro_1030.png,52dc5709b2cd,G6E1,G7E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,< 12,yes,edge,hides the limit,G6E1,-6,0,crash,,
+ro_1031.jpg,305930804a69,G6E6,G6E6,True,≥ 4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,smear,not the limit,G6E6,0,0,G6E6,0,0
+ro_1032.png,fc97e1569277,G6E2,G6E3,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G6E2,-1,0,G6E2,-1,0
+ro_1033.png,09a042b01fb3,G6E5,G6E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,fibre,not the limit,G6E5,0,0,G6E5,0,0
+ro_1034.png,8fd94d01ba91,G6E4,G6E4,True,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one color,oblique,yes,dark-bars,16-bit PNG,12–23,yes,smear,not the limit,G6E4,0,0,G6E4,0,0
+ro_1035.png,74e2c498c2de,G4E3,G4E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,no,edge,hides the limit,G4E3,-3,0,crash,,
+ro_1036.png,f78b02d53394,G7E1,G7E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,smear,not the limit,G7E1,0,0,G7E1,0,0
+ro_1037.png,bca208707507,none,G5E2,False,< 1.5 px,no limit left,spherical,≥ 1,< ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,8-bit PNG,< 12,no,edge,hides the limit,none,,0,none,,0
+ro_1038.png,49137f1e3f99,G7E3,G7E3,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,speck,not the limit,G7E3,0,0,G7E3,0,0
+ro_1039.png,3f82458e8950,G2E6,G5E6,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one color,oblique,no,bright-bars,8-bit PNG,≥ 24,yes,edge,hides the limit,G2E6,-18,0,G2E6,-18,0
+ro_1040.png,ae54526c57de,G6E1,G6E1,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,white,oblique,no,bright-bars,16-bit PNG,< 12,yes,bubble,not the limit,G6E1,0,0,crash,,
+ro_1041.png,2f845a0d1ef3,G5E4,G5E4,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,one color,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,smear,not the limit,G5E4,0,0,G5E4,0,0
+ro_1042.png,369c99d97c58,G6E6,G6E6,True,1.5–4 px,2–4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,speck,not the limit,G6E6,0,0,G6E6,0,0
+ro_1043.png,7c2e734227f0,G7E1,G7E1,True,< 1.5 px,< 2 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,yes,bright-bars,12-bit PNG,≥ 24,yes,smear,not the limit,G7E2,1,1,G7E2,1,1
+ro_1044.png,2d8e1e6ca02c,G4E6,G4E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,8-bit PNG,< 12,no,fibre,not the limit,G4E6,0,0,crash,,
+ro_1045.png,75d678bdbf9f,G4E6,G4E6,False,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,no,white,oblique,yes,dark-bars,16-bit PNG,12–23,no,fibre,not the limit,G4E6,0,0,G4E6,0,0
+ro_1046.png,c1a42e0cba30,G7E6,G7E6,False,< 1.5 px,2–4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,12–23,no,edge,not the limit,G7E6,0,0,G7E6,0,0
+ro_1047.png,880a5069f67c,G7E2,G7E2,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,≥ ½,no,one color,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G7E2,0,0,G7E2,0,0
+ro_1048.png,8f567e790151,G7E1,G7E1,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,one color,oblique,no,bright-bars,16-bit PNG,12–23,yes,bubble,not the limit,G7E1,0,0,G7E1,0,0
+ro_1049.png,2d3b23689b4d,G6E6,G6E6,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,no,one color,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,fibre,not the limit,G6E6,0,0,G6E6,0,0
+ro_1050.png,42ff6dd0283c,G7E6,G7E6,False,1.5–4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,12-bit PNG,12–23,no,bubble,not the limit,G7E6,0,0,G7E6,0,0
+ro_1051.png,0c71ffdd6dea,G5E6,G5E6,True,1.5–4 px,2–4 px,astigmatism,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G5E6,0,0,G5E6,0,0
+ro_1052.png,a05255c7702c,G6E3,G6E3,True,1.5–4 px,≥ 4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,16-bit PNG,12–23,yes,fibre,not the limit,G6E3,0,0,G6E3,0,0
+ro_1053.png,5ffb3f4124bb,G5E6,G5E6,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,speck,not the limit,G5E6,0,0,G5E6,0,0
+ro_1054.png,6844294bd666,G6E2,G6E2,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,fibre,not the limit,G6E3,1,1,G6E3,1,1
+ro_1055.png,1008ba50365c,G3E6,G4E1,False,≥ 4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,no,edge,hides the limit,G2E6,-7,-6,crash,,
+ro_1056.png,fcb4f4b3ff65,G6E4,G6E4,True,1.5–4 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,bubble,not the limit,G6E4,0,0,G6E4,0,0
+ro_1057.jpg,6d107ee2e309,G6E5,G6E5,True,< 1.5 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,bubble,not the limit,G6E6,1,1,G6E6,1,1
+ro_1058.png,86902580cb72,G5E4,G5E4,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,12-bit PNG,≥ 24,yes,bubble,not the limit,G5E4,0,0,G5E4,0,0
+ro_1059.png,0193ec1792f7,G6E3,G6E3,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,white,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,fibre,not the limit,G6E5,2,2,G6E5,2,2
+ro_1060.png,2993af5aad0e,G5E1,G5E1,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,no,bright-bars,16-bit PNG,≥ 24,yes,smear,not the limit,G5E2,1,1,G5E2,1,1
+ro_1061.png,7a9d4f5fe0b7,G3E2,G3E2,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,oblique,no,dark-bars,12-bit PNG,12–23,yes,speck,not the limit,G3E1,-1,-1,crash,,
+ro_1062.png,4f6d082dae6f,G5E5,G5E5,True,< 1.5 px,2–4 px,spherical,½–1,≥ ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,fibre,not the limit,G5E6,1,1,G5E5,0,0
+ro_1063.png,a4cbef42a09f,G7E2,G7E2,True,< 1.5 px,2–4 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,white,oblique,no,bright-bars,16-bit PNG,12–23,yes,bubble,not the limit,G7E2,0,0,G7E2,0,0
+ro_1064.png,72b9ac56a4e3,G5E3,G5E3,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,smear,not the limit,G5E3,0,0,G5E3,0,0
+ro_1065.png,d9d1c533a6a3,G6E2,G6E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,fibre,not the limit,G6E2,0,0,G6E2,0,0
+ro_1066.png,9584691507ec,G6E3,G6E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,fibre,not the limit,G6E3,0,0,G6E3,0,0
+ro_1067.png,f1d756827533,G5E4,G5E4,True,< 1.5 px,≥ 4 px,spherical,≥ 1,≥ ½,< ½,≥ ½,no,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G5E4,0,0,G5E4,0,0
+ro_1068.png,5b032902fd4e,G7E6,G7E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,no,one color,within 10° of square,no,dark-bars,8-bit PNG,12–23,no,edge,not the limit,G4E6,-18,-18,none,,
+ro_1069.png,a32653e5b9e5,G7E2,G7E2,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,one color,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,fibre,not the limit,G7E4,2,2,G7E4,2,2
+ro_1070.jpg,f2c7e7976667,G7E6,G7E6,False,< 1.5 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,JPEG,12–23,no,speck,not the limit,G7E6,0,0,G7E6,0,0
+ro_1071.png,100fd48f7172,G5E2,G5E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,fibre,not the limit,G5E2,0,0,G5E2,0,0
+ro_1072.png,4e064c5df4f4,G5E5,G5E5,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one color,oblique,no,bright-bars,12-bit PNG,≥ 24,yes,edge,not the limit,G5E5,0,0,G6E2,3,3
+ro_1073.png,77a32b587cb0,G6E1,G6E1,True,1.5–4 px,< 2 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,speck,not the limit,G6E1,0,0,G6E1,0,0
+ro_1074.png,6884c1034eb0,G7E2,G7E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,fibre,not the limit,G7E2,0,0,G7E2,0,0
+ro_1075.jpg,6af77145dc95,G5E5,G5E5,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,within 10° of square,no,bright-bars,JPEG,12–23,yes,speck,not the limit,G6E6,7,7,G6E6,7,7
+ro_1076.png,6db4a73fa529,G7E1,G7E1,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,12–23,yes,speck,not the limit,G7E2,1,1,G7E2,1,1
+ro_1077.png,a53c3a8b7814,G7E3,G7E3,True,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,fibre,not the limit,G7E3,0,0,G7E3,0,0
+ro_1078.png,36603a051b3a,G7E3,G7E3,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,yes,one color,oblique,yes,bright-bars,8-bit PNG,12–23,yes,fibre,not the limit,G7E3,0,0,G7E3,0,0
+ro_1079.png,bec2620104f2,G7E3,G7E3,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,16-bit PNG,< 12,yes,fibre,not the limit,G3E3,-24,-24,crash,,
+ro_1080.png,a4208c8e19ef,G5E1,G5E1,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one color,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,fibre,not the limit,G5E1,0,0,G5E1,0,0
+ro_1081.png,95ed283e4a46,G5E4,G5E4,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one color,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,smear,not the limit,G5E4,0,0,G5E4,0,0
+ro_1082.png,93a2733162d2,G7E3,G7E3,True,1.5–4 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,no,dark-bars,16-bit PNG,12–23,yes,bubble,not the limit,G7E2,-1,-1,G7E2,-1,-1
+ro_1083.png,e9b7ba3ff1f1,G3E4,G3E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,12-bit PNG,≥ 24,yes,bubble,not the limit,G3E5,1,1,G7E5,25,25
+ro_1084.png,bb76c667c766,G5E4,G5E4,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,one color,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,edge,not the limit,G5E4,0,0,G5E4,0,0
+ro_1085.png,c6716fa8bc66,G7E4,G7E4,True,< 1.5 px,< 2 px,field curvature,≥ 1,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,fibre,not the limit,G7E4,0,0,G7E4,0,0
+ro_1086.png,957a30558350,G4E6,G4E6,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,white,oblique,yes,dark-bars,16-bit PNG,12–23,no,fibre,not the limit,G4E6,0,0,G4E6,0,0
+ro_1087.png,90cfd8e9204c,G6E1,G6E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,smear,not the limit,G6E1,0,0,G6E1,0,0
+ro_1088.png,1b157b8469fb,G7E3,G7E3,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,no,white,oblique,yes,bright-bars,16-bit PNG,12–23,yes,bubble,not the limit,G7E3,0,0,G7E3,0,0
+ro_1089.png,85d38e9e2a08,G5E4,G5E4,True,≥ 4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,speck,not the limit,G5E4,0,0,G5E4,0,0
+ro_1090.png,ef554ded2770,G3E4,G3E4,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,speck,not the limit,G3E4,0,0,G3E4,0,0
+ro_1091.png,0fef8ea16f18,G4E6,G4E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,smear,not the limit,G4E6,0,0,G4E6,0,0
+ro_1092.png,812932039ca0,G5E2,G5E2,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,fibre,not the limit,G5E2,0,0,G5E2,0,0
+ro_1093.png,b57fdaaa4a01,G5E3,G5E3,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,no,white,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,bubble,not the limit,G5E4,1,1,G5E4,1,1
+ro_1094.png,9e8dd0df7157,G7E1,G7E1,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,fibre,not the limit,G7E1,0,0,G7E1,0,0
+ro_1095.png,47ab1a0fe943,G7E2,G7E2,True,≥ 4 px,2–4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,speck,not the limit,G7E2,0,0,G7E2,0,0
+ro_1096.png,428f936c0a04,G5E6,G5E6,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,fibre,not the limit,G5E6,0,0,G5E6,0,0
+ro_1097.png,83959a7fdf71,G7E6,G7E6,False,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one color,oblique,yes,bright-bars,16-bit PNG,12–23,no,speck,not the limit,G7E6,0,0,G7E6,0,0
+ro_1098.png,92c643b19c86,G5E1,G5E1,True,≥ 4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,one color,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,speck,not the limit,G5E1,0,0,G5E1,0,0
+ro_1099.png,3ed75b4d2ea6,G6E1,G6E1,True,1.5–4 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,16-bit PNG,≥ 24,yes,edge,not the limit,G6E1,0,0,G6E1,0,0
+ro_1100.png,817aa6b8c335,G3E5,G3E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,12–23,yes,speck,hides the limit,G3E5,-1,0,G5E5,11,12
+ro_1101.png,6ffed1cfb88c,G6E2,G7E1,True,≥ 4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,bubble,hides the limit,G7E1,0,5,G7E1,0,5
+ro_1102.png,209c5bc182a9,G7E6,G7E6,False,1.5–4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,< 12,no,bubble,not the limit,G5E6,-12,-12,crash,,
+ro_1103.png,e02c6d8feabd,G6E3,G6E4,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,12–23,yes,speck,hides the limit,G6E3,-1,0,G6E3,-1,0
+ro_1104.jpg,613ef0ffafa9,G4E3,G6E4,True,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,no,one color,within 10° of square,yes,bright-bars,JPEG,≥ 24,yes,edge,hides the limit,none,,,crash,,
+ro_1105.png,ef5b726ea546,G6E2,G6E3,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,< ½,no,one color,oblique,no,bright-bars,8-bit PNG,12–23,yes,speck,hides the limit,G6E3,0,1,G6E3,0,1
+ro_1106.png,0a08051a9591,G2E6,G4E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,oblique,no,bright-bars,8-bit PNG,12–23,yes,bubble,hides the limit,G4E5,3,11,G2E6,-8,0
+ro_1107.png,c4387c6f8c18,G7E2,G7E3,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,no,one color,within 10° of square,no,bright-bars,16-bit PNG,12–23,yes,speck,hides the limit,G7E3,0,1,G7E3,0,1
+ro_1108.png,edeb30fb6404,G4E5,G4E6,False,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,yes,bright-bars,12-bit PNG,12–23,no,speck,hides the limit,G6E1,7,8,G6E1,7,8
+ro_1109.png,796d68e7598e,G7E4,G7E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,no,one color,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,fibre,hides the limit,G7E4,-1,0,G7E4,-1,0
+ro_1110.jpg,a259ee41e6fd,G5E3,G5E4,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one color,within 10° of square,no,dark-bars,JPEG,≥ 24,yes,speck,hides the limit,G5E3,-1,0,G5E3,-1,0
+ro_1111.png,fbb4389b4f9c,G6E4,G6E5,True,< 1.5 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,no,one color,oblique,no,dark-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G6E4,-1,0,G6E4,-1,0
+ro_1112.png,dc08583576cd,G7E5,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,speck,hides the limit,G7E6,0,1,G7E6,0,1
+ro_1113.png,be3365e97782,G5E6,G6E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,smear,hides the limit,G6E1,0,1,G6E1,0,1
+ro_1114.png,a5e93b58d930,G7E3,G7E4,True,1.5–4 px,< 2 px,field curvature,½–1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,bubble,hides the limit,G7E3,-1,0,G7E3,-1,0
+ro_1115.png,b064eac6a338,G4E5,G6E2,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,yes,dark-bars,12-bit PNG,12–23,yes,bubble,hides the limit,G6E2,0,9,G6E2,0,9
+ro_1116.png,000299c26f3e,none,G6E1,True,< 1.5 px,no limit left,field curvature,≥ 1,≥ ½,≥ ½,< ½,yes,white,oblique,yes,dark-bars,16-bit PNG,12–23,yes,edge,hides the limit,none,,0,none,,0
+ro_1117.png,afa14bebc165,G6E6,G7E1,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,fibre,hides the limit,G6E6,-1,0,G6E6,-1,0
+ro_1118.png,f92ac0736b69,G3E6,G4E1,False,1.5–4 px,≥ 4 px,spherical,≥ 1,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,no,bubble,hides the limit,G4E1,0,1,crash,,
+ro_1119.png,f27b6734f376,G6E1,G6E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,smear,hides the limit,G6E2,0,1,G6E2,0,1
+ro_1120.png,b22a46782f8d,G6E4,G6E5,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one color,oblique,no,dark-bars,12-bit PNG,12–23,yes,smear,hides the limit,G6E4,-1,0,G6E4,-1,0
+ro_1121.png,7bfe871dc128,G5E4,G5E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,dark-bars,16-bit PNG,12–23,yes,fibre,hides the limit,G5E6,1,2,G5E4,-1,0
+ro_1122.png,41501f9ac231,G2E1,G4E1,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,8-bit PNG,12–23,no,smear,hides the limit,G4E1,0,12,crash,,
+ro_1123.png,aadf8c301617,G6E3,G6E3,True,< 1.5 px,2–4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,no,dark-bars,12-bit PNG,≥ 24,yes,bubble,not the limit,G6E4,1,1,G6E4,1,1
+ro_1124.png,458a1c00aa5f,G2E6,G4E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,bright-bars,16-bit PNG,≥ 24,yes,edge,hides the limit,G6E4,13,22,G2E6,-9,0
+ro_1125.png,4bee7fecae00,G6E6,G6E6,True,1.5–4 px,< 2 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,smear,not the limit,G7E1,1,1,G7E1,1,1
+ro_1126.png,22057e67ab64,G7E2,G7E2,True,1.5–4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,edge,not the limit,G5E2,-12,-12,G5E4,-10,-10
+ro_1127.png,1fa1c1bd9e65,G7E5,G7E5,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,no,one color,within 10° of square,yes,dark-bars,16-bit PNG,< 12,yes,bubble,not the limit,G7E5,0,0,G7E5,0,0
+ro_1128.png,ce0ff8c8b522,G6E1,G6E2,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,bubble,hides the limit,G6E2,0,1,G6E2,0,1
+ro_1129.png,f545bb95444a,G6E2,G5E5,True,1.5–4 px,< 2 px,astigmatism,½–1,≥ ½,< ½,< ½,no,one color,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,edge,hides the limit,G6E2,3,0,G6E2,3,0
+ro_1130.png,ba87572fe330,G7E2,G7E2,True,< 1.5 px,< 2 px,field curvature,½–1,< ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,12–23,yes,bubble,not the limit,G7E1,-1,-1,G7E2,0,0
+ro_1131.jpg,97678d8ef69c,G6E4,G6E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,JPEG,12–23,yes,fibre,hides the limit,G6E6,1,2,G6E4,-1,0
+ro_1132.png,41215633ddca,G4E1,G5E6,True,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,edge,hides the limit,G6E1,1,12,G4E1,-11,0
+ro_1133.png,a990ed5e3577,G5E4,G5E5,True,1.5–4 px,2–4 px,defocus,< ½,< ½,< ½,< ½,no,one color,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,speck,hides the limit,G5E5,0,1,G5E5,0,1
+ro_1134.png,f177346ff215,G7E5,G7E6,False,1.5–4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,no,bubble,hides the limit,G7E6,0,1,G7E6,0,1
+ro_1135.png,a9b7c0f11c81,G7E3,G7E3,True,1.5–4 px,< 2 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,within 10° of square,yes,bright-bars,12-bit PNG,12–23,yes,bubble,not the limit,G7E3,0,0,G7E3,0,0
+ro_1136.png,84d123479a01,G6E2,G6E3,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,≥ ½,≥ ½,yes,one color,within 10° of square,yes,bright-bars,8-bit PNG,< 12,no,speck,hides the limit,G6E3,0,1,crash,,
+ro_1137.png,48ebae7011e0,none,G7E2,True,1.5–4 px,no limit left,field curvature,≥ 1,< ½,≥ ½,≥ ½,no,one color,within 10° of square,yes,bright-bars,12-bit PNG,< 12,yes,fibre,hides the limit,G3E2,-24,,crash,,
+ro_1138.jpg,27416640a4e9,G5E4,G5E5,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,no,dark-bars,JPEG,≥ 24,yes,speck,hides the limit,G5E4,-1,0,G5E4,-1,0
+ro_1139.png,a566dcb1c812,G5E6,G6E1,True,≥ 4 px,≥ 4 px,coma,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,12-bit PNG,12–23,yes,bubble,hides the limit,G6E1,0,1,G6E1,0,1
+ro_1140.png,e7cfb0568097,G7E4,G7E5,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,≥ 24,yes,smear,hides the limit,G7E5,0,1,G7E5,0,1
+ro_1141.png,9f3547982f95,G7E1,G7E2,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,edge,hides the limit,G5E3,-11,-10,G5E3,-11,-10
+ro_1142.png,2b729afaf3cb,G5E3,G5E4,True,1.5–4 px,≥ 4 px,spherical,< ½,≥ ½,< ½,≥ ½,no,one color,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,speck,hides the limit,G5E3,-1,0,G5E3,-1,0
+ro_1143.png,c14ff61b6bc8,G5E5,G5E5,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,bubble,not the limit,G5E5,0,0,G5E5,0,0
+ro_1144.jpg,4c8c3f8911ef,G6E2,G6E3,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,no,one color,within 10° of square,yes,bright-bars,JPEG,12–23,yes,smear,hides the limit,G6E2,-1,0,G6E2,-1,0
+ro_1145.jpg,090b9ec42901,G7E3,G7E4,True,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,JPEG,12–23,yes,fibre,hides the limit,G7E4,0,1,G7E4,0,1
+ro_1146.png,13cd02653605,G4E4,G5E3,False,1.5–4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,one color,oblique,no,bright-bars,8-bit PNG,12–23,no,edge,hides the limit,G4E4,-5,0,crash,,
+ro_1147.jpg,cb48488d9d7a,G7E5,G7E6,False,1.5–4 px,2–4 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,no,bubble,hides the limit,G7E5,-1,0,G7E5,-1,0
+ro_1148.png,ada1c5bce9c8,G7E4,G7E5,True,1.5–4 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,speck,hides the limit,G7E6,1,2,G7E6,1,2
+ro_1149.png,41abbf701ddd,G4E1,G4E3,True,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,edge,hides the limit,G4E1,-2,0,G4E1,-2,0
+ro_1150.png,07e12c83e591,G7E2,G7E2,True,< 1.5 px,< 2 px,coma,< ½,≥ ½,≥ ½,< ½,no,white,oblique,no,dark-bars,16-bit PNG,≥ 24,yes,smear,not the limit,G7E1,-1,-1,G7E1,-1,-1
+ro_1151.png,214bab91aa97,G2E4,G3E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,edge,hides the limit,G2E4,-4,0,G2E4,-4,0
+ro_1152.png,905f41a27624,G7E1,G7E2,True,1.5–4 px,2–4 px,coma,½–1,< ½,≥ ½,< ½,no,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,smear,hides the limit,G6E2,-6,-5,G7E1,-1,0
+ro_1153.jpg,d17f80a40a98,G4E1,G4E2,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,one color,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,speck,hides the limit,G4E1,-1,0,G6E1,11,12
+ro_1154.png,b6dbc8023940,G6E5,G6E6,False,< 1.5 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,no,one color,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,fibre,hides the limit,G7E5,5,6,G7E5,5,6
+ro_1155.png,4a15f7813dec,G4E6,G6E5,True,1.5–4 px,≥ 4 px,coma,< ½,< ½,≥ ½,< ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,12–23,yes,edge,hides the limit,G2E6,-23,-12,G4E6,-11,0
+ro_1156.png,61794bbc2be7,G3E3,G3E3,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,12-bit PNG,≥ 24,yes,smear,not the limit,G3E2,-1,-1,G5E2,11,11
+ro_1157.png,8a578fb836cb,G6E5,G6E6,True,1.5–4 px,< 2 px,field curvature,≥ 1,≥ ½,≥ ½,≥ ½,yes,white,oblique,yes,bright-bars,8-bit PNG,≥ 24,yes,smear,hides the limit,G6E6,0,1,G6E6,0,1
+ro_1158.png,add291bed95b,G7E2,G7E2,True,≥ 4 px,2–4 px,field curvature,½–1,< ½,< ½,< ½,no,white,within 10° of square,yes,bright-bars,16-bit PNG,≥ 24,yes,speck,not the limit,G7E2,0,0,G7E2,0,0
+ro_1159.png,ce0679188f48,G3E1,G3E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,oblique,yes,dark-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G5E1,11,12,G5E1,11,12
+ro_1160.png,bc3757fde538,G7E5,G7E6,False,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,no,dark-bars,8-bit PNG,12–23,no,edge,hides the limit,G7E4,-2,-1,G7E5,-1,0
+ro_1161.png,b4830abb7e65,G7E5,G7E6,False,< 1.5 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,< ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,< 12,no,speck,hides the limit,G7E5,-1,0,G7E5,-1,0
+ro_1162.png,0e15994aefc2,G5E2,G5E2,True,< 1.5 px,≥ 4 px,coma,< ½,< ½,≥ ½,≥ ½,no,white,oblique,yes,bright-bars,12-bit PNG,≥ 24,yes,bubble,not the limit,G5E2,0,0,G5E2,0,0
+ro_1163.png,538ef2b757e7,G7E2,G7E3,True,< 1.5 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,one color,within 10° of square,yes,dark-bars,16-bit PNG,12–23,yes,fibre,hides the limit,G7E4,1,2,G7E4,1,2
+ro_1164.png,d6a7a82e98e0,G6E4,G6E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,oblique,yes,dark-bars,12-bit PNG,< 12,yes,speck,hides the limit,G6E4,-1,0,G6E4,-1,0
+ro_1165.png,69342a175882,G5E1,G5E2,True,≥ 4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,bubble,hides the limit,G5E2,0,1,G5E2,0,1
+ro_1166.png,ccac5e986bc4,G5E3,G5E4,True,1.5–4 px,≥ 4 px,spherical,≥ 1,≥ ½,≥ ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,smear,hides the limit,G5E4,0,1,G5E4,0,1
+ro_1167.png,870e0b1757bf,G6E5,G6E6,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,yes,one color,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,fibre,hides the limit,G6E5,-1,0,G6E5,-1,0
+ro_1168.png,702f6223165e,G6E5,G6E6,True,1.5–4 px,2–4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,12-bit PNG,≥ 24,yes,speck,hides the limit,G6E6,0,1,G6E6,0,1
+ro_1169.png,b9e148fdf6a3,G5E1,G5E2,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,one color,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,speck,hides the limit,G5E1,-1,0,G5E1,-1,0
+ro_1170.png,f2eb97a11c16,G5E5,G5E6,True,1.5–4 px,≥ 4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,12–23,yes,smear,hides the limit,G5E6,0,1,crash,,
+ro_1171.png,d500d7dd28d6,G5E6,G7E6,False,1.5–4 px,≥ 4 px,field curvature,½–1,≥ ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,no,edge,hides the limit,G5E6,-12,0,G5E6,-12,0
+ro_1172.png,6660e5677c90,G7E3,G7E4,True,1.5–4 px,2–4 px,astigmatism,½–1,≥ ½,< ½,< ½,yes,white,oblique,yes,bright-bars,16-bit PNG,12–23,yes,bubble,hides the limit,G7E4,0,1,G7E4,0,1
+ro_1173.png,1bc488f51e63,G4E5,G5E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,≥ ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,8-bit PNG,12–23,yes,speck,hides the limit,G4E5,-2,0,G4E5,-2,0
+ro_1174.png,158cebddee08,G4E2,G5E1,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,white,oblique,no,bright-bars,12-bit PNG,≥ 24,yes,edge,hides the limit,G3E3,-10,-5,G3E3,-10,-5
+ro_1175.png,08339ff820a3,G6E4,G6E5,True,< 1.5 px,2–4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G7E3,4,5,G7E3,4,5
+ro_1176.png,353bbc500d42,G3E6,G4E1,False,1.5–4 px,≥ 4 px,field curvature,≥ 1,< ½,< ½,≥ ½,yes,one color,within 10° of square,no,bright-bars,12-bit PNG,12–23,no,smear,hides the limit,G4E1,0,1,G4E1,0,1
+ro_1177.png,fb8a62f2d7c2,G4E4,G5E1,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,one color,within 10° of square,no,bright-bars,12-bit PNG,12–23,yes,smear,hides the limit,G5E1,0,3,G5E1,0,3
+ro_1178.png,bd579290519d,G4E4,G4E5,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,yes,white,within 10° of square,yes,bright-bars,16-bit PNG,< 12,yes,fibre,hides the limit,G4E4,-1,0,crash,,
+ro_1179.png,d74189af51b7,G7E2,G7E3,True,< 1.5 px,< 2 px,field curvature,≥ 1,≥ ½,< ½,< ½,no,one color,within 10° of square,no,bright-bars,8-bit PNG,≥ 24,yes,fibre,hides the limit,G7E3,0,1,G7E3,0,1
+ro_1180.png,59abbc766be9,G5E6,G6E3,True,1.5–4 px,≥ 4 px,spherical,≥ 1,≥ ½,< ½,≥ ½,yes,one color,oblique,no,bright-bars,8-bit PNG,12–23,yes,edge,hides the limit,G5E6,-3,0,G5E6,-3,0
+ro_1181.png,8702606dab1e,G7E3,G7E4,True,≥ 4 px,2–4 px,field curvature,< ½,< ½,< ½,< ½,yes,white,within 10° of square,no,bright-bars,16-bit PNG,≥ 24,yes,smear,hides the limit,G7E4,0,1,G7E4,0,1
+ro_1182.jpg,d70539d5509c,G6E1,G6E2,True,< 1.5 px,2–4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,JPEG,≥ 24,yes,fibre,hides the limit,G6E1,-1,0,G6E1,-1,0
+ro_1183.png,affea7068b07,G5E1,G5E2,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,16-bit PNG,≥ 24,yes,fibre,hides the limit,G5E1,-1,0,G5E1,-1,0
+ro_1184.png,41a780c2f2e6,G4E4,G4E4,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,no,white,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G4E3,-1,-1,G4E4,0,0
+ro_1185.png,8d3c865db211,G6E4,G6E5,True,1.5–4 px,≥ 4 px,astigmatism,< ½,≥ ½,≥ ½,< ½,yes,one color,within 10° of square,no,dark-bars,12-bit PNG,≥ 24,yes,bubble,hides the limit,G6E5,0,1,G6E5,0,1
+ro_1187.jpg,bb85b688da98,G7E3,G7E4,True,< 1.5 px,2–4 px,spherical,< ½,≥ ½,< ½,≥ ½,yes,white,within 10° of square,no,bright-bars,JPEG,≥ 24,yes,smear,hides the limit,G7E5,1,2,G7E5,1,2
+ro_1188.png,b2618eb30436,G5E1,G5E2,True,≥ 4 px,≥ 4 px,field curvature,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,bright-bars,16-bit PNG,12–23,yes,fibre,hides the limit,G5E1,-1,0,G5E1,-1,0
+ro_1189.png,c160ebca866d,G7E5,G7E6,False,< 1.5 px,2–4 px,astigmatism,< ½,≥ ½,≥ ½,≥ ½,no,one color,within 10° of square,no,bright-bars,8-bit PNG,12–23,no,speck,hides the limit,G7E6,0,1,G7E6,0,1
+ro_1190.png,3c2d9cc1fcdb,G6E2,G6E2,True,< 1.5 px,< 2 px,astigmatism,< ½,≥ ½,< ½,< ½,yes,white,within 10° of square,no,dark-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G6E2,0,0,G6E2,0,0
+ro_1191.png,2f11faee9caf,G7E4,G7E4,True,1.5–4 px,2–4 px,field curvature,½–1,< ½,< ½,≥ ½,yes,one color,oblique,no,bright-bars,8-bit PNG,< 12,yes,bubble,not the limit,G7E5,1,1,G7E5,1,1
+ro_1192.png,3678241adc9c,G4E4,G4E4,True,≥ 4 px,≥ 4 px,none ≥ ¼ wave,< ½,< ½,< ½,< ½,yes,one color,within 10° of square,yes,bright-bars,8-bit PNG,≥ 24,yes,bubble,not the limit,G4E4,0,0,G4E4,0,0
+ro_1193.png,726bad131ad8,none,G4E2,True,1.5–4 px,no limit left,spherical,< ½,< ½,≥ ½,≥ ½,no,one color,within 10° of square,no,bright-bars,8-bit PNG,< 12,yes,smear,hides the limit,none,,0,none,,0
+ro_1194.png,1b61d9db0582,G5E1,G5E2,True,1.5–4 px,≥ 4 px,field curvature,½–1,< ½,< ½,< ½,yes,one color,within 10° of square,yes,bright-bars,12-bit PNG,≥ 24,yes,speck,hides the limit,G5E2,0,1,G5E2,0,1
+ro_1195.png,93e70153873e,G6E1,G6E2,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,smear,hides the limit,G6E1,-1,0,G6E1,-1,0
+ro_1196.png,ea1402ce65e9,G6E5,G6E5,True,1.5–4 px,≥ 4 px,spherical,½–1,< ½,≥ ½,≥ ½,yes,white,within 10° of square,no,dark-bars,16-bit PNG,12–23,yes,bubble,not the limit,G6E5,0,0,G6E5,0,0
+ro_1197.png,cb80327235e1,G4E6,G4E6,True,≥ 4 px,≥ 4 px,spherical,< ½,< ½,< ½,< ½,no,white,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,bubble,not the limit,G4E6,0,0,G4E6,0,0
+ro_1198.png,b724a4ec3d7e,G4E4,G4E5,True,1.5–4 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,white,within 10° of square,yes,dark-bars,12-bit PNG,≥ 24,yes,speck,hides the limit,G4E4,-1,0,G4E4,-1,0
+ro_1199.png,2d7a811b3574,G6E3,G6E4,True,< 1.5 px,≥ 4 px,spherical,< ½,< ½,< ½,≥ ½,yes,one color,within 10° of square,no,dark-bars,12-bit PNG,12–23,yes,fibre,hides the limit,G6E5,1,2,G6E5,1,2
+ro_1200.png,468f1845c17e,G6E2,G6E3,True,≥ 4 px,≥ 4 px,astigmatism,< ½,< ½,< ½,< ½,yes,white,oblique,yes,dark-bars,8-bit PNG,12–23,yes,edge,hides the limit,G6E3,0,1,G6E2,-1,0

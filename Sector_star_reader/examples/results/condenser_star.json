@@ -1079,7 +1079,7 @@
  "confidence": "high",
  "confidence_reasons": [],
  "image": "/Users/hchorsiadmin/Documents/GitHub/OptiSuite/Sector_star_reader/examples/images/condenser.png",
- "seconds": 9.57,
+ "seconds": 8.03,
  "B": [
   [
    0.9994909472017189,
@@ -1095,39 +1095,39 @@
   "airy_radius_px": 2.346,
   "airy_radius_fixed": true,
   "extra_gaussian_blur_sigma_px": 0.596,
-  "condenser_ratio": 0.592,
+  "condenser_ratio": 0.595,
   "condenser_ratio_fitted": true,
   "color_camera_interpolation": false,
-  "axial_color_waves_per_0.1um": -0.02,
+  "axial_color_waves_per_0.1um": -0.029,
   "coefficients_waves": {
-   "W020_defocus": 0.2039,
-   "W040_spherical": 0.0335,
-   "W131_coma": 0.0396,
-   "W222_astigmatism": -0.0826,
-   "W220_field_curvature": -1.1426
+   "W020_defocus": 0.2222,
+   "W040_spherical": 0.0129,
+   "W131_coma": 0.0375,
+   "W222_astigmatism": -0.0833,
+   "W220_field_curvature": -1.2229
   },
   "focus_tilt_waves": {
-   "x": 0.1307,
-   "y": 0.0205
+   "x": 0.1381,
+   "y": 0.0214
   },
   "on_axis_coma_waves": {
-   "x": -0.3036,
-   "y": -0.1265
+   "x": -0.2986,
+   "y": -0.1249
   },
   "on_axis_astigmatism_waves": {
-   "0": 0.0063,
-   "45": 0.0143
+   "0": 0.0066,
+   "45": 0.015
   },
   "on_axis_trefoil_waves": {
-   "x": -0.0131,
-   "y": 0.0197
+   "x": -0.0143,
+   "y": 0.0198
   },
   "higher_order_rms_waves": {
-   "2nd astigmatism 0\u00b0": -0.0084,
-   "2nd astigmatism 45\u00b0": 0.008,
-   "2nd spherical": 0.0062,
-   "2nd coma x": 0.0207,
-   "2nd coma y": 0.0046
+   "2nd astigmatism 0\u00b0": -0.0083,
+   "2nd astigmatism 45\u00b0": 0.0079,
+   "2nd spherical": 0.0045,
+   "2nd coma x": 0.021,
+   "2nd coma y": 0.0045
   },
   "even_terms_sign": "defocus, spherical, astigmatism, field curvature and focus tilt share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
   "wavefront_at_star": {
@@ -1136,48 +1136,48 @@
     0.004
    ],
    "zernike_rms_waves": {
-    "defocus": 0.0696,
-    "spherical": 0.0025,
-    "coma x": -0.0356,
-    "coma y": -0.0149,
-    "astigmatism 0\u00b0": 0.0025,
-    "astigmatism 45\u00b0": 0.0058,
-    "trefoil x": -0.0046,
+    "defocus": 0.069,
+    "spherical": 0.001,
+    "coma x": -0.035,
+    "coma y": -0.0147,
+    "astigmatism 0\u00b0": 0.0026,
+    "astigmatism 45\u00b0": 0.0061,
+    "trefoil x": -0.005,
     "trefoil y": 0.007,
-    "2nd astigmatism 0\u00b0": -0.0084,
-    "2nd astigmatism 45\u00b0": 0.008,
-    "2nd spherical": 0.0062,
-    "2nd coma x": 0.0207,
-    "2nd coma y": 0.0046
+    "2nd astigmatism 0\u00b0": -0.0083,
+    "2nd astigmatism 45\u00b0": 0.0079,
+    "2nd spherical": 0.0045,
+    "2nd coma x": 0.021,
+    "2nd coma y": 0.0045
    },
-   "rms_waves": 0.0841,
-   "strehl": 0.756,
+   "rms_waves": 0.0832,
+   "strehl": 0.761,
    "uncertainty_rms_waves": {
-    "defocus": 0.0239,
-    "spherical": 0.0231,
+    "defocus": 0.024,
+    "spherical": 0.0227,
     "coma x": 0.0106,
-    "coma y": 0.0081,
+    "coma y": 0.0082,
     "astigmatism 0\u00b0": 0.0108,
     "astigmatism 45\u00b0": 0.0106,
     "trefoil x": 0.0075,
     "trefoil y": 0.0075,
-    "2nd astigmatism 0\u00b0": 0.0105,
-    "2nd astigmatism 45\u00b0": 0.0108,
-    "2nd spherical": 0.0155,
+    "2nd astigmatism 0\u00b0": 0.0106,
+    "2nd astigmatism 45\u00b0": 0.0109,
+    "2nd spherical": 0.0151,
     "2nd coma x": 0.0107,
     "2nd coma y": 0.0093
    }
   },
-  "rms_wavefront_at_center_waves": 0.0833,
-  "strehl_at_center": 0.76,
-  "rms_wavefront_at_corner_waves": 0.2465,
-  "strehl_at_corner": 0.091,
+  "rms_wavefront_at_center_waves": 0.0824,
+  "strehl_at_center": 0.765,
+  "rms_wavefront_at_corner_waves": 0.2683,
+  "strehl_at_corner": 0.058,
   "uncertainty_waves": {
-   "W020_defocus": 0.2144,
-   "W040_spherical": 0.236,
-   "W131_coma": 0.6161,
-   "W222_astigmatism": 0.802,
-   "W220_field_curvature": 0.5116
+   "W020_defocus": 0.2052,
+   "W040_spherical": 0.2279,
+   "W131_coma": 0.6084,
+   "W222_astigmatism": 0.8021,
+   "W220_field_curvature": 0.5325
   },
   "field_covered_h": [
    0.005,
@@ -1193,7 +1193,7 @@
   ],
   "notes": [
    "the star covers the field only from |h| = 0.01 to 0.37 (1 = frame corner): the wavefront at the star is measured, its split into terms that grow with the field and those that don't is mostly assumed, and values elsewhere in the field are extrapolated",
-   "the star darkens toward its center, so it is lit through a condenser: its aperture was fitted too (59 % of the objective's); give --condenser-na if known"
+   "the star darkens toward its center, so it is lit through a condenser: its aperture was fitted too (60 % of the objective's); give --condenser-na if known"
   ]
  },
  "directions_deg": [

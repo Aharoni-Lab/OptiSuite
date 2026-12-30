@@ -1,5 +1,9 @@
 # USAF reader by template registration
 
+> **To read a slide, use [`../USAF_reader`](../USAF_reader).** It runs this method, checks it with the
+> [matched filter](../USAF_matched_filter_reader), and gives one answer with a confidence grade. This folder is its measuring part, and
+> can still be run on its own.
+
 Reads a microscope image of a 1951 USAF target by **fitting the ideal template to the capture** with OpenCV,
 then measuring every bar set where the fitted template says it is. It reports the finest element that still
 reaches a required contrast (default 20 %), like `../USAF_matched_filter_reader/usaf_reader.py`, but finds the
@@ -243,6 +247,18 @@ fine, as a set of parts:
    direction can't be explained by blur. It is under dust or damage, cut by the frame edge, or measured a line
    width off. It is stepped over wherever it is, the coarsest element in view included, and named in the notes. The finest element that
    passes at all is reported too (`result_finest_pass`).
+
+   Before any of that, failing elements whose **light is blocked** are left out: under a speck, a fiber, a smear or
+   the edge of a mount, a failure may be the dirt's and not the optics'. An element that is dimmed but still passes is
+   resolved, so it counts like any other.
+   - **A bar set** is blocked when it has lost more than a quarter of its light (`COVER_FAIL`) against the sets next
+     to it in size, both as measured and with the field's own fall-off divided out (`light_trend`). The second
+     comparison is there because sets next to each other in size can lie far apart on the slide, and a dim corner of
+     the field isn't dirt.
+   - **A straight edge** across the field (a mount, a coverslip) darkens neighbors together, so it is looked for on
+     its own. It is accepted only if at least half of the bar sets behind it have really lost light (`edge_darkens`).
+   - The notes name what was left out and how much light was missing. Where the light falls off steeply, a corner
+     can still be named.
 
 ### Why not non-rigid registration?
 

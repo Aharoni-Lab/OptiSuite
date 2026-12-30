@@ -852,7 +852,7 @@ def detect(img: np.ndarray, noise: float | None = None, cycles: int | None = Non
         return 0.0
     try:
         if add(_detect_edges(img, noise, cands, cycles)) > 0.95:
-            return pool[0][1]
+            return _larger_star(img, noise, cands, cycles, pool[0][1])
     except RuntimeError as e:
         err = e
     add(detect_coherent(img, cands, cycles))
@@ -871,6 +871,33 @@ def detect(img: np.ndarray, noise: float | None = None, cycles: int | None = Non
         raise err or RuntimeError("no sector star found (what repeats around the best center is not radial spokes)")
     good = [q[1] for q in pool if q[0] > top - 0.03]
     return max(good, key=lambda q: spoke_evidence(img, q)) if len(good) > 1 else good[0]
+
+
+def _larger_star(img, noise, cands, cycles, g) -> Geometry:
+    """The largest star of a slide that has several: g, unless another center candidate holds one that explains far more of
+    the image. (With dirt on the large star, a small clean one beside it can have the more regular circles.)"""
+    apart = max(20.0, 0.04 * max(img.shape))
+    best, have = g, None
+    others = []
+    for c in cands:
+        if all(math.hypot(c[0] - q[0], c[1] - q[1]) > apart for q in [(g.cx, g.cy), *others]):
+            others.append(c)
+    for c in others[:2]:
+        try:
+            q = _detect_edges(img, noise, [c], cycles)
+        except RuntimeError:
+            continue
+        if q.aspect() >= MAX_ASPECT or q.edge_rms >= 0.5 or math.hypot(q.cx - g.cx, q.cy - g.cy) <= apart:
+            continue
+        q.coherence = spoke_coherence(img, q)
+        if q.coherence > 0.9:
+            have = spoke_evidence(img, best) if have is None else have
+            new = spoke_evidence(img, q)
+            if new > 1.5 * have:
+                best, have = q, new
+    if best is not g:
+        best.notes.append("several stars in view: the largest was read")
+    return best
 
 
 def _detect_edges(img, noise, cands, cycles=None) -> Geometry:

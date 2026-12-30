@@ -1,5 +1,9 @@
 # USAF matched-filter reader
 
+> **To read a slide, use [`../USAF_reader`](../USAF_reader).** It measures with the
+> [registration method](../USAF_registration_method), checks that with this matched filter, and gives one answer with a confidence
+> grade. This folder is the checking part, and can still be run on its own.
+
 Tools to generate an ideal 1951 USAF target, look at its spectrum, and **read real
 microscope images of the target**: identify every group/element and report the finest
 element that still reaches a required contrast (default 20 %).

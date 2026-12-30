@@ -85,30 +85,54 @@ def render_ideal(polys, X0, Y0, W, H, s):
 
 class _Op:
     """y = sample(T conv g): T on the padded sub-pixel grid, g the kernel (2 R s + 1 square), samples at pixel
-    centers of the patch. T's transform is computed once; each product is then one FFT and one inverse. The FFTs are
-    no larger than T: a circular convolution wraps only into the first K - 1 rows and columns, which 'valid' leaves
-    out, and the adjoint's sums never reach past T's end. Single precision is enough for both."""
+    centers of the patch. T's transform is computed once; each product is then one FFT and one inverse. Only every
+    s-th sample is wanted, so the spectrum is folded s times first and the inverse is s times shorter each way."""
 
     def __init__(self, T, R, s, Hp, Wp):
         self.T, self.R, self.s, self.Hp, self.Wp = T, R, s, Hp, Wp
-        self.K = 2 * R * s + 1
+        K = self.K = 2 * R * s + 1
         self.c = (s - 1) // 2
         self.Ht, self.Wt = T.shape
-        self.shape = (sfft.next_fast_len(self.Ht, True), sfft.next_fast_len(self.Wt, True))
-        self.FT = sfft.rfft2(np.asarray(T, np.float32), self.shape, workers=-1)
+        self.a, self.b = (sfft.next_fast_len(-(-(n + K - 1) // s), True) for n in (self.Ht, self.Wt))
+        A, B = self.shape = (self.a * s, self.b * s)
+        o = K - 1 + self.c                                          # the first sample, in the full convolution
+        n = B // 2 + 1
+        turn = np.exp(2j * np.pi * o / A * np.arange(A))[:, None] * np.exp(2j * np.pi * o / B * np.arange(n))
+        self.FT = sfft.rfft2(T, self.shape, workers=-1) * turn      # (moved so that the first sample is at 0)
+        # columns that fold onto each of the short transform's; past the middle, the mirrored one's conjugate
+        k = np.arange(self.b // 2 + 1) + self.b * np.arange(s)[:, None]
+        self.mirror = k >= n
+        self.fold = np.where(self.mirror, B - k, k)
+        # and for the adjoint: which of the short transform's columns each long one repeats
+        q = np.arange(n) % self.b
+        self.over = q > self.b // 2
+        self.rep = np.where(self.over, self.b - q, q)
 
     def fwd(self, g):
-        full = sfft.irfft2(self.FT * sfft.rfft2(np.asarray(g, np.float32), self.shape, workers=-1), self.shape, workers=-1)
-        K = self.K
-        full = full[K - 1:self.Ht, K - 1:self.Wt]                  # 'valid': (Hp s, Wp s)
-        return full[self.c::self.s, self.c::self.s][: self.Hp, : self.Wp]
+        A, B = self.shape
+        P = self.FT * sfft.fft(sfft.rfft(g, B, axis=1), A, axis=0, workers=-1)
+        P = sfft.ifft(P.reshape(self.s, self.a, -1).sum(0), axis=0, workers=-1)[: self.Hp]
+        Q = 0.0
+        for i, m in zip(self.fold, self.mirror):
+            c = P[:, i]
+            Q = Q + np.where(m, np.conj(c), c)
+        return sfft.irfft(Q, self.b, axis=1)[:, : self.Wp] / self.s ** 2
 
     def adj(self, r):
-        up = np.zeros((self.Hp * self.s, self.Wp * self.s), np.float32)
-        up[self.c::self.s, self.c::self.s] = r
-        # out[n] = sum_m T[n + m] up[m], n < K (a correlation: n + m < Ht, so no wrap)
-        cor = sfft.irfft2(self.FT * np.conj(sfft.rfft2(up, self.shape, workers=-1)), self.shape, workers=-1)
-        return cor[: self.K, : self.K][::-1, ::-1]
+        A, B = self.shape
+        U = sfft.fft(sfft.rfft(r, self.b, axis=1), self.a, axis=0, workers=-1)
+        # (the mirrored column of a real image's transform: conjugate, with the rows mirrored too)
+        V = U[:, self.rep]
+        o = self.over
+        V[:, o] = np.conj(U[(-np.arange(self.a)) % self.a][:, self.rep[o]])
+        P = self.FT.reshape(self.s, self.a, -1) * np.conj(V)
+        # P is the transform of the correlation turned back by the first sample's offset K - 1 + c: out[n], n < K, lies at
+        # n - (K - 1), so the kernel comes out reversed, as wanted, from the last place back
+        cor = sfft.ifft(P.reshape(A, -1), axis=0, workers=-1)
+        K = self.K
+        i = (np.arange(K) - (K - 1)) % A
+        cor = sfft.irfft(cor[i], B, axis=1)[:, (np.arange(K) - (K - 1)) % B]
+        return cor[::-1, ::-1]
 
 
 def _lap(g):

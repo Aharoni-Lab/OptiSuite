@@ -123,6 +123,10 @@ export const SECTIONS: Record<string, [id: string, title: string][]> = {
     ['shack-hartmann', 'The Shack–Hartmann sensor: many small tilt meters'],
     ['phase-retrieval', 'Phase retrieval: let the computer find the wavefront'],
     ['slanted-edge', 'The slanted edge: MTF from one photograph'],
+    ['test-targets', 'Test targets: photograph a pattern you know'],
+    ['target-lab', 'Nine slides under one microscope'],
+    ['choose-target', 'Which slide for which question?'],
+    ['target-game', 'Find the fault'],
   ],
   'lenses': [
     ['spherical', 'Why most lenses are spherical, and what it costs'],

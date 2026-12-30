@@ -1,11 +1,17 @@
 """
 Score runs/<set>/results.jsonl against the truth in <set>/*.json and write results/<set>/summary.md and
-results/<set>/scores.csv (one row per image). <set> is images (Gaussian blur) or images_micro (aberrated optics).
+results/<set>/scores.csv (one row per image). <set> is images (Gaussian blur), images_micro
+(aberrated optics) or images_obstructed (the latter with something on the bars, obstruct.py).
 
     python score.py                  # images
     python score.py images_micro
+    python score.py images_obstructed       # or images_obstructed_<anything>
+
+An obstructed set is scored twice: against truth_limit, which steps over the bar sets more than a quarter covered, and
+against truth_limit_clear, what the optics resolve with nothing on the slide.
 
 Error = reader's element index - truth's (6 elements = 1 group; negative = the reader says coarser than the truth).
+Where an obstruction left nothing to measure the truth is "none": answering none is exact, and any limit given is not.
 """
 from __future__ import annotations
 
@@ -22,7 +28,8 @@ HERE = Path(__file__).resolve().parent
 SET = sys.argv[1] if len(sys.argv) > 1 else "images"
 IMG = HERE / SET
 OUT = HERE / "results" / SET
-MICRO = SET == "images_micro"
+OBSTRUCTED = SET.startswith("images_obstructed")      # twins of the microscopy set, with its optics
+MICRO = SET == "images_micro" or OBSTRUCTED
 NAMES = {"reg": "Registration", "mf": "Matched filter"}
 
 
@@ -36,7 +43,7 @@ def ge_name(ge):
 
 def load():
     truth = {}
-    for j in sorted(IMG.glob("r[sm]_*.json")):
+    for j in sorted(IMG.glob("r[smo]_*.json")):
         d = json.loads(j.read_text())
         truth[d["image"]] = d
     runs = defaultdict(dict)
@@ -50,15 +57,15 @@ def load():
 def factors_micro(d):
     p, o = d["params"], d["params"]["optics"]
     rot = p["rotation_deg"] % 90
-    lim = next(r for r in d["elements"] if [r["group"], r["element"]] == d["truth_limit"])
-    lw = min(lim["line_width_px_H"], lim["line_width_px_V"])
+    lim = next((r for r in d["elements"] if [r["group"], r["element"]] == d["truth_limit"]), None)
+    lw = min(lim["line_width_px_H"], lim["line_width_px_V"]) if lim else None
     terms = {"spherical": abs(o["W040_spherical"]), "coma": o["W131_coma"], "astigmatism": o["W222_astigmatism"],
              "field curvature": abs(o["W220_field_curvature"]), "defocus": abs(o["W020_defocus"])}
     big = max(terms, key=terms.get)
     ra = o["airy_radius_px"]
     return {
         "Airy radius (diffraction)": "< 1.5 px" if ra < 1.5 else ("1.5–4 px" if ra < 4 else "≥ 4 px"),
-        "Line width at the limit": "< 2 px" if lw < 2 else ("2–4 px" if lw < 4 else "≥ 4 px"),
+        "Line width at the limit": "no limit left" if lw is None else "< 2 px" if lw < 2 else ("2–4 px" if lw < 4 else "≥ 4 px"),
         "Largest aberration": f"{big}" if terms[big] >= 0.25 else "none ≥ ¼ wave",
         "Field curvature (edge, waves)": "< ½" if abs(o["W220_field_curvature"]) < 0.5 else ("½–1" if abs(o["W220_field_curvature"]) < 1 else "≥ 1"),
         "Astigmatism (edge, waves)": "< ½" if o["W222_astigmatism"] < 0.5 else "≥ ½",
@@ -72,6 +79,8 @@ def factors_micro(d):
         "Bit depth / format": "JPEG" if p["jpeg_quality"] else f"{p['bits']}-bit PNG",
         "Elements in frame (G2–G7)": "< 12" if d["n_in_frame"] < 12 else ("12–23" if d["n_in_frame"] < 24 else "≥ 24"),
         "Limit bounded (next element in view)": "yes" if d["limit_bounded"] else "no",
+        **({"Obstruction": p["obstruction"]["kind"],
+            "What it changes": "hides the limit" if d["limit_hidden"] else "not the limit"} if OBSTRUCTED else {}),
     }
 
 
@@ -128,22 +137,33 @@ def main():
     secs = {"reg": [], "mf": []}
     for img, d in truth.items():
         tk = k(d["truth_limit"])
-        row = {"image": img, "truth": ge_name(d["truth_limit"]), "bounded": d["limit_bounded"], **factors(d)}
+        sha = next((r["image_sha"] for r in runs.get(img, {}).values() if r.get("image_sha")), "")
+        row = {"image": img, "image_sha": sha, "truth": ge_name(d["truth_limit"]),
+               **({"truth_clear": ge_name(d["truth_limit_clear"])} if OBSTRUCTED else {}), "bounded": d["limit_bounded"], **factors(d)}
         for rd in ("reg", "mf"):
             r = runs.get(img, {}).get(rd)
             if r is None:
                 row[rd] = "not run"
                 row[f"{rd}_err"] = ""
+                if OBSTRUCTED:
+                    row[f"{rd}_err_clear"] = ""
                 continue
             res = r.get("result") if "error" not in r else None
             row[rd] = ge_name(res) if "error" not in r else "crash"
-            row[f"{rd}_err"] = (k(res) - tk) if res else None
+            if OBSTRUCTED:
+                row[f"{rd}_err_clear"] = (k(res) - k(d["truth_limit_clear"])) if res else None
+            if tk is None:              # nothing left to measure: none is the answer, a limit is a miss
+                row[f"{rd}_err"] = 0 if res is None and "error" not in r else None
+            else:
+                row[f"{rd}_err"] = (k(res) - tk) if res else None
             secs[rd].append(r["seconds"])
             if res and r.get("pixel_size"):
                 px_err[rd].append(r["pixel_size"] / d["params"]["pixel_um"] - 1)
             # contrast vs truth, only where the reader numbers the groups right (within one element)
-            if res and abs(k(res) - tk) <= 1:
+            if res and tk is not None and abs(k(res) - tk) <= 1:
                 for e in d["elements"]:
+                    if any(f"G{e['group']}E{e['element']}{t}" in d.get("unmeasurable", ()) for t in "HV"):
+                        continue            # covered: the truth there is what the optics alone would give
                     if not e["in_frame"] or min(e["line_width_px_H"], e["line_width_px_V"]) < 1:
                         continue
                     c = r.get("contrast", {}).get(f"{e['group']}:{e['element']}")
@@ -173,11 +193,28 @@ def main():
           "illumination, saturation, noise, dust, lens distortion and JPEG. Both readers run with no hints. "
           "Error = reader − truth in elements (6 = one group; negative = reads coarser).", ""])
 
-    def table(sel, title):
+    if OBSTRUCTED:
+        L = ["# Obstructed USAF benchmark", "",
+             f"{len(truth)} twins of the microscopy set from `obstruct.py`, each with a speck, fiber, smear, bubble or edge "
+             "over a bar set, blurred with the bars. A bar set with over a quarter of its measured region covered can't be "
+             "measured, so the true limit (`truth_limit`) steps over it. `truth_limit_clear` is the limit with nothing on the "
+             "slide. A dimmed bar set can still be resolved, so the two can differ where a reader is right about the optics. "
+             "Tables are against `truth_limit` unless they say otherwise. Both readers run with no hints. Error = reader − truth in elements "
+             "(6 = one group; negative = reads coarser).", ""]
+    with_ = defaultdict(int)
+    for img in truth:
+        for rd, r in runs.get(img, {}).items():
+            if r.get("commit"):
+                with_[(NAMES[rd], r["commit"], r["libraries"])] += 1
+    if with_:
+        L.extend(["Read with (each image's hash is in `scores.csv`):", "",
+                  *(f"- {nm}, {n} images: commit `{c}`; {lib}" for (nm, c, lib), n in sorted(with_.items())), ""])
+
+    def table(sel, title, err="err"):
         L.extend([f"### {title}", "", "| Reader | Images | Exact | Within 1 | Off by ≥ 1 group | No answer / crash | "
                   "Mean abs. error | Mean signed error |", "|---|---|---|---|---|---|---|---|"])
         for rd in readers:
-            s = stats([r[f"{rd}_err"] for r in sel if r.get(rd) not in (None, "not run")])
+            s = stats([r[f"{rd}_{err}"] for r in sel if r.get(rd) not in (None, "not run")])
             if not s:
                 continue
             L.append(f"| {NAMES[rd]} | {s['n']} | {s['exact']} ({pct(s['exact'], s['n'])}) | {s['within1']} "
@@ -185,7 +222,21 @@ def main():
                      f"{s['none']} | {s['mae']:.2f} | {s['bias']:+.2f} |")
         L.append("")
 
-    table(rows, "All images")
+    if OBSTRUCTED:
+        table(rows, "All images, against `truth_limit`")
+        table(rows, "All images, against `truth_limit_clear`", "err_clear")
+        L.extend(["### Exact against each limit", "",
+                  "| Images | Number | " + " | ".join(f"{NAMES[rd]}: `truth_limit` | {NAMES[rd]}: `truth_limit_clear`"
+                                                      for rd in readers) + " |", "|---|---|" + "---|---|" * len(readers)])
+        for f in ("What it changes", "Obstruction"):
+            for v in sorted({r[f] for r in rows}):
+                sel = [r for r in rows if r[f] == v]
+                cells = [f"{s['exact']} ({pct(s['exact'], s['n'])})" if s else "–" for rd in readers for err in ("err", "err_clear")
+                         for s in [stats([r[f"{rd}_{err}"] for r in sel if r.get(rd) not in (None, "not run")])]]
+                L.append(f"| {v} | {len(sel)} | " + " | ".join(cells) + " |")
+        L.append("")
+    else:
+        table(rows, "All images")
     table([r for r in rows if r["bounded"]], "Images whose limit is bounded (the next finer element is in view)")
 
     # agreement
@@ -216,8 +267,8 @@ def main():
         L.append(f"| {NAMES[rd]} | {len(ce)} | {ce.mean():+.2f} % | {np.median(np.abs(ce)):.2f} % | "
                  f"{np.percentile(np.abs(ce), 95):.2f} % | {np.percentile(fine, 95) if len(fine) else float('nan'):.2f} % | "
                  f"{np.median(pe):.2f} % | {np.median(secs[rd]):.0f} s |")
-    L.extend(["", "Times are wall time per read with 10 reads running at once on a 14-core laptop, so slower "
-              "than on an idle machine.", ""])
+    L.extend(["", "Times are wall time per read with many reads running at once, so slower than on an idle "
+              "machine; they don't compare between sets run on different machines.", ""])
 
     # breakdown by factor
     L.extend(["## Where each reader goes wrong", "",
@@ -236,6 +287,21 @@ def main():
                              if s else "–")
             L.append(f"| {v} | {len(sel)} | " + " | ".join(cells) + " |")
         L.append("")
+
+    # the registration reader's blocked-bar notes: what they find, or how often they are wrong
+    reg = {img: runs[img]["reg"] for img in truth if "reg" in runs.get(img, {})}
+    note = lambda r, what: any(what in n for n in r.get("notes") or [])
+    dim = [img for img, r in reg.items() if note(r, "less light than those around")]
+    edge = [img for img, r in reg.items() if note(r, "straight edge across")]
+    if reg and OBSTRUCTED:
+        cov = [img for img in reg if truth[img]["unmeasurable"]]
+        real = [img for img in reg if truth[img]["params"]["obstruction"]["kind"] == "edge"]
+        L.extend(["## Blocked bars", "", f"Registration notes failing bar sets as blocked on {len(set(dim) & set(cov))} of the {len(cov)} images that "
+                  f"have any, and on {len(set(dim) - set(cov))} of the {len(reg) - len(cov)} that don't. It recognizes a straight edge on "
+                  f"{len(set(edge) & set(real))} of the {len(real)} images with one, and on {len(set(edge) - set(real))} others.", ""])
+    elif reg:
+        L.extend(["## Blocked bars", "", f"Nothing covers the bars here, so registration's notes about it are false alarms: blocked bar sets "
+                  f"on {len(dim)} of the {len(reg)} images, a straight edge on {len(edge)}.", ""])
 
     # failures, by kind
     runs_notes = {(img, rd): runs.get(img, {}).get(rd, {}) for img in truth for rd in readers}

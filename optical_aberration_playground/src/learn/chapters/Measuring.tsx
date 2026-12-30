@@ -1,10 +1,14 @@
 /**
  * Chapter: measuring aberrations and image quality. Star test, knife edge, interferometer, Shack–Hartmann
- * sensor, slanted edge, and how to choose between them.
+ * sensor, slanted edge, test targets (USAF, star, grid and others), and how to choose between them.
  */
 import { Tex } from '../../ui/controls';
 import { AtLevel, Callout, ChapterRef, ExploreButton, LessonBlock, MoreAt, References, REFS, T } from '../kit';
 import { TryThis } from '../space/guide';
+import { COUSINS } from '../targets/data';
+import { FaultGame, SeesTable, TargetCards, TargetChooser, TargetLab } from '../targets/labs';
+import { TargetsWalk } from '../walks/targets';
+import { Fold } from '../walks/Walk';
 import { InterferogramLab, KnifeEdgeLab, ShackHartmannLab, SlantedEdgeLab, StarTestLab } from '../basics/measuringLabs';
 
 export default function MeasuringChapter() {
@@ -21,6 +25,7 @@ export default function MeasuringChapter() {
             <tr><td><a className="linkbtn" href="#shack-hartmann">Shack–Hartmann</a></td><td>slope of the wavefront at many points</td><td>a lenslet array on a camera</td><td>fast, live measurements: eyes, adaptive optics</td></tr>
             <tr><td><a className="linkbtn" href="#phase-retrieval">Phase retrieval</a></td><td>images, turned into a wavefront by computer</td><td>a few defocused images</td><td>systems you cannot take apart, such as space telescopes</td></tr>
             <tr><td><a className="linkbtn" href="#slanted-edge">Slanted edge</a></td><td>MTF of lens and sensor together</td><td>a printed edge</td><td>testing cameras</td></tr>
+            <tr><td><a className="linkbtn" href="#test-targets">Test targets</a></td><td>resolution, MTF, distortion or scale, depending on the slide</td><td>a slide with a known pattern</td><td>checking a microscope or camera in everyday use</td></tr>
           </tbody>
         </table>
       </LessonBlock>
@@ -100,11 +105,72 @@ export default function MeasuringChapter() {
           </tbody>
         </table>
         <Callout kind="caution" title="Sharpening changes the answer">Most cameras sharpen their JPEG images, which can push the measured MTF above 1. Use raw images. Also test the corners and both edge directions, because off-axis aberrations differ between them.</Callout>
+        <ExploreButton module="zernike" label="Decompose a wavefront in the Zernike lab" what="a wavefront with spherical aberration and coma" preset={(A) => { A.classical.W040 = 0.5 * A.wavelength; A.classical.W131 = 0.4 * A.wavelength; A.field = { hx: 0, hy: 1 }; }} />
+      </LessonBlock>
+
+      <LessonBlock title="Test targets: photograph a pattern you know" kind="numerical" id="test-targets">
+        <p>A <T id="test-target">test target</T> is a slide with a pattern whose size and shape are known. Photograph it, compare, and every difference tells you something about your microscope or camera. There are many patterns, because each one answers a different question. Go through the main ones step by step.</p>
+        <TargetsWalk />
+        <Callout kind="key" title="Three families">
+          <ul>
+            <li><b>How fine?</b> <T id="usaf-target">USAF bars</T>, the <T id="siemens-star">sector star</T>, the slanted edge, beads, the <T id="richardson-slide">Richardson slide</T>.</li>
+            <li><b>The same everywhere?</b> The <T id="ronchi-ruling">Ronchi ruling</T> and concentric circles.</li>
+            <li><b>In the right place, at the right size?</b> The <T id="distortion-grid">grid</T> and the <T id="stage-micrometer">stage micrometer</T>.</li>
+          </ul>
+        </Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Nine slides under one microscope" kind="numerical" id="target-lab">
+        <p>Now the same microscope photographs all nine slides. Break it on purpose, then look at which slides notice. The label under each small photo says how clearly that slide shows the fault.</p>
+        <TryThis
+          steps={[
+            <>Choose <b>distortion</b>. Click the <b>Star</b>, then the <b>Grid</b>.</>,
+            <>Choose <b>astigmatism</b>. Compare <b>Circles</b>, <b>Star</b> and <b>Edge</b>.</>,
+            <>Choose <b>soft corners</b> and click <b>Ronchi</b>. Then try 100 and 400 lp/mm.</>,
+            <>Choose <b>pixels too large</b> with the <b>Ronchi</b> ruling at 400 lp/mm. The wide bands are not on the slide.</>,
+          ]}
+          notice={<>every fault is clear on some slides and invisible on others. A good photo of one slide does not mean a good microscope.</>}
+        />
+        <TargetLab />
+        <AtLevel min="math">
+          <p>What each reading means, with contrast M = (I<sub>max</sub> − I<sub>min</sub>)/(I<sub>max</sub> + I<sub>min</sub>):</p>
+          <div className="eq-box"><Tex block>{"\\nu_{\\text{USAF}}=2^{\\,G+(E-1)/6}\\ \\tfrac{\\text{lp}}{\\text{mm}},\\quad w=\\frac{1}{2\\nu}\\qquad\\qquad \\nu_{\\text{star}}(r)=\\frac{n}{2\\pi r}\\qquad\\qquad D=\\frac{h_{\\text{image}}-h_{\\text{ideal}}}{h_{\\text{ideal}}}"}</Tex></div>
+          <p>G and E are the group and element, w the width of one line, n the number of spoke pairs, r the radius on the slide, and h the distance from the center. On a black-and-white pattern the measured contrast is that of a square wave. Its first harmonic is 4/π times stronger than a sine wave of the same contrast, so all but the finest bars lie above the <T id="mtf">MTF</T> curve in the plot. The star and Ronchi rulings can be corrected for this (a fit of the first harmonic, divided by 4/π). The star reading in the lab does that.</p>
+        </AtLevel>
+        <MoreAt level="math" what="the formulas behind the readings" />
+      </LessonBlock>
+
+      <LessonBlock title="Which slide for which question?" kind="illustrative" id="choose-target">
+        <p>Start from the question, not from the slide. Click a question to see which slides answer it, and a slide that would let the problem pass unnoticed.</p>
+        <TargetChooser />
+        <h4>Slide by slide: what you get, and what you do not</h4>
+        <TargetCards />
+        <Callout kind="key" title="If you can buy only two">Take a <b>sector star</b> and a <b>grid</b>. The star gives sharpness in every direction. The grid gives distortion, pixel size and a look at the corners. For fluorescence, add <b>beads</b>.</Callout>
+        <Fold title="All slides against all faults"><SeesTable /></Fold>
+        <Fold title="Other patterns you may meet">
+          <table className="calc-table"><thead><tr><th>Pattern</th><th>Used for</th><th>In short</th></tr></thead><tbody>{COUSINS.map(([n, u, d]) => <tr key={n}><td><b>{n}</b></td><td>{u}</td><td>{d}</td></tr>)}</tbody></table>
+        </Fold>
+        <Fold title="How to take a photo that can be trusted">
+          <ol>
+            <li>Clean the slide. Put the pattern on the side that faces the objective, and use the cover glass the objective expects.</li>
+            <li>Set the condenser and the lamp for even light, and do not let the bright parts reach full white.</li>
+            <li>Focus on the finest pattern you can see, then take a few photos slightly above and below. Use the sharpest.</li>
+            <li>Turn off sharpening, noise reduction and automatic contrast. Save an uncompressed image (TIFF or raw, not JPEG).</li>
+            <li>Take one photo in the center and one in each corner, unless the pattern fills the field.</li>
+            <li>Turn the slide by 180° and repeat. What turns with the slide belongs to the slide. What stays belongs to the microscope.</li>
+          </ol>
+        </Fold>
+        <Callout kind="caution" title="The light changes the answer">A metal pattern lit from below through a condenser is not the same as a glowing sample. With the condenser closed down, the light is partly <T id="coherence">coherent</T>: edges look crisper and get bright and dark borders, and the finest visible lines change. So write down the condenser setting. For fluorescence, test with something that glows.</Callout>
+      </LessonBlock>
+
+      <LessonBlock title="Find the fault" kind="numerical" id="target-game">
+        <p>Seven microscopes. Each has one hidden fault, except one that is fine. Choose which slides to photograph, read them, and say what is wrong. Try to need as few photos as possible.</p>
+        <FaultGame />
+        <p>OptiSuite, the project this site belongs to, also has programs that read real photos of USAF slides and sector stars.</p>
         <AtLevel min="advanced">
-          <References items={[REFS.malacara, REFS.platt, REFS.suiter, REFS.fienup, REFS.boreman, REFS.iso12233]} />
+          <References items={[REFS.malacara, REFS.platt, REFS.suiter, REFS.fienup, REFS.boreman, REFS.iso12233, REFS.usaf, REFS.starMtf, REFS.richardson, REFS.iso17850]} />
         </AtLevel>
         <MoreAt level="advanced" what="references" />
-        <ExploreButton module="zernike" label="Decompose a wavefront in the Zernike lab" what="a wavefront with spherical aberration and coma" preset={(A) => { A.classical.W040 = 0.5 * A.wavelength; A.classical.W131 = 0.4 * A.wavelength; A.field = { hx: 0, hy: 1 }; }} />
       </LessonBlock>
     </>
   );

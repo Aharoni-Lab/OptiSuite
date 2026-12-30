@@ -142,8 +142,8 @@ export default function SeidelExplorer() {
         </Panel>
       </div>
       <Explain title="Field coordinates versus pupil coordinates">
-        <p><b>Field</b> H⃗ labels the object point (normalized by the maximum field). It decides which beam you are looking at. <b>Pupil</b> ρ⃗ labels a ray inside that beam (normalized by the exit-pupil radius). A wavefront map is always a function of ρ⃗ at fixed H⃗; the field map above shows how that function changes as H⃗ moves.</p>
-        <p>Because the system is rotationally symmetric, W can only depend on H², ρ² and H⃗·ρ⃗ = Hρcos φ. That is why every term has the form W<sub>klm</sub>H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>φ with k − m and l − m even. <Kind k="exact" /></p>
+        <p><b>Field</b> <Tex>{'\\vec H'}</Tex> labels the object point (normalized by the maximum field). It decides which beam you are looking at. <b>Pupil</b> <Tex>{'\\vec\\rho'}</Tex> labels a ray inside that beam (normalized by the exit-pupil radius). A wavefront map is always a function of <Tex>{'\\vec\\rho'}</Tex> at fixed <Tex>{'\\vec H'}</Tex>; the field map above shows how that function changes as <Tex>{'\\vec H'}</Tex> moves.</p>
+        <p>Because the system is rotationally symmetric, W can only depend on H², ρ² and <Tex>{'\\vec H\\cdot\\vec\\rho = H\\rho\\cos\\varphi'}</Tex>. That is why every term has the form W<sub>klm</sub>H<sup>k</sup>ρ<sup>l</sup>cos<sup>m</sup>φ with k − m and l − m even. <Kind k="exact" /></p>
         <p>Coefficients here are entered directly (illustrative); they are not computed from a lens prescription. A future ray-tracing back end can supply them, or the full wavefront, through the same interface. <Kind k="illustrative" /></p>
       </Explain>
     </div>
@@ -203,9 +203,9 @@ function FieldPupilSketch({ H }: { H: number }) {
       <g className="fps">
         <circle cx={45} cy={55} r={38} className="c" /><text x={15} y={106}>field (object)</text>
         <circle cx={45} cy={55 - 34 * H} r={3.5} fill="#2f6fdb" />
-        <line x1={45} y1={55} x2={45} y2={55 - 34 * H} stroke="#2f6fdb" /><text x={50} y={50 - 34 * H}>H⃗</text>
+        <line x1={45} y1={55} x2={45} y2={55 - 34 * H} stroke="#2f6fdb" /><text x={50} y={50 - 34 * H}>H</text><path d={`M50 ${41 - 34 * H}h7m-2 -1.6l2 1.6l-2 1.6`} fill="none" stroke="var(--muted)" strokeWidth={0.8} />
         <ellipse cx={150} cy={55} rx={14} ry={42} className="c" /><text x={128} y={106}>pupil</text>
-        <line x1={150} y1={55} x2={160} y2={30} stroke="#d9532c" /><text x={162} y={30}>ρ⃗</text>
+        <line x1={150} y1={55} x2={160} y2={30} stroke="#d9532c" /><text x={162} y={30}>ρ</text><path d="M162 22h6m-2 -1.6l2 1.6l-2 1.6" fill="none" stroke="var(--muted)" strokeWidth={0.8} />
         <line x1={45} y1={55 - 34 * H} x2={150} y2={20} stroke="#d9532c" strokeDasharray="2 2" />
         <line x1={45} y1={55 - 34 * H} x2={150} y2={90} stroke="#d9532c" strokeDasharray="2 2" />
         <line x1={150} y1={20} x2={262} y2={55 + 34 * H * 0.7} stroke="#d9532c" strokeDasharray="2 2" />

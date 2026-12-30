@@ -1,0 +1,81 @@
+{
+ "image": "checkerboard.png",
+ "pattern": "checkerboard",
+ "polarity": "dark",
+ "nodes_used": 400,
+ "nodes_found": 434,
+ "pitch_px": 29.547,
+ "rotation_deg": 1.3627,
+ "distortion": {
+  "type": "barrel",
+  "max_percent": -0.1439,
+  "max_uncertainty_percent": 0.0871,
+  "max_at_px": [
+   22.5,
+   32.6
+  ],
+  "corner_percent": -0.1666,
+  "corner_uncertainty_percent": 0.0871,
+  "corner_extrapolated": true,
+  "field_covered": 0.895,
+  "tv_vertical_percent": -0.1097,
+  "tv_horizontal_percent": -0.0655,
+  "center_px": [
+   522.43,
+   392.91
+  ],
+  "center_uncertainty_px": [
+   1.23,
+   1.03
+  ],
+  "coefficients": {
+   "k1": -0.00119876,
+   "k2": -0.00037516
+  },
+  "radius_unit_px": 640.0
+ },
+ "geometry": {
+  "aspect_ratio": 0.999956,
+  "skew_deg": 0.0015,
+  "tilt_scale_change_percent": 0.7016
+ },
+ "opencv": {
+  "camera_matrix": [
+   [
+    640.0,
+    0,
+    522.426
+   ],
+   [
+    0,
+    640.0,
+    392.909
+   ],
+   [
+    0,
+    0,
+    1
+   ]
+  ],
+  "dist_coeffs": [
+   -0.00119876,
+   -0.00037516,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "check": {
+  "node_scatter_px": 0.0081,
+  "beyond_radial_px": 0.0012,
+  "beyond_radial_max_px": 0.0,
+  "median_correlation": 0.9999,
+  "filled": 0.516
+ },
+ "confidence": "high",
+ "reasons": [],
+ "notes": [
+  "There are no nodes near the corners; the value there is the model carried on."
+ ],
+ "seconds": 2.06
+}

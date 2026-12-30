@@ -211,7 +211,7 @@ export default function AperturesChapter() {
           <p>y, u: height and angle of the marginal ray; ȳ, ū: of the chief ray. The Lagrange invariant is the same at every surface, so the product of image size and NA is fixed: a system cannot enlarge the image and keep the same cone angle. Its square is proportional to the étendue, the throughput of the system.</p>
         </AtLevel>
         <AtLevel min="advanced">
-          <p>All five Seidel sums follow from the marginal and chief rays alone, through their heights y and the refraction invariants A = n(u + yc), Ā = n(ū + ȳc) at each surface of curvature c: S<sub>I</sub> = −ΣA²yΔ(u/n), S<sub>II</sub> = −ΣAĀyΔ(u/n), S<sub>III</sub> = −ΣĀ²yΔ(u/n), S<sub>IV</sub> = −Σ𝓗²cΔ(1/n), S<sub>V</sub> = Σ(Ā/A)(S<sub>III</sub> + S<sub>IV</sub>) surface by surface (Welford's notation). Two paraxial ray traces give the primary aberrations of a whole design: that is why these are "the two rays that describe every system".</p>
+          <p>All five Seidel sums follow from the marginal and chief rays alone, through their heights y and the refraction invariants A = n(u + yc), Ā = n(ū + ȳc) at each surface of curvature c: S<sub>I</sub> = −ΣA²yΔ(u/n), S<sub>II</sub> = −ΣAĀyΔ(u/n), S<sub>III</sub> = −ΣĀ²yΔ(u/n), S<sub>IV</sub> = −Σ<Tex>{'\\mathcal{H}^2'}</Tex>cΔ(1/n), S<sub>V</sub> = Σ(Ā/A)(S<sub>III</sub> + S<sub>IV</sub>) surface by surface (Welford's notation). Two paraxial ray traces give the primary aberrations of a whole design: that is why these are "the two rays that describe every system".</p>
         </AtLevel>
       </LessonBlock>
 

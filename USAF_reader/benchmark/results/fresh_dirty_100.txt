@@ -1,0 +1,44 @@
+100 images
+
+no input
+  all       100   exact  78.0 %   within one element  86.0 %   2-5 off 3   a group or more off 8   no answer 3
+  high       59   exact  91.5 %   within one element  96.6 %   2-5 off 1   a group or more off 1   no answer 0
+  medium     33   exact  60.6 %   within one element  75.8 %   2-5 off 2   a group or more off 5   no answer 1
+  low         7   exact  57.1 %   within one element  57.1 %   2-5 off 0   a group or more off 2   no answer 1
+  none        1   exact   0.0 %   within one element   0.0 %   2-5 off 0   a group or more off 0   no answer 1
+  pixel size: median error 0.205 %, 95 % within 1.887 %;   the true limit lies in the stated range in 87.5 %
+    ro_0000.png truth G7E4 read G7E6 range ['G7E6', 'G7E6'] high, both agree, otherwise None
+    ro_0007.png truth G7E2 read G3E2 range ['G3E2', 'G3E2'] low, fit only, otherwise None
+    ro_0011.png truth G5E3 read G3E6 range ['G3E6', 'G5E3'] medium, both agree, otherwise None
+    ro_0012.png truth G5E6 read G4E6 range ['G4E1', 'G5E6'] medium, started from the matched filter, otherwise None
+    ro_0015.jpg truth None read G6E3 range ['G6E1', 'G6E3'] medium, started from the matched filter, otherwise None
+    ro_0023.png truth G4E6 read G6E1 range ['G6E1', 'G6E1'] high, both agree, otherwise None
+    ro_0042.jpg truth G7E3 read G6E3 range ['G5E6', 'G7E2'] medium, both agree, otherwise None
+    ro_0062.png truth G3E2 read G5E2 range ['G5E1', 'G5E2'] medium, both agree, otherwise None
+    ro_0065.png truth G3E2 read None range [None, None] none, neither found a target, otherwise None
+    ro_0067.png truth G7E5 read G7E2 range ['G7E2', 'G7E5'] medium, both agree, otherwise None
+    ro_0071.png truth G4E3 read G4E1 range ['G4E1', 'G4E5'] medium, both agree, otherwise None
+    ro_0083.png truth G4E4 read G3E3 range ['G3E3', 'G4E4'] medium, both agree, otherwise None
+    ro_0087.png truth G5E4 read None range [None, None] low, fit only, otherwise None
+    ro_0089.jpg truth G3E4 read G5E4 range ['G5E4', 'G5E4'] low, same bar sets, other numbers, otherwise G7E4
+
+rough scale given
+  all       100   exact  78.0 %   within one element  87.0 %   2-5 off 3   a group or more off 5   no answer 5
+  high       70   exact  91.4 %   within one element  97.1 %   2-5 off 1   a group or more off 1   no answer 0
+  medium     25   exact  52.0 %   within one element  72.0 %   2-5 off 2   a group or more off 4   no answer 1
+  low         4   exact  25.0 %   within one element  25.0 %   2-5 off 0   a group or more off 0   no answer 3
+  none        1   exact   0.0 %   within one element   0.0 %   2-5 off 0   a group or more off 0   no answer 1
+  pixel size: median error 0.213 %, 95 % within 1.150 %;   the true limit lies in the stated range in 91.5 %
+    ro_0000.png truth G7E4 read G7E6 range ['G7E6', 'G7E6'] high, both agree, otherwise None
+    ro_0011.png truth G5E3 read G3E6 range ['G3E6', 'G5E3'] medium, both agree, otherwise None
+    ro_0012.png truth G5E6 read G4E6 range ['G4E1', 'G5E6'] medium, both agree, otherwise None
+    ro_0019.png truth G4E3 read None range [None, None] low, fit only, otherwise None
+    ro_0015.jpg truth None read G6E3 range ['G6E1', 'G6E3'] medium, started from the matched filter, otherwise None
+    ro_0023.png truth G4E6 read G6E1 range ['G6E1', 'G6E1'] high, both agree, otherwise None
+    ro_0042.jpg truth G7E3 read G6E3 range ['G5E6', 'G7E2'] medium, started from the matched filter, otherwise None
+    ro_0065.png truth G3E2 read None range [None, None] none, neither found a target, otherwise None
+    ro_0067.png truth G7E5 read G7E2 range ['G7E2', 'G7E5'] medium, both agree, otherwise None
+    ro_0071.png truth G4E3 read G4E1 range ['G4E1', 'G4E5'] medium, both agree, otherwise None
+    ro_0083.png truth G4E4 read G3E3 range ['G3E3', 'G4E4'] medium, both agree, otherwise None
+    ro_0087.png truth G5E4 read None range [None, None] low, fit only, otherwise None
+    ro_0092.png truth G3E5 read None range [None, None] low, fit only, otherwise None

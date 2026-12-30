@@ -1078,7 +1078,7 @@
  "confidence": "high",
  "confidence_reasons": [],
  "image": "example/images/pair_001_star.png",
- "seconds": 12.96,
+ "seconds": 4.97,
  "B": [
   [
    0.9987816305850148,
@@ -1089,47 +1089,47 @@
    -0.998770879222206
   ]
  ],
- "pixel_size_um": 0.54731,
- "mtf50_lp_per_mm": 320.83240396077497,
+ "pixel_size_um": 0.54732,
+ "mtf50_lp_per_mm": 320.8265420809978,
  "mtf10_lp_per_mm": null,
  "aberrations": {
   "method": "Seidel wavefront fitted to the complex transfer function of the star's spokes",
   "airy_radius_px": 2.043,
   "airy_radius_fixed": true,
   "extra_gaussian_blur_sigma_px": 0.0,
-  "condenser_ratio": 0.655,
+  "condenser_ratio": 0.656,
   "condenser_ratio_fitted": true,
   "color_camera_interpolation": false,
-  "axial_color_waves_per_0.1um": -0.181,
+  "axial_color_waves_per_0.1um": -0.187,
   "coefficients_waves": {
-   "W020_defocus": -0.843,
-   "W040_spherical": 0.8777,
-   "W131_coma": -0.5143,
-   "W222_astigmatism": 0.1789,
-   "W220_field_curvature": 0.0171
+   "W020_defocus": -0.8543,
+   "W040_spherical": 0.8952,
+   "W131_coma": -0.4988,
+   "W222_astigmatism": 0.2611,
+   "W220_field_curvature": 0.026
   },
   "focus_tilt_waves": {
-   "x": -0.1219,
-   "y": 0.0273
+   "x": -0.1285,
+   "y": 0.0307
   },
   "on_axis_coma_waves": {
-   "x": -0.6172,
-   "y": 0.3459
+   "x": -0.6347,
+   "y": 0.3507
   },
   "on_axis_astigmatism_waves": {
-   "0": 0.0906,
-   "45": -0.0129
+   "0": 0.0942,
+   "45": -0.0131
   },
   "on_axis_trefoil_waves": {
-   "x": -0.0782,
-   "y": 0.0059
+   "x": -0.0831,
+   "y": 0.0092
   },
   "higher_order_rms_waves": {
-   "2nd astigmatism 0\u00b0": 0.0384,
-   "2nd astigmatism 45\u00b0": -0.0087,
-   "2nd spherical": 0.0341,
-   "2nd coma x": -0.0148,
-   "2nd coma y": -0.0139
+   "2nd astigmatism 0\u00b0": 0.0371,
+   "2nd astigmatism 45\u00b0": -0.0086,
+   "2nd spherical": 0.0308,
+   "2nd coma x": -0.0163,
+   "2nd coma y": -0.0132
   },
   "even_terms_sign": "defocus, spherical, astigmatism, field curvature and focus tilt share one undetermined sign (reported with spherical >= 0, or defocus >= 0 without spherical)",
   "wavefront_at_star": {
@@ -1138,48 +1138,48 @@
     0.022
    ],
    "zernike_rms_waves": {
-    "defocus": 0.0044,
-    "spherical": 0.0654,
-    "coma x": -0.0848,
-    "coma y": 0.0394,
-    "astigmatism 0\u00b0": 0.0384,
+    "defocus": 0.0064,
+    "spherical": 0.0667,
+    "coma x": -0.0865,
+    "coma y": 0.04,
+    "astigmatism 0\u00b0": 0.0405,
     "astigmatism 45\u00b0": -0.0049,
-    "trefoil x": -0.0276,
-    "trefoil y": 0.0021,
-    "2nd astigmatism 0\u00b0": 0.0384,
-    "2nd astigmatism 45\u00b0": -0.0087,
-    "2nd spherical": 0.0341,
-    "2nd coma x": -0.0148,
-    "2nd coma y": -0.0139
+    "trefoil x": -0.0294,
+    "trefoil y": 0.0033,
+    "2nd astigmatism 0\u00b0": 0.0371,
+    "2nd astigmatism 45\u00b0": -0.0086,
+    "2nd spherical": 0.0308,
+    "2nd coma x": -0.0163,
+    "2nd coma y": -0.0132
    },
-   "rms_waves": 0.1358,
-   "strehl": 0.483,
+   "rms_waves": 0.1377,
+   "strehl": 0.473,
    "uncertainty_rms_waves": {
-    "defocus": 0.0197,
-    "spherical": 0.0195,
-    "coma x": 0.0119,
-    "coma y": 0.0083,
-    "astigmatism 0\u00b0": 0.0149,
+    "defocus": 0.0196,
+    "spherical": 0.0191,
+    "coma x": 0.0116,
+    "coma y": 0.0085,
+    "astigmatism 0\u00b0": 0.0148,
     "astigmatism 45\u00b0": 0.0136,
-    "trefoil x": 0.0075,
+    "trefoil x": 0.0073,
     "trefoil y": 0.0069,
-    "2nd astigmatism 0\u00b0": 0.0108,
-    "2nd astigmatism 45\u00b0": 0.0103,
-    "2nd spherical": 0.0107,
+    "2nd astigmatism 0\u00b0": 0.0107,
+    "2nd astigmatism 45\u00b0": 0.0102,
+    "2nd spherical": 0.0108,
     "2nd coma x": 0.0096,
-    "2nd coma y": 0.0094
+    "2nd coma y": 0.0095
    }
   },
-  "rms_wavefront_at_center_waves": 0.129,
-  "strehl_at_center": 0.519,
-  "rms_wavefront_at_corner_waves": 0.1561,
-  "strehl_at_corner": 0.382,
+  "rms_wavefront_at_center_waves": 0.1308,
+  "strehl_at_center": 0.509,
+  "rms_wavefront_at_corner_waves": 0.1639,
+  "strehl_at_corner": 0.346,
   "uncertainty_waves": {
-   "W020_defocus": 0.1506,
-   "W040_spherical": 0.1668,
-   "W131_coma": 0.2123,
-   "W222_astigmatism": 0.4542,
-   "W220_field_curvature": 0.1148
+   "W020_defocus": 0.1436,
+   "W040_spherical": 0.1584,
+   "W131_coma": 0.2147,
+   "W222_astigmatism": 0.4788,
+   "W220_field_curvature": 0.1191
   },
   "field_covered_h": [
    0.022,
