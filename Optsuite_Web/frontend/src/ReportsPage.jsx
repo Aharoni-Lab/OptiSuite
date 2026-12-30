@@ -113,7 +113,7 @@ function ReportDetail({ userId, selectedId, onDelete, deleting }) {
         {detail.provenance && <details className="reports-json"><summary>Code, model and calibration versions</summary><pre>{JSON.stringify(detail.provenance, null, 2)}</pre></details>}
         <h3>Measured elements</h3>
         {detail.result?.elements?.length ? <div className="reports-table-wrap"><table className="reports-elements"><thead><tr><th>Element</th><th>lp/mm</th><th>Score</th></tr></thead><tbody>
-          {detail.result.elements.map((element, index) => <tr key={`${element.group}-${element.element}-${index}`} className={element.selected ? 'best' : ''}><td>G{element.group} E{element.element}</td><td>{formattedNumber(element.lp_per_mm)}</td><td>{formattedNumber(element.contrast_score, 2)}</td></tr>)}
+          {detail.result.elements.map((element, index) => <tr key={`${element.group}-${element.element}-${index}`} className={element.selected ? 'best' : ''}><td>G{element.group} E{element.element}</td><td>{formattedNumber(element.lp_per_mm)}</td><td>{element.measurable_horizontal_lines === false || element.measurable_vertical_lines === false ? '–' : formattedNumber(element.contrast_score, 2)}</td></tr>)}
         </tbody></table></div> : <p className="reports-muted">No element details saved.</p>}
         <details className="reports-json"><summary>Raw result JSON</summary><pre>{JSON.stringify(detail.result, null, 2)}</pre></details>
       </aside>

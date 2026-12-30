@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { describeResult, DIRECTIONS, drawBarSet, lengthOf, levels, linePairs, microns, percent, profile, straightMatrix } from './analysis.js'
+import { contrastText, describeResult, DIRECTIONS, drawBarSet, lengthOf, levels, linePairs, microns, percent, profile, straightMatrix } from './analysis.js'
 
 const NAMES = { horizontal: 'Horizontal', vertical: 'Vertical' }
 
@@ -52,8 +52,8 @@ export default function ResultPanel({ picture, result, elements, selected, onSte
       <div className="close-ups">
         {DIRECTIONS.map((direction) => <figure key={direction}>
           <CloseUp picture={picture} low={low} matrix={matrix} element={element} direction={direction} />
-          <figcaption>{NAMES[direction]}<b>{percent(element.contrast[direction])}</b></figcaption>
-          <Plot values={scans[direction]} low={ends[0]} high={ends[1]} color={`var(--${direction})`} label={`Brightness across the ${direction} lines`} />
+          <figcaption>{NAMES[direction]}<b className={element.measurable[direction] ? undefined : 'none'}>{contrastText(element, direction)}</b></figcaption>
+          {element.measurable[direction] && <Plot values={scans[direction]} low={ends[0]} high={ends[1]} color={`var(--${direction})`} label={`Brightness across the ${direction} lines`} />}
         </figure>)}
       </div>
       <p className="muted">Each line is {microns(element.um)} wide, {(element.um / result.pixel_size_um).toFixed(1)} pixels.</p>

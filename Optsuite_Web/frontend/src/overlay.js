@@ -25,7 +25,7 @@ export function strokeScan(context, [ax, ay, bx, by], color, width, dashed, unit
   context.setLineDash([])
 }
 
-/** An object URL of a PNG: the picture with every scan line and element label on it. */
+/** An object URL of a PNG: the picture with the scan line and label of everything that could be measured. */
 export async function overlayUrl(picture, elements, { cutoff, limit, styleId }) {
   const style = findStyle(styleId)
   const canvas = document.createElement('canvas')
@@ -35,6 +35,7 @@ export async function overlayUrl(picture, elements, { cutoff, limit, styleId }) 
   const unit = Math.max(1, picture.width / 1300)
   for (const element of elements) {
     for (const direction of DIRECTIONS) {
+      if (!element.measurable[direction]) continue
       const line = element.scan[direction].map((value) => value + 0.5)
       const width = (style.lineWidth + (element.name === limit ? 1 : 0)) * unit
       strokeScan(context, line, style[direction], width, element.contrast[direction] < cutoff, unit)
@@ -43,6 +44,7 @@ export async function overlayUrl(picture, elements, { cutoff, limit, styleId }) 
   await document.fonts?.load('600 16px "IBM Plex Sans"').catch(() => {})
   context.lineJoin = 'round'
   for (const element of elements) {
+    if (!DIRECTIONS.some((direction) => element.measurable[direction])) continue
     // labels grow with their element, so the large ones can be read with the whole picture in view
     const size = Math.min(Math.max(9 * unit, 0.25 * lengthOf(element.scan.vertical)), 20 * unit) + (element.name === limit ? 3 * unit : 0)
     context.font = `${element.name === limit ? 700 : 500} ${size}px "IBM Plex Sans", sans-serif`

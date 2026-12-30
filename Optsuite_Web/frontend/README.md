@@ -21,6 +21,12 @@ The page starts empty. Opening or dropping an image starts the measurement.
 - `src/analysis.js` has what they share. It does not decide a limit: for every cutoff the slider can take, the limits come
   from the reader (`limits_by_cutoff` in `web_adapter.py`), so moving it needs no new run.
 
+**Too blurred to measure.** Far past the limit the contrast is noise. Each direction ends at the first two elements in a row
+that read under 5 %, unless a later one reads 20 % or more (then the two were under dirt), and never before a limit. Beyond
+that, no curve or scan line is drawn and the page says "too blurred"; the crops stay. The exported JSON keeps every number and
+marks them with `measurable_horizontal_lines` and `measurable_vertical_lines`. The two values come from the known contrasts
+of `USAF_synthetic_benchmark` (see `measurable_count` in `web_adapter.py`). The limit itself is not affected.
+
 ## How the analysis runs
 
 - `src/reader/worker.js` is a Web Worker that starts [Pyodide](https://pyodide.org) (Python compiled to WebAssembly,

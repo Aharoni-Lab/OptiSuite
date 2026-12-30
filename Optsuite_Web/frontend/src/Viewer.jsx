@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { clamp, DIRECTIONS, drawPicture, lengthOf, levels, linePairs, microns, midpoint, percent, viewMatrix } from './analysis.js'
+import { clamp, contrastText, DIRECTIONS, drawPicture, lengthOf, levels, linePairs, microns, midpoint, viewMatrix } from './analysis.js'
 import { findStyle, overlayStyles, strokeScan } from './overlay.js'
 
 const SMALLEST = 0.02
@@ -149,7 +149,7 @@ export default function Viewer({ ref, picture, result, elements, cutoff, limit, 
     for (const element of elements) {
       const across = element.size * camera.scale
       for (const direction of DIRECTIONS) {
-        if (shownLines !== 'both' && shownLines !== direction) continue
+        if (!element.measurable[direction] || (shownLines !== 'both' && shownLines !== direction)) continue
         const scan = element.scan[direction]
         const width = across < 30 ? 1 : element.name === selected ? 2.5 : 1.75
         strokeScan(context, [...screen(scan.slice(0, 2)), ...screen(scan.slice(2))], style[direction], width, element.contrast[direction] < cutoff)
@@ -167,7 +167,7 @@ export default function Viewer({ ref, picture, result, elements, cutoff, limit, 
     const rank = ({ name }) => (name === selected ? 0 : name === limit ? 1 : 2)
     for (const element of [...elements].sort((a, b) => rank(a) - rank(b) || a.order - b.order)) {
       const important = rank(element) < 2
-      if (!important && element.size * camera.scale < 44) continue
+      if (!important && (element.size * camera.scale < 44 || !DIRECTIONS.some((direction) => element.measurable[direction]))) continue
       const text = element.name === limit ? `${element.name}  limit` : element.name
       context.font = `600 13px ${LABEL_FONT}`
       const width = context.measureText(text).width + 10
@@ -458,7 +458,7 @@ export default function Viewer({ ref, picture, result, elements, cutoff, limit, 
       </div>}
 
       {tip && <div className="viewer-tip" style={{ left: Math.min(tip.point[0] + 16, size[0] - 220), top: Math.min(tip.point[1] + 18, size[1] - 56) }}>
-        <strong>{tip.element.name}</strong>, {linePairs(tip.element.lp)} lp/mm<br />Horizontal {percent(tip.element.contrast.horizontal)}, vertical {percent(tip.element.contrast.vertical)}
+        <strong>{tip.element.name}</strong>, {linePairs(tip.element.lp)} lp/mm<br />Horizontal {contrastText(tip.element, 'horizontal')}, vertical {contrastText(tip.element, 'vertical')}
       </div>}
 
       <canvas ref={overviewRef} className="viewer-overview" hidden={whole} aria-hidden="true" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); onOverview(event) }} onPointerMove={onOverview} />

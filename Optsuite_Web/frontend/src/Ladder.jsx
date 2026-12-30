@@ -1,5 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { clamp, DIRECTIONS, drawBarSet, levels, linePairs, percent, straightMatrix } from './analysis.js'
+import { clamp, contrastText, DIRECTIONS, drawBarSet, levels, linePairs, percent, straightMatrix } from './analysis.js'
 
 const COLORS = { horizontal: 'var(--horizontal)', vertical: 'var(--vertical)' }
 const CHART_HEIGHT = 108
@@ -35,6 +35,8 @@ function Chart({ columns, cutoff, selected, limit, onSelect }) {
   return <svg ref={svgRef} className="ladder-chart" height={CHART_HEIGHT} role="img" aria-label={`Contrast from coarse to fine elements. ${limit ? `The limit is ${limit}.` : 'No element reaches the cutoff.'}`}
     onClick={(event) => { const column = columns[Math.floor((event.clientX - svgRef.current.getBoundingClientRect().left) / step)]; if (column?.element) onSelect(column.element.name) }}>
     {width > 0 && <>
+      <clipPath id="ladder-above"><rect x="0" y="0" width={width} height={y(cutoff)} /></clipPath>
+      <clipPath id="ladder-below"><rect x="0" y={y(cutoff)} width={width} height={CHART_HEIGHT} /></clipPath>
       {columns.map(({ order }, i) => (i === 0 || (order - 1) % 6 === 0) && <g key={order}>
         {i > 0 && <line x1={i * step} x2={i * step} y1="4" y2={CHART_HEIGHT} className="ladder-rule" />}
         {(i > 0 || (order - 1) % 6 < 4) && <text x={i * step + 5} y="13" className="ladder-group">Group {Math.floor((order - 1) / 6)}</text>}
@@ -47,10 +49,10 @@ function Chart({ columns, cutoff, selected, limit, onSelect }) {
         <text x={x(limitAt) + (limitRoom ? 1 : -1) * (step / 2 + 5)} y="31" textAnchor={limitRoom ? 'start' : 'end'} className="ladder-limit-name">Limit {limit}</text>
       </>}
       {DIRECTIONS.map((direction) => {
-        const known = (i) => columns[i]?.element?.contrast[direction] != null
+        const known = (i) => columns[i]?.element?.contrast[direction] != null && columns[i].element.measurable[direction]
         const path = columns.map(({ element }, i) => (known(i) ? `${known(i - 1) ? 'L' : 'M'}${x(i).toFixed(1)} ${y(element.contrast[direction]).toFixed(1)}` : '')).join('')
         return <g key={direction}>
-          <path d={path} fill="none" stroke={COLORS[direction]} strokeWidth="2" strokeLinejoin="round" />
+          {['above', 'below'].map((side) => <path key={side} d={path} fill="none" stroke={COLORS[direction]} strokeWidth="2" strokeLinejoin="round" clipPath={`url(#ladder-${side})`} className={`ladder-${side}`} />)}
           {columns.map(({ order, element }, i) => known(i) && ((!known(i - 1) && !known(i + 1)) || i === selectedAt) &&
             <circle key={order} cx={x(i)} cy={y(element.contrast[direction])} r={i === selectedAt ? 4.5 : 2.5} fill={COLORS[direction]} className={i === selectedAt ? 'ladder-dot' : undefined} />)}
         </g>
@@ -59,7 +61,8 @@ function Chart({ columns, cutoff, selected, limit, onSelect }) {
   </svg>
 }
 
-/** Every bar set from coarse to fine at the same size, under its contrast. */
+/** Every bar set from coarse to fine at the same size, under its contrast. The curves end where the bars are too blurred to
+ *  measure; the crops go on, as they show just that. */
 export default function Ladder({ picture, result, elements, cutoff, onCutoff, selected, limit, onSelect, disabled }) {
   const scrollRef = useRef(null)
   const columns = useMemo(() => columnsOf(elements), [elements])
@@ -91,7 +94,7 @@ export default function Ladder({ picture, result, elements, cutoff, onCutoff, se
         {columns.map(({ order, element }) => {
           const number = `${Math.floor((order - 1) / 6)}.${((order - 1) % 6 + 6) % 6 + 1}`
           if (!element) return <span key={order} className="ladder-missing" title={`${number}: not measured in this image`}>–</span>
-          const description = `${element.name}, ${linePairs(element.lp)} lp/mm. Contrast: horizontal ${percent(element.contrast.horizontal)}, vertical ${percent(element.contrast.vertical)}`
+          const description = `${element.name}, ${linePairs(element.lp)} lp/mm. Contrast: horizontal ${contrastText(element, 'horizontal')}, vertical ${contrastText(element, 'vertical')}`
           return <button key={order} type="button" className={element.name === limit ? 'ladder-column limit' : 'ladder-column'} aria-pressed={element.name === selected} aria-label={description} title={description} onClick={() => onSelect(element.name)}>
             {DIRECTIONS.map((direction) => <BarSet key={direction} picture={picture} low={low} matrix={matrix} element={element} direction={direction} faded={element.contrast[direction] < cutoff} />)}
             <span>{number}</span>

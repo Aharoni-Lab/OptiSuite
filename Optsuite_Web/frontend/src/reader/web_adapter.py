@@ -23,6 +23,11 @@ CUTOFFS = range(5, 61)
 CUTOFF_NOTES = ("isolated failure stepped over", "failing bar sets with over", "obscured, stepped over",
                 "stopped at the first failing element", "the coarsest element in view already fails",
                 "the element after the limit", "the limit element's")
+# Where the bars are too blurred to measure. In 64,000 bar sets of USAF_synthetic_benchmark with known contrast, 95 % of the
+# readings below 2 % were of bars that had vanished, and 2 % of those at 5 to 7 %. Stopping at two readings in a row below
+# FAINT leaves out all but 28 of 14,950 vanished ones. A later reading of RETURNS or more means the two were under dirt.
+FAINT = 0.05
+RETURNS = 0.2
 
 _template = None
 
@@ -63,6 +68,18 @@ def preview(path):
 
 def _name(row):
     return f"G{row['group']}E{row['element']}" if row else None
+
+
+def measurable_count(contrasts, at_least=0):
+    """How many of the contrasts of one line direction, coarse to fine, come before the bars are too blurred to measure."""
+    start = at_least
+    for i, c in enumerate(contrasts):
+        if c >= RETURNS:
+            start = max(start, i + 1)
+    for i in range(start, len(contrasts) - 1):
+        if not contrasts[i] >= FAINT and not contrasts[i + 1] >= FAINT:
+            return i
+    return len(contrasts)
 
 
 def _limits(rows, contrast, horizontal, vertical, corrected):
@@ -127,6 +144,14 @@ def analyze(path, contrast=0.2, pixel_size=None):
         if item["selected"]:
             best = {k: item[k] for k in ("group", "element", "lp_per_mm", "resolution_mm")}
     corrected = r["exposure_corrected_bar_sets"] > 0
+    limits = {c: _limits(r["elements"], c / 100, horizontal, vertical, corrected) for c in CUTOFFS}
+    names = [f"G{e['group']}E{e['element']}" for e in elements]
+    for direction in ("horizontal", "vertical"):
+        # (never short of a limit the site can show)
+        reached = max((names.index(at[direction]) + 1 for at in limits.values() if at[direction] in names), default=0)
+        count = measurable_count([e[f"contrast_{direction}_lines"] for e in elements], reached)
+        for i, e in enumerate(elements):
+            e[f"measurable_{direction}_lines"] = i < count
     out = {
         "best": best, "image": {"width": W, "height": H}, "elements": elements,
         "contrast_threshold": contrast,
@@ -140,7 +165,7 @@ def analyze(path, contrast=0.2, pixel_size=None):
         "bar_sets_matched": r["bar_sets_matched"], "warnings": warnings,
         "notes": notes, "seconds": r["seconds"],
         # for moving the cutoff without another run; the site doesn't save or export these two
-        "limits_by_cutoff": {c: _limits(r["elements"], c / 100, horizontal, vertical, corrected) for c in CUTOFFS},
+        "limits_by_cutoff": limits,
         "notes_at_any_cutoff": [n.split("; as they appear in the image, the limit is")[0] for n in notes
                                 if not n.startswith(CUTOFF_NOTES)],
     }

@@ -7,10 +7,13 @@ export const midpoint = ([ax, ay, bx, by]) => [(ax + bx) / 2, (ay + by) / 2]
 export const lengthOf = ([ax, ay, bx, by]) => Math.hypot(bx - ax, by - ay)
 export const clamp = (value, low, high) => Math.min(high, Math.max(low, value))
 export const percent = (value) => `${Math.round(value * 100)} %`
+/** The contrast of one direction of an element, in words where there is no number to trust. */
+export const contrastText = (element, direction) => (element.measurable[direction] ? percent(element.contrast[direction]) : 'too blurred')
 export const microns = (um) => (um >= 1000 ? `${(um / 1000).toFixed(2)} mm` : `${um.toFixed(um >= 100 ? 0 : 1)} µm`)
 export const linePairs = (value) => value.toFixed(value >= 100 ? 0 : 1)
 
-/** The elements of a result, coarse to fine: name, lp, um (line width), contrast and scan [ax, ay, bx, by] per direction. */
+/** The elements of a result, coarse to fine: name, lp, um (line width), and per direction its
+ *  contrast, whether that is measurable (false: too blurred, the number is noise) and scan [ax, ay, bx, by]. */
 export function listElements(result) {
   return result.elements.map((element) => {
     const ends = ({ pt_a: a, pt_b: b }) => [...a, ...b]
@@ -24,6 +27,7 @@ export function listElements(result) {
       lp: element.lp_per_mm,
       um: element.resolution_mm * 1000,
       contrast: { horizontal: element.contrast_horizontal_lines, vertical: element.contrast_vertical_lines },
+      measurable: { horizontal: element.measurable_horizontal_lines !== false, vertical: element.measurable_vertical_lines !== false },
       scan,
       middle: [(h[0] + v[0]) / 2, (h[1] + v[1]) / 2],
       size: Math.max(lengthOf(scan.horizontal), lengthOf(scan.vertical)),

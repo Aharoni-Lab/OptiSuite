@@ -2,6 +2,7 @@
 /images_micro/
 /images_obstructed*/
 /images_micro_*/
+/images_cases/
 /runs/
 .DS_Store
 __pycache__/

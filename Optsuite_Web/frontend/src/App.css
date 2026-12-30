@@ -78,6 +78,7 @@ select:not(.button), .panel input:not([type]), .panel textarea { min-height: 32p
 .close-ups canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 3px; }
 .close-ups figcaption { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; }
 .close-ups figcaption b { font: 600 17px var(--condensed); }
+.close-ups figcaption b.none { color: var(--dim); font-size: 14px; }
 .plot { display: block; width: 100%; height: 56px; border-bottom: 1px solid var(--line); }
 
 .microscope-section select { width: 100%; }
@@ -108,6 +109,8 @@ select:not(.button), .panel input:not([type]), .panel textarea { min-height: 32p
 .ladder-chart .ladder-limit-name { fill: var(--ink); font-weight: 600; }
 .ladder-rule { stroke: var(--line); }
 .ladder-cutoff { stroke: var(--ink); stroke-dasharray: 5 4; }
+/* below the cutoff: measured, but not resolved */
+.ladder-below { opacity: .5; }
 .ladder-limit { stroke: var(--ink); }
 .ladder-selected { fill: var(--accent); opacity: .28; }
 .ladder-dot { stroke: var(--panel); stroke-width: 2; }
