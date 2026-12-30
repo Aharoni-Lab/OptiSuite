@@ -43,7 +43,8 @@ function request(message, onPhase) {
 /** Downloads and starts the engine ahead of the first analysis. */
 export const warmUp = () => request({ type: 'warmup' })
 
-/** The picture of a file the browser can't display (TIFF): { width, height, gray }. */
+/** The picture of a file the browser can't display (TIFF): { width, height, values, offset, step },
+ *  where a pixel is offset + step * values[y * width + x]. */
 export const previewImage = (file) => request({ type: 'preview', file })
 
 /** Reads the target. Resolves to { result, picture }; onPhase('running') is called once the engine is up. */

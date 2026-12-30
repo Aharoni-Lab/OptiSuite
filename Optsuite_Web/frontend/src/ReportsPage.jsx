@@ -69,9 +69,9 @@ function ReportDetail({ userId, selectedId, onDelete, deleting }) {
     <div className="reports-heading">
       <div><h2 title={detail?.original_name}>{detail?.original_name || 'Report'}</h2><span>{detail ? formattedDate(detail.created_at) : 'Loading…'}</span></div>
       {detail && <div className="reports-actions">
-        {images?.original && <a className="tool-button" href={images.original} download={detail.original_name}>Download original</a>}
-        {images?.overlay && <a className="tool-button" href={images.overlay} download="overlay.png">Download overlay</a>}
-        <button className="tool-button reports-delete" type="button" onClick={() => onDelete(detail)} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete report'}</button>
+        {images?.original && <a className="button" href={images.original} download={detail.original_name}>Download original</a>}
+        {images?.overlay && <a className="button" href={images.overlay} download="overlay.png">Download overlay</a>}
+        <button className="button reports-delete" type="button" onClick={() => onDelete(detail)} disabled={deleting}>{deleting ? 'Deleting…' : 'Delete report'}</button>
       </div>}
     </div>
     {detailError && <div className="reports-alert" role="alert">{detailError}</div>}
@@ -79,9 +79,9 @@ function ReportDetail({ userId, selectedId, onDelete, deleting }) {
     {detail && <div className="reports-detail-grid">
       <div className="reports-image-panel">
         <div className="reports-image-toolbar">
-          <div className="segmented" aria-label="Saved image view">
-            <button type="button" className={imageMode === 'overlay' ? 'active' : ''} onClick={() => { setImageMode('overlay'); setImageError(false) }}>Overlay</button>
-            <button type="button" className={imageMode === 'original' ? 'active' : ''} onClick={() => { setImageMode('original'); setImageError(false) }} disabled={!images?.original}>Original</button>
+          <div className="button-group" aria-label="Saved image view">
+            <button type="button" className="button" aria-pressed={imageMode === 'overlay'} onClick={() => { setImageMode('overlay'); setImageError(false) }}>Overlay</button>
+            <button type="button" className="button" aria-pressed={imageMode === 'original'} onClick={() => { setImageMode('original'); setImageError(false) }} disabled={!images?.original}>Original</button>
           </div>
           <span>{detail.image_width} × {detail.image_height} px</span>
         </div>
@@ -239,7 +239,7 @@ function ReportsContent({ userId }) {
       </select>
       {listError && <div className="reports-alert" role="alert">Could not load reports: {listError}<button type="button" onClick={retry}>Retry</button></div>}
       {listLoading && reports.length === 0 && <p className="reports-muted">Loading reports…</p>}
-      {!listLoading && !listError && reports.length === 0 && <p className="reports-muted">No saved reports yet. Analyze an image in the workspace and choose Save report.</p>}
+      {!listLoading && !listError && reports.length === 0 && <p className="reports-muted">No saved reports yet. Open an image and choose Save report.</p>}
       <div className="reports-list">
         {reports.map((report) => <button key={report.id} className={`reports-list-item ${report.id === selectedId ? 'selected' : ''}`} type="button" aria-pressed={report.id === selectedId} onClick={() => setSelectedId(report.id)}>
           <strong title={report.original_name}>{report.original_name}</strong>
@@ -261,12 +261,10 @@ function ReportsContent({ userId }) {
 export default function ReportsPage({ session, sessionLoading }) {
   const userId = session?.user?.id
   return <div className="reports-page">
-    <header className="toolbar reports-toolbar">
-      <div className="brand">OptiSuite Web</div>
-      <span className="toolbar-divider" />
-      <a className="tool-button" href="#/analysis">← Workspace</a>
-      <strong className="reports-toolbar-title">My reports</strong>
-      <div className="toolbar-spacer" />
+    <header className="app-header">
+      <a className="brand" href="#/">OptiSuite Web</a>
+      <span className="file-name">My reports</span>
+      <a className="button" href="#/">Back to the image</a>
       <AccountControls session={session} sessionLoading={sessionLoading} />
     </header>
     {sessionLoading ? <div className="reports-centered">Loading account…</div> : userId ? (

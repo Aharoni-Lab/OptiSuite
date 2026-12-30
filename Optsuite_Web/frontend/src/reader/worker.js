@@ -77,6 +77,9 @@ function callWithFile({ python, adapter }, name, bytes, ...args) {
   }
 }
 
+// slice() gives the 16-bit numbers a buffer of their own, aligned and transferable
+const toPicture = ([width, height, bytes, offset, step]) => ({ width, height, values: new Uint16Array(bytes.slice().buffer), offset, step })
+
 // Python's traceback ends with "SomeError: message", which is the part worth showing.
 function readableError(error) {
   const lines = String(error?.message || error).trim().split('\n')
@@ -93,12 +96,13 @@ self.onmessage = async ({ data: { id, type, file, contrast, pixelSize } }) => {
     self.postMessage({ id, phase: 'running' })
     const bytes = new Uint8Array(await file.arrayBuffer())
     if (type === 'preview') {
-      const [width, height, gray] = callWithFile(ready, 'preview', bytes)
-      self.postMessage({ id, done: true, value: { width, height, gray } }, [gray.buffer])
+      const picture = toPicture(callWithFile(ready, 'preview', bytes))
+      self.postMessage({ id, done: true, value: picture }, [picture.values.buffer])
     } else {
-      const [json, width, height, gray] = callWithFile(ready, 'analyze', bytes, contrast, pixelSize ?? undefined)
+      const [json, ...pixels] = callWithFile(ready, 'analyze', bytes, contrast, pixelSize ?? undefined)
       const result = { provenance: ready.provenance, ...JSON.parse(json) }
-      self.postMessage({ id, done: true, value: { result, picture: { width, height, gray } } }, [gray.buffer])
+      const picture = toPicture(pixels)
+      self.postMessage({ id, done: true, value: { result, picture } }, [picture.values.buffer])
     }
   } catch (error) {
     self.postMessage({ id, error: readableError(error) })

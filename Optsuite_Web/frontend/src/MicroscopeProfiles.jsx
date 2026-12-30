@@ -13,6 +13,7 @@ export default function MicroscopeProfiles({ userId, selectedProfile, onSelect, 
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const onSelectRef = useRef(onSelect)
+  const chosenRef = useRef(selectedProfile?.id) // stays chosen after a visit to the reports
 
   useEffect(() => { onSelectRef.current = onSelect }, [onSelect])
 
@@ -27,7 +28,7 @@ export default function MicroscopeProfiles({ userId, selectedProfile, onSelect, 
         if (loadError) setError(`Could not load profiles: ${loadError.message}`)
         else {
           setProfiles(data || [])
-          onSelectRef.current(data?.[0] || null)
+          onSelectRef.current(data?.find((profile) => profile.id === chosenRef.current) || data?.[0] || null)
         }
         setLoading(false)
       })
@@ -74,9 +75,9 @@ export default function MicroscopeProfiles({ userId, selectedProfile, onSelect, 
     }
   }
 
-  return <section className="panel-section microscope-section">
-    <h2>Microscope profile</h2>
-    {!userId ? <p className="muted">Sign in to create a microscope profile and save reports.</p> : <>
+  return <div className="microscope-section">
+    <h3>Microscope</h3>
+    {!userId ? <p className="muted">Sign in to save reports for each of your microscopes.</p> : <>
       {loading ? <p className="muted">Loading profiles…</p> : <>
         <select aria-label="Microscope profile" value={selectedProfile?.id || ''} onChange={(event) => onSelect(profiles.find((profile) => profile.id === event.target.value) || null)} disabled={disabled || pending || !!editing}>
           <option value="">Choose a microscope</option>
@@ -88,10 +89,9 @@ export default function MicroscopeProfiles({ userId, selectedProfile, onSelect, 
       {editing && <form className="microscope-form" onSubmit={save}>
         <label>Name<input value={form.name} maxLength={100} required onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label>Description <span className="microscope-character-count">{form.description.length}/100</span><textarea rows="3" maxLength={100} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
-        <label>Default overlay<select value={form.overlay_style} onChange={(event) => setForm({ ...form, overlay_style: event.target.value })}><option value="classic">Yellow</option><option value="cyan_white">Cyan + white</option><option value="magenta_yellow">Magenta + yellow</option><option value="green_white">Green + white</option></select></label>
         <div className="microscope-actions"><button type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save profile'}</button><button type="button" onClick={() => setEditing(null)} disabled={pending}>Cancel</button></div>
       </form>}
       {error && <p className="microscope-error" role="alert">{error}</p>}
     </>}
-  </section>
+  </div>
 }

@@ -93,12 +93,12 @@ export default function AccountControls({ session, sessionLoading, signOutDisabl
         {sessionLoading ? <span className="account-label">Loading account…</span> : session ? (
           <>
             <span className="account-email" title={session.user.email}>{session.user.email}</span>
-            <button className="tool-button" type="button" onClick={signOut} disabled={pending || signOutDisabled}>Sign out</button>
+            <button className="button" type="button" onClick={signOut} disabled={pending || signOutDisabled}>Sign out</button>
           </>
         ) : (
           <>
-            <button className="tool-button" type="button" onClick={() => open('sign-in')}>Sign in</button>
-            <button className="tool-button account-sign-up" type="button" onClick={() => open('sign-up')}>Sign up</button>
+            <button className="button" type="button" onClick={() => open('sign-in')}>Sign in</button>
+            <button className="button account-sign-up" type="button" onClick={() => open('sign-up')}>Sign up</button>
           </>
         )}
         {signOutError && <span className="account-error" role="alert">{signOutError}</span>}

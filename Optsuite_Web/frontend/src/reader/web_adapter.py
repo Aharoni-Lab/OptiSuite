@@ -6,7 +6,6 @@ import json
 import math
 import re
 
-import cv2
 import numpy as np
 import usaf_registration_reader as reader
 
@@ -18,6 +17,12 @@ FEW_BAR_SETS = 12
 # Dark bars on an almost white frame (reader.WHITE_FRAME): of 169 such simulated reads the group was right in all 130
 # where a printed number decided it, and wrong in 19 of the 39 where none was legible.
 AMBIGUOUS_NUMBERING = "group numbering may be off by 2"       # (in the reader's note)
+# The site can move the contrast cutoff after a run: percentages it can be moved to, and how the reader's notes that hold
+# only at the cutoff of the run start.
+CUTOFFS = range(5, 61)
+CUTOFF_NOTES = ("isolated failure stepped over", "failing bar sets with over", "obscured, stepped over",
+                "stopped at the first failing element", "the coarsest element in view already fails",
+                "the element after the limit", "the limit element's")
 
 _template = None
 
@@ -40,20 +45,42 @@ def _clean(v):
     return None if isinstance(v, float) and not math.isfinite(v) else v
 
 
-def _gray8(raw):
-    """The image as the reader sees it, as 8-bit gray, stretched so that 12- and 16-bit captures aren't black."""
-    lo, hi = np.percentile(raw, [0.1, 99.9])
-    return cv2.convertScaleAbs(np.clip(raw - lo, 0, None), alpha=255.0 / max(float(hi - lo), 1e-6))
+def _picture(raw):
+    """(width, height, 16-bit pixels, offset, step): pixel value = offset + step * stored number. 8- and 16-bit captures are
+    stored as they are, so what the user measures in the picture is what the camera recorded."""
+    lo, hi = float(raw.min()), float(raw.max())
+    offset, step = 0.0, 1.0
+    if lo < 0 or hi > 65535 or (hi <= 1 and hi > lo):       # (float TIFFs)
+        offset, step = lo, max((hi - lo) / 65535, 1e-12)
+    stored = np.clip(np.rint((raw - offset) / step), 0, 65535).astype("<u2")
+    return raw.shape[1], raw.shape[0], stored.tobytes(), offset, step
 
 
 def preview(path):
-    """(width, height, 8-bit gray pixels) of an image the browser can't show itself (TIFF)."""
-    g = _gray8(reader.load_capture(path))
-    return g.shape[1], g.shape[0], g.tobytes()
+    """The picture of an image the browser can't show itself (TIFF)."""
+    return _picture(reader.load_capture(path))
+
+
+def _name(row):
+    return f"G{row['group']}E{row['element']}" if row else None
+
+
+def _limits(rows, contrast, horizontal, vertical, corrected):
+    """The limits at another contrast cutoff, by the reader's own rule."""
+    copies = [dict(r) for r in rows]
+    limit, skipped, obscured, _ = reader.find_limit(copies, contrast)
+    alone = reader.direction_limits(rows, contrast)
+    uncorrected = limit
+    if corrected:
+        uncorrected = reader.find_limit([dict(r, contrast_H=r["contrast_measured_H"], contrast_V=r["contrast_measured_V"])
+                                         for r in rows], contrast)[0]
+    return {"limit": _name(limit), "horizontal": _name(alone[horizontal]), "vertical": _name(alone[vertical]),
+            "uncorrected": _name(uncorrected),
+            "stepped_over": skipped + obscured + [_name(r) for r in copies if r["light_blocked"]]}
 
 
 def analyze(path, contrast=0.2, pixel_size=None):
-    """(result as JSON, width, height, 8-bit gray pixels)."""
+    """(result as JSON, and the picture as in _picture)."""
     r, pf, raw = reader.read_usaf(path, _get_template(), contrast=contrast, pixel_size=pixel_size, verbose=False,
                                   mtf=False, return_fit=True)
     if r["bar_sets_matched"] < MIN_BAR_SETS:
@@ -99,6 +126,7 @@ def analyze(path, contrast=0.2, pixel_size=None):
         elements.append(item)
         if item["selected"]:
             best = {k: item[k] for k in ("group", "element", "lp_per_mm", "resolution_mm")}
+    corrected = r["exposure_corrected_bar_sets"] > 0
     out = {
         "best": best, "image": {"width": W, "height": H}, "elements": elements,
         "contrast_threshold": contrast,
@@ -111,5 +139,9 @@ def analyze(path, contrast=0.2, pixel_size=None):
         "mirrored": bool(r["mirrored"]), "rotation_deg": r["rotation_deg"], "polarity": r["polarity"],
         "bar_sets_matched": r["bar_sets_matched"], "warnings": warnings,
         "notes": notes, "seconds": r["seconds"],
+        # for moving the cutoff without another run; the site doesn't save or export these two
+        "limits_by_cutoff": {c: _limits(r["elements"], c / 100, horizontal, vertical, corrected) for c in CUTOFFS},
+        "notes_at_any_cutoff": [n.split("; as they appear in the image, the limit is")[0] for n in notes
+                                if not n.startswith(CUTOFF_NOTES)],
     }
-    return json.dumps(_clean(out)), W, H, _gray8(raw).tobytes()
+    return json.dumps(_clean(out)), *_picture(raw)

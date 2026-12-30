@@ -10,6 +10,17 @@ report (to Supabase).
 | `npm run preview` | Serves the built `dist/` locally. |
 | `npm run lint` | Lints the source with oxlint. |
 
+## The page
+
+The page starts empty. Opening or dropping an image starts the measurement.
+
+- `src/App.jsx` holds the state: the open image, the reading, the cutoff, saving and exporting.
+- `src/Viewer.jsx` is the image with its overlay: pan, zoom, straighten, pick a bar set, draw a measuring line.
+- `src/Ladder.jsx` shows the contrast of every element above a crop of its bars, coarse to fine.
+- `src/ResultPanel.jsx` shows the limit, the selected bar set and the measuring line.
+- `src/analysis.js` has what they share. It does not decide a limit: for every cutoff the slider can take, the limits come
+  from the reader (`limits_by_cutoff` in `web_adapter.py`), so moving it needs no new run.
+
 ## How the analysis runs
 
 - `src/reader/worker.js` is a Web Worker that starts [Pyodide](https://pyodide.org) (Python compiled to WebAssembly,
@@ -19,7 +30,7 @@ report (to Supabase).
   overexposed bars (the results panel then also shows the uncorrected limit), bundled at build time. There is
   no second copy: a change to the reader reaches the site with the next build.
 - `src/reader/web_adapter.py` turns the reader's output into the JSON the site shows and saves, and decides when to
-  warn about a reading.
+  warn about a reading. The pixels come back as recorded (16-bit), so the measuring line reads the camera's values.
 - The result is the finest element whose horizontal **and** vertical lines reach the cutoff. The panel also shows how far
   each direction gets alone, and says so when they are more than one element apart: a microscope is often blurrier in
   one direction, and a by-eye reading may follow the sharper one. "Horizontal" and "vertical" are as seen in the image,
