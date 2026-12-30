@@ -1,0 +1,59 @@
+# container->
+# +------------------------------------------------+
+# | Header text (row 0, spans both columns)        |
+# +----------------+-------------------------------+
+# | row 1, col 0   | row 1, col 1                  |
+# | (min 380 px)   | (expands)                     |
+# +----------------+-------------------------------+
+# | row 2, col 0   | row 2, col 1                  |
+# +----------------+-------------------------------+
+# | Status text (row 0, spans both columns)        |
+# +----------------+-------------------------------+
+
+container
+    Header
+    
+    left_panel_container
+        left_canvas
+            left_panel
+                input_frame
+                    drop_label
+                    list_frame
+                        input_listbox
+                        input_scrollbar
+                    input_controls
+                        3 buttons
+                settings_frame
+                    3 labels
+                    override_menu
+                    threshold_spinbox
+                    flip_menu
+                    4 checkbuttons
+                action_frame
+                    3 buttons
+        left_scrollbar
+
+    right_panel
+        results_frame
+            results_tree
+            result_scrollbar
+        lower_panel
+            preview_frame
+                preview_canvas
+                preview_y_scrollbar
+                preview_x_scrollbar
+                preview_controls
+                    1 label
+                    2 buttons
+            details_frame
+                output_frame
+                    8 labels
+                plot_frame
+                    3 labels
+                    2 spinbox
+                    2 buttons
+                plot_image_frame
+                    plot_label
+                details_text
+
+    Status

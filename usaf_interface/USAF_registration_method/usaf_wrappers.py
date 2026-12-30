@@ -98,7 +98,7 @@ def _register(image_path, config_path: Path, contrast: float=0.2):
         image_path, _tpl(), contrast=config["contrast"], pixel_size=config["pixel_size"], polarity=config["polarity"], 
         black_level=config["black_level"], out_dir=config["out_dir"], plots=config["plots"], verbose=config["verbose"],
         plot_width=config["plot_width"], plot_ext=config["plot_ext"], skip_isolated=config["skip_isolated"], 
-        return_fit=config["return_fit"], scanline_csv=config["scanline_csv"], mtf=config["mtf"], 
+        return_fit=True, scanline_csv=config["scanline_csv"], mtf=config["mtf"], 
         aberrations=config["aberrations"], wavelengths_um=config["wavelengths_um"], airy_radius_px=config["airy_radius_px"], 
         na=config["na"]
     )

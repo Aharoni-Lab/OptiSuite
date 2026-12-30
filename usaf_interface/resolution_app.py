@@ -7,32 +7,23 @@ import os
 import argparse
 from pathlib import Path
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-from tkinter.scrolledtext import ScrolledText
+from tkinter import filedialog, messagebox
 
-import cv2
-import numpy as np
-from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.figure import Figure
 from PIL import Image, ImageTk
 
 from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ChartType, OverlayItem
-from usaf_interface.core.router import SUPPORTED_CHART_TYPES, TargetRouter
+from usaf_interface.core.router import TargetRouter
 from usaf_interface.core.visualization import render_result_image
+from usaf_interface.result_ui import GridResultUI, ResultUI, UsafResultUI
+from usaf_interface.ui_construct import build_ui
 
 try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD
+    from tkinterdnd2 import TkinterDnD
 except ImportError:
-    DND_FILES = None
     TkinterDnD = None
 
 
 SUPPORTED_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff"}
-VERTICAL_PROFILE_COLOR_HEX = "#d81b60"
-HORIZONTAL_PROFILE_COLOR_HEX = "#1e88e5"
-# OpenCV draws on BGR images before they are converted to RGB for Tk/PIL display.
-VERTICAL_PROFILE_COLOR_BGR = (96, 27, 216)
-HORIZONTAL_PROFILE_COLOR_BGR = (229, 136, 30)
 
 
 
@@ -52,9 +43,11 @@ class ResolutionApp:
                                                                 # if not overridden by the user
 
         self.preview_photo: ImageTk.PhotoImage | None = None   # Tkimage of the preview image for display purpose
-        self.plot_photo: ImageTk.PhotoImage | None = None       # Tkimage of the scanline plot for display purpose
         self.current_overlay_image: Image.Image | None = None   # a Pillow Image copy of the preview image for export purpose
-        self.current_plot_image: Image.Image | None = None       # a Pillow Image copy of the scanline plot image for export purpose
+
+        # one result ui per target, targets without their own use the USAF one
+        self.result_uis: dict[str, ResultUI] = {"usaf": UsafResultUI(self), "grid": GridResultUI(self)}
+        self.active_result_ui = self.result_uis["usaf"]         # the one that is visible
 
         self.usaf_config_path_var = tk.StringVar(value=str(usaf_config_path) if usaf_config_path else "")
         self.override_var = tk.StringVar(value="usaf")          # user override variable
@@ -69,17 +62,6 @@ class ResolutionApp:
 
         # status fields
         self.status_var = tk.StringVar(value="Add images or folders, then run analysis.")
-        # output fields
-        self.output_group_var = tk.StringVar(value="n/a")           
-        self.output_element_var = tk.StringVar(value="n/a")          
-        self.output_lp_mm_var = tk.StringVar(value="n/a")
-        self.output_mm_var = tk.StringVar(value="n/a")
-
-        # scanline plot fields
-        self.plot_group_var = tk.IntVar(value=2)                      # spin box value for the group
-        self.plot_element_var = tk.IntVar(value=1)                      # spin box value for the element
-        # subtitle just blow the group and element spin box
-        self.plot_info_var = tk.StringVar(value="Select a USAF result, then choose a group and element to plot.")
         self.preview_base_image: Image.Image | None = None   # a Pillow Image copy of the preview image for display purpose
                                                              # will be resized and set to Tkimage for preview photo variable
         self.preview_scale = 1.0
@@ -88,259 +70,8 @@ class ResolutionApp:
         self.preview_zoom_step = 1.08
         self.preview_zoom_var = tk.StringVar(value="100%")
 
-        self._build_ui()
-
-    def _build_ui(self) -> None:
-        container = ttk.Frame(self.root, padding=12)
-        container.pack(fill="both", expand=True)
-        container.columnconfigure(0, weight=0, minsize=380)
-        container.columnconfigure(1, weight=1)
-        container.rowconfigure(1, weight=1)
-        container.rowconfigure(2, weight=1)
-
-        header = ttk.Label(
-            container,
-            text="Drop microscopy resolution-chart images, detect the target style, and report the highest feature above 20% contrast.",
-        )
-        header.grid(row=0, column=0, columnspan=2, sticky="w")
-
-        # Create a scrollable left panel
-        left_panel_container = ttk.Frame(container)
-        left_panel_container.grid(row=1, column=0, rowspan=2, sticky="nsew", padx=(0, 12))
-        left_panel_container.columnconfigure(0, weight=1)
-        left_panel_container.rowconfigure(0, weight=1)
-
-        # Canvas for scrolling
-        left_canvas = tk.Canvas(left_panel_container, highlightthickness=0, bg="#f0f0f0")
-        left_scrollbar = ttk.Scrollbar(left_panel_container, orient="vertical", command=left_canvas.yview)
-        left_canvas.configure(yscrollcommand=left_scrollbar.set)
-        
-        left_canvas.grid(row=0, column=0, sticky="nsew")
-        left_scrollbar.grid(row=0, column=1, sticky="ns")
-
-        # Frame inside canvas for content
-        left_panel = ttk.Frame(left_canvas)
-        left_canvas_window = left_canvas.create_window(0, 0, window=left_panel, anchor="nw")
-        left_panel.columnconfigure(0, weight=1)
-
-        # Bind mousewheel events for scrolling
-        def _on_mousewheel(event):
-            left_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
-
-        def _on_linux_scroll(event):
-            if event.num == 5:
-                left_canvas.yview_scroll(1, "units")
-            elif event.num == 4:
-                left_canvas.yview_scroll(-1, "units")
-
-        left_canvas.bind_all("<MouseWheel>", _on_mousewheel)
-        left_canvas.bind_all("<Button-4>", _on_linux_scroll)
-        left_canvas.bind_all("<Button-5>", _on_linux_scroll)
-
-        # Update scroll region after content is added
-        def _update_scroll_region(event=None):
-            left_canvas.configure(scrollregion=left_canvas.bbox("all"))
-            # Make the inner frame match canvas width for proper display
-            canvas_width = left_canvas.winfo_width()
-            if canvas_width > 1:
-                left_canvas.itemconfig(left_canvas_window, width=canvas_width)
-
-        left_panel.bind("<Configure>", _update_scroll_region)
-        left_canvas.bind("<Configure>", _update_scroll_region)
-
-        input_frame = ttk.LabelFrame(left_panel, text="Inputs", padding=10)
-        input_frame.grid(row=0, column=0, sticky="nsew")
-        input_frame.columnconfigure(0, weight=1)
-        input_frame.rowconfigure(1, weight=1)
-
-        drop_text = "DROP IMAGES OR FOLDERS HERE\n\nDrag and drop files or folders into this box\nor click here to choose images."
-        if DND_FILES is None:
-            drop_text += "\n\nDrag and drop is unavailable because tkinterdnd2 is not installed."
-        self.drop_label = tk.Label(
-            input_frame,
-            text=drop_text,
-            anchor="center",
-            justify="center",
-            relief="solid",
-            borderwidth=2,
-            background="#1f3550",
-            foreground="#ffffff",
-            activebackground="#274264",
-            activeforeground="#ffffff",
-            padx=24,
-            pady=28,
-            font=("Segoe UI", 10, "bold"),
-            cursor="hand2",
-        )
-        self.drop_label.grid(row=0, column=0, sticky="ew", pady=(0, 6), ipady=8)
-        self.drop_label.bind("<Button-1>", lambda _event: self._choose_images())
-        if DND_FILES is not None:
-            self.drop_label.drop_target_register(DND_FILES)
-            self.drop_label.dnd_bind("<<Drop>>", self._handle_drop)
-
-        list_frame = ttk.Frame(input_frame)
-        list_frame.grid(row=1, column=0, sticky="nsew", pady=(10, 0))
-        list_frame.columnconfigure(0, weight=1)
-        list_frame.rowconfigure(0, weight=1)
-
-        self.input_listbox = tk.Listbox(list_frame, width=42, height=10)
-        self.input_listbox.grid(row=0, column=0, sticky="nsew")
-        input_scrollbar = ttk.Scrollbar(list_frame, orient="vertical", command=self.input_listbox.yview)
-        input_scrollbar.grid(row=0, column=1, sticky="ns")
-        self.input_listbox.configure(yscrollcommand=input_scrollbar.set)
-
-        input_controls = ttk.Frame(input_frame)
-        input_controls.grid(row=2, column=0, sticky="ew", pady=(10, 0))
-        ttk.Button(input_controls, text="Add Images", command=self._choose_images, width=16).grid(row=0, column=0, padx=(0, 8))
-        ttk.Button(input_controls, text="Add Folder", command=self._choose_folder, width=16).grid(row=0, column=1, padx=(0, 8))
-        ttk.Button(input_controls, text="Clear", command=self._clear_inputs).grid(row=0, column=2)
-
-        settings_frame = ttk.LabelFrame(left_panel, text="Settings", padding=10)
-        settings_frame.grid(row=1, column=0, sticky="ew", pady=(12, 0))
-        settings_frame.columnconfigure(1, weight=1)
-
-        ttk.Label(settings_frame, text="Chart type").grid(row=0, column=0, sticky="w")
-        override_menu = ttk.Combobox(
-            settings_frame,
-            textvariable=self.override_var,
-            values=SUPPORTED_CHART_TYPES,
-            state="readonly",
-        )
-        override_menu.grid(row=0, column=1, sticky="ew", padx=(8, 0))
-
-        ttk.Label(settings_frame, text="Contrast threshold").grid(row=1, column=0, sticky="w", pady=(8, 0))
-        threshold_spinbox = ttk.Spinbox(settings_frame, from_=0.05, to=0.95, increment=0.05, textvariable=self.threshold_var)
-        threshold_spinbox.grid(row=1, column=1, sticky="ew", padx=(8, 0), pady=(8, 0))
-
-        ttk.Label(settings_frame, text="USAF flip").grid(row=2, column=0, sticky="w", pady=(8, 0))
-        flip_menu = ttk.Combobox(
-            settings_frame,
-            textvariable=self.flip_mode_var,
-            values=("auto", "not_flipped", "flipped"),
-            state="readonly",
-        )
-        flip_menu.grid(row=2, column=1, sticky="ew", padx=(8, 0), pady=(8, 0))
-
-        ttk.Checkbutton(settings_frame, text="Preview OpenCV debug windows", variable=self.preview_var).grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
-        ttk.Checkbutton(settings_frame, text="Verbose debug mode", variable=self.debug_var).grid(row=4, column=0, columnspan=2, sticky="w")
-        ttk.Checkbutton(settings_frame, text="Allow model assist inside analyzers", variable=self.model_assist_var).grid(row=5, column=0, columnspan=2, sticky="w")
-        ttk.Checkbutton(settings_frame, text="Allow model fallback in router", variable=self.fallback_var).grid(row=6, column=0, columnspan=2, sticky="w")
-
-        action_frame = ttk.Frame(left_panel)
-        action_frame.grid(row=2, column=0, sticky="ew", pady=(12, 0))
-        self.run_button = ttk.Button(action_frame, text="Run Analysis", command=self._run_analysis)
-        self.run_button.grid(row=0, column=0, sticky="ew")
-        ttk.Button(action_frame, text="Export JSON", command=self._export_json).grid(row=1, column=0, sticky="ew", pady=(8, 0))
-        ttk.Button(action_frame, text="Export CSV", command=self._export_csv).grid(row=2, column=0, sticky="ew", pady=(8, 0))
-
-        right_panel = ttk.Frame(container)
-        right_panel.grid(row=1, column=1, rowspan=2, sticky="nsew")
-        right_panel.columnconfigure(0, weight=1)
-        right_panel.rowconfigure(0, weight=1)
-        right_panel.rowconfigure(1, weight=1)
-
-        results_frame = ttk.LabelFrame(right_panel, text="Results", padding=10)
-        results_frame.grid(row=0, column=0, sticky="nsew")
-        results_frame.columnconfigure(0, weight=1)
-        results_frame.rowconfigure(0, weight=1)
-
-        columns = ("image", "chart_type", "reading", "confidence", "status")
-
-
-
-        # ui element that is mainly for display the result for a image and let user select a result for display
-        # different from analysis result variable
-        self.results_tree = ttk.Treeview(results_frame, columns=columns, show="headings", height=10)
-
-
-
-        for column, heading, width in (
-            ("image", "Image", 220),
-            ("chart_type", "Chart Type", 120),
-            ("reading", "Reading", 220),
-            ("confidence", "Confidence", 90),
-            ("status", "Status", 100),
-        ):
-            self.results_tree.heading(column, text=heading)
-            self.results_tree.column(column, width=width, anchor="w")
-        self.results_tree.grid(row=0, column=0, sticky="nsew")
-        self.results_tree.bind("<<TreeviewSelect>>", self._on_result_selected)
-        result_scrollbar = ttk.Scrollbar(results_frame, orient="vertical", command=self.results_tree.yview)
-        result_scrollbar.grid(row=0, column=1, sticky="ns")
-        self.results_tree.configure(yscrollcommand=result_scrollbar.set)
-
-        lower_panel = ttk.Panedwindow(right_panel, orient="horizontal")
-        lower_panel.grid(row=1, column=0, sticky="nsew", pady=(12, 0))
-
-        preview_frame = ttk.LabelFrame(lower_panel, text="Overlay Preview", padding=10)
-        details_frame = ttk.LabelFrame(lower_panel, text="Output Data And Plot", padding=10)
-        lower_panel.add(preview_frame, weight=3)
-        lower_panel.add(details_frame, weight=2)
-
-        preview_frame.columnconfigure(0, weight=1)
-        preview_frame.rowconfigure(0, weight=1)
-        self.preview_canvas = tk.Canvas(preview_frame, background="#1e1e1e", highlightthickness=0)
-        self.preview_canvas.grid(row=0, column=0, sticky="nsew")
-        preview_y_scrollbar = ttk.Scrollbar(preview_frame, orient="vertical", command=self.preview_canvas.yview)
-        preview_y_scrollbar.grid(row=0, column=1, sticky="ns")
-        preview_x_scrollbar = ttk.Scrollbar(preview_frame, orient="horizontal", command=self.preview_canvas.xview)
-        preview_x_scrollbar.grid(row=1, column=0, sticky="ew")
-        self.preview_canvas.configure(xscrollcommand=preview_x_scrollbar.set, yscrollcommand=preview_y_scrollbar.set)
-        self.preview_canvas.bind("<MouseWheel>", self._on_preview_mousewheel)
-        self.preview_canvas.bind("<Button-4>", self._on_preview_mousewheel)
-        self.preview_canvas.bind("<Button-5>", self._on_preview_mousewheel)
-        self.preview_canvas.bind("<ButtonPress-1>", self._on_preview_pan_start)
-        self.preview_canvas.bind("<B1-Motion>", self._on_preview_pan_move)
-        self.preview_canvas.bind("<Configure>", self._on_preview_canvas_configure)
-        preview_controls = ttk.Frame(preview_frame)
-        preview_controls.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
-        ttk.Button(preview_controls, text="Reset Zoom", command=self._reset_preview_zoom).grid(row=0, column=0, padx=(0, 8))
-        ttk.Button(preview_controls, text="Export Overlay", command=self._export_overlay_preview).grid(row=0, column=1, padx=(0, 8))
-        ttk.Label(preview_controls, textvariable=self.preview_zoom_var).grid(row=0, column=2, sticky="w")
-
-        details_frame.columnconfigure(0, weight=1)
-        details_frame.rowconfigure(2, weight=1)
-        details_frame.rowconfigure(3, weight=1)
-
-        output_frame = ttk.LabelFrame(details_frame, text="Output Data", padding=8)
-        output_frame.grid(row=0, column=0, sticky="ew")
-        output_frame.columnconfigure(1, weight=1)
-
-        ttk.Label(output_frame, text="Group #").grid(row=0, column=0, sticky="w")
-        ttk.Label(output_frame, textvariable=self.output_group_var).grid(row=0, column=1, sticky="w", padx=(8, 0))
-        ttk.Label(output_frame, text="Element #").grid(row=1, column=0, sticky="w")
-        ttk.Label(output_frame, textvariable=self.output_element_var).grid(row=1, column=1, sticky="w", padx=(8, 0))
-        ttk.Label(output_frame, text="Resolution (lp/mm)").grid(row=2, column=0, sticky="w")
-        ttk.Label(output_frame, textvariable=self.output_lp_mm_var).grid(row=2, column=1, sticky="w", padx=(8, 0))
-        ttk.Label(output_frame, text="Resolution (mm)").grid(row=3, column=0, sticky="w")
-        ttk.Label(output_frame, textvariable=self.output_mm_var).grid(row=3, column=1, sticky="w", padx=(8, 0))
-
-        plot_frame = ttk.LabelFrame(details_frame, text="Cross Section Plot", padding=8)
-        plot_frame.grid(row=1, column=0, sticky="ew", pady=(10, 0))
-        plot_frame.columnconfigure(5, weight=1)
-
-        ttk.Label(plot_frame, text="Group #").grid(row=0, column=0, sticky="w")
-        self.group_spinbox = ttk.Spinbox(plot_frame, from_=1, to=10, width=6, textvariable=self.plot_group_var)
-        self.group_spinbox.grid(row=0, column=1, sticky="w", padx=(6, 12))
-        ttk.Label(plot_frame, text="Element #").grid(row=0, column=2, sticky="w")
-        self.element_spinbox = ttk.Spinbox(plot_frame, from_=1, to=6, width=6, textvariable=self.plot_element_var)
-        self.element_spinbox.grid(row=0, column=3, sticky="w", padx=(6, 12))
-        self.plot_button = ttk.Button(plot_frame, text="Plot Selected Group/Element", command=self._plot_selected_group_element)
-        self.plot_button.grid(row=0, column=4, sticky="w")
-        ttk.Button(plot_frame, text="Export Plot", command=self._export_plot_image).grid(row=0, column=5, sticky="w", padx=(8, 0))
-        ttk.Label(plot_frame, textvariable=self.plot_info_var).grid(row=1, column=0, columnspan=7, sticky="w", pady=(8, 0))
-
-        plot_image_frame = ttk.Frame(details_frame)
-        plot_image_frame.grid(row=2, column=0, sticky="nsew", pady=(10, 0))
-        plot_image_frame.columnconfigure(0, weight=1)
-        plot_image_frame.rowconfigure(0, weight=1)
-        self.plot_label = ttk.Label(plot_image_frame, anchor="center") # ui element for displaying the scanline plot image
-        self.plot_label.grid(row=0, column=0, sticky="nsew")
-
-        self.details_text = ScrolledText(details_frame, wrap="word", state="disabled", height=10)
-        self.details_text.grid(row=3, column=0, sticky="nsew", pady=(10, 0))
-
-        ttk.Label(container, textvariable=self.status_var).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        # creates every widget; the ones used below (self.results_tree, self.preview_canvas, ...) are set there
+        build_ui(self)
 
     # -------------------------------------------------------------------------------------------------------------------------------------
     # Image input handling functions
@@ -399,10 +130,9 @@ class ResolutionApp:
         self.preview_canvas.configure(scrollregion=(0, 0, 0, 0))
         self.preview_base_image = None
         self.current_overlay_image = None
-        self.plot_label.configure(image="", text="")
-        self.current_plot_image = None
-        self._set_output_fields(None)
-        self.plot_info_var.set("Select a USAF result, then choose a group and element to plot.")
+        for result_ui in self.result_uis.values():
+            result_ui.clear_result_ui()
+        self._show_target_ui("usaf")
         self.preview_zoom_var.set("100%")
         self.status_var.set("Inputs cleared.")
 
@@ -507,15 +237,22 @@ class ResolutionApp:
         index = int(selection[0])
         payload = self.analysis_results[index]
 
-
         decision = payload["decision"]
         result: AnalyzerResult = payload["result"]
 
+        self._show_target_ui(result.chart_type)
         self._show_result_preview(result)
-        self._set_output_fields(result)
-        self._show_result_details(decision, result)
-        self._set_default_plot_selection(result)
-        self._auto_update_output_plot(result)
+        self._set_details(self.active_result_ui._show_result_details(decision, result))
+        self.active_result_ui.update_result_ui(result)
+
+    def _show_target_ui(self, chart_type: ChartType) -> None:
+        """
+        show the result ui of the given target and hide the other one
+        targets without their own ui use the USAF one
+        """
+        self.active_result_ui.hide_result_ui()
+        self.active_result_ui = self.result_uis.get(chart_type, self.result_uis["usaf"])
+        self.active_result_ui.show_result_ui()
 
     def _show_result_preview(
         self,
@@ -654,279 +391,6 @@ class ResolutionApp:
 
 
     # -------------------------------------------------------------------------------------------------------------------------------------
-    # Result Output fields handling functions
-    # -------------------------------------------------------------------------------------------------------------------------------------
-
-    def _set_output_fields(self, result: AnalyzerResult | None) -> None:
-        if result is None or result.chart_type != "usaf" or not result.success:
-            self.output_group_var.set("-")
-            self.output_element_var.set("-")
-            self.output_lp_mm_var.set("-")
-            self.output_mm_var.set("-")
-            return
-
-        details = result.reading.details
-        self.output_group_var.set(str(details.get("group", "n/a")))
-        self.output_element_var.set(str(details.get("element", "n/a")))
-        lp_mm = details.get("resolution_lp_mm")
-        mm_value = details.get("resolution_mm")
-        self.output_lp_mm_var.set(f"{lp_mm:.4f}" if isinstance(lp_mm, (int, float)) else "n/a")
-        self.output_mm_var.set(f"{mm_value:.6f}" if isinstance(mm_value, (int, float)) else "n/a")
-
-    def _set_default_plot_selection(self, result: AnalyzerResult) -> None:
-        """
-        Set the default scanline plot selection for the given USAF result.
-        determine default value in the spin box for the group and element
-        """
-        if result.chart_type == "usaf" and result.success:
-            details = result.reading.details
-            group = details.get("group")
-            element = details.get("element")
-            if isinstance(group, int):
-                self.plot_group_var.set(group)
-            if isinstance(element, int):
-                self.plot_element_var.set(element)
-            self.plot_info_var.set("USAF result selected. Showing the best detected group/element plot.")
-        else:
-            self.plot_info_var.set("Cross-section plotting is currently available for USAF results only.")
-
-    def _selected_payload(self):
-        """
-        quick helper function for retrieving result from analysis result based on the selection in result tree
-        """
-        selection = self.results_tree.selection()
-        if not selection:
-            return None
-        return self.analysis_results[int(selection[0])]
-
-    # -------------------------------------------------------------------------------------------------------------------------------------
-    # scanline plot handling functions
-    # -------------------------------------------------------------------------------------------------------------------------------------
-
-    def _auto_update_output_plot(self, result: AnalyzerResult) -> None:
-        """
-        update the scanline plot based on the selected result
-        also change the value in the spin box for the group and element
-        """
-        if result.chart_type != "usaf" or not result.success:
-            self.plot_label.configure(image="", text="Plot available for USAF results only.")
-            self.plot_photo = None
-            self.current_plot_image = None
-            return
-
-        group = result.reading.details.get("group")
-        element = result.reading.details.get("element")
-
-        # set the value in the spin box for the group and element
-        if isinstance(group, int):
-            self.plot_group_var.set(group)
-        if isinstance(element, int):
-            self.plot_element_var.set(element)
-
-        self._plot_result_group_element(result, int(self.plot_group_var.get()), int(self.plot_element_var.get()), notify=False)
-
-    def _plot_selected_group_element(self) -> None:
-        payload = self._selected_payload()
-        if payload is None:
-            messagebox.showinfo("No result selected", "Select a result row before plotting a group and element.")
-            return
-
-        result: AnalyzerResult = payload["result"]
-        if result.chart_type != "usaf":
-            messagebox.showinfo("Unsupported chart type", "Group/element cross-section plotting is currently available for USAF results only.")
-            return
-
-        group = int(self.plot_group_var.get())
-        element = int(self.plot_element_var.get())
-        self._plot_result_group_element(result, group, element, notify=True)
-
-    def _plot_result_group_element(self, result: AnalyzerResult, group: int, element: int, notify: bool) -> None:
-        scanlines = result.metadata.get("scanlines", {})
-        key = f"{group}:{element}"
-        if key not in scanlines:
-            if notify:
-                messagebox.showinfo("Group/element unavailable", f"No scanline was available for group {group}, element {element}.")
-            self.plot_label.configure(image="", text=f"No cross-section available for G{group} E{element}.")
-            self.plot_photo = None
-            self.current_plot_image = None
-            self.plot_info_var.set(f"No cross-section available for G{group} E{element}.")
-            return
-
-        line_data = scanlines[key]
-        normalized_gray = self._load_normalized_gray(result)
-        plot_line_data = self._build_plot_line_data(line_data, normalized_gray.shape)
-        plot_image_full = self._build_cross_section_plot_image(normalized_gray, plot_line_data, group, element)
-        self.current_plot_image = plot_image_full.copy()
-        plot_image = plot_image_full.copy()
-        plot_image.thumbnail((520, 300))
-        self.plot_photo = ImageTk.PhotoImage(plot_image)
-        self.plot_label.configure(image=self.plot_photo, text="")
-
-        lp_mm = line_data.get("lp_per_mm")
-        mm_value = line_data.get("resolution_mm")
-        self.plot_info_var.set(
-            f"Plotting G{group} E{element} | {lp_mm:.4f} lp/mm | {mm_value:.6f} mm"
-        )
-        # adding overlay for display the extension of the line
-        extra_overlay_items = [
-            OverlayItem(
-                kind="line",
-                points=[tuple(plot_line_data["vertical"]["pt_a"]), tuple(plot_line_data["vertical"]["pt_b"])],
-                color=VERTICAL_PROFILE_COLOR_BGR,
-                thickness=1,
-            ),
-            OverlayItem(
-                kind="line",
-                points=[tuple(plot_line_data["horizontal"]["pt_a"]), tuple(plot_line_data["horizontal"]["pt_b"])],
-                color=HORIZONTAL_PROFILE_COLOR_BGR,
-                thickness=1,
-            ),
-        ]
-
-        self._show_result_preview(result, extra_overlay_items=extra_overlay_items, preserve_view=True)
-
-    def _load_normalized_gray(self, result: AnalyzerResult) -> np.ndarray:
-        image = cv2.imread(str(result.image_path), cv2.IMREAD_UNCHANGED)
-        if image is None:
-            raise FileNotFoundError(f"Could not read image: {result.image_path}")
-
-        if image.ndim == 2:
-            gray = image
-        elif image.ndim == 3:
-            channel_count = image.shape[2]
-            if channel_count == 1:
-                gray = image[:, :, 0]
-            elif channel_count == 3:
-                gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-            elif channel_count == 4:
-                gray = cv2.cvtColor(image, cv2.COLOR_BGRA2GRAY)
-            else:
-                gray = image[:, :, 0]
-        else:
-            raise ValueError(f"Unsupported image shape for grayscale conversion: {image.shape}")
-
-        brightest = float(np.max(gray))
-        if brightest <= 0:
-            return gray.astype(np.float32)
-        return gray.astype(np.float32) / brightest
-
-    def _sample_line_profile(self, gray_image: np.ndarray, pt_a: list[int], pt_b: list[int], sample_count: int = 320) -> tuple[np.ndarray, np.ndarray]:
-        xs = np.linspace(pt_a[0], pt_b[0], sample_count, dtype=np.float32)
-        ys = np.linspace(pt_a[1], pt_b[1], sample_count, dtype=np.float32)
-        samples = cv2.remap(
-            gray_image,
-            xs.reshape(1, -1),
-            ys.reshape(1, -1),
-            interpolation=cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REFLECT,
-        ).reshape(-1)
-        distance = np.linspace(0.0, float(np.hypot(pt_b[0] - pt_a[0], pt_b[1] - pt_a[1])), sample_count)
-        return distance, samples
-
-    def _plot_seed_points(self, orientation_data: dict) -> tuple[list[int], list[int]]:
-        """
-        retrieve the scanline points with an accessor and fallback
-        """
-        pt_a = orientation_data.get("plot_pt_a", orientation_data["pt_a"])
-        pt_b = orientation_data.get("plot_pt_b", orientation_data["pt_b"])
-        return list(pt_a), list(pt_b)
-
-    def _extend_line(self, pt_a: list[int], pt_b: list[int], image_shape: tuple[int, ...], factor: float = 5.0, min_half_length: float = 12.0) -> tuple[list[int], list[int]]:
-        point_a = np.array(pt_a, dtype=np.float32)
-        point_b = np.array(pt_b, dtype=np.float32)
-        delta = point_b - point_a
-        length = float(np.linalg.norm(delta))
-        if length < 1e-6:
-            return pt_a, pt_b
-
-        unit = delta / length
-        midpoint = (point_a + point_b) / 2.0
-        target_half_length = max((length * factor) / 2.0, min_half_length)
-
-        if len(image_shape) < 2:
-            return pt_a, pt_b
-        height, width = image_shape[:2]
-        max_distance = target_half_length
-        for axis, limit in ((0, width - 1), (1, height - 1)):
-            component = float(unit[axis])
-            if abs(component) < 1e-6:
-                continue
-            distance_to_min = (0.0 - midpoint[axis]) / component
-            distance_to_max = (limit - midpoint[axis]) / component
-            positive_candidates = [value for value in (distance_to_min, distance_to_max) if value >= 0.0]
-            negative_candidates = [-value for value in (distance_to_min, distance_to_max) if value <= 0.0]
-            if positive_candidates:
-                max_distance = min(max_distance, min(positive_candidates))
-            if negative_candidates:
-                max_distance = min(max_distance, min(negative_candidates))
-
-        half_length = max(length / 2.0, max_distance)
-        extended_a = midpoint - unit * half_length
-        extended_b = midpoint + unit * half_length
-        return [int(round(extended_a[0])), int(round(extended_a[1]))], [int(round(extended_b[0])), int(round(extended_b[1]))]
-
-    def _build_plot_line_data(self, line_data: dict, image_shape: tuple[int, ...]) -> dict:
-        """
-        perform line extension on the line data to ensure the line is long enough for the plot
-        """
-        plot_line_data = dict(line_data)
-        plot_vertical = dict(line_data["vertical"])
-        plot_horizontal = dict(line_data["horizontal"])
-        vertical_pt_a, vertical_pt_b = self._plot_seed_points(plot_vertical)
-        horizontal_pt_a, horizontal_pt_b = self._plot_seed_points(plot_horizontal)
-        plot_vertical["pt_a"], plot_vertical["pt_b"] = self._extend_line(
-            vertical_pt_a,
-            vertical_pt_b,
-            image_shape,
-            factor=1.5,
-            min_half_length=1.0,
-        )
-        plot_horizontal["pt_a"], plot_horizontal["pt_b"] = self._extend_line(
-            horizontal_pt_a,
-            horizontal_pt_b,
-            image_shape,
-            factor=1.5,
-            min_half_length=1.0,
-        )
-        plot_line_data["vertical"] = plot_vertical
-        plot_line_data["horizontal"] = plot_horizontal
-        return plot_line_data
-
-    def _build_cross_section_plot_image(self, normalized_gray: np.ndarray, line_data: dict, group: int, element: int) -> Image.Image:
-        fig = Figure(figsize=(5.6, 3.6), dpi=110)
-        ax = fig.add_subplot(111)
-
-        for orientation, color in (
-            ("vertical", VERTICAL_PROFILE_COLOR_HEX),
-            ("horizontal", HORIZONTAL_PROFILE_COLOR_HEX),
-        ):
-            pt_a = line_data[orientation]["pt_a"]
-            pt_b = line_data[orientation]["pt_b"]
-            line_length = float(np.hypot(pt_b[0] - pt_a[0], pt_b[1] - pt_a[1]))
-            sample_count = max(320, int(line_length * 3))
-            distance, samples = self._sample_line_profile(
-                normalized_gray,
-                pt_a,
-                pt_b,
-                sample_count=sample_count,
-            )
-            ax.plot(distance, samples, label=f"{orientation.title()} cross section", color=color, linewidth=1.8)
-
-        ax.set_title(f"USAF Cross Section: Group {group}, Element {element}")
-        ax.set_xlabel("Distance (pixels)")
-        ax.set_ylabel("Normalized intensity")
-        ax.set_ylim(0.0, 1.05)
-        ax.grid(True, alpha=0.3)
-        ax.legend(loc="best")
-        fig.tight_layout()
-
-        canvas = FigureCanvasAgg(fig)
-        canvas.draw()
-        buffer, (width, height) = canvas.print_to_buffer()
-        image = Image.frombuffer("RGBA", (width, height), buffer, "raw", "RGBA", 0, 1).convert("RGB")
-        return image
-
-    # -------------------------------------------------------------------------------------------------------------------------------------
     # export handling functions and details handling functions
     # -------------------------------------------------------------------------------------------------------------------------------------
 
@@ -971,44 +435,7 @@ class ResolutionApp:
         self._export_image_asset(self.current_overlay_image, "Export Overlay Preview")
 
     def _export_plot_image(self) -> None:
-        self._export_image_asset(self.current_plot_image, "Export Plot")
-
-    def _show_result_details(self, decision, result: AnalyzerResult) -> None:
-
-        """ 
-        building the details text for the result
-        """
-
-        lines = [
-            f"Image: {Path(result.image_path).name}",
-            f"Chart type: {result.chart_type}",
-            f"Router reason: {decision.reason}",
-            f"Reading: {result.reading.value} {result.reading.unit}".strip(),
-            f"Threshold: {result.reading.threshold:.0%}",
-            f"Confidence: {result.confidence:.2f}",
-            f"Summary: {result.summary}",
-        ]
-        if result.chart_type == "usaf":
-            flip_mode = result.reading.details.get("flip_mode")
-            flipped_target = result.reading.details.get("flipped_target")
-            if flip_mode is not None:
-                lines.append(f"Flip mode: {flip_mode}")
-            if flipped_target is not None:
-                lines.append(f"Detected flipped target: {flipped_target}")
-        if result.warnings:
-            lines.append("Warnings:")
-            lines.extend(f"- {warning}" for warning in result.warnings)
-        if result.error:
-            lines.append(f"Error: {result.error}")
-        if result.contrast_curve:
-            lines.append("")
-            lines.append("Contrast curve:")
-            for sample in result.contrast_curve[:30]:
-                freq_text = f"{sample.frequency:.4f}" if sample.frequency is not None else "n/a"
-                contrast_text = f"{sample.contrast:.3f}" if sample.contrast is not None else "n/a"
-                lines.append(f"- {sample.label}: freq={freq_text}, contrast={contrast_text}, pass={sample.threshold_passed}")
-
-        self._set_details("\n".join(lines))
+        self._export_image_asset(self.active_result_ui.current_plot_image, "Export Plot")
 
     def _set_details(self, text: str) -> None:
         """

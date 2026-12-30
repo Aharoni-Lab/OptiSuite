@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 
 from usaf_interface.analyzers.base import ResolutionAnalyzer
-from usaf_interface.core.contrast import dominant_frequency_1d, percentile_contrast
-from usaf_interface.core.registration import detect_long_lines, grid_frequency_signature, line_to_overlay
-from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ContrastSample, OverlayItem, ThresholdReading
+from usaf_interface.core.registration import detect_long_lines, grid_frequency_signature
+from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, OverlayItem, ThresholdReading
+
+# the modules in Grid_distortion_reader import each other by bare name, so the folder must be on the path
+sys.path.append(str(Path(__file__).resolve().parents[1] / "Grid_distortion_reader"))
+import grid_wrappers
+
+# the reader grades its confidence in words, the UI shows a number
+CONFIDENCE = {"high": 0.95, "medium": 0.6, "low": 0.3}
 
 
 @dataclass(slots=True)
@@ -49,81 +57,61 @@ class GridAnalyzer(ResolutionAnalyzer):
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold
-        normalized = context.normalized_gray
-        row_profile = normalized.mean(axis=1)
-        col_profile = normalized.mean(axis=0)
 
-        row_frequency, _row_amplitude = dominant_frequency_1d(row_profile)
-        col_frequency, _col_amplitude = dominant_frequency_1d(col_profile)
-        row_contrast = percentile_contrast(row_profile)
-        col_contrast = percentile_contrast(col_profile)
-
-        samples: list[ContrastSample] = []
-        frequencies = []
-        if row_frequency is not None:
-            frequencies.append(row_frequency)
-            samples.append(
-                ContrastSample(
-                    index=0,
-                    label="horizontal repetition",
-                    frequency=float(row_frequency),
-                    contrast=float(row_contrast),
-                    threshold_passed=row_contrast >= threshold,
-                )
-            )
-        if col_frequency is not None:
-            frequencies.append(col_frequency)
-            samples.append(
-                ContrastSample(
-                    index=1,
-                    label="vertical repetition",
-                    frequency=float(col_frequency),
-                    contrast=float(col_contrast),
-                    threshold_passed=col_contrast >= threshold,
-                )
+        try:
+            grid_result, nodes, _ = grid_wrappers.read_distortion(context.image_path)
+        except Exception as exc:
+            return AnalyzerResult(
+                analyzer_id="grid",
+                chart_type="grid",
+                image_path=context.image_path,
+                success=False,
+                reading=ThresholdReading(
+                    label="Largest grid distortion",
+                    value="unresolved",
+                    unit="%",
+                    threshold=threshold,
+                ),
+                summary="Grid analysis failed.",
+                error=str(exc),
             )
 
-        overlay_items: list[OverlayItem] = []
-        for line in detect_long_lines(context.gray_image)[:8]:
-            overlay_items.append(line_to_overlay(line))
+        distortion = grid_result["distortion"]
+        max_percent = distortion["max_percent"]
 
-        passed_frequencies = [
-            sample.frequency
-            for sample in samples
-            if sample.frequency is not None and sample.threshold_passed
+        # one filled dot per node, sized to the grid. BGR: green = used in the fit, red = left out of it
+        thickness = max(1, round(grid_result["pitch_px"] / 20))
+        overlay_items = [
+            OverlayItem(
+                kind="point",
+                points=[(round(x), round(y))],
+                color=(0, 255, 0) if used else (0, 0, 255),
+                thickness=thickness,
+            )
+            for x, y, used in zip(nodes["x_px"].tolist(), nodes["y_px"].tolist(), nodes["used"].tolist())
         ]
-        resolved_frequency = max(passed_frequencies) if passed_frequencies else None
-
-        reading = ThresholdReading(
-            label="Highest grid repetition frequency above threshold",
-            value=f"{resolved_frequency:.4f}" if resolved_frequency is not None else "unresolved",
-            numeric_value=resolved_frequency,
-            unit="cycles/pixel",
-            threshold=threshold,
-            passed=resolved_frequency is not None,
-        )
 
         return AnalyzerResult(
             analyzer_id="grid",
             chart_type="grid",
             image_path=context.image_path,
-            success=resolved_frequency is not None,
-            reading=reading,
-            summary=(
-                f"Grid repetition resolved to {resolved_frequency:.4f} cycles/pixel."
-                if resolved_frequency is not None
-                else "Grid contrast never exceeded threshold."
+            success=True,
+            reading=ThresholdReading(
+                label="Largest grid distortion",
+                value=f"{max_percent:+.3f}",
+                numeric_value=max_percent,
+                unit="%",
+                threshold=threshold,
+                passed=True,
             ),
-            confidence=max(self.probe(context), 0.3),
-            warnings=[],
-            metrics={
-                "row_contrast": float(row_contrast),
-                "col_contrast": float(col_contrast),
-                "row_frequency": row_frequency,
-                "col_frequency": col_frequency,
-            },
-            contrast_curve=samples,
+            summary=(
+                f"Distortion {max_percent:+.3f} % +/- {distortion['max_uncertainty_percent']:.3f} ({distortion['type']}), "
+                f"{grid_result['pattern']} grid, {grid_result['nodes_used']} of {len(overlay_items)} nodes used, "
+                f"reader confidence {grid_result['confidence']}."
+            ),
+            confidence=CONFIDENCE[grid_result["confidence"]],
+            warnings=grid_result["reasons"] + grid_result["notes"],
+            metrics=grid_result,
             overlay_items=overlay_items,
-            error=None if resolved_frequency is not None else "No grid direction passed the contrast threshold.",
+            metadata={"nodes": {name: values.tolist() for name, values in nodes.items()}},  # lists, for the JSON export
         )
-
