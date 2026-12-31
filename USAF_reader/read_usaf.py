@@ -5,8 +5,8 @@ The USAF 1951 reader: one image in, one answer out, with how far to trust it.
     python3 read_usaf.py image.png --magnification 10 --camera-pixel 3.45  the surest: settles the group numbers
     python3 read_usaf.py folder/ --out results                             every image in a folder
 
-Inside, the target is found in two unrelated ways: the ideal slide fitted to the image (USAF_registration_method) and
-a matched filter for three-bar patterns (USAF_matched_filter_reader). They are not two answers. The first one measures;
+Inside, the target is found in two unrelated ways: the ideal slide fitted to the image (registration) and
+a matched filter for three-bar patterns (matched_filter). They are not two answers. The first one measures;
 the second one checks it, set by set, and corrects it where it can be shown to be off:
 
   * the same bar sets, the same numbers     confirmed
@@ -35,8 +35,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "USAF_registration_method"), str(ROOT / "USAF_matched_filter_reader")]
+ROOT = Path(__file__).resolve().parent
+sys.path[:0] = [str(ROOT / "registration"), str(ROOT / "matched_filter")]
 import usaf_reader as mf                       # noqa: E402
 import usaf_registration_reader as reg         # noqa: E402
 

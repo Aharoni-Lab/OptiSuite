@@ -22,8 +22,8 @@ Image0001 (1).bmp
 ## Why one answer
 
 The repository has two ways to find the bars, which share no code: one
-[fits the ideal slide to the image](../USAF_registration_method), the other
-[looks for three-bar patterns](../USAF_matched_filter_reader). Used side by side, they sometimes gave different results,
+[fits the ideal slide to the image](registration), the other
+[looks for three-bar patterns](matched_filter). Used side by side, they sometimes gave different results,
 and nothing said which was right. Now the fit measures, and the matched filter checks it, bar set by bar set:
 
 | What the check finds | What happens |
@@ -47,7 +47,7 @@ and nothing said which was right. Now the fit measures, and the matched filter c
 | `elements` | The contrast of every element, horizontal and vertical lines |
 
 For each image, `usaf_results/` (or `--out`) has `<name>_usaf.json`, and the figures of the
-[registration reader](../USAF_registration_method): the overlay, contrast, scan lines, PSF and MTF. When the slide could
+[registration reader](registration): the overlay, contrast, scan lines, PSF and MTF. When the slide could
 not be fitted, it has the matched filter's overlay and contrast curve instead.
 
 **Small images.** If the shorter side is under 450 pixels, the reader works on a temporary copy enlarged twice, and says so in the notes.
@@ -88,7 +88,7 @@ aberrated microscope whose blur changes across the field. "Rough scale" is a pix
 None of the four high-confidence misses was a group off from the lens's limit. Without a scale, high confidence was right for 111 of 111 clean and 57 of 59 dirty slides. When dirt hides the bars near the limit, no reader can see the true one; the
 reader then says so (see [Limits](#limits)). The tables above and below are from before these checks were added. The checks never change the limit, only the range and the confidence, so today some of those images would get medium instead of high.
 
-**The hardest images of the [1,000-image benchmark](../USAF_synthetic_benchmark)**: 237, with all those on which the two methods disagree.
+**The hardest images of the [1,000-image benchmark](synthetic_benchmark)**: 237, with all those on which the two methods disagree.
 
 | | Within one element | Off by a group or more | No answer |
 |---|---|---|---|
@@ -130,4 +130,7 @@ python benchmark/run_benchmark.py images_folder results.jsonl --workers 6     # 
 | File | What it is |
 |---|---|
 | `read_usaf.py` | The reader. From Python: `read_usaf.read("image.png", scale=0.345)` returns the same as the JSON file |
-| `benchmark/run_benchmark.py` | The test on simulated images with known truth |
+| `registration/` | The method that measures: fits the ideal slide to the image. Also the MTF, the aberrations and the field map |
+| `matched_filter/` | The method that checks it: looks for three-bar patterns |
+| `benchmark/run_benchmark.py` | The test of this reader on simulated images with known truth |
+| `synthetic_benchmark/` | Makes those images, and scores the two methods one by one |

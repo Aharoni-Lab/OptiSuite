@@ -22,7 +22,7 @@ from scipy import ndimage
 from scipy.optimize import minimize
 
 HERE = Path(__file__).resolve().parent
-for d in ("USAF_registration_method", "Grid_distortion_reader"):
+for d in ("USAF_reader/registration", "Grid_distortion_reader"):
     if str(HERE.parent / d) not in sys.path:
         sys.path.insert(0, str(HERE.parent / d))
 import usaf_aberrations as UA  # noqa: E402

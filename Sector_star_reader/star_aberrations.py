@@ -1,8 +1,8 @@
 """
 Aberrations of the microscope from one image of a sector star: a wavefront fitted to how the spokes are imaged.
 
-The star's counterpart of USAF_registration_method/usaf_aberrations.py, with the same wavefront, units and signs, so the
-two can be compared, and fitted together (../USAF_and_star/combined_reader.py):
+The star's counterpart of USAF_reader/registration/usaf_aberrations.py, with the same wavefront, units and signs, so the
+two can be compared, and fitted together (../Combined_analysis):
 
     W(ρ; h) = W020 ρ²  +  W040 ρ⁴  +  W131 (h·ρ) ρ²  +  W222 (h·ρ)²  +  W220 |h|² ρ²  +  (t·h) ρ²
               defocus     spherical    coma              astigmatism      field curvature   focus tilt

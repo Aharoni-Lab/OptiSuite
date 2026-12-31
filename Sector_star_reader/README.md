@@ -363,8 +363,8 @@ python star_reader.py my_star.png --aberrations --pixel-size 0.65 --na 0.3 --wav
 
 A star shows more than its MTF. An aberrated lens also shifts the fine spokes sideways against the coarse ones (coma), and blurs
 some directions more than others (astigmatism). `--aberrations` fits the wavefront that explains all of it (`star_aberrations.py`),
-with the same terms and signs as the [USAF reader](../USAF_registration_method/README.md#aberrations), so the two can be compared, or
-[combined](../USAF_and_star/README.md) when you have an image of each.
+with the same terms and signs as the [USAF reader](../USAF_reader/registration/README.md#aberrations), so the two can be compared, or
+[combined](../Combined_analysis/README.md) when you have an image of each.
 
 ![The aberrations of the condenser example](examples/results/condenser_star_aberrations.png)
 
@@ -479,6 +479,6 @@ What the main method's misses (MTF50 more than 10 % off) come from: 22 of the 50
 - **The target itself.** Rough or rounded spoke edges and spokes printed too wide or narrow lower or raise the contrast of the
   finest spokes. The reader measures what the star shows, so this is counted as the microscope's.
 - **Aberrations** are measured at the star. How they change across the field takes several star images, or a USAF slide as well
-  ([`USAF_and_star`](../USAF_and_star/README.md)). Vignetting is not in the model.
+  ([`Combined_analysis`](../Combined_analysis/README.md)). Vignetting is not in the model.
 - **Gamma** is not corrected: the image must be proportional to the light.
 - No real sector-star photos have been tested yet: the benchmark is synthetic, including the lab photos.

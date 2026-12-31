@@ -5,10 +5,14 @@ microscope. It gives **one** result, and every image goes into it: pixel size, M
 
 ```bash
 pip install -r requirements.txt
-python analyze.py --usaf usaf.png --star star.png --grid grid.png --na 0.3 --pitch 50    # all three
-python analyze.py --star star.png --grid grid.png --na 0.3 --pitch 50                    # any two
-python analyze.py --usaf usaf.png --na 0.3                                               # or one
+python analyze.py image1.png image2.png image3.png --na 0.3 --pitch 50    # all three targets
+python analyze.py image1.png image2.png --na 0.3 --pitch 50               # any two
+python analyze.py image1.png --na 0.3                                     # or one
+python analyze.py folder/ --na 0.3                                        # the images in a folder (three at most)
 ```
+
+**You don't have to say which target is which.** Every image is recognized, in any order, and the analysis uses what is there. How well that works is
+[below](#recognizing-the-targets).
 
 Your images are only read, never changed. All three together usually take about 3 minutes, now and then several times
 longer; a grid alone takes about a minute.
@@ -91,7 +95,24 @@ noise, focus and tilt. The same sets were analyzed with all seven choices of tar
 - MTF errors are RMS differences on a scale of 0 to 1. The stated uncertainty (± 1 standard deviation) of the MTF50 held in 48 to 92 % of the cases, depending on the targets and the place, and twice
   that in 85 to 100 %. The stated 95 % uncertainty of the distortion held in all 40 sets with a grid; the largest error was 0.16 %.
 
-The files are in [`results/`](results).
+The files are in [`results/`](benchmark/results).
+
+## Recognizing the targets
+
+Each reader finds its own target and refuses anything else, so they are asked in turn (`recognize.py`): first the star and the grid reader, then,
+for what both refuse, the USAF reader. If all three refuse, the program says that it doesn't recognize the image. Two images of the same target are refused too: give one of each.
+
+**Tested** on simulated photos of all three targets, the USAF and star benchmarks, and real USAF photos from the lab:
+
+| Images | Recognized |
+|---|---|
+| 339, used to set the rules | 335 before the last rule, 338 with it |
+| 165 others, not used for that | 165 |
+
+The one missed is a faint star. It is reported as not recognized, not as something else. The star reader sometimes takes a USAF slide for a star, but only with low confidence, so
+then the USAF reader is asked first (the last rule): it read all 3 such slides, and refused all 16 real stars read with low confidence.
+
+When an image isn't recognized, say what it is: `--usaf my.png`, `--star my.png` or `--grid my.png`. These can be mixed with images to be recognized.
 
 ## Real images
 
@@ -122,14 +143,17 @@ They are small figure panels, resampled and compressed by the journals, so this 
 | File | |
 |---|---|
 | `analyze.py` | the analysis: command line, and `analyze()` for use from Python |
+| `recognize.py` | which target each image shows |
 | `joint_fit.py` | the common fit of one lens to all images |
 | `grid_patches.py` | blur of the grid image over the field |
+| `bars_vs_star.py` | the slide's bars against what the star predicts |
 | `report.py` | text and figure |
-| `make_sets.py` | simulator: three targets seen by one microscope, with the truth |
-| `validate_sets.py` | test on simulated sets, with every choice of targets |
+| `benchmark/make_sets.py`, `usaf_scene.py` | simulator: three targets seen by one microscope, with the truth |
+| `benchmark/validate_sets.py` | test on simulated sets, with every choice of targets |
 | `examples/` | two simulated sets, and real panels from papers |
 
 ```bash
+cd benchmark
 python make_sets.py --out images --n 40 --seed 16180339     # the test images
 python validate_sets.py images --out results              # all seven choices of targets
 ```

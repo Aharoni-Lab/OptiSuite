@@ -1,5 +1,5 @@
 """
-Runs the USAF reader on simulated images with known truth (USAF_synthetic_benchmark), each one twice: with no input, and
+Runs the USAF reader on simulated images with known truth (synthetic_benchmark), each one twice: with no input, and
 with a rough scale as a user would give it (the true pixel size, off by up to 25 % either way).
 
     python3 run_benchmark.py images_folder results.jsonl [--workers 4] [--limit N]

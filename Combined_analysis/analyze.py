@@ -2,11 +2,11 @@
 One analysis of a microscope from the test targets you have: a USAF 1951 slide, a sector star, a grid distortion target, or
 any one or two of them.
 
-    python3 analyze.py --usaf usaf.png --star star.png --grid grid.png --na 0.3 --pitch 50
-    python3 analyze.py --star star.png --grid grid.png --na 0.3 --magnification 10 --camera-pixel 3.45
-    python3 analyze.py --grid grid.png --pitch 50 --na 0.3
+    python3 analyze.py image1.png image2.png image3.png --na 0.3 --pitch 50
+    python3 analyze.py image1.png image2.png --na 0.3 --magnification 10 --camera-pixel 3.45
+    python3 analyze.py image1.png --na 0.3
 
-There is one result, and every image given goes into it:
+Give one, two or three images in any order: which target each one shows is recognized (recognize.py). There is one result, and every image given goes into it:
 
     pixel size          the grid (with its pitch) and the USAF slide, each by how well it knows it
     MTF, resolution     one MTF, at the center, the edges and the corners of the field, from one model of the lens fitted to all
@@ -38,21 +38,22 @@ import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-for d in ("USAF_and_star", "Grid_distortion_reader", "Sector_star_reader", "USAF_registration_method", "USAF_reader"):
+for d in ("Grid_distortion_reader", "Sector_star_reader", "USAF_reader/registration", "USAF_reader"):
     if str(HERE.parent / d) not in sys.path:
         sys.path.insert(0, str(HERE.parent / d))
 import grid_patches as GP  # noqa: E402
 import grid_model as GM  # noqa: E402
 import grid_reader as GR  # noqa: E402
 import joint_fit as JF  # noqa: E402
-import combined_reader as C  # noqa: E402
+import recognize as RC  # noqa: E402
+import bars_vs_star as C  # noqa: E402
 import read_usaf as U1  # noqa: E402
 import star_aberrations as SA  # noqa: E402
 import star_reader as SR  # noqa: E402
 import usaf_aberrations as UA  # noqa: E402
 import usaf_registration_reader as UR  # noqa: E402
 
-NAMES = {"star": "sector star", "usaf": "USAF slide", "grid": "grid"}
+NAMES = RC.NAMES
 FREQ = np.round(np.arange(0, 0.5001, 0.01), 3)                # cycles/px
 CENTER, EDGES = [(0.0, 0.0)], [(1, 0), (-1, 0), (0, 1), (0, -1)]
 CORNERS = [(1, 1), (-1, 1), (1, -1), (-1, -1)]
@@ -83,13 +84,14 @@ def binned(a, b):
 class Readings:
     """The images, read once each (the USAF slide again if a better scale turns up)."""
 
-    def __init__(self, usaf=None, star=None, grid=None, light="auto", cycles=None, contrast=0.2, black_level=0.0, pattern=None, say=None, pool=None):
+    def __init__(self, usaf=None, star=None, grid=None, light="auto", cycles=None, contrast=0.2, black_level=0.0, pattern=None, say=None, pool=None, found=None, guessed=None):
         self.pool = pool
         self.paths = {k: Path(v) for k, v in (("star", star), ("usaf", usaf), ("grid", grid)) if v is not None}
         self.light, self.cycles, self.contrast, self.black, self.pattern = light, cycles, contrast, black_level, pattern
         self.say = say or (lambda m: None)
         self.failed = {}
-        self._star = self._grid = None
+        self.guessed = guessed                          # an image taken for a USAF slide only because it is no star or grid
+        self._star, self._grid = (found or {}).get("star"), (found or {}).get("grid")
         self._usaf = {}
         self.cache = {}
         self.size = {}
@@ -141,7 +143,7 @@ class Readings:
         if key not in self._usaf:
             o, fit = U1.read(self.paths["usaf"], self.contrast, scale, pool=self.pool, black_level=self.black, return_fit=True)
             if o["confidence"] == "none":
-                self.failed["usaf"] = "; ".join(o["reasons"])
+                self.failed["usaf"] = f"{self.guessed}: {RC.neither()}" if self.guessed else "; ".join(o["reasons"])
                 return None
             self._usaf[key] = (o, fit)
             self.say(f"USAF slide: {o['result']}, {o['pixel_size_um']} um per pixel, confidence {o['confidence']}")
@@ -400,12 +402,19 @@ def usaf_patches(fit, airy_px, bands):
 
 
 def analyze(usaf=None, star=None, grid=None, na=None, pitch=None, magnification=None, camera_pixel=None, pixel_size=None, wavelengths_um=(0.47, 0.55, 0.63),
-            condenser_na=None, light="auto", contrast=0.2, cycles=None, pattern=None, black_level=0.0, threads=None, log=None, readings=None, use=None, pool=None):
-    """The analysis of whatever images are given. pool: a ProcessPoolExecutor(2),
+            condenser_na=None, light="auto", contrast=0.2, cycles=None, pattern=None, black_level=0.0, threads=None, log=None, readings=None, use=None, pool=None, images=()):
+    """The analysis of whatever images are given: images are recognized, usaf, star and grid are taken as named. pool: a ProcessPoolExecutor(2),
     to read the slide faster. readings, use: for tests, images already read and which of them to use."""
     say = log or (lambda m: None)
     t0 = time.time()
-    R = readings or Readings(usaf, star, grid, light, cycles, contrast, black_level, pattern, say, pool)
+    if readings:
+        R = readings
+    else:
+        named = {k: v for k, v in (("usaf", usaf), ("star", star), ("grid", grid)) if v is not None}
+        with np.errstate(all="ignore"), warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            paths, found, guessed = RC.sort_images(images, named, light, cycles, pattern, contrast, say)
+        R = Readings(light=light, cycles=cycles, contrast=contrast, black_level=black_level, pattern=pattern, say=say, pool=pool, found=found, guessed=guessed, **paths)
     use = [k for k in ("star", "usaf", "grid") if k in (use or R.paths)]
     if not use:
         raise NoTarget("no image given")
@@ -417,7 +426,7 @@ def analyze(usaf=None, star=None, grid=None, na=None, pitch=None, magnification=
         S, G, U = R.star() if "star" in use else None, R.grid() if "grid" in use else None, sc["usaf"]
         for k in use:
             if k in R.failed:
-                notes.append(f"THE {NAMES[k].upper()} WAS NOT USED: {R.failed[k]}")
+                notes.append(f"{'ONE IMAGE' if k == 'usaf' and R.guessed else 'THE ' + NAMES[k].upper()} WAS NOT USED: {R.failed[k]}")
         shapes = {}
         if S:
             shapes["star"] = S[0].shape
@@ -426,7 +435,7 @@ def analyze(usaf=None, star=None, grid=None, na=None, pitch=None, magnification=
         if G:
             shapes["grid"] = G[1]["img"].shape
         if not shapes and not U:
-            raise NoTarget("; ".join(f"{NAMES[k]}: {v}" for k, v in R.failed.items()))
+            raise NoTarget("; ".join(v if k == "usaf" and R.guessed else f"{NAMES[k]}: {v}" for k, v in R.failed.items()))
         ks = frames(shapes, notes, bool(U and U[0].get("read_at_twice_the_size"))) if shapes else {}
         # the pixel size belongs to the first image's pixels
         first = next(iter(shapes), None)
@@ -674,9 +683,10 @@ def ks_of(fit, kind):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--usaf", type=Path, help="image of a USAF 1951 slide")
-    ap.add_argument("--star", type=Path, help="image of a sector star")
-    ap.add_argument("--grid", type=Path, help="image of a grid distortion target (dots, lines or checkerboard)")
+    ap.add_argument("images", nargs="*", type=Path, help="one to three images (or a folder with them): what each shows is recognized")
+    ap.add_argument("--usaf", type=Path, help="image of a USAF 1951 slide, if it is not recognized")
+    ap.add_argument("--star", type=Path, help="image of a sector star, if it is not recognized")
+    ap.add_argument("--grid", type=Path, help="image of a grid distortion target (dots, lines or checkerboard), if it is not recognized")
     ap.add_argument("--na", type=float, help="the objective's numerical aperture. Without it the aberrations are less certain")
     ap.add_argument("--pitch", type=float, help="the grid's pitch in um (center to center)")
     ap.add_argument("--magnification", type=float, help="nominal magnification, with --camera-pixel (both roughly)")
@@ -691,8 +701,8 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("combined_results"), help="folder for the results (default combined_results)")
     a = ap.parse_args(argv)
     given = {k: getattr(a, k) for k in ("usaf", "star", "grid") if getattr(a, k)}
-    if not given:
-        ap.error("give at least one image: --usaf, --star or --grid")
+    if not given and not a.images:
+        ap.error("give at least one image of a USAF slide, a sector star or a grid")
     if bool(a.magnification) != bool(a.camera_pixel):
         ap.error("--magnification and --camera-pixel go together")
     for p in given.values():
@@ -702,12 +712,15 @@ def main(argv=None):
     try:
         with ProcessPoolExecutor(2) as pool:
             r = analyze(a.usaf, a.star, a.grid, a.na, a.pitch, a.magnification, a.camera_pixel, a.pixel_size, tuple(a.wavelengths), a.condenser_na, a.light, a.contrast,
-                        a.cycles, a.pattern, pool=pool, log=lambda m: None if m.startswith("  ") else print("..", m, flush=True))
+                        a.cycles, a.pattern, pool=pool, images=a.images, log=lambda m: None if m.startswith("  ") else print("..", m, flush=True))
+    except RC.Unclear as e:
+        print(e)
+        return 1
     except NoTarget as e:
         print(f"nothing could be read: {e}")
         return 1
     a.out.mkdir(parents=True, exist_ok=True)
-    stem = "_".join(given)
+    stem = "_".join(k for k in ("usaf", "star", "grid") if k in r["images"])
     (a.out / f"{stem}_combined.json").write_text(json.dumps(clean(r), indent=1))
     draw(r, a.out / f"{stem}_combined.png")
     print()
