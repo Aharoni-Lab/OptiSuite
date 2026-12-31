@@ -18,7 +18,7 @@ You don't need the plate or the stage.
 [Related tools](#related-tools) · [Status](#status)
 
 <p align="center">
-  <img src="Images/OptiSuite_CharactrizationPlate.jpg" width="600" alt="Two 3D-printed OptiSuite characterization plates">
+  <img src="Images/characterization_plate.png" width="700" alt="CAD rendering of the OptiSuite characterization plate with the light kit and the slide tray">
 </p>
 
 ## Quick start
@@ -59,21 +59,27 @@ Nominal values are enough for the magnification and the camera pixel: within abo
 ## The characterization plate
 
 The plate holds every test target and sensor in a known position, so the motorized stage can move
-from one test to the next.
+from one test to the next. It is the size of a well plate, so it fits a stage with a well-plate holder.
 
 <p align="center">
-  <img src="Images/ScSh.jpg" width="420" alt="Plate design with stations labeled PSF, Spectrometer, Power Meter and UCLA OptiSuite">
+  <img src="Images/characterization_plate_stations.png" width="900" alt="The plate with its stations labeled: image sensor, fluorescence slide, resolution target, two slides, transmission window, alignment pin, spectrometer or color sensor, power meter or MCU">
 </p>
 
 | Station | What it measures |
 |---|---|
 | **Resolution target** (USAF 1951) | Finest resolved line pair and the contrast at each spatial frequency |
-| **PSF slide** | Point-spread function: the image of a sub-resolution point, showing blur and aberrations |
+| **Fluorescence slide** | How even the excitation light is across the field |
+| **PSF slide** (in a slide opening) | Point-spread function: the image of a sub-resolution point, showing blur and aberrations |
 | **Spectrometer** | Spectrum of the illumination or the projected light |
 | **Power meter** | Light power at the sample plane |
 | **Image sensor** (at the sample plane) | The illumination itself, imaged directly: its intensity and uniformity across the field, the excitation PSF (the focused spot), and the shape of patterned illumination (e.g. structured or projected patterns) |
 
-The plate designs are in [`Images/`](Images). Several holder versions are included (`SlidesHolder v24`–`v26`).
+An optional light kit made from ready-made boards goes in the two round openings, in place of the spectrometer and the power
+meter: a color sensor and a small controller (MCU). It shows the color and the relative level of the light, not the power in mW.
+
+**To build the plate,** see [`Build_package/`](Build_package): the [build guide](Build_package/Build_guide.pdf), parts list, print files,
+CAD and software. The pictures here are CAD renderings; this version has not been printed or tested on hardware yet.
+Pictures of earlier designs are in [`Images/`](Images).
 
 ## How it works
 
@@ -338,7 +344,8 @@ answers. The accuracy figures on this page are for the USAF reader only.
 | [`SC3U_stage_control/`](SC3U_stage_control) | C# Windows app for the SC3U stage controller. Receives move commands over ZeroMQ and publishes stage events. |
 | [`Python versions/OCS_ocurrent_workspace_052825/`](Python%20versions/OCS_ocurrent_workspace_052825) | Current Python workspace: camera and stage control app, stage routines, autofocus and ZeroMQ workers. |
 | [`Python versions/SC3U_Headless_C++_Library_093025/`](Python%20versions/SC3U_Headless_C++_Library_093025) | Headless C++ stage-control library (no GUI) with build instructions. |
-| [`Images/`](Images) | Plate designs and photos. |
+| [`Build_package/`](Build_package) | Everything needed to build the characterization plate: build guide, parts list, print files, CAD and software. |
+| [`Images/`](Images) | Pictures of the plate, current and earlier designs. |
 | `Python versions/` (other folders) | Older and obsolete versions, kept for reference. |
 
 ## Hardware
