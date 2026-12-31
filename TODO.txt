@@ -1,4 +1,2 @@
-fix configuration logic
-fix thresholding logic for 
 probing fucntions
 compatability with miniscope

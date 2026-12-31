@@ -95,6 +95,7 @@ def read_star(image, config_path=None):
 
     result = {k: v for k, v in res.items() if k != "lp_per_mm" and not k.startswith("_")}
     result["region"] = [[float(a), float(b)] for a, b in res["region"]]
+
     return result, curve_data(res), {"img": img, "geometry": geometry, "result": res}
 
 

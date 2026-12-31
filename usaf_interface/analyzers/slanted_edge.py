@@ -26,14 +26,7 @@ class SlantedEdgeAnalyzer(ResolutionAnalyzer):
         self.config: SlantedEdgeAnalyzerConfig
 
     def probe(self, context) -> float:
-        lines = detect_long_lines(context.gray_image)
-        if not lines:
-            return 0.15
-        longest = max(lines, key=lambda line: np.hypot(line[2] - line[0], line[3] - line[1]))
-        angle = abs(float(np.degrees(np.arctan2(longest[3] - longest[1], longest[2] - longest[0]))))
-        if 10.0 <= angle <= 80.0 or 100.0 <= angle <= 170.0:
-            return 0.9
-        return 0.45
+        return 0.1
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold

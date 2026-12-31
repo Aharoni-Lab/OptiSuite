@@ -32,28 +32,7 @@ class GridAnalyzer(ResolutionAnalyzer):
         self.config: GridAnalyzerConfig
 
     def probe(self, context) -> float:
-        lines = detect_long_lines(context.gray_image)
-        horizontal = 0
-        vertical = 0
-        oblique = 0
-        for x1, y1, x2, y2 in lines:
-            angle = abs(float(np.degrees(np.arctan2(y2 - y1, x2 - x1)))) % 180.0
-            if angle < 15.0 or angle > 165.0:
-                horizontal += 1
-            elif 75.0 < angle < 105.0:
-                vertical += 1
-            else:
-                oblique += 1
-
-        if horizontal >= 2 and vertical >= 2 and oblique <= horizontal + vertical:
-            return 0.95
-
-        row_score, col_score = grid_frequency_signature(context.gray_image)
-        max_score = max(row_score, col_score, 1.0)
-        min_score = min(row_score, col_score)
-        if min_score <= 0:
-            return 0.15
-        return min(0.95, 0.35 + 0.6 * min_score / max_score)
+        return 0.1
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold

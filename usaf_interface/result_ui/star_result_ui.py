@@ -72,7 +72,7 @@ class StarResultUI(ResultUI):
 
         self.current_plot_image = self._build_star_plot_image(result)
         plot_image = self.current_plot_image.copy()
-        plot_image.thumbnail((520, 300))
+        plot_image.thumbnail((520, 200))
         self.star_plot_photo = ImageTk.PhotoImage(plot_image)       # keep a reference, or Tk shows an empty label
         self.star_plot_label.configure(image=self.star_plot_photo, text="")
 
@@ -80,22 +80,27 @@ class StarResultUI(ResultUI):
         output_frame = ttk.LabelFrame(self.star_result_frame, text="Star Output Data", padding=8)
         output_frame.grid(row=0, column=0, sticky="ew")
         output_frame.columnconfigure(1, weight=1)
+        output_frame.columnconfigure(3, weight=1)
 
         self.star_output_vars = {}
         for row, (key, label) in enumerate(STAR_OUTPUT_FIELDS):
             self.star_output_vars[key] = tk.StringVar(value="-")
-            ttk.Label(output_frame, text=label).grid(row=row, column=0, sticky="w")
-            ttk.Label(output_frame, textvariable=self.star_output_vars[key]).grid(row=row, column=1, sticky="w", padx=(8, 0))
+            if row < 3:
+                ttk.Label(output_frame, text=label).grid(row=row, column=0, sticky="w")
+                ttk.Label(output_frame, textvariable=self.star_output_vars[key]).grid(row=row, column=1, sticky="w", padx=(8, 0))
+            else:
+                ttk.Label(output_frame, text=label).grid(row=row - 3, column=2, sticky="w")
+                ttk.Label(output_frame, textvariable=self.star_output_vars[key]).grid(row=row - 3, column=3, sticky="w", padx=(8, 0))
 
     def _build_star_plot_frame(self) -> None:
         plot_frame = ttk.LabelFrame(self.star_result_frame, text="MTF Plot", padding=8)
         plot_frame.grid(row=1, column=0, sticky="nsew", pady=(10, 0))
         plot_frame.columnconfigure(0, weight=1)
-        plot_frame.rowconfigure(1, weight=1)
+        plot_frame.rowconfigure(0, weight=1)
 
-        ttk.Button(plot_frame, text="Export Plot", command=self.app._export_plot_image).grid(row=0, column=0, sticky="w")
-        self.star_plot_label = ttk.Label(plot_frame, anchor="center")
-        self.star_plot_label.grid(row=1, column=0, sticky="nsew", pady=(8, 0))
+        ttk.Button(plot_frame, text="Export Plot", command=self.app._export_plot_image).grid(row=0, column=1, sticky="n")
+        self.star_plot_label = ttk.Label(plot_frame, anchor="n")
+        self.star_plot_label.grid(row=0, column=0, sticky="nsew", pady=(8, 0))
 
     def _build_star_plot_image(self, result: AnalyzerResult) -> Image.Image:
         """The mean MTF and the 8 directions, against spatial frequency."""
@@ -140,6 +145,7 @@ class StarResultUI(ResultUI):
             if isinstance(metrics.get("pixel_size_um"), (int, float)):
                 lines.append(f"Pixel size: {metrics['pixel_size_um']:.4g} µm/px")
             directions = metrics.get("mtf50_dir") or []
+
             if directions:
                 lines.append("MTF50 by direction:")
                 for index, value in enumerate(directions):

@@ -39,23 +39,7 @@ class SiemensAnalyzer(ResolutionAnalyzer):
         self.config: SiemensAnalyzerConfig
 
     def probe(self, context) -> float:
-        circle = detect_circle(context.gray_image)
-        if circle is None:
-            return 0.15
-
-        center = (float(circle[0]), float(circle[1]))
-        radius = float(circle[2]) * 0.7
-        profile = sample_along_circle(context.normalized_gray, center, radius, sample_count=720)
-        contrast = percentile_contrast(profile)
-        dominant_frequency, _amplitude = dominant_frequency_1d(profile, sample_spacing=1.0)
-        gx = cv2.Sobel(context.gray_image, cv2.CV_32F, 1, 0, ksize=3)
-        gy = cv2.Sobel(context.gray_image, cv2.CV_32F, 0, 1, ksize=3)
-        gradient_magnitude = cv2.magnitude(gx, gy)
-        edge_profile = sample_along_circle(gradient_magnitude, center, float(circle[2]), sample_count=360)
-        edge_support = float(np.percentile(edge_profile, 25))
-        if dominant_frequency is None or contrast < 0.15 or edge_support < 100.0:
-            return 0.3
-        return 0.9
+        return 0.1
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold

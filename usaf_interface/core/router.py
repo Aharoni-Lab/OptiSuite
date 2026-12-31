@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from pathlib import Path
+
+import cv2
+from ultralytics import YOLO
 
 from usaf_interface.analyzers.contrast_chart import ContrastChartAnalyzer, ContrastChartAnalyzerConfig
 from usaf_interface.analyzers.grid import GridAnalyzer, GridAnalyzerConfig
@@ -13,6 +17,53 @@ from usaf_interface.core.results import AnalyzerConfig, AnalyzerResult, ChartTyp
 
 
 SUPPORTED_CHART_TYPES: list[ChartType] = ["auto", "usaf", "siemens", "grid", "slanted_edge", "contrast"]
+
+# the classifier's class names, and the chart type each one means. "null" is not one of those targets, so it is read as a grid
+CLASS_TO_CHART: dict[str, ChartType] = {"usaf_1951": "usaf", "siemens_star": "siemens", "null": "grid"}
+_classifier_models: dict[str, YOLO] = {}
+
+
+def _classifier_model_path(config_path: Path | None) -> Path:
+    if config_path is None or not Path(config_path).is_file():
+        return Path("target_classifier.pt") # default model path
+    with open(config_path, "r") as file:
+        config = json.load(file)
+    model_path = config.get("resolution", {}).get("classifier_model") if isinstance(config, dict) else None
+    if not isinstance(model_path, str) or not model_path:
+        raise ValueError("resolution.classifier_model must be the path of the classification model.")
+    path = Path(model_path)
+    if not path.is_file():
+        path = Path(config_path).parent / model_path
+    if not path.is_file():
+        raise FileNotFoundError(f"Classification model not found: {model_path}")
+    return path
+
+
+def classify_target(image_path: str, config_path: Path | None) -> tuple[ChartType, float, dict[str, float]]:
+    """Classify one image with the YOLOv8 model named in the config.
+
+    Returns the chart type, its probability, and the probability of every class, keyed by chart type.
+    A "null" result is returned as grid, with the probability the model gave "null".
+    """
+    model_path = str(_classifier_model_path(config_path))
+    if model_path not in _classifier_models:
+        _classifier_models[model_path] = YOLO(model_path)
+    image = cv2.imread(image_path, cv2.IMREAD_COLOR)
+    if image is None:
+        raise FileNotFoundError(f"Could not read image: {image_path}")
+    image = cv2.resize(image, (512, 512))
+    result = _classifier_models[model_path].predict(image, imgsz=512, verbose=False)[0]
+
+    scores: dict[str, float] = {}
+    for index, name in result.names.items():
+        chart_type = CLASS_TO_CHART.get(str(name))
+        if chart_type is not None:
+            scores[chart_type] = float(result.probs.data[index])
+    if not scores:
+        raise ValueError(f"The classification model has none of these classes: {', '.join(CLASS_TO_CHART)}")
+
+    best_chart_type = max(scores, key=scores.get)
+    return best_chart_type, scores[best_chart_type], scores
 
 
 class TargetRouter:
@@ -69,7 +120,6 @@ class TargetRouter:
         core routing logic for determining the best chart type for the image
         """
         analyzers = self._build_analyzers()
-        context = load_image_context(image_path)
 
         if override_chart_type != "auto":
             return (
@@ -82,26 +132,11 @@ class TargetRouter:
                 analyzers[override_chart_type],
             )
 
-        # each probe function will return a score between 0 and 1 for the confidence of the chart type
-        scores = {chart_type: float(analyzer.probe(context)) for chart_type, analyzer in analyzers.items()}
-        best_chart_type = max(scores, key=scores.get)
-        best_score = scores[best_chart_type]
-        reason = "Heuristic target classification"
-
-        # exceptional cases for heuristic classification
-        if scores.get("siemens", 0.0) >= 0.85 and scores["siemens"] >= best_score - 0.08:
-            best_chart_type = "siemens"
-            best_score = scores["siemens"]
-            reason = "Heuristic target classification with circular-pattern preference"
-        elif scores.get("contrast", 0.0) >= 0.85 and scores["contrast"] >= best_score - 0.05:
-            best_chart_type = "contrast"
-            best_score = scores["contrast"]
-            reason = "Heuristic target classification with patch-pattern preference"
-
+        best_chart_type, best_score, scores = classify_target(image_path, self.config.config_file_path)
         decision = RouterDecision(
             chart_type=best_chart_type,
             confidence=best_score,
-            reason=reason,
+            reason="YOLOv8 target classification",
             candidates=scores,
         )
         return decision, analyzers[best_chart_type]

@@ -26,9 +26,6 @@ class USAFAnalyzer(ResolutionAnalyzer):
         self.config: USAFAnalyzerConfig                     # type hint only, config already initialized in base class
 
     def probe(self, context) -> float:
-        """
-        temp placeholder for the probe function
-        """
         return 0.1
 
 

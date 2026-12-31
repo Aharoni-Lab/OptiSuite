@@ -25,17 +25,7 @@ class ContrastChartAnalyzer(ResolutionAnalyzer):
         self.config: ContrastChartAnalyzerConfig
 
     def probe(self, context) -> float:
-        rectangles = approximate_patch_rectangles(context.gray_image)
-        if len(rectangles) >= 6:
-            return 0.96
-        if len(rectangles) >= 4:
-            return 0.85
-        if len(rectangles) >= 2:
-            return 0.55
-        reduced = cv2.resize(context.gray_image, (4, 4), interpolation=cv2.INTER_AREA)
-        if float(reduced.max() - reduced.min()) > 50:
-            return 0.45
-        return 0.2
+        return 0.1
 
     def analyze(self, context) -> AnalyzerResult:
         threshold = self.config.contrast_threshold

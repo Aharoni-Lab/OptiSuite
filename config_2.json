@@ -135,6 +135,7 @@
         ]
     ],
     "resolution": {
+        "classifier_model": "target_classifier.pt",
         "usaf_target": {
             "contrast": 0.2,
             "plots": false,
