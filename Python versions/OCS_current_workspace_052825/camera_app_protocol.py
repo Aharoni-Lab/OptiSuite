@@ -5,7 +5,8 @@ CameraApp subclasses CameraAppHost. Mixin methods annotate ``self`` as
 CameraAppHost, which lets a type checker follow attributes and methods across
 the mixins. Methods implemented on CameraApp are declared here and overridden
 there. Methods implemented on a mixin are left on that mixin so navigation
-lands on the real function.
+lands on the real function. The UI classes in ui_construct are mixins too: a
+stub here would override their real methods.
 """
 
 from __future__ import annotations
@@ -50,6 +51,7 @@ from pycro_camera_client import PycroManagerCameraManager
 from spectro_meter import SpectrometerBus, SpectrometerWindow, SpectrometerWorker
 from spectrometer_mixin import SpectrometerMixin
 from stage_routine_import_013026 import StageRoutine
+from ui_construct import CameraAppUI, CameraPanelUI, CharacterizationPlateUI, StagePanelUI
 from zmq_pull_listener import ZMQPullListener
 from zmq_push_worker import ZMQWorker
 
@@ -80,6 +82,10 @@ class CameraAppHost(
     ProjectionMixin,
     SpectrometerMixin,
     CameraPreviewMixin,
+    CameraAppUI,
+    CameraPanelUI,
+    CharacterizationPlateUI,
+    StagePanelUI,
     QWidget,
 ):
     config_path: Path | None
@@ -185,10 +191,6 @@ class CameraAppHost(
     def _stage_status_prefix(self) -> str: ...
     def _apply_microscope_default_exposure(self, manager: CameraBackend) -> None: ...
     def _create_camera_manager(self, backend: str) -> CameraBackend: ...
-    def _camera_title(self, cam_index: int, camera_detected: bool) -> str: ...
-    def _set_camera_controls_enabled(self, cam_index: int, enabled: bool) -> None: ...
-    def _refresh_score_camera_choices(self) -> None: ...
-    def _refresh_camera_ui_state(self) -> None: ...
     def on_characterization_camera_changed(self, _index: int | None = None) -> None: ...
     def on_backend_changed(self, _index: int | None = None) -> None: ...
     def _stop_pycro_helper_processes(self) -> None: ...

@@ -1,0 +1,95 @@
+
+self.layout
+    top_layout
+        grid
+            # for each i camera
+            cam_box[i]
+                title: title of the camera
+                view_container
+                    view_layout
+                        label: video of the camera
+                        zoom_overlay
+                            zoom_overlay_layout
+                                # preview buttons
+                                zoom_out_btn
+                                zoom_in_btn
+                                zoom_reset_btn
+                                ss_btn
+                                rec_btn
+                                zoom_lbl
+            control_stack[i]
+                panel
+                    exp_group
+                        exp_input
+                        exp_apply
+                        exp_label
+                    gain_group
+                        gain_input
+                        gain_apply
+                        gain_label
+                panel2
+            *control_stack[1]: special addition
+                characterization_box
+                    characterization_panel
+                        slide1_btn
+                            menu
+                                6 actions: option to pick
+                        slide2_btn
+                            menu
+                                6 actions: option to pick
+                        plate_sensor_stack
+                            plate_sensor_btn
+                                menu
+                                    actions[i]
+                            fluorescence_slide_btn
+                            resolution_slide_btn
+                                menu
+                                    2 action
+                        button_stack
+                            spectrometer_btn
+                            power_btn
+                        t_button_stack
+                            t_btn
+                        *start_marker: place relative to characterization_panel
+        stage_panel
+            preview_status
+            stage_controls_box
+                stage_controls_layout
+                    stage_routine_panel
+                        stage_sequence_buttons
+                            setStageSequence_btn
+                            setProjectionSettings_btn
+                            configuration_btn
+                            autoSolidProjection_btn
+                            startRoutine_btn
+                            resumeRoutine_btn
+                            resumePauseMode_check
+                    autofocus_panel
+                        autofocus_btn
+                        cancel_af_btn
+                        score_cam_select
+                        score_n
+                        score_btn
+                        2 labels
+                    backend_panel
+                        backend_select
+                        1 label
+                    stage_connection_panel
+                        connect_btn
+                        disconnect_btn
+                        status_label
+                    command_panel
+                        cmd_select
+                        1 label
+                    command_target_panel
+                        axis_spin
+                        target_spin
+                        send_btn
+                        2 labels
+            stage_log
+
+
+
+stage_status(unused)
+
+characterization_camera_select

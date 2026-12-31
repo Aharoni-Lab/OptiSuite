@@ -73,22 +73,27 @@ class GridResultUI(ResultUI):
         output_frame = ttk.LabelFrame(self.grid_result_frame, text="Grid Output Data", padding=8)
         output_frame.grid(row=0, column=0, sticky="ew")
         output_frame.columnconfigure(1, weight=1)
+        output_frame.columnconfigure(3, weight=1)
 
         self.grid_output_vars = {}
         for row, (key, label) in enumerate(GRID_OUTPUT_FIELDS):
             self.grid_output_vars[key] = tk.StringVar(value="-")
-            ttk.Label(output_frame, text=label).grid(row=row, column=0, sticky="w")
-            ttk.Label(output_frame, textvariable=self.grid_output_vars[key]).grid(row=row, column=1, sticky="w", padx=(8, 0))
+            if row < 3:
+                ttk.Label(output_frame, text=label).grid(row=row, column=0, sticky="w")
+                ttk.Label(output_frame, textvariable=self.grid_output_vars[key]).grid(row=row, column=1, sticky="w", padx=(8, 0))
+            else:
+                ttk.Label(output_frame, text=label).grid(row=row - 3, column=2, sticky="w")
+                ttk.Label(output_frame, textvariable=self.grid_output_vars[key]).grid(row=row - 3, column=3, sticky="w", padx=(8, 0))
 
     def _build_grid_plot_frame(self) -> None:
         plot_frame = ttk.LabelFrame(self.grid_result_frame, text="Distortion Plot", padding=8)
         plot_frame.grid(row=1, column=0, sticky="nsew", pady=(10, 0))
         plot_frame.columnconfigure(0, weight=1)
-        plot_frame.rowconfigure(1, weight=1)
+        plot_frame.rowconfigure(0, weight=1)
 
-        ttk.Button(plot_frame, text="Export Plot", command=self.app._export_plot_image).grid(row=0, column=0, sticky="w")
-        self.grid_plot_label = ttk.Label(plot_frame, anchor="center")
-        self.grid_plot_label.grid(row=1, column=0, sticky="nsew", pady=(8, 0))
+        ttk.Button(plot_frame, text="Export Plot", command=self.app._export_plot_image).grid(row=0, column=1, sticky="n")
+        self.grid_plot_label = ttk.Label(plot_frame, anchor="n")
+        self.grid_plot_label.grid(row=0, column=0, sticky="nsew", pady=(8, 0))
 
     def _build_grid_plot_image(self, result: AnalyzerResult) -> Image.Image:
         """Distortion against the distance from the distortion center: every used node, and the fitted curve."""
