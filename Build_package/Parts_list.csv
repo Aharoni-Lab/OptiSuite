@@ -1,0 +1,31 @@
+﻿No.,Part,Group,Qty: plate only,Qty: with light kit,Qty: with light kit and slide tray,Where / size / file,Price each (USD)
+P1,Plate top half,Printed parts,1,1,1,Plate_top.stl,
+P2,Plate base half,Printed parts,1,1,1,Plate_base.stl,
+P3,Target retainer,Printed parts,1,1,1,Target_retainer.stl,
+P4,"Slide spacer, 0.7 mm",Printed parts,2,2,1,Slide_spacer_0.7mm.stl. One per slide,
+P5,Sensor tray,Printed parts,0,1,1,Sensor_tray.stl,
+P6,"Sensor cap, black",Printed parts,0,1,1,Sensor_cap.stl,
+P7,"Clamp ring, black",Printed parts,0,1,1,Clamp_ring.stl,
+P8,QT Py tray,Printed parts,0,1,1,QT_Py_tray.stl,
+P9,"QT Py lid, black",Printed parts,0,1,1,QT_Py_lid.stl,
+P10,Slide tray,Printed parts,0,0,1,Slide_tray.stl,
+P11,Cable plate (optional),Printed parts,1,1,1,Cable_plate_optional.stl. Only with free space under the plate,
+E1,AS7341 color sensor board,Electronics,0,1,1,Adafruit 4698,18.95
+E2,QT Py RP2040 (MCU board),Electronics,0,1,1,Adafruit 4900,9.95
+E3,"Plug-in cable, 50 mm",Electronics,0,1,1,Adafruit 4399,0.95
+E4,USB-C data cable,Electronics,0,1,1,"Any. It must carry data, not only power",
+E5,SHT45 temperature and humidity board,Electronics,0,0,1,Adafruit 5665,12.5
+E6,"Plug-in cable, 100 mm",Electronics,0,0,1,Adafruit 4210,0.95
+O1,"Resolution target, 18 x 18 mm",Optics,1,1,1,Thorlabs R1L1S1N,
+O2,Fluorescence slide under the target,Optics,1,1,1,"Up to 27.8 x 22 mm, 2.5 mm thick",
+O3,"Fluorescence slide, middle square",Optics,1,1,1,"22 x 22 mm, 1 mm thick",
+O4,"Microscope slide, 1 mm thick",Optics,2,2,1,25 x 75 mm,
+O5,Round filter (optional),Optics,1,1,1,"25 mm or 1 inch, up to 2 mm thick",
+O6,"White diffuser disk, 14 mm",Optics,0,1,1,Cut from 0.5 mm white polypropylene sheet,
+O7,"Image sensor board, USB",Optics,1,1,1,Any USB sensor board with 4 holes on a 24 x 24 mm square that fits the 29 x 29 mm bay,
+H1,"Magnet, rectangular","Magnets, screws and small parts",22,22,22,About 6 x 3 x 2 mm (pocket 6.4 x 3.2 x 2.3 mm),
+H2,"Magnet, round","Magnets, screws and small parts",6,6,6,About 6 mm diameter x 2 mm (pocket 6.2 x 2.3 mm),
+H3,Self-tapping screw M2 x 4 mm,"Magnets, screws and small parts",0,0,4,For the add-on board,
+H4,Screw M2 x 5 mm,"Magnets, screws and small parts",2,2,2,Only for the cable plate,
+H5,"Zip tie, up to 3 mm wide","Magnets, screws and small parts",2,2,2,Only for the cable plate,
+H6,Screw for the image sensor board,"Magnets, screws and small parts",4,4,4,"To fit the four 2 mm holes in the base, 2.3 mm deep",
