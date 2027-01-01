@@ -174,7 +174,7 @@ class ResolutionApp:
             )
         )
 
-    def _run_analysis(self) -> None:
+    def _run_analysis(self, auto_mode: bool = False) -> None:
         image_paths = self._collect_image_paths()
         if not image_paths:
             messagebox.showinfo("No images", "Add one or more image files or folders before running.")
@@ -187,6 +187,8 @@ class ResolutionApp:
         router = self._build_router()
         # override the chart type in router if the user has selected a different chart type
         override = self.override_var.get()
+        if auto_mode:
+            override = "auto"
         self.run_button.configure(state="disabled")
         self.status_var.set("Running analysis...")
         self.root.update_idletasks()
@@ -558,7 +560,7 @@ def main() -> None:
             app._run_analysis()
             root.destroy()
             return
-        root.after(0, lambda: (app._add_items(args.image_paths), app._run_analysis()))
+        root.after(0, lambda: (app._add_items(args.image_paths), app._run_analysis(auto_mode=True)))
     root.mainloop()
 
 

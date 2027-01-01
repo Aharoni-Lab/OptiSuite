@@ -5,6 +5,7 @@ import sys
 import json
 import threading
 import subprocess
+import time
 from typing import TYPE_CHECKING
 
 from autofocus_routine import AutofocusRoutine
@@ -75,22 +76,14 @@ class AutofocusMixin:
                 self.autofocus_best_image_paths.append(str(best_img_path))
                 self.ui_bus.log.emit(f"[AF] done best_z={best_z:.3f}")
 
-                resolution_cmd = [sys.executable, "-m", str(C.RESOLUTION_APP_PATH), str(best_img_path)]
-                if no_ui:
-                    resolution_cmd.append("--no-ui")
-                if self.config_path is not None:
-                    resolution_cmd.append("--usaf-config-path")
-                    resolution_cmd.append(str(self.config_path))
-                subprocess.Popen(
-                    resolution_cmd,
-                    cwd=str(C.ROOT_DIR),
-                )
-                
-                self.ui_bus.log.emit(f"[AF] launched USAF UI for {best_img_path}")
-
             except Exception as e:
                 self.ui_bus.log.emit(f"[AF] error: {e}")
             finally:
+                #-------------------------------------------------------------------------------
+                # do not delete this delay, it prevents race condition:
+                # Keep this thread alive until Qt handles the last autofocus MoveToXYZ events.(on_stage_event)
+                time.sleep(3.0)
+                #-------------------------------------------------------------------------------
                 self.ui_bus.autofocus_finished.emit()
 
         self.af_thread = threading.Thread(target=_runner, daemon=True)

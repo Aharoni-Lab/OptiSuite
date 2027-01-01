@@ -17,7 +17,7 @@ UI_DIR = APP_DIR / "ui_construct"                                       # unused
 PYCRO_READY_PATH = APP_DIR / ".pycro_core_ready"                        # fixed
 PYCRO_SERVER_PATH = APP_DIR / "pycro_server_headless.py"                # fixed
 PYCRO_BRIDGE_PATH = APP_DIR / "pycro_manager_zmq_bridge.py"             # fixed
-RESOLUTION_APP_PATH = ROOT_DIR / "usaf_interface" / "resolution_app.py" # fixed
+RESOLUTION_APP_PATH = "usaf_interface.resolution_app"                   # fixed
 DEFAULT_CONFIG_PATH = APP_DIR                                           # fixed
 SCREENSHOT_DIR = ROOT_DIR / "screenshots"                               # configurable: need reset all camera manager and reset the CameraApp variable
 DEFAULT_CAPTURE_DIR = APP_DIR / "captures"                              # fixed
@@ -31,7 +31,7 @@ DEFAULT_MM_CONFIG = APP_DIR / "inSiliScope_Basic.cfg"
 # DEFAULT_MM_CONFIG = APP_DIR / "MMConfig_Optsuite.cfg"
 
 # stage connection:
-# configurable: need restart the stage connection and reset the CameraApp variable
+# configurable: need restart the stage connection and backend and reset the CameraApp variable
 NATIVE_STAGE_HOST = "localhost"                                         # native stage host
 NATIVE_STAGE_CMD_PORT = 5555
 NATIVE_STAGE_EVENT_PORT = 5556
@@ -39,6 +39,7 @@ PYCRO_STAGE_HOST = "localhost"                                          # pycro 
 PYCRO_STAGE_CMD_PORT = 5655
 PYCRO_STAGE_EVENT_PORT = 5656
 
+# configurable: need restart the spectrometer
 TLCCS_DLL_CANDIDATES = (
     "TLCCS_64.dll",
     r"C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLCCS_64.dll",

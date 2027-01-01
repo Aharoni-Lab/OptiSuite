@@ -1,11 +1,6 @@
-# APP_DIR: OCS_current_workspace_052825, holds the other modules and the pycro scripts
-# ROOT_DIR: OptiSuite, holds usaf_interface
-import sys
-import constants as C
-for folder in (C.ROOT_DIR, C.APP_DIR):
-    if str(folder) not in sys.path:
-        sys.path.insert(0, str(folder))
+from __future__ import annotations
 
+import sys
 import os
 import socket
 import signal
@@ -15,12 +10,11 @@ import subprocess
 import threading
 import time
 from datetime import datetime, timezone
-from typing import Any, Callable
+from typing import Any, Callable, TYPE_CHECKING
 import json
 
-from PyQt5.QtWidgets import QApplication
 from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QDialog, QDoubleSpinBox
+from PyQt5.QtWidgets import QDialog, QDoubleSpinBox, QWidget
 from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QCloseEvent, QImage, QPixmap, QPainter, QPen, QColor
 
@@ -35,7 +29,10 @@ from empty_cam_mgr import EmptyCameraManager
 from power_meter import PowerMeterBus
 from spectro_meter import SpectrometerBus
 
-from camera_app_protocol import CameraAppHost, CameraBackend, StageEvent
+import constants as C
+
+if TYPE_CHECKING:
+    from core.camera_app_protocol import CameraAppHost, CameraBackend, StageEvent
 
 
 
@@ -44,9 +41,9 @@ from camera_app_protocol import CameraAppHost, CameraBackend, StageEvent
 #main pytHON gui FOR CAM, STAGE CONNECTION
 #import the camera functinality from another file
 # -------- Main GUI Application -------- #
-# Mixins and UI classes (ui_construct) are listed on CameraAppHost, with QWidget last.
-# QWidget must stay last or mixin references to QObject methods fail.
-class CameraApp(CameraAppHost):
+# Parent of CameraAppHost (camera_app_protocol.py), which adds the mixins and UI classes and is the class to run.
+# Every method annotates self as CameraAppHost.
+class CameraApp(QWidget):
     
     
     
@@ -56,17 +53,17 @@ class CameraApp(CameraAppHost):
     #---------------------------------------------------------------------------------------------------------------------------------
     # Configuration Functions
     #---------------------------------------------------------------------------------------------------------------------------------
-    def _stage_ports_for_backend(self, backend: str) -> tuple[str, int, int]:
+    def _stage_ports_for_backend(self: CameraAppHost, backend: str) -> tuple[str, int, int]:
         """Return the ZMQ command and event ports for the selected hardware backend."""
         if backend == C.BACKEND_PYCRO:
             return self.pycro_stage_host, self.pycro_stage_cmd_port, self.pycro_stage_event_port
         return self.native_stage_host, self.native_stage_cmd_port, self.native_stage_event_port
 
-    def _stage_status_prefix(self) -> str:
+    def _stage_status_prefix(self: CameraAppHost) -> str:
         """Return the stage label prefix shown for the active hardware backend."""
         return "Pycro stage" if getattr(self, "hardware_backend", C.BACKEND_NATIVE) == C.BACKEND_PYCRO else "C# stage"
 
-    def _apply_microscope_default_exposure(self, manager: CameraBackend) -> None:
+    def _apply_microscope_default_exposure(self: CameraAppHost, manager: CameraBackend) -> None:
         """Apply the default microscope exposure to camera slot 1 if available."""
         if getattr(manager, "num_cameras", 0) <= 0:
             return
@@ -76,7 +73,7 @@ class CameraApp(CameraAppHost):
         except Exception as e:
             print(f"[Camera] Could not set microscope default exposure: {e}")
 
-    def _create_camera_manager(self, backend: str) -> CameraBackend:
+    def _create_camera_manager(self: CameraAppHost, backend: str) -> CameraBackend:
         """Create the camera manager or fallback manager for the requested backend."""
         if backend == C.BACKEND_PYCRO:
             try:
@@ -112,7 +109,7 @@ class CameraApp(CameraAppHost):
     #---------------------------------------------------------------------------------------------------------------------------------
     # Initialization Functions
     #---------------------------------------------------------------------------------------------------------------------------------
-    def __init__(self):
+    def __init__(self: CameraAppHost):
         """Build the main OptiSuite camera, stage, instrument, and routine UI."""
         
         #---------------------------------------------------------------------------------------------------------------------------------
@@ -289,7 +286,7 @@ class CameraApp(CameraAppHost):
     # Camera Source and Backend Switching Functions
     # ---------------------------------------------------------------------------------------------------------------------------------
 
-    def on_characterization_camera_changed(self, _index: int | None = None) -> None:
+    def on_characterization_camera_changed(self: CameraAppHost, _index: int | None = None) -> None:
         """Switch the Cam 2 characterization source in native backend mode."""
         if self.hardware_backend != C.BACKEND_NATIVE:
             return
@@ -325,7 +322,7 @@ class CameraApp(CameraAppHost):
             self.characterization_camera_select.blockSignals(False)
             self._refresh_camera_ui_state()
 
-    def on_backend_changed(self, _index: int | None = None) -> None:
+    def on_backend_changed(self: CameraAppHost, _index: int | None = None) -> None:
         """Switch between native and Pycro hardware backends."""
         backend = self.backend_select.currentData()
         if backend == self.hardware_backend:
@@ -372,7 +369,7 @@ class CameraApp(CameraAppHost):
     # Pycro Helper Processes Functions
     #---------------------------------------------------------------------------------------------------------------------------------
 
-    def _stop_pycro_helper_processes(self) -> None:
+    def _stop_pycro_helper_processes(self: CameraAppHost) -> None:
         """Terminate headless MM and stage-bridge subprocesses if they are running."""
         for attr in ("_pycro_bridge_proc", "_pycro_headless_proc"):
             proc = getattr(self, attr, None)
@@ -399,7 +396,7 @@ class CameraApp(CameraAppHost):
                 pass
             setattr(self, attr, None)
 
-    def _wait_for_local_port(self, port: int, timeout_s: float = 20.0) -> bool:
+    def _wait_for_local_port(self: CameraAppHost, port: int, timeout_s: float = 20.0) -> bool:
         """Return True once a local TCP port accepts connections."""
         deadline = time.time() + float(timeout_s)
         while time.time() < deadline:
@@ -410,7 +407,7 @@ class CameraApp(CameraAppHost):
                 time.sleep(0.25)
         return False
 
-    def _start_pycro_headless(self) -> bool:
+    def _start_pycro_headless(self: CameraAppHost) -> bool:
         """Launch pycro_server_headless.py and wait until Micro-Manager Core is ready."""
         ready_file = C.PYCRO_READY_PATH
         try:
@@ -442,7 +439,7 @@ class CameraApp(CameraAppHost):
             print(msg)
         return False
 
-    def _start_pycro_bridge(self) -> None:
+    def _start_pycro_bridge(self: CameraAppHost) -> None:
         """Launch pycro_manager_zmq_bridge.py after headless MM is up."""
         self._pycro_bridge_proc = subprocess.Popen(
             [sys.executable, str(C.PYCRO_BRIDGE_PATH)],
@@ -455,7 +452,7 @@ class CameraApp(CameraAppHost):
     # Camera Exposure and Gain Functions
     #---------------------------------------------------------------------------------------------------------------------------------
 
-    def apply_exposure(self, cam_index: int, widget: QDoubleSpinBox, config_exposure: float | None = None) -> None:
+    def apply_exposure(self: CameraAppHost, cam_index: int, widget: QDoubleSpinBox, config_exposure: float | None = None) -> None:
         """Apply the exposure value from the UI to the selected camera."""
         if cam_index < 0 or cam_index >= self.cam_mgr.num_cameras:
             self.append_local_log(f"[Camera] cam={cam_index+1} not available")
@@ -472,7 +469,7 @@ class CameraApp(CameraAppHost):
         if not ok:
             print(f"[UI] Exposure rejected cam{cam_index}, kept {applied}")
 
-    def apply_gain(self, cam_index: int, widget: QDoubleSpinBox, config_gain: float | None = None) -> None:
+    def apply_gain(self: CameraAppHost, cam_index: int, widget: QDoubleSpinBox, config_gain: float | None = None) -> None:
         """Apply the gain value from the UI to the selected camera."""
         if cam_index < 0 or cam_index >= self.cam_mgr.num_cameras:
             self.append_local_log(f"[Camera] cam={cam_index+1} not available")
@@ -492,7 +489,7 @@ class CameraApp(CameraAppHost):
     # Main Utility Functions
     #---------------------------------------------------------------------------------------------------------------------------------
 
-    def on_stage_event(self, msg: str) -> None:
+    def on_stage_event(self: CameraAppHost, msg: str) -> None:
         """Display stage events and advance routines when stage moves complete."""
         # Called on the Qt thread via StageEventBus
         try:
@@ -555,11 +552,11 @@ class CameraApp(CameraAppHost):
                 self.stage_routine.StepCompleted()
 
 
-    def _now_hhmmss(self) -> str:
+    def _now_hhmmss(self: CameraAppHost) -> str:
         """Return the current local time formatted for UI log lines."""
         return datetime.now().strftime("%H:%M:%S")
 
-    def _fmt_ts(self, ts_utc_ms: Any) -> str:
+    def _fmt_ts(self: CameraAppHost, ts_utc_ms: Any) -> str:
         """Format a stage event timestamp, falling back to local time."""
         try:
             ms = int(ts_utc_ms)
@@ -568,7 +565,7 @@ class CameraApp(CameraAppHost):
         except Exception:
             return self._now_hhmmss()
 
-    def send_zmq_command(self) -> None:
+    def send_zmq_command(self: CameraAppHost) -> None:
         """Send the selected manual stage command over ZMQ."""
         if not (self.zmq_thread and self.zmq_thread.running):
             print("[ZMQ] Not connected.")
@@ -609,7 +606,7 @@ class CameraApp(CameraAppHost):
         json_msg = json.dumps(msg)
         self.zmq_thread.send_message(json_msg)
 
-    def update_frames(self) -> None:
+    def update_frames(self: CameraAppHost) -> None:
         """Refresh live camera previews and write recording frames."""
         # Display each camera live feed
         for i in range(self.cam_mgr.num_cameras):
@@ -675,7 +672,7 @@ class CameraApp(CameraAppHost):
     # ZMQ Stage Connection Functions
     #---------------------------------------------------------------------------------------------------------------------------------
 
-    def connect_zmq(self) -> None:
+    def connect_zmq(self: CameraAppHost) -> None:
         """Start ZMQ stage command/event connections and verify the stage responds."""
         if self.zmq_thread and self.zmq_thread.running:
             print("[ZMQ] Already connected.")
@@ -707,7 +704,7 @@ class CameraApp(CameraAppHost):
             f"stage tcp://{self.stage_host}:{self.stage_cmd_port}"
         )
 
-    def disconnect_zmq(self) -> None:
+    def disconnect_zmq(self: CameraAppHost) -> None:
         """Stop ZMQ stage command/event connections."""
         if self.zmq_thread:
             self.zmq_thread.stop()
@@ -717,7 +714,7 @@ class CameraApp(CameraAppHost):
             self.zmq_events = None
         self.status_label.setText("Disconnected")
 
-    def _show_stage_connection_error(self, detail: str) -> None:
+    def _show_stage_connection_error(self: CameraAppHost, detail: str) -> None:
         """Show a modal error explaining why stage connection failed."""
         QMessageBox.critical(
             self,
@@ -731,7 +728,7 @@ class CameraApp(CameraAppHost):
             ),
         )
 
-    def _probe_stage_connection(self, timeout_s: float = 3.0) -> bool:
+    def _probe_stage_connection(self: CameraAppHost, timeout_s: float = 3.0) -> bool:
         """Send a position query to confirm the stage backend is alive."""
         deadline = time.monotonic() + float(timeout_s)
         while time.monotonic() < deadline:
@@ -779,7 +776,7 @@ class CameraApp(CameraAppHost):
 
 
 
-    def _handle_stage_event_from_thread(self, msg: str) -> None:
+    def _handle_stage_event_from_thread(self: CameraAppHost, msg: str) -> None:
         """Queue background stage events and forward them to the UI thread."""
         # Called on ZMQPullListener thread
         try:
@@ -809,12 +806,12 @@ class CameraApp(CameraAppHost):
         # Always emit raw message to UI logger
         self.stage_event_bus.message.emit(msg)
 
-    def _get_stage_seq(self) -> int:
+    def _get_stage_seq(self: CameraAppHost) -> int:
         """Return the latest received stage event sequence number."""
         with self._stage_seq_lock:
             return int(self._stage_last_seq)
 
-    def _wait_for_stage_event(self, predicate: Callable[[StageEvent], bool], *, min_seq: int, timeout_s: float) -> StageEvent:
+    def _wait_for_stage_event(self: CameraAppHost, predicate: Callable[[StageEvent], bool], *, min_seq: int, timeout_s: float) -> StageEvent:
         """Wait until a queued stage event newer than min_seq matches a predicate."""
         deadline = time.monotonic() + float(timeout_s)
         while time.monotonic() < deadline:
@@ -832,7 +829,7 @@ class CameraApp(CameraAppHost):
                 return ev
         raise TimeoutError("Timed out waiting for stage event")
 
-    def stage_get_position_xyz(self, timeout_s: float = 5.0) -> tuple[float, float, float]:
+    def stage_get_position_xyz(self: CameraAppHost, timeout_s: float = 5.0) -> tuple[float, float, float]:
         """Request and return the current stage XYZ position."""
         if not (self.zmq_thread and self.zmq_thread.running):
             raise RuntimeError("Not connected to stage (ZMQ)")
@@ -850,7 +847,7 @@ class CameraApp(CameraAppHost):
         z = float(payload.get("Z"))
         return x, y, z
 
-    def stage_move_to_xyz_and_wait(self, x: float, y: float, z: float, timeout_s: float = 30.0) -> None:
+    def stage_move_to_xyz_and_wait(self: CameraAppHost, x: float, y: float, z: float, timeout_s: float = 30.0) -> None:
         """Move the stage to XYZ and block until the matching completion event arrives."""
         if not (self.zmq_thread and self.zmq_thread.running):
             raise RuntimeError("Not connected to stage (ZMQ)")
@@ -860,7 +857,7 @@ class CameraApp(CameraAppHost):
         min_seq = self._get_stage_seq()
         self.zmq_thread.send_message(json.dumps({"command": "MoveToXYZ", "x": float(x), "y": float(y), "z": float(z)}))
 
-        def _match_completed(e):
+        def _match_completed(e: StageEvent) -> bool:
             if e.get("event") != "CommandCompleted":
                 return False
             if e.get("command") != "MoveToXYZ":
@@ -878,7 +875,7 @@ class CameraApp(CameraAppHost):
 
         self._wait_for_stage_event(_match_completed, min_seq=min_seq, timeout_s=timeout_s)
 
-    def append_local_log(self, line: str) -> None:
+    def append_local_log(self: CameraAppHost, line: str) -> None:
         """Append a timestamped message to the local stage/status log."""
         t = self._now_hhmmss()
         txt = f"{t} {line}".strip()
@@ -898,7 +895,7 @@ class CameraApp(CameraAppHost):
 
 
     #make the json & pass it to the zmq class to send
-    def send_message(self) -> None:
+    def send_message(self: CameraAppHost) -> None:
         """Parse the free-text command box and send a JSON stage command."""
         if not (self.zmq_thread and self.zmq_thread.running):
             print("[ZMQ] Not connected.")
@@ -930,26 +927,31 @@ class CameraApp(CameraAppHost):
         json_msg = json.dumps(msg)
         self.zmq_thread.send_message(json_msg)
 
-    def _on_stage_routine_finished(self) -> None:
+    def _on_stage_routine_finished(self: CameraAppHost) -> None:
         """Run end-of-routine actions after the stage sequence completes."""
         self.append_local_log("[StageRoutine] Routine finished.")
         self.resolution_app_after_routine()
         self.power_meter_after_routine()
         self.spectro_meter_after_routine()
 
-    def resolution_app_after_routine(self) -> None:
+    def resolution_app_after_routine(self: CameraAppHost) -> None:
         """launch a final multi-image USAF run if finished."""
         if getattr(self.stage_routine, "running", False) or not self.autofocus_best_image_paths:
             return
         image_paths = list(self.autofocus_best_image_paths)
         self.autofocus_best_image_paths.clear()
+
+        resolution_cmd = [sys.executable, "-m", str(C.RESOLUTION_APP_PATH), *image_paths]
+        if self.config_path is not None:
+            resolution_cmd.append("--usaf-config-path")
+            resolution_cmd.append(str(self.config_path))
         subprocess.Popen(
-            [sys.executable, "-m", str(C.RESOLUTION_APP_PATH), *image_paths],
+            resolution_cmd,
             cwd=str(C.ROOT_DIR),
         )
         self.append_local_log(f"[AF] launched final USAF UI for {len(image_paths)} image(s)")
 
-    def _handle_completed_stage_stop_actions(self) -> bool:
+    def _handle_completed_stage_stop_actions(self: CameraAppHost) -> bool:
         """Run stop-specific actions after a custom stage stop completes."""
         stop = self.stage_routine.CurrentCompletedStop()
         if not stop or len(stop) < 4:
@@ -1010,7 +1012,7 @@ class CameraApp(CameraAppHost):
     #------------------------------------------------------------------------------------------------------------------
 
 
-    def open_stage_sequence_editor(self) -> None:
+    def open_stage_sequence_editor(self: CameraAppHost) -> None:
         """Open the custom stage sequence editor and save its stops."""
         dialog = StageSequenceEditorDialog(getattr(self, "custom_stage_sequence", None), self)
         if dialog.exec_() != QDialog.Accepted:
@@ -1018,7 +1020,7 @@ class CameraApp(CameraAppHost):
         self.custom_stage_sequence = dialog.get_stops()
         self.append_local_log(f"[StageSequence] saved {len(self.custom_stage_sequence)} stop(s)")
 
-    def open_projection_settings_editor(self) -> None:
+    def open_projection_settings_editor(self: CameraAppHost) -> None:
         """Open the projection settings editor and save display/pattern settings."""
         dialog = ProjectionSettingsDialog(getattr(self, "projection_settings", None), self)
         if dialog.exec_() != QDialog.Accepted:
@@ -1042,20 +1044,20 @@ class CameraApp(CameraAppHost):
         if applied:
             self.append_local_log("[Projection] solid color projection updated on screen")
 
-    def _resume_pause_enabled(self) -> bool:
+    def _resume_pause_enabled(self: CameraAppHost) -> bool:
         """Return whether stage routines should pause after each stop."""
         if hasattr(self, "resumePauseMode_check"):
             return self.resumePauseMode_check.isChecked()
         return True
 
-    def _refresh_resume_button_state(self) -> None:
+    def _refresh_resume_button_state(self: CameraAppHost) -> None:
         """Enable Resume only when allowed and autofocus is not running."""
         if not hasattr(self, "resumeRoutine_btn"):
             return
         autofocus_running = bool(self.af_thread and self.af_thread.is_alive())
         self.resumeRoutine_btn.setEnabled(self._resume_pause_enabled() and not autofocus_running)
 
-    def start_stage_routine(self) -> None:
+    def start_stage_routine(self: CameraAppHost) -> None:
         """Start the configured custom or fallback stage routine."""
         # For now, use your hardcoded test values
         self.autofocus_best_image_paths.clear()
@@ -1074,11 +1076,11 @@ class CameraApp(CameraAppHost):
             self.stage_routine.ClearCustomStops()
         self.stage_routine.StartRoutine()
 
-    def resume_stage_routine(self) -> None:
+    def resume_stage_routine(self: CameraAppHost) -> None:
         """Resume a paused stage routine."""
         self.stage_routine.Resume()
 
-    def send_stage_move(self, x: float, y: float, z: float) -> None:
+    def send_stage_move(self: CameraAppHost, x: float, y: float, z: float) -> None:
         """Send a MoveToXYZ command for StageRoutine callbacks."""
         if not (self.zmq_thread and self.zmq_thread.running):
             print("[ZMQ] Not connected (cannot send stage move).")
@@ -1098,7 +1100,7 @@ class CameraApp(CameraAppHost):
 
 
 
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self: CameraAppHost, event: QCloseEvent) -> None:
         """Clean up cameras, workers, ZMQ threads, and windows on exit."""
         try:
             self.af_cancel.set()
@@ -1128,7 +1130,7 @@ class CameraApp(CameraAppHost):
         self.projection_windows.clear()
         event.accept()
 
-    def _on_screenshot(self, cam_index: int) -> None:
+    def _on_screenshot(self: CameraAppHost, cam_index: int) -> None:
         """Capture and log a screenshot from the selected camera."""
         if cam_index < 0 or cam_index >= self.cam_mgr.num_cameras:
             self.append_local_log(f"[Screenshot] cam={cam_index+1} not available")
@@ -1141,15 +1143,3 @@ class CameraApp(CameraAppHost):
                 self.append_local_log(f"[Screenshot] failed cam={cam_index+1}")
         except Exception as e:
             self.append_local_log(f"[Screenshot] error: {e}")
-
-
-
-if __name__ == "__main__":
-    app = QApplication(sys.argv)
-    win = CameraApp()
-    win.show()
-    sys.exit(app.exec_())
-
-
-# Non-breaking alias for future rename
-PythonGUI = CameraApp
