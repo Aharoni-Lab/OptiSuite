@@ -53,6 +53,26 @@
             "aberrations": false
         }
     },
+    "base": {
+        "project_interval_ms": 1000,
+        "screenshot_dir": "scope+photo",
+        "pycro_host": "localhost",
+        "mm_port": 5655,
+        "mm_app_path": "C:\\Program Files\\Micro-Manager-2.0",
+        "mm_config": "inSiliScope_Basic.cfg",
+        "native_stage_host": "localhost",
+        "native_stage_cmd_port": 5555,
+        "native_stage_event_port": 5556,
+        "pycro_stage_host": "localhost",
+        "pycro_stage_cmd_port": 5655,
+        "pycro_stage_event_port": 5656,
+        "spectrometer_dll_candidates": [
+            "TLCCS_64.dll",
+            "C:\\Program Files\\IVI Foundation\\VISA\\Win64\\Bin\\TLCCS_64.dll",
+            "C:\\Program Files\\IVI Foundation\\VISA\\Win64\\TLCCS\\Bin\\TLCCS_64.dll",
+            "C:\\Program Files\\Thorlabs\\Scientific Imaging\\ThorSpectra\\TLCCS_64.dll"
+        ]
+    },
     "camera": [
         {
             "exposure": 33333.0,

@@ -121,6 +121,8 @@ class CameraApp(QWidget):
         self.setWindowTitle("OptiSuite GUI interface")
         # We set a fixed size later after building the layout.
 
+        # load the configuration file stored from the previous session
+        self.startup_config()
         # config path
         self.config_path = None
 
@@ -252,6 +254,7 @@ class CameraApp(QWidget):
         #---------------------------------------------------------------------------------------------------------------------------------
 
         self.build_ui()
+        self._load_saved_config()
 
         # Timer to update frames
         self.timer = QTimer()

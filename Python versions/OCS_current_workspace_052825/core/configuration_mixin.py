@@ -6,6 +6,7 @@ from typing import Any, TYPE_CHECKING
 
 from configuration_dialog import ConfigurationDialog
 from PyQt5.QtWidgets import QDialog
+import constants as C
 
 if TYPE_CHECKING:
     from core.camera_app_protocol import CameraAppHost
@@ -62,15 +63,117 @@ class ConfigurationMixin:
         if dialog.exec_() != QDialog.Accepted:
             return
         if dialog.load_config:
-            self.config_path = dialog.config_path
-            self._load_default_cam_config(self.config_path)
-            self._load_default_usaf_config(self.config_path)
-            self._load_default_stage_sequence(self.config_path)
-            self.append_local_log(f"[Configuration] loaded {self.config_path};")
+            self._apply_loaded_config(dialog.config_path)
+            self._store_loaded_config_path(dialog.config_path)
         elif dialog.save_config:
             self.append_local_log(f"[Configuration] saved {dialog.save_path}")
 
+    def _apply_loaded_config(self: CameraAppHost, path: Path) -> None:
+        """Load camera, USAF, and stage settings from a configuration file."""
+        self.config_path = path
+        self._load_default_cam_config(self.config_path)
+        self._load_default_usaf_config(self.config_path)
+        self._load_default_stage_sequence(self.config_path)
+        self.append_local_log(f"[Configuration] loaded {self.config_path};")
 
+    def _load_base_config(self: CameraAppHost, path: Path) -> None:
+        """
+        Apply the base section of a configuration file to the configurable constants.
+        not yet tested on hot reload. need to restart the app to apply the changes.
+        """
+        try:
+            with open(path, "r", encoding="utf-8") as file:
+                payload = json.load(file)
+            base = payload.get("base") if isinstance(payload, dict) else None
+            if not isinstance(base, dict):
+                return
+
+            if "project_interval_ms" in base:
+                C.PROJECTION_PATTERN_INTERVAL_MS = int(base["project_interval_ms"])
+
+            screenshot_dir = str(base.get("screenshot_dir", "") or "").strip()
+            if screenshot_dir:
+                screenshot_path = Path(screenshot_dir)
+                if not screenshot_path.is_absolute():
+                    screenshot_path = C.ROOT_DIR / screenshot_path
+                C.SCREENSHOT_DIR = screenshot_path
+                self.save_dir = str(C.SCREENSHOT_DIR)
+                if hasattr(self.cam_mgr, "save_dir"):
+                    self.cam_mgr.save_dir = self.save_dir
+
+            if "pycro_host" in base:
+                C.PYCRO_LOCAL_HOST = str(base["pycro_host"])
+            if "mm_port" in base:
+                C.DEFAULT_MM_PORT = int(base["mm_port"])
+            if "mm_app_path" in base:
+                C.DEFAULT_MM_APP_PATH = str(base["mm_app_path"])
+            if "mm_config" in base:
+                mm_config = Path(str(base["mm_config"]))
+                C.DEFAULT_MM_CONFIG = mm_config if mm_config.is_absolute() else C.APP_DIR / mm_config
+
+            if "native_stage_host" in base:
+                C.NATIVE_STAGE_HOST = str(base["native_stage_host"])
+                self.native_stage_host = C.NATIVE_STAGE_HOST
+            if "native_stage_cmd_port" in base:
+                C.NATIVE_STAGE_CMD_PORT = int(base["native_stage_cmd_port"])
+                self.native_stage_cmd_port = C.NATIVE_STAGE_CMD_PORT
+            if "native_stage_event_port" in base:
+                C.NATIVE_STAGE_EVENT_PORT = int(base["native_stage_event_port"])
+                self.native_stage_event_port = C.NATIVE_STAGE_EVENT_PORT
+            if "pycro_stage_host" in base:
+                C.PYCRO_STAGE_HOST = str(base["pycro_stage_host"])
+                self.pycro_stage_host = C.PYCRO_STAGE_HOST
+            if "pycro_stage_cmd_port" in base:
+                C.PYCRO_STAGE_CMD_PORT = int(base["pycro_stage_cmd_port"])
+                self.pycro_stage_cmd_port = C.PYCRO_STAGE_CMD_PORT
+            if "pycro_stage_event_port" in base:
+                C.PYCRO_STAGE_EVENT_PORT = int(base["pycro_stage_event_port"])
+                self.pycro_stage_event_port = C.PYCRO_STAGE_EVENT_PORT
+
+            if "spectrometer_dll_candidates" in base:
+                C.TLCCS_DLL_CANDIDATES = tuple(str(item) for item in base["spectrometer_dll_candidates"])
+
+            self.stage_host, self.stage_cmd_port, self.stage_event_port = self._stage_ports_for_backend(self.hardware_backend)
+        except Exception as e:
+            print(f"[Configuration] failed to load base configuration from {path}: {e}")
+
+    def _store_loaded_config_path(self: CameraAppHost, path: Path) -> None:
+        """Save the loaded configuration file path for the next startup."""
+        try:
+            C.LAST_LOADED_CONFIG_PATH_FILE.write_text(str(Path(path).resolve()), encoding="utf-8")
+        except Exception as e:
+            print(f"[Configuration] failed to store loaded config path: {e}")
+
+    def _load_saved_config(self: CameraAppHost) -> None:
+        """Load the configuration file stored from the previous session."""
+        try:
+            if not C.LAST_LOADED_CONFIG_PATH_FILE.is_file():
+                return
+            saved_path = Path(C.LAST_LOADED_CONFIG_PATH_FILE.read_text(encoding="utf-8").strip())
+        except Exception as e:
+            print(f"[Configuration] failed to read saved config path: {e}")
+            return
+        if not saved_path.is_file():
+            print(f"[Configuration] saved config file not found: {saved_path}")
+            return
+        self._apply_loaded_config(saved_path)
+
+    def startup_config(self: CameraAppHost) -> None:
+        """
+        Load the configuration file stored from the previous session.
+        Happen right after the app starts loading ip and port settings.
+        """
+        try:
+            if not C.LAST_LOADED_CONFIG_PATH_FILE.is_file():
+                return
+            saved_path = Path(C.LAST_LOADED_CONFIG_PATH_FILE.read_text(encoding="utf-8").strip())
+        except Exception as e:
+            print(f"[Configuration] failed to read saved config path: {e}")
+            return
+        if not saved_path.is_file():
+            print(f"[Configuration] saved config file not found: {saved_path}")
+            return
+        self._load_base_config(saved_path)
 
     def _load_default_cam_config(self: CameraAppHost, path: Path) -> None:
         """Load default camera configuration from config.json."""

@@ -19,6 +19,7 @@ PYCRO_SERVER_PATH = APP_DIR / "pycro_server_headless.py"                # fixed
 PYCRO_BRIDGE_PATH = APP_DIR / "pycro_manager_zmq_bridge.py"             # fixed
 RESOLUTION_APP_PATH = "usaf_interface.resolution_app"                   # fixed
 DEFAULT_CONFIG_PATH = APP_DIR                                           # fixed
+LAST_LOADED_CONFIG_PATH_FILE = APP_DIR / ".last_loaded_config_path"     # fixed
 SCREENSHOT_DIR = ROOT_DIR / "screenshots"                               # configurable: need reset all camera manager and reset the CameraApp variable
 DEFAULT_CAPTURE_DIR = APP_DIR / "captures"                              # fixed
 
