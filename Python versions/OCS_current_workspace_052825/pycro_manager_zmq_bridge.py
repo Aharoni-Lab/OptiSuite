@@ -6,10 +6,11 @@ import time
 from datetime import datetime, timezone
 
 import zmq
+import constants as C
 
 
 class PycroManagerStage:
-    def __init__(self, mm_host="127.0.0.1", mm_port=4827):
+    def __init__(self, mm_host=C.PYCRO_LOCAL_HOST, mm_port=C.DEFAULT_MM_PORT):
         self.mm_host = mm_host
         self.mm_port = int(mm_port)
         try:
@@ -112,7 +113,7 @@ class PycroManagerStage:
 
 
 class PycroManagerZmqBridge:
-    def __init__(self, host="127.0.0.1", command_port=5655, event_port=5656, mm_host="127.0.0.1", mm_port=4827):
+    def __init__(self, host=C.PYCRO_STAGE_HOST, command_port=C.PYCRO_STAGE_CMD_PORT, event_port=C.PYCRO_STAGE_EVENT_PORT, mm_host=C.PYCRO_LOCAL_HOST, mm_port=C.DEFAULT_MM_PORT):
         self.host = host
         self.command_port = int(command_port)
         self.event_port = int(event_port)
@@ -226,11 +227,11 @@ class PycroManagerZmqBridge:
 
 def main():
     parser = argparse.ArgumentParser(description="OptiSuite Pycro-Manager ZeroMQ bridge")
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--command-port", type=int, default=5655)
-    parser.add_argument("--event-port", type=int, default=5656)
-    parser.add_argument("--mm-host", default="127.0.0.1", help="Micro-Manager/Pycro-Manager ZMQ host")
-    parser.add_argument("--mm-port", type=int, default=4827, help="Micro-Manager/Pycro-Manager ZMQ port")
+    parser.add_argument("--host", default=C.PYCRO_STAGE_HOST)
+    parser.add_argument("--command-port", type=int, default=C.PYCRO_STAGE_CMD_PORT)
+    parser.add_argument("--event-port", type=int, default=C.PYCRO_STAGE_EVENT_PORT)
+    parser.add_argument("--mm-host", default=C.PYCRO_LOCAL_HOST, help="Micro-Manager/Pycro-Manager ZMQ host")
+    parser.add_argument("--mm-port", type=int, default=C.DEFAULT_MM_PORT, help="Micro-Manager/Pycro-Manager ZMQ port")
     args = parser.parse_args()
 
     bridge = PycroManagerZmqBridge(args.host, args.command_port, args.event_port, args.mm_host, args.mm_port)

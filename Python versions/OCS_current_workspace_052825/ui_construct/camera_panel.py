@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QDoubleSpinBox, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
-from constants import BACKEND_NATIVE
+import constants as C
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 OVERLAY_BTN_STYLE = (
     "QPushButton { background: rgba(255, 255, 255, 210); color: #111; "
@@ -301,7 +301,7 @@ class CameraPanelUI:
         """Refresh camera labels, controls, exposure, gain, and score choices."""
         print("-------------4-------------------")
         if hasattr(self, "characterization_camera_select"):
-            self.characterization_camera_select.setEnabled(self.hardware_backend == BACKEND_NATIVE)
+            self.characterization_camera_select.setEnabled(self.hardware_backend == C.BACKEND_NATIVE)
         print("-------------5-------------------")
 
         for i, label in enumerate(self.cam_labels):

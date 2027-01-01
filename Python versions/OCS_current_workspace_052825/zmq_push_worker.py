@@ -2,6 +2,8 @@ import threading
 
 import zmq
 
+import constants as C
+
 # used in 2camera_ZeroMQ_06132026.py
 #python gui to c# stage
 class ZMQWorker(threading.Thread):
@@ -11,7 +13,7 @@ class ZMQWorker(threading.Thread):
     Kept intentionally small so GUI code can own higher-level protocol (JSON schema, etc).
     """
 
-    def __init__(self, host="localhost", port=5555):
+    def __init__(self, host=C.NATIVE_STAGE_HOST, port=C.NATIVE_STAGE_CMD_PORT):
         super().__init__()
         self.host = host
         self.port = port

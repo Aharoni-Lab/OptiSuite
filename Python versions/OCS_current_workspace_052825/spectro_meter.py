@@ -9,6 +9,8 @@ from scipy.signal import find_peaks, savgol_filter
 from ctypes import byref, c_double, c_int, c_void_p, cdll
 from datetime import datetime
 
+import constants as C
+
 
 
 
@@ -391,12 +393,7 @@ class SpectrometerWorker(threading.Thread):
                 self.bus.status.emit("Spectrometer disconnected.")
 
     def _load_tlccs_library(self):
-        candidates = [
-            "TLCCS_64.dll",
-            r"C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLCCS_64.dll",
-            r"C:\Program Files\IVI Foundation\VISA\Win64\TLCCS\Bin\TLCCS_64.dll",
-            r"C:\Program Files\Thorlabs\Scientific Imaging\ThorSpectra\TLCCS_64.dll",
-        ]
+        candidates = C.TLCCS_DLL_CANDIDATES
         errors = []
         for path in candidates:
             try:

@@ -9,7 +9,7 @@ from PyQt5.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PyQt5.QtWidgets import QAction, QComboBox, QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 SLIDE_OPTIONS = ("PSF", "Slices", "Resolution target", "Fluorescence slide", "PSFcheck", "MicroLED pannel")
 RESOLUTION_SLIDE_OPTIONS = ("R1S1L1N", "R1L1S1P")

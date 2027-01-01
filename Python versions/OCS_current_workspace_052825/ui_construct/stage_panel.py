@@ -18,10 +18,10 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
 )
 
-from constants import BACKEND_LABELS, BACKEND_NATIVE, BACKEND_PYCRO
+import constants as C
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 STAGE_COMMANDS = (
     "RunToAlign",
@@ -187,8 +187,8 @@ class StagePanelUI:
     def _build_backend_row(self: CameraAppHost) -> QHBoxLayout:
         """Build the hardware backend select box."""
         self.backend_select = QComboBox()
-        self.backend_select.addItem(BACKEND_LABELS[BACKEND_NATIVE], BACKEND_NATIVE)
-        self.backend_select.addItem(BACKEND_LABELS[BACKEND_PYCRO], BACKEND_PYCRO)
+        self.backend_select.addItem(C.BACKEND_LABELS[C.BACKEND_NATIVE], C.BACKEND_NATIVE)
+        self.backend_select.addItem(C.BACKEND_LABELS[C.BACKEND_PYCRO], C.BACKEND_PYCRO)
         backend_index = self.backend_select.findData(self.hardware_backend)
         self.backend_select.setCurrentIndex(max(0, backend_index))
         self.backend_select.currentIndexChanged.connect(self.on_backend_changed)

@@ -7,7 +7,7 @@ from PyQt5.QtCore import QEvent, QObject, QPoint, Qt
 from PyQt5.QtWidgets import QLabel
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 
 

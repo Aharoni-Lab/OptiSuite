@@ -5,7 +5,7 @@ from typing import Any, TYPE_CHECKING
 from spectro_meter import SpectrometerWindow, SpectrometerWorker
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost, FinishedCallback
+    from core.camera_app_protocol import CameraAppHost, FinishedCallback
 
 
 

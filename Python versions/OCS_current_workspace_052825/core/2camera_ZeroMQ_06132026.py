@@ -1,5 +1,11 @@
-import importlib.util
+# APP_DIR: OCS_current_workspace_052825, holds the other modules and the pycro scripts
+# ROOT_DIR: OptiSuite, holds usaf_interface
 import sys
+import constants as C
+for folder in (C.ROOT_DIR, C.APP_DIR):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
 import os
 import socket
 import signal
@@ -8,55 +14,34 @@ import queue
 import subprocess
 import threading
 import time
-from ctypes import byref, c_double, c_int, c_void_p, cdll
-from pathlib import Path
-ROOT_DIR = Path(__file__).resolve().parents[2]
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
-from collections import deque
 from datetime import datetime, timezone
-from PyQt5.QtWidgets import QApplication, QLineEdit
-from PyQt5.QtWidgets import QFileDialog
+from typing import Any, Callable
+import json
+
+from PyQt5.QtWidgets import QApplication
 from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QAbstractItemView, QDialog, QDoubleSpinBox, QListWidget, QListWidgetItem, QSlider
-from PyQt5.QtCore import QEvent, QObject, QTimer, Qt, pyqtSignal
+from PyQt5.QtWidgets import QDialog, QDoubleSpinBox
+from PyQt5.QtCore import QTimer, Qt
 from PyQt5.QtGui import QCloseEvent, QImage, QPixmap, QPainter, QPen, QColor
-import gxipy as gx
-import json #for sending run commands
-import autofocus as af
+
 from camera_manager_class_import_120425 import CameraManager #camera manager class
 from camera_source_router import CharacterizationCameraRouter
 from stage_routine_import_013026 import StageRoutine #stage routine class
 from zmq_push_worker import ZMQWorker
 from zmq_pull_listener import ZMQPullListener
-from autofocus_routine import AutofocusRoutine
 from stage_seq_editor import StageSequenceEditorDialog
-from projection_settings import ProjectionSettingsDialog, ProjectionWindow
-from configuration_dialog import ConfigurationDialog
-from auto_solid_project import AutoSolidIntensityController
+from projection_settings import ProjectionSettingsDialog
 from empty_cam_mgr import EmptyCameraManager
-from power_meter import PowerMeterBus, PowerMeterWorker, PowerMeterWindow, PowerTraceWidget, format_power_watts
-from spectro_meter import SpectrometerBus, SpectrometerWorker, SpectrometerWindow, SpectrumTraceWidget
-from constants import BACKEND_NATIVE, BACKEND_PYCRO, BACKEND_LABELS, MICROSCOPE_DEFAULT_EXPOSURE_US, PROJECTION_PATTERN_INTERVAL_MS
-
-from typing import Any, Callable
+from power_meter import PowerMeterBus
+from spectro_meter import SpectrometerBus
 
 from camera_app_protocol import CameraAppHost, CameraBackend, StageEvent
-from constants import StageEventBus, UiBus
+
 
 
 
 
 #main pytHON gui FOR CAM, STAGE CONNECTION
-
-
-
-
-
-
-
-
-
 #import the camera functinality from another file
 # -------- Main GUI Application -------- #
 # Mixins and UI classes (ui_construct) are listed on CameraAppHost, with QWidget last.
@@ -73,27 +58,27 @@ class CameraApp(CameraAppHost):
     #---------------------------------------------------------------------------------------------------------------------------------
     def _stage_ports_for_backend(self, backend: str) -> tuple[str, int, int]:
         """Return the ZMQ command and event ports for the selected hardware backend."""
-        if backend == BACKEND_PYCRO:
+        if backend == C.BACKEND_PYCRO:
             return self.pycro_stage_host, self.pycro_stage_cmd_port, self.pycro_stage_event_port
         return self.native_stage_host, self.native_stage_cmd_port, self.native_stage_event_port
 
     def _stage_status_prefix(self) -> str:
         """Return the stage label prefix shown for the active hardware backend."""
-        return "Pycro stage" if getattr(self, "hardware_backend", BACKEND_NATIVE) == BACKEND_PYCRO else "C# stage"
+        return "Pycro stage" if getattr(self, "hardware_backend", C.BACKEND_NATIVE) == C.BACKEND_PYCRO else "C# stage"
 
     def _apply_microscope_default_exposure(self, manager: CameraBackend) -> None:
         """Apply the default microscope exposure to camera slot 1 if available."""
         if getattr(manager, "num_cameras", 0) <= 0:
             return
         try:
-            ok, applied = manager.set_exposure(0, MICROSCOPE_DEFAULT_EXPOSURE_US)
+            ok, applied = manager.set_exposure(0, C.MICROSCOPE_DEFAULT_EXPOSURE_US)
             print(f"[Camera] Microscope default exposure set to {applied:.2f} us (ok={ok})")
         except Exception as e:
             print(f"[Camera] Could not set microscope default exposure: {e}")
 
     def _create_camera_manager(self, backend: str) -> CameraBackend:
         """Create the camera manager or fallback manager for the requested backend."""
-        if backend == BACKEND_PYCRO:
+        if backend == C.BACKEND_PYCRO:
             try:
                 from pycro_camera_client import PycroManagerCameraManager
 
@@ -147,21 +132,21 @@ class CameraApp(CameraAppHost):
         self.zmq_events = None
 
         # hard coded TCP setup, only accesses via config functions
-        self.native_stage_host = "localhost"
-        self.native_stage_cmd_port = 5555
-        self.native_stage_event_port = 5556
-        self.pycro_stage_host = "127.0.0.1"
-        self.pycro_stage_cmd_port = 5655
-        self.pycro_stage_event_port = 5656
+        self.native_stage_host = C.NATIVE_STAGE_HOST
+        self.native_stage_cmd_port = C.NATIVE_STAGE_CMD_PORT
+        self.native_stage_event_port = C.NATIVE_STAGE_EVENT_PORT
+        self.pycro_stage_host = C.PYCRO_STAGE_HOST
+        self.pycro_stage_cmd_port = C.PYCRO_STAGE_CMD_PORT
+        self.pycro_stage_event_port = C.PYCRO_STAGE_EVENT_PORT
 
         # get the hardware backend from the environment variable, if not set, use the default
-        self.hardware_backend = os.environ.get("OPTISUITE_BACKEND", BACKEND_NATIVE).strip().lower()
-        if self.hardware_backend not in BACKEND_LABELS:
-            self.hardware_backend = BACKEND_NATIVE
+        self.hardware_backend = os.environ.get("OPTISUITE_BACKEND", C.BACKEND_NATIVE).strip().lower()
+        if self.hardware_backend not in C.BACKEND_LABELS:
+            self.hardware_backend = C.BACKEND_NATIVE
         # pycro helper processes if backend is pycro
         self._pycro_headless_proc = None
         self._pycro_bridge_proc = None
-        if self.hardware_backend == BACKEND_PYCRO:
+        if self.hardware_backend == C.BACKEND_PYCRO:
             try:
                 headless_ready = self._start_pycro_headless()
             except Exception as e:
@@ -185,7 +170,7 @@ class CameraApp(CameraAppHost):
         self._stage_seq_lock = threading.Lock()
         self._stage_last_seq = 0
         # stage event bus for the stage event signals
-        self.stage_event_bus = StageEventBus()
+        self.stage_event_bus = C.StageEventBus()
         self.stage_event_bus.message.connect(self.on_stage_event)
         self.stage_event_bus.stage_routine_finished.connect(self._on_stage_routine_finished)
 
@@ -194,7 +179,7 @@ class CameraApp(CameraAppHost):
         #---------------------------------------------------------------------------------------------------------------------------------
 
         # ui bus for the ui event signals
-        self.ui_bus = UiBus()
+        self.ui_bus = C.UiBus()
         self.ui_bus.log.connect(self.append_local_log)
         self.ui_bus.autofocus_finished.connect(self._on_autofocus_finished)
         self.ui_bus.auto_solid_apply.connect(self._on_auto_solid_apply)
@@ -241,7 +226,7 @@ class CameraApp(CameraAppHost):
         self.custom_stage_sequence = None
 
         # save directory for the screenshots
-        self.save_dir = r"C:\Users\stimscope1\Documents\OptiSuite\screenshots"
+        self.save_dir = str(C.SCREENSHOT_DIR)
 
         #---------------------------------------------------------------------------------------------------------------------------------
         # Camera Manager and Zoom Setup
@@ -306,7 +291,7 @@ class CameraApp(CameraAppHost):
 
     def on_characterization_camera_changed(self, _index: int | None = None) -> None:
         """Switch the Cam 2 characterization source in native backend mode."""
-        if self.hardware_backend != BACKEND_NATIVE:
+        if self.hardware_backend != C.BACKEND_NATIVE:
             return
         if not hasattr(self, "characterization_camera_select"):
             return
@@ -362,7 +347,7 @@ class CameraApp(CameraAppHost):
         with self._stage_seq_lock:
             self._stage_last_seq = 0
 
-        if backend == BACKEND_PYCRO:
+        if backend == C.BACKEND_PYCRO:
             try:
                 headless_ready = self._start_pycro_headless()
             except Exception as e:
@@ -379,7 +364,7 @@ class CameraApp(CameraAppHost):
         self._refresh_camera_ui_state()
         self.stage_status.setText(f"{self._stage_status_prefix()}: backend selected")
         self.append_local_log(
-            f"[Backend] selected {BACKEND_LABELS.get(backend, backend)} "
+            f"[Backend] selected {C.BACKEND_LABELS.get(backend, backend)} "
             f"(stage tcp://{self.stage_host}:{self.stage_cmd_port}, events {self.stage_event_port})"
         )
 
@@ -419,7 +404,7 @@ class CameraApp(CameraAppHost):
         deadline = time.time() + float(timeout_s)
         while time.time() < deadline:
             try:
-                with socket.create_connection(("127.0.0.1", int(port)), timeout=0.35):
+                with socket.create_connection((C.PYCRO_LOCAL_HOST, int(port)), timeout=0.35):
                     return True
             except OSError:
                 time.sleep(0.25)
@@ -427,18 +412,17 @@ class CameraApp(CameraAppHost):
 
     def _start_pycro_headless(self) -> bool:
         """Launch pycro_server_headless.py and wait until Micro-Manager Core is ready."""
-        base = Path(__file__).resolve().parent
-        ready_file = base / ".pycro_core_ready"
+        ready_file = C.PYCRO_READY_PATH
         try:
             ready_file.unlink()
         except OSError:
             pass
-        kwargs = {"cwd": str(base)}
+        kwargs = {"cwd": str(C.APP_DIR)}
         if sys.platform == "win32":
             # Needed so we can send CTRL_BREAK_EVENT for graceful stop_headless().
             kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
         self._pycro_headless_proc = subprocess.Popen(
-            [sys.executable, str(base / "pycro_server_headless.py")],
+            [sys.executable, str(C.PYCRO_SERVER_PATH)],
             **kwargs,
         )
         deadline = time.monotonic() + 180
@@ -446,8 +430,8 @@ class CameraApp(CameraAppHost):
             if ready_file.exists():
                 return True
             if self._pycro_headless_proc.poll() is not None:
-                if self._wait_for_local_port(4827, timeout_s=1.0):
-                    print("[Backend] headless exited but port 4827 is open; starting the stage bridge")
+                if self._wait_for_local_port(C.DEFAULT_MM_PORT, timeout_s=1.0):
+                    print(f"[Backend] headless exited but port {C.DEFAULT_MM_PORT} is open; starting the stage bridge")
                     return True
                 break
             time.sleep(0.25)
@@ -460,10 +444,9 @@ class CameraApp(CameraAppHost):
 
     def _start_pycro_bridge(self) -> None:
         """Launch pycro_manager_zmq_bridge.py after headless MM is up."""
-        base = Path(__file__).resolve().parent
         self._pycro_bridge_proc = subprocess.Popen(
-            [sys.executable, str(base / "pycro_manager_zmq_bridge.py")],
-            cwd=str(base),
+            [sys.executable, str(C.PYCRO_BRIDGE_PATH)],
+            cwd=str(C.APP_DIR),
         )
 
  
@@ -700,7 +683,7 @@ class CameraApp(CameraAppHost):
         self.stage_host, self.stage_cmd_port, self.stage_event_port = self._stage_ports_for_backend(self.hardware_backend)
         self.status_label.setText("Checking stage...")
         self.append_local_log(
-            f"[Backend] checking {BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)} "
+            f"[Backend] checking {C.BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)} "
             f"stage tcp://{self.stage_host}:{self.stage_cmd_port}"
         )
         self.zmq_thread = ZMQWorker(self.stage_host, self.stage_cmd_port)
@@ -718,9 +701,9 @@ class CameraApp(CameraAppHost):
             self.disconnect_zmq()
             return
 
-        self.status_label.setText(f"Connected ({BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)})")
+        self.status_label.setText(f"Connected ({C.BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)})")
         self.append_local_log(
-            f"[Backend] connected to {BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)} "
+            f"[Backend] connected to {C.BACKEND_LABELS.get(self.hardware_backend, self.hardware_backend)} "
             f"stage tcp://{self.stage_host}:{self.stage_cmd_port}"
         )
 
@@ -961,8 +944,8 @@ class CameraApp(CameraAppHost):
         image_paths = list(self.autofocus_best_image_paths)
         self.autofocus_best_image_paths.clear()
         subprocess.Popen(
-            [sys.executable, "-m", "usaf_interface.resolution_app", *image_paths],
-            cwd=str(ROOT_DIR),
+            [sys.executable, "-m", str(C.RESOLUTION_APP_PATH), *image_paths],
+            cwd=str(C.ROOT_DIR),
         )
         self.append_local_log(f"[AF] launched final USAF UI for {len(image_paths)} image(s)")
 

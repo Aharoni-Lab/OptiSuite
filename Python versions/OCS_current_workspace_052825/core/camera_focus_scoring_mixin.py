@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import autofocus as af
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 
 

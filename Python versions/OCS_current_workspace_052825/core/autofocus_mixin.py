@@ -8,10 +8,10 @@ import subprocess
 from typing import TYPE_CHECKING
 
 from autofocus_routine import AutofocusRoutine
-ROOT_DIR = Path(__file__).resolve().parents[2]
+import constants as C
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost, FinishedCallback
+    from core.camera_app_protocol import CameraAppHost, FinishedCallback
 
 
 
@@ -75,7 +75,7 @@ class AutofocusMixin:
                 self.autofocus_best_image_paths.append(str(best_img_path))
                 self.ui_bus.log.emit(f"[AF] done best_z={best_z:.3f}")
 
-                resolution_cmd = [sys.executable, "-m", "usaf_interface.resolution_app", str(best_img_path)]
+                resolution_cmd = [sys.executable, "-m", str(C.RESOLUTION_APP_PATH), str(best_img_path)]
                 if no_ui:
                     resolution_cmd.append("--no-ui")
                 if self.config_path is not None:
@@ -83,7 +83,7 @@ class AutofocusMixin:
                     resolution_cmd.append(str(self.config_path))
                 subprocess.Popen(
                     resolution_cmd,
-                    cwd=str(ROOT_DIR),
+                    cwd=str(C.ROOT_DIR),
                 )
                 
                 self.ui_bus.log.emit(f"[AF] launched USAF UI for {best_img_path}")

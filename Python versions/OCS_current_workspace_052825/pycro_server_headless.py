@@ -23,20 +23,14 @@ import sys
 import time
 from pathlib import Path
 
-
-SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_MM_APP_PATH = r"C:\Program Files\Micro-Manager-2.0"
-DEFAULT_PORT = 4827
-DEFAULT_CONFIG = SCRIPT_DIR / "inSiliScope_Basic.cfg"
-CORE_READY_PATH = SCRIPT_DIR / ".pycro_core_ready"
-# DEFAULT_CONFIG = SCRIPT_DIR / "MMConfig_Optsuite.cfg"
+import constants as C
 
 
 def _resolve_config_path(path: str | Path) -> Path:
     """Resolve config path; relative paths are anchored to this script's directory."""
     p = Path(path)
     if not p.is_absolute():
-        p = SCRIPT_DIR / p
+        p = C.APP_DIR / p
     return p.resolve()
 
 
@@ -52,15 +46,15 @@ def _parse_args():
     parser = argparse.ArgumentParser(description="Start Micro-Manager headless ZMQ server for OptiSuite/Pycro")
     parser.add_argument(
         "--mm-app-path",
-        default=DEFAULT_MM_APP_PATH,
+        default=C.DEFAULT_MM_APP_PATH,
         help="Top-level Micro-Manager install folder (contains ImageJ.exe / MMCoreJ etc.)",
     )
     parser.add_argument(
         "--config",
-        default=str(DEFAULT_CONFIG),
+        default=str(C.DEFAULT_MM_CONFIG),
         help="Path to Micro-Manager hardware config (.cfg); relative paths use this script's folder",
     )
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="ZMQ server port (default 4827)")
+    parser.add_argument("--port", type=int, default=C.DEFAULT_MM_PORT, help=f"ZMQ server port (default {C.DEFAULT_MM_PORT})")
     parser.add_argument(
         "--python-backend",
         action="store_true",
@@ -83,7 +77,7 @@ def main():
     if not config_path.is_file():
         raise SystemExit(f"[PycroHeadless] Config file not found: {config_file}")
 
-    if _is_port_open("127.0.0.1", port):
+    if _is_port_open(C.PYCRO_LOCAL_HOST, port):
         raise SystemExit(
             f"[PycroHeadless] Port {port} is already in use. "
             "Close the Micro-Manager GUI ZMQ server or another headless instance first."
@@ -109,7 +103,7 @@ def main():
         kwargs["java_loc"] = args.java_loc
 
     try:
-        CORE_READY_PATH.unlink()
+        C.PYCRO_READY_PATH.unlink()
     except OSError:
         pass
 
@@ -134,7 +128,7 @@ def main():
             camera = core.get_camera_device()
         except Exception:
             pass
-        CORE_READY_PATH.write_text("ready", encoding="utf-8")
+        C.PYCRO_READY_PATH.write_text("ready", encoding="utf-8")
         print(f"[PycroHeadless] Core ready. Camera={camera!r}", flush=True)
         print("[PycroHeadless] Server running. Press Ctrl+C to stop.", flush=True)
 
@@ -145,7 +139,7 @@ def main():
             return
         stopping["done"] = True
         try:
-            CORE_READY_PATH.unlink()
+            C.PYCRO_READY_PATH.unlink()
         except OSError:
             pass
         print("\n[PycroHeadless] Stopping...")

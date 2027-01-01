@@ -1,12 +1,14 @@
 import os
 
+import constants as C
+
 
 
 
 
 
 class EmptyCameraManager:
-    def __init__(self, save_dir="captures", reason="No camera backend available."):
+    def __init__(self, save_dir=C.DEFAULT_CAPTURE_DIR, reason="No camera backend available."):
         self.save_dir = save_dir
         os.makedirs(self.save_dir, exist_ok=True)
         self.reason = reason

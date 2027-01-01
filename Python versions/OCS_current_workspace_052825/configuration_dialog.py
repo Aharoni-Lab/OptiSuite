@@ -10,6 +10,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
 )
 
+import constants as C
 
 class ConfigurationDialog(QDialog):
     """Small button-only JSON configuration loader/saver."""
@@ -21,8 +22,8 @@ class ConfigurationDialog(QDialog):
         self.config_path = Path(config_path) if config_path is not None else None
         self.save_path = None
         self.current_config = current_config if current_config is not None else {}
-        self.load_path_selected = Path(config_path) if config_path is not None else Path(__file__).resolve()
-        self.save_folder_selected = Path(config_path).parent if config_path is not None else Path(__file__).resolve().parent
+        self.load_path_selected = Path(config_path) if config_path is not None else C.DEFAULT_CONFIG_PATH
+        self.save_folder_selected = Path(config_path).parent if config_path is not None else C.DEFAULT_CONFIG_PATH.parent
         self.load_config = False
         self.save_config = False
 

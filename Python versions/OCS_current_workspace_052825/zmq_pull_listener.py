@@ -3,6 +3,8 @@ import time
 
 import zmq
 
+import constants as C
+
 # used in 2camera_ZeroMQ_06132026.py
 #c# stage events to python gui
 class ZMQPullListener(threading.Thread):
@@ -12,7 +14,7 @@ class ZMQPullListener(threading.Thread):
     Intended for C# -> Python status/event messages.
     """
 
-    def __init__(self, host="localhost", port=5556, on_message=None, rcv_timeout_ms=200):
+    def __init__(self, host=C.NATIVE_STAGE_HOST, port=C.NATIVE_STAGE_EVENT_PORT, on_message=None, rcv_timeout_ms=200):
         super().__init__()
         self.host = host
         self.port = port

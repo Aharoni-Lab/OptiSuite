@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from PyQt5.QtWidgets import QApplication, QGridLayout, QHBoxLayout, QVBoxLayout
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 
 class CameraAppUI:

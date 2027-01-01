@@ -1,2 +1,2 @@
-probing fucntions
 compatability with miniscope
+more config on main

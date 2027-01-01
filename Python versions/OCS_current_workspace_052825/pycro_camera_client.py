@@ -6,6 +6,8 @@ from datetime import datetime
 import cv2
 import numpy as np
 
+import constants as C
+
 # used in 2camera_ZeroMQ_06132026.py
 class PycroManagerCameraManager:
     """
@@ -15,7 +17,7 @@ class PycroManagerCameraManager:
     first implementation presents it as a single OptiSuite camera slot.
     """
 
-    def __init__(self, save_dir="captures", mm_host="127.0.0.1", mm_port=4827):
+    def __init__(self, save_dir=C.DEFAULT_CAPTURE_DIR, mm_host=C.PYCRO_LOCAL_HOST, mm_port=C.DEFAULT_MM_PORT):
         self.mm_host = mm_host
         self.mm_port = int(mm_port)
         if not self._is_port_open(self.mm_host, self.mm_port):

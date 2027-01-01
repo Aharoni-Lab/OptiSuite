@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from power_meter import PowerMeterWindow, PowerMeterWorker
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost, FinishedCallback
+    from core.camera_app_protocol import CameraAppHost, FinishedCallback
 
 
 class PowerMeterMixin:

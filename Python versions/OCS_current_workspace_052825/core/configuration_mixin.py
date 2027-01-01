@@ -8,7 +8,7 @@ from configuration_dialog import ConfigurationDialog
 from PyQt5.QtWidgets import QDialog
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost
+    from core.camera_app_protocol import CameraAppHost
 
 
 

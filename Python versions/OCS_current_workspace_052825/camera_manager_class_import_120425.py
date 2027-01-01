@@ -4,6 +4,8 @@ import gxipy as gx
 from datetime import datetime
 import threading
 
+import constants as C
+
 # used in 2camera_ZeroMQ_06132026.py
 class CameraManager:
     """Daheng-only camera backend (gxipy / GenICam).
@@ -17,7 +19,7 @@ class CameraManager:
     class itself never talks to DirectShow or Pycro-Manager.
     """
 
-    def __init__(self, save_dir="captures"):
+    def __init__(self, save_dir=C.DEFAULT_CAPTURE_DIR):
         self.device_manager = gx.DeviceManager()
         dev_info_list = self.device_manager.update_device_list()
 

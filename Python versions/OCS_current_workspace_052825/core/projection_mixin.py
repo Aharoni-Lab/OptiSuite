@@ -9,11 +9,11 @@ from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QApplication
 
 from auto_solid_project import AutoSolidIntensityController
-from constants import PROJECTION_PATTERN_INTERVAL_MS
+import constants as C
 from projection_settings import ProjectionWindow
 
 if TYPE_CHECKING:
-    from camera_app_protocol import CameraAppHost, FinishedCallback
+    from core.camera_app_protocol import CameraAppHost, FinishedCallback
 
 
 
@@ -249,7 +249,7 @@ class ProjectionMixin:
             self.append_local_log(
                 f"[Projection] Display {projector_index + 1}: {status} {index + 1}/{len(image_paths)} {path}"
             )
-            QTimer.singleShot(PROJECTION_PATTERN_INTERVAL_MS, lambda: show_next(index + 1))
+            QTimer.singleShot(C.PROJECTION_PATTERN_INTERVAL_MS, lambda: show_next(index + 1))
 
         QTimer.singleShot(0, show_next)
         return True

@@ -16,6 +16,7 @@ import subprocess
 import threading
 from collections.abc import Callable
 from typing import Any, TypedDict
+from pathlib import Path
 
 from PyQt5.QtCore import QPoint, QTimer
 from PyQt5.QtGui import QCloseEvent
@@ -34,24 +35,26 @@ from PyQt5.QtWidgets import (
     QWidget,
 )
 
-from autofocus_mixin import AutofocusMixin
-from camera_focus_scoring_mixin import CameraFocusScoringMixin
-from camera_manager_class_import_120425 import CameraManager
-from camera_preview_mixin import CameraPreviewMixin
+from core.autofocus_mixin import AutofocusMixin
+from core.camera_focus_scoring_mixin import CameraFocusScoringMixin
+from core.configuration_mixin import ConfigurationMixin
+from core.camera_preview_mixin import CameraPreviewMixin
+from core.power_meter_mixin import PowerMeterMixin
+from core.projection_mixin import ProjectionMixin
+from core.spectrometer_mixin import SpectrometerMixin
+
 from camera_source_router import CharacterizationCameraRouter
-from configuration_mixin import ConfigurationMixin
-from constants import StageEventBus, UiBus
-from empty_cam_mgr import EmptyCameraManager
-from pathlib import Path
-from power_meter import PowerMeterBus, PowerMeterWindow, PowerMeterWorker
-from power_meter_mixin import PowerMeterMixin
-from projection_mixin import ProjectionMixin
-from projection_settings import ProjectionWindow
+from camera_manager_class_import_120425 import CameraManager
 from pycro_camera_client import PycroManagerCameraManager
-from spectro_meter import SpectrometerBus, SpectrometerWindow, SpectrometerWorker
-from spectrometer_mixin import SpectrometerMixin
-from stage_routine_import_013026 import StageRoutine
+from empty_cam_mgr import EmptyCameraManager
+
 from ui_construct import CameraAppUI, CameraPanelUI, CharacterizationPlateUI, StagePanelUI
+import constants as C
+
+from power_meter import PowerMeterBus, PowerMeterWindow, PowerMeterWorker
+from spectro_meter import SpectrometerBus, SpectrometerWindow, SpectrometerWorker
+from projection_settings import ProjectionWindow
+from stage_routine_import_013026 import StageRoutine
 from zmq_pull_listener import ZMQPullListener
 from zmq_push_worker import ZMQWorker
 
@@ -107,11 +110,11 @@ class CameraAppHost(
     stage_event_queue: queue.Queue[StageEvent]
     _stage_seq_lock: threading.Lock
     _stage_last_seq: int
-    stage_event_bus: StageEventBus
+    stage_event_bus: C.StageEventBus
     preview_status: QLabel
     stage_status: QLabel
     stage_log: QPlainTextEdit
-    ui_bus: UiBus
+    ui_bus: C.UiBus
     af_cancel: threading.Event
     af_thread: threading.Thread | None
     autofocus_best_image_paths: list[str]

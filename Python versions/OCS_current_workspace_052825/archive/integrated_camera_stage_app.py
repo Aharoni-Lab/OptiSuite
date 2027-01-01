@@ -3,12 +3,8 @@ import os
 import clr
 import cv2
 import numpy as np
-import json
 import threading
 import time
-from typing import Optional, Dict, Any
-
-
 
 # Import local gxipy library
 try:
@@ -24,11 +20,11 @@ except Exception as e:
 
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QComboBox, QMessageBox, QDialog, QGridLayout, QLineEdit, QTextEdit,
-    QGroupBox, QSpinBox, QDoubleSpinBox, QCheckBox, QTabWidget
+    QComboBox, QMessageBox, QDialog, QGridLayout, QTextEdit,
+    QGroupBox, QSpinBox, QDoubleSpinBox
 )
 from PyQt5.QtCore import QTimer, QThread, pyqtSignal, QObject, QMutex, QMutexLocker, Qt
-from PyQt5.QtGui import QImage, QPixmap, QFont
+from PyQt5.QtGui import QImage, QPixmap
 
 # Load SC3U.dll
 try:

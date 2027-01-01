@@ -1,11 +1,11 @@
 import os
 import threading
-import time
 from datetime import datetime
 
 import cv2
 import numpy as np
 
+import constants as C
 
 DMK_DEFAULT_EXPOSURE_US = 66666.0
 
@@ -20,7 +20,7 @@ class OpenCVDShowCamera:
     Cam-2 override when the characterization source is dmk:N.
     """
 
-    def __init__(self, camera_index=None, save_dir="captures", display_name="DMK 27BUP031"):
+    def __init__(self, camera_index=None, save_dir=C.DEFAULT_CAPTURE_DIR, display_name="DMK 27BUP031"):
         self.camera_index = camera_index
         self.save_dir = save_dir
         self.display_name = display_name
@@ -260,7 +260,7 @@ class CharacterizationCameraRouter:
     driver. CameraManager owns Daheng hardware; this class only routes slots.
     """
 
-    def __init__(self, base_manager, save_dir="captures"):
+    def __init__(self, base_manager, save_dir=C.DEFAULT_CAPTURE_DIR):
         self.base = base_manager
         self.save_dir = save_dir
         self.override_index = 1
