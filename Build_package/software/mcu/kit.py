@@ -1,8 +1,9 @@
 # OptiSuite light kit: color and relative light level (MicroPython, Adafruit QT Py RP2040 + Adafruit AS7341 board)
 import json, os, time
 from machine import ADC, I2C, Pin, unique_id
+from neurons import DisplayError, Neurons, settings
 
-VERSION = "1.1"
+VERSION = "1.2"
 FILE = "kit_settings.json"
 PIN_SDA, PIN_SCL = 22, 23                        # the plug-in (STEMMA QT) connector
 PIN_RGB, PIN_RGB_POWER = 12, 11                  # the MCU board's own RGB light
@@ -136,17 +137,23 @@ class Kit:
         self.i2c = I2C(1, sda=Pin(PIN_SDA), scl=Pin(PIN_SCL), freq=400000)
         self.chip = AS7341(self.i2c)
         self.climate_board = SHT45(self.i2c)
+        self.neurons = Neurons(self.i2c)         # optional add-on display
         self.temp_adc = ADC(4)
         self.light = False
         self.zero = None                         # background, 10 values, until power-off
         self.ref = None                          # level that counts as 100 %
         self.name = ""
+        self.scale = None                        # micrometers per display pixel in the picture, measured by the user
+        self.auto = None                         # neuron settings to start with at power-on
         try:
             with open(FILE) as f:
                 d = json.load(f)
             self.name = str(d["name"])
             self.ref = None if d["ref"] is None else float(d["ref"])
-        except (OSError, ValueError, KeyError, TypeError):
+            self.scale = None if d.get("scale") is None else float(d["scale"])
+            if d.get("auto") is not None:
+                self.auto = settings(d["auto"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, DisplayError):
             pass                                 # first start or damaged file: use defaults
         try:
             self.chip.setup()                    # also turns the white light off
@@ -155,7 +162,8 @@ class Kit:
 
     def save(self):
         with open(FILE + ".new", "w") as f:      # a power cut never leaves half a file
-            json.dump({"name": self.name, "ref": self.ref}, f)
+            json.dump({"name": self.name, "ref": self.ref, "scale": self.scale, "auto": None if self.auto is None else
+                       ["%s=%s" % q for q in self.auto.items()]}, f)
         os.rename(FILE + ".new", FILE)
 
     def read(self, n=1):
@@ -268,6 +276,20 @@ class Kit:
         t, h = self.climate_board.read()
         return {"temperature_c": t, "humidity_percent": h}
 
+    def neuron_state(self):
+        n = self.neurons
+        r = {"showing": n.what, "um_per_pixel": self.scale, "autostart": self.auto is not None}
+        if n.playing:
+            r.update({"settings": n.s, "seconds_played": n.t / 1000, "fired": n.fired, "late_ms": n.late})
+        return r
+
+    def neuron_map(self, first):
+        """Pixel positions, 50 cells at a time"""
+        n = self.neurons
+        if not n.playing:
+            raise KitError("the neurons are not playing")
+        return {"first": first, "cells": len(n.xy), "xy": n.xy[first:first + 50]}
+
     def selftest(self):
         r = {"sensor_found": AS7341.ADDR in self.i2c.scan(), "sensor_id_ok": False, "sensor_reads": False}
         if r["sensor_found"]:
@@ -286,16 +308,18 @@ class Kit:
                 r["climate_board"] = "ok"
             except KitError:
                 r["climate_board"], r["pass"] = "damaged readings", False
+        r["neuron_display"] = "connected" if self.neurons.d.found() else "not connected"
         return r
 
     def info(self):
         return {"device": "OptiSuite light kit", "firmware": VERSION, "serial": "".join("%02x" % b for b in unique_id()),
                 "name": self.name, "reference": self.ref, "zero_done": self.zero is not None,
-                "climate_board": self.climate_board.found()}
+                "climate_board": self.climate_board.found(), "neuron_display": self.neurons.d.found()}
 
 
 HELP = ("id | selftest | zero | color [readings] | level [readings] | ref | ref clear | gain auto|lock|0.5...512 | "
-        "led on|off | stream seconds [count] | stop | climate | temp | name [text] | help")
+        "led on|off | stream seconds [count] | stop | climate | temp | name [text] | neurons [start name=value ... | stop | "
+        "show grid|cells|full | map [first] | scale um | scale clear | autostart on|off] | help")
 
 
 class Commands:
@@ -304,6 +328,7 @@ class Commands:
     def __init__(self, kit):
         self.k = kit
         self.every = None
+        self.auto = time.ticks_ms() if kit.auto else None  # next try to start the neurons by itself
 
     def run(self, line):
         w = line.split()
@@ -312,12 +337,12 @@ class Commands:
         try:
             r = self.do(w[0].lower(), w[1:], line)
             r["ok"] = True
-        except KitError as e:
+        except (KitError, DisplayError) as e:
             r = {"ok": False, "error": str(e)}
         except (ValueError, IndexError, TypeError, OverflowError):
             r = {"ok": False, "error": "wrong command or value; send: help"}
         except OSError:
-            r = {"ok": False, "error": "the sensor board does not answer: check the cable"}
+            r = {"ok": False, "error": "the %s does not answer: check the cable" % ("neuron display" if w[0].lower() == "neurons" else "sensor board")}
         r["cmd"] = w[0].lower()
         return r
 
@@ -325,6 +350,10 @@ class Commands:
         k = self.k
         if c == "help":
             return {"commands": HELP}
+        if c == "neurons":
+            return self.neurons(a)
+        if c in ("selftest", "zero", "color", "level", "ref", "gain", "stream") and k.neurons.playing:
+            raise KitError("the neurons are playing: send neurons stop first")   # a light reading would stop them for a moment
         if c == "id":
             return k.info()
         if c == "selftest":
@@ -369,8 +398,55 @@ class Commands:
             return {}
         raise ValueError
 
+    def neurons(self, a):
+        k, n = self.k, self.k.neurons
+        what = a[0].lower() if a else ""
+        if what == "start":
+            if self.every is not None:
+                raise KitError("light readings are streaming: send stop first")
+            n.start(settings(a[1:]))
+        elif what == "stop":
+            self.auto = None
+            n.stop()
+        elif what == "show":
+            n.show(a[1].lower())
+        elif what == "map":
+            return k.neuron_map(max(0, int(a[1])) if len(a) > 1 else 0)
+        elif what == "scale":
+            v = None if a[1].lower() == "clear" else float(a[1])
+            if v is not None and not 1 <= v <= 500:
+                raise KitError("the scale must be 1 to 500 um per pixel")
+            k.scale = v
+            k.save()
+        elif what == "autostart":
+            on = ("off", "on").index(a[1].lower()) == 1
+            if on and not n.playing:
+                raise KitError("start the neurons the way you want them first")
+            k.auto = dict(n.s, seconds=0, log=0) if on else None
+            k.save()
+        elif what:
+            raise ValueError
+        if what in ("start", "show"):
+            self.auto = None
+        return k.neuron_state()
+
     def tick(self):
-        """Next streamed reading, or None"""
+        """Next streamed reading or neuron report, or None"""
+        n = self.k.neurons
+        if self.auto is not None and time.ticks_diff(time.ticks_ms(), self.auto) >= 0:
+            try:
+                n.start(dict(self.k.auto))
+                self.auto = None
+            except (OSError, DisplayError):                # the display may need a moment, or is plugged in later
+                self.auto = time.ticks_add(time.ticks_ms(), 2000)
+        if n.playing:
+            try:
+                return n.tick()
+            except OSError:
+                n.playing, n.what = False, "off"
+                if self.k.auto:
+                    self.auto = time.ticks_add(time.ticks_ms(), 2000)
+                return {"neurons": "error", "error": "the neuron display does not answer: check the cable"}
         if self.every is None or time.ticks_diff(time.ticks_ms(), self.next) < 0:
             return None
         self.next = time.ticks_add(self.next, self.every)

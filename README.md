@@ -18,7 +18,7 @@ You don't need the plate or the stage.
 [Related tools](#related-tools) · [Status](#status)
 
 <p align="center">
-  <img src="Images/characterization_plate.png" width="700" alt="CAD rendering of the OptiSuite characterization plate with the light kit and the slide tray">
+  <img src="Images/characterization_plate_neuron_display.png" width="700" alt="CAD rendering of the OptiSuite characterization plate with the light kit and the neuron display in a box under the plate">
 </p>
 
 ## Quick start
@@ -85,6 +85,15 @@ from one test to the next. It is the size of a well plate, so it fits a stage wi
 
 An optional light kit made from ready-made boards goes in the two round openings, in place of the spectrometer and the power
 meter: a color sensor and a small controller (MCU). It shows the color and the relative level of the light, not the power in mW.
+
+An optional **neuron display** goes in the right slide opening, for labs without an active neural sample. A small display under the
+plate, shrunk about 10 times by a webcam lens, shows up to 250 cell-sized dots that fire and fade like neurons with a calcium indicator.
+The software saves which one fired when, so you can check your cell detection against the truth. It makes its own light, so it does not
+test the excitation light. It plugs into the light kit, hangs 46 mm below the plate, and its bought parts cost about $37.
+
+<p align="center">
+  <img src="Build_package/figures/Neuron_display_section.png" width="700" alt="Cut through the neuron display: the display at the bottom, a light shade, the upside-down webcam lens, and the tiny picture at the sample height">
+</p>
 
 **To build the plate,** see [`Build_package/`](Build_package): the [build guide](Build_package/Build_guide.pdf), parts list, print files,
 CAD and software. The pictures here are CAD renderings; this version has not been printed or tested on hardware yet.
