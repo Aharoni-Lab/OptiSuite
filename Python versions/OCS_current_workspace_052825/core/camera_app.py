@@ -129,6 +129,8 @@ class CameraApp(QWidget):
         # ZMQ Setup
         self.zmq_thread = None
         self.zmq_events = None
+        self.miniscope_zmq_thread = None
+        self.miniscope_zmq_events = None
 
         # hard coded TCP setup, only accesses via config functions
         self.native_stage_host = C.NATIVE_STAGE_HOST
@@ -137,6 +139,9 @@ class CameraApp(QWidget):
         self.pycro_stage_host = C.PYCRO_STAGE_HOST
         self.pycro_stage_cmd_port = C.PYCRO_STAGE_CMD_PORT
         self.pycro_stage_event_port = C.PYCRO_STAGE_EVENT_PORT
+        self.miniscope_host = C.MINISCOPE_HOST
+        self.miniscope_cmd_port = C.MINISCOPE_CMD_PORT
+        self.miniscope_event_port = C.MINISCOPE_EVENT_PORT
 
         # get the hardware backend from the environment variable, if not set, use the default
         self.hardware_backend = os.environ.get("OPTISUITE_BACKEND", C.BACKEND_NATIVE).strip().lower()

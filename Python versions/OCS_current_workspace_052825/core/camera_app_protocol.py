@@ -47,6 +47,7 @@ from core.camera_preview_mixin import CameraPreviewMixin
 from core.power_meter_mixin import PowerMeterMixin
 from core.projection_mixin import ProjectionMixin
 from core.spectrometer_mixin import SpectrometerMixin
+from core.miniscope_mixin import MiniscopeMixin
 
 from camera_source_router import CharacterizationCameraRouter
 from camera_manager_class_import_120425 import CameraManager
@@ -89,6 +90,7 @@ class CameraAppHost(
     PowerMeterMixin,
     ProjectionMixin,
     SpectrometerMixin,
+    MiniscopeMixin,
     CameraPreviewMixin,
     CameraAppUI,
     CameraPanelUI,
@@ -99,6 +101,11 @@ class CameraAppHost(
     config_path: Path | None
     zmq_thread: ZMQWorker | None
     zmq_events: ZMQPullListener | None
+    miniscope_zmq_thread: ZMQWorker | None
+    miniscope_zmq_events: ZMQPullListener | None
+    miniscope_host: str
+    miniscope_cmd_port: int
+    miniscope_event_port: int
     native_stage_host: str
     native_stage_cmd_port: int
     native_stage_event_port: int

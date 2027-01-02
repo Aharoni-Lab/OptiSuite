@@ -3,9 +3,11 @@ import pathlib
 
 BACKEND_NATIVE = "native"                                               # fixed
 BACKEND_PYCRO = "pycro"                                                 # fixed
+BACKEND_MINISCOPE = "miniscope"                                         # fixed
 BACKEND_LABELS = {                                                      # fixed
     BACKEND_NATIVE: "OptiSuite native",
     BACKEND_PYCRO: "Pycro-Manager",
+    BACKEND_MINISCOPE: "Miniscope",
 }
 MICROSCOPE_DEFAULT_EXPOSURE_US = 33333.33                               # fixed
 PROJECTION_PATTERN_INTERVAL_MS = 1000                                   # configurable
@@ -39,6 +41,11 @@ NATIVE_STAGE_EVENT_PORT = 5556
 PYCRO_STAGE_HOST = "localhost"                                          # pycro stage host  
 PYCRO_STAGE_CMD_PORT = 5655
 PYCRO_STAGE_EVENT_PORT = 5656
+
+# miniscope connection: independent host, ports different from the stage ZMQ
+MINISCOPE_HOST = "localhost"
+MINISCOPE_CMD_PORT = 5557
+MINISCOPE_EVENT_PORT = 5558
 
 # configurable: need restart the spectrometer
 TLCCS_DLL_CANDIDATES = (
