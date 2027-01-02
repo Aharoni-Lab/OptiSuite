@@ -195,7 +195,8 @@ class Template:
         if img is None:
             raise FileNotFoundError(path)
         if img.ndim == 3:
-            img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            # ultralytics (YOLO) replaces cv2.imread with one that returns gray images as (H, W, 1)
+            img = img[:, :, 0] if img.shape[2] == 1 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
         self.full_scale = float(np.iinfo(img.dtype).max) if img.dtype.kind == "u" else float(img.max())
         meta = json.loads(path.with_suffix(".json").read_text())
         self.pixel_um = float(meta["pixel_size_um"])
@@ -278,7 +279,8 @@ def load_capture(path: Path) -> np.ndarray:
     if img is None:
         raise FileNotFoundError(path)
     if img.ndim == 3:
-        img = cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
+        # (H, W, 1) gray images: see Template.__init__
+        img = img[:, :, 0] if img.shape[2] == 1 else cv2.cvtColor(img[:, :, :3], cv2.COLOR_BGR2GRAY)
     return img.astype(np.float32)
 
 
