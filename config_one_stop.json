@@ -1,0 +1,83 @@
+{
+    "default_routine": [
+        [
+            0,
+            0,
+            80.0,
+            "start",
+            0
+        ],
+        [
+            0,
+            0,
+            80.0,
+            "resolution",
+            0
+        ]
+    ],
+    "resolution": {
+        "classifier_model": "target_classifier.pt",
+        "usaf_target": {
+            "contrast": 0.2,
+            "plots": false,
+            "verbose": false,
+            "return_fit": true,
+            "scanline_csv": false,
+            "mtf": false,
+
+            "pixel_size": null,
+            "polarity": "auto",
+            "black_level": 0.0,
+            "out_dir": null,
+            "plot_width": null,
+            "plot_ext": ".png",
+            "skip_isolated": 1,
+            "aberrations": false,
+            "wavelengths_um": [0.47, 0.55, 0.63],
+            "airy_radius_px": null,
+            "na": null
+        },
+        "grid_target": {
+            "pitch_um": null,
+            "magnification": null,
+            "camera_pixel_um": null,
+            "pattern": null
+        },
+        "star_target": {
+            "pixel_size": null,
+            "camera_pixel": null,
+            "magnification": null,
+            "cycles": null,
+            "light": "auto",
+            "method": "fourier",
+            "aberrations": false
+        }
+    },
+    "base": {
+        "project_interval_ms": 1000,
+        "screenshot_dir": "scope+photo",
+        "pycro_host": "localhost",
+        "mm_port": 5655,
+        "mm_app_path": "C:\\Program Files\\Micro-Manager-2.0",
+        "mm_config": "inSiliScope_Basic.cfg",
+        "native_stage_host": "localhost",
+        "native_stage_cmd_port": 5555,
+        "native_stage_event_port": 5556,
+        "pycro_stage_host": "localhost",
+        "pycro_stage_cmd_port": 5655,
+        "pycro_stage_event_port": 5656,
+        "spectrometer_dll_candidates": [
+            "TLCCS_64.dll",
+            "C:\\Program Files\\IVI Foundation\\VISA\\Win64\\Bin\\TLCCS_64.dll",
+            "C:\\Program Files\\IVI Foundation\\VISA\\Win64\\TLCCS\\Bin\\TLCCS_64.dll",
+            "C:\\Program Files\\Thorlabs\\Scientific Imaging\\ThorSpectra\\TLCCS_64.dll"
+        ]
+    },
+    "camera": [
+        {
+            "exposure": 33333.0,
+            "gain": 20.0
+        }
+    ]
+}
+

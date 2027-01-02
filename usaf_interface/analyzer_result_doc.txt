@@ -1,0 +1,67 @@
+@dataclass(slots=True)
+class AnalyzerResult:
+    analyzer_id: str
+    chart_type: ChartType                                                   # abs needed for identification
+    image_path: str                                                         # abs needed for visualization
+    success: bool                                                           # abs needed for determine success or fail (from algo)
+    reading: ThresholdReading                                               # abs needed see ThresholdReading
+    summary: str                                                            # only for ui detail box display and export to csv
+    confidence: float = 0.0                                                 # needed by analyze function and ui detail display and csv export and tree view content display (optional from algo)
+    warnings: list[str] = field(default_factory=list)                       # only for ui detail box display (optional from algo)
+    metrics: dict[str, Any] = field(default_factory=dict)                   
+    contrast_curve: list[ContrastSample] = field(default_factory=list)      # only for ui detail box display
+    overlay_items: list[OverlayItem] = field(default_factory=list)          # abs needed for visualization (from algo)
+    error: str | None = None                                                # only for export to csv and only for ui detail box display (optional from algo)
+    metadata: dict[str, Any] = field(default_factory=dict)                  # "scanlines" abs needed for plotting the scanline intensity plot on ui (from algo)
+                                                                            # "router" for logging only
+
+    @property
+    def image_name(self) -> str:
+        return Path(self.image_path).name
+
+    def to_dict(self) -> dict[str, Any]:                                    # used for export
+        data = asdict(self)
+        data["image_name"] = self.image_name
+        return data
+
+
+
+
+
+@dataclass(slots=True)
+class ThresholdReading:
+    label: str                                                              # short explanation of the reading (unused)
+    value: str                                                              # only for ui detail box display and csv export and tree view content display (from algo)
+    numeric_value: float | None = None                                      # numeric value if avaliable (unused)
+    unit: str = ""                                                          # only for ui detail box display and csv export
+    threshold: float = 0.2                                                  # only for ui detail box display
+    passed: bool = False
+    details: dict[str, Any] = field(default_factory=dict)                   # abs needed 
+                                                                            # "group", "element", "resolution_lp_mm", "resolution_mm" abs needed for output ui field (from algo)
+                                                                            # "flip_mode", "fliped_target" only for ui detail box display (unnecessary)
+
+
+
+from algo:
+algo success or not
+scanline coordinates
+group and element resolved
+
+optional:
+confidence of reading
+warning and error msg
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

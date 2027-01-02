@@ -1,0 +1,449 @@
+"""
+Read the printed group numbers of a USAF 1951 slide to settle which groups are in view.
+
+The bar sets alone fix the group numbers only up to steps of 2 groups: every group pair is
+an exact 1/4-scale copy of the pair around it, so groups (g, g+1) and (g-2, g-1) look the
+same apart from the digits printed next to them. Usually the finest visible pair is taken
+as the slide's finest, but slides end at different groups (7 on the standard slide, 9 on
+high-resolution ones), so the printed numbers are the only way to tell.
+
+Method, for every group pair with enough detected elements:
+  1. Map the slide layout (generate_usaf_target.pair_block) onto the image with affine fits
+     to the detected bar-set centres. The map includes rotation and mirroring, so everything
+     sampled through it comes out upright and unmirrored. On an image turned by 90 degrees
+     the bars that look horizontal are the slide's vertical ones; which way round the bar
+     sets correspond is decided once per image, by which assignment the layout fits better.
+     The layout is exact only locally, so each printed number gets its own fit to its
+     nearest bar sets.
+  2. Reference digits: the pair's element numbers (1-6, known from the layout). Real slides
+     place and size the numbers a little differently from the layout, so each number is
+     searched for as a digit-shaped blob (not a bar, not the square, not touching the edge
+     of the search box) near its layout position, and only blobs that sit at the same
+     offset from their layout position as most other numbers of the same column are kept.
+     They share the group numbers' font, blur, exposure and sampling.
+  3. Each group number is found the same way: the blob near its layout position that is
+     taller than every element number of its column and is not one of them. It is compared
+     with the reference digit each hypothesis predicts, scaled to the same height. Because
+     of the self-similarity the search box is the same under every hypothesis; only the
+     digit looked for differs.
+
+Only digits 1-6 have references, so a group number is used only when at least two
+hypotheses predict a digit in 1-6 for it.
+"""
+from __future__ import annotations
+
+import math
+from functools import lru_cache
+
+import numpy as np
+from scipy import ndimage, signal
+
+import generate_usaf_target as gen
+
+MIN_REF_PX = 9.0           # smallest element-number height (px) usable as a reference digit
+MIN_GROUP_PX = 9.0         # smallest group-number height (px) worth searching for
+SAMPLES_PER_H = 28         # samples per layout element-number height
+MAX_FIT_ERR = 0.8          # local layout-fit error allowed, in line widths
+NEAREST_ELEMENTS = 3       # elements (H + V bar sets each) a number's local map is fitted to
+MIN_TRANSPOSE_RATIO = 1.5  # one bar-set assignment must fit this much better than the other
+DIGIT_SIZE = (0.5, 1.7)    # real / layout element-number height accepted
+MAX_FILL = 0.85            # blobs filling more of their box than this are bars or squares
+MAX_ELONGATION = 3.0       # ... and so are blobs longer than this times their width
+OFFSET_TOL = 0.3           # column offset agreement, in layout number heights
+MIN_COLUMN_AGREE = 3       # element numbers that must agree on their column's offset
+GROUP_MIN_TALLER = 0.85    # a group number is at least this tall relative to its column's largest number
+SIZES = (0.92, 1.0, 1.08)  # reference height / group-number height, searched
+MIN_SCORE = 0.75           # a printed number votes only if its best match scores this ...
+MIN_LEAD = 0.10            # ... and leads the next hypothesis by this much
+MIN_VOTES = 2              # votes the winning hypothesis needs
+
+
+@lru_cache(maxsize=64)
+def _pair_layout(g: int):
+    """Bar-set centres and printed numbers of pair (g, g+1), in slide µm."""
+    blk = gen.pair_block(g, True, None)
+    centres = {}
+    for e in blk.elements:
+        hr, vr = e.h_lines, e.v_lines
+        centres[(e.group, e.element)] = (((hr.x0 + hr.x1) / 2, (hr.y0 + hr.y1) / 2),
+                                         ((vr.x0 + vr.x1) / 2, (vr.y0 + vr.y1) / 2))
+    # construction order in gen._pair_layout: left label g, elements g:2-6, right label g+1,
+    # elements (g+1):1-6, corner label g, corner element g:1
+    roles = ([("group", 0, "L")] + [("elem", e, "L") for e in range(2, 7)] + [("group", 1, "R")]
+             + [("elem", e, "R") for e in range(1, 7)] + [("group", 0, "C"), ("elem", 1, "C")])
+    if len(blk.texts) != len(roles):
+        raise RuntimeError("unexpected slide layout from generate_usaf_target")
+    texts = []
+    for t, (kind, val, col) in zip(blk.texts, roles):
+        if kind == "elem" and t.text != str(val):
+            raise RuntimeError("unexpected element-number order in the slide layout")
+        texts.append((kind, val, col, t))   # group: val = offset (0 -> g, 1 -> g+1)
+    return centres, texts
+
+
+def _fit_affine(src: np.ndarray, dst: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    P = np.hstack([src, np.ones((len(src), 1))])
+    sw = np.sqrt(weights)[:, None]
+    A, *_ = np.linalg.lstsq(P * sw, dst * sw, rcond=None)
+    return A                                        # (3, 2): [x, y, 1] @ A -> (x_px, y_px)
+
+
+def _fit_err(src, dst, A) -> float:
+    return float(np.sqrt(np.mean(np.sum((np.hstack([src, np.ones((len(src), 1))]) @ A - dst) ** 2, 1))))
+
+
+def _sample(img: np.ndarray, A: np.ndarray, u0, u1, v0, v1, step):
+    """
+    Image sampled through map A on a grid over slide coordinates [u0,u1]x[v0,v1], and the
+    image coordinates of every sample with a mask of those off the image; or (None, None).
+    """
+    nx, ny = int((u1 - u0) / step) + 1, int((v1 - v0) / step) + 1
+    if nx < 4 or ny < 4 or nx * ny > 400_000:
+        return None, None
+    U, V = np.meshgrid(u0 + step * np.arange(nx), v0 + step * np.arange(ny))
+    with np.errstate(all="ignore"):
+        xy = np.stack([U.ravel(), V.ravel(), np.ones(U.size)], 1) @ A
+    if not np.all(np.isfinite(xy)):
+        return None, None
+    x, y = xy[:, 0], xy[:, 1]
+    outside = (x < 0) | (y < 0) | (x > img.shape[1] - 1) | (y > img.shape[0] - 1)
+    if outside.mean() > 0.6:
+        return None, None
+    a = ndimage.map_coordinates(img, [y, x], order=1, mode="nearest").reshape(ny, nx)
+    return a, (x.reshape(ny, nx), y.reshape(ny, nx), outside.reshape(ny, nx))
+
+
+def _clean(a: np.ndarray, xy, bar_sets: np.ndarray, h_samples: float) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Background-free box (uneven illumination removed by a grey opening wider than a digit)
+    and a mask of the detected bar sets (each a 5w square, axis-aligned in the image, with a
+    small margin), which must not take part in the digit search.
+    """
+    size = max(5, int(1.6 * h_samples)) | 1
+    a = a - ndimage.grey_opening(a, size=(size, size))
+    x, y, outside = xy
+    bars = outside.copy()                           # off the image: treated like a bar set
+    for bx, by, bw in bar_sets:
+        r = 2.8 * bw
+        bars |= (np.abs(x - bx) < r) & (np.abs(y - by) < r)
+    return a, bars
+
+
+def _blobs(a: np.ndarray, bars: np.ndarray, u0: float, v0: float, step: float,
+           h_min: float, h_max: float) -> list[dict]:
+    """
+    Digit-shaped blobs in a cleaned box: bright (after polarity) connected regions off the
+    bar sets that do not touch the box edge, are not solid (squares, leftover bar ends) or
+    long and thin, and are of a plausible digit height. Positions in slide µm.
+    """
+    free = a[~bars]
+    if free.size < 16:
+        return []
+    lo, top = np.percentile(free, 10), np.percentile(free, 99.5)
+    if top - lo <= 0:
+        return []
+    mask = (a > lo + 0.5 * (top - lo)) & ~bars
+    lab, n = ndimage.label(mask)
+    ny, nx = a.shape
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        if sl is None:
+            continue
+        if sl[0].start == 0 or sl[1].start == 0 or sl[0].stop >= ny or sl[1].stop >= nx:
+            continue
+        # a blob that touches the bar mask may be a cut-off bar end, or a digit cut by it
+        grown = ndimage.binary_dilation(lab[sl] == i)
+        if np.any(grown & bars[sl]):
+            continue
+        m = lab[sl] == i
+        bh, bw = m.shape
+        if not h_min <= bh * step <= h_max:
+            continue
+        if m.sum() / float(bh * bw) > MAX_FILL or max(bh, bw) > MAX_ELONGATION * min(bh, bw):
+            continue
+        r0, r1, c0, c1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
+        out.append({"u": u0 + step * (c0 + c1 - 1) / 2, "v": v0 + step * (r0 + r1 - 1) / 2,
+                    "top": v0 + step * r0, "bottom": v0 + step * r1, "h": bh * step,
+                    "box": (r0, r1, c0, c1)})
+    return out
+
+
+def _crop(a: np.ndarray, box) -> np.ndarray:
+    r0, r1, c0, c1 = box
+    m = max(1, (r1 - r0) // 10)                     # keep a little background around it
+    c = a[max(0, r0 - m):r1 + m, max(0, c0 - m):c1 + m]
+    return np.clip(c, 0, None)
+
+
+def _ncc_max(window: np.ndarray, tmpl: np.ndarray) -> float:
+    """Best normalised cross-correlation of tmpl anywhere inside window."""
+    th, tw = tmpl.shape
+    if th > window.shape[0] or tw > window.shape[1]:
+        return -1.0
+    t = tmpl - tmpl.mean()
+    tn = math.sqrt(float(np.sum(t * t)))
+    if tn == 0:
+        return -1.0
+    num = signal.correlate(window, t, mode="valid", method="fft")
+    c1 = np.cumsum(np.cumsum(np.pad(window, ((1, 0), (1, 0))), 0), 1)
+    c2 = np.cumsum(np.cumsum(np.pad(window * window, ((1, 0), (1, 0))), 0), 1)
+    def box(c):
+        return c[th:, tw:] - c[:-th, tw:] - c[th:, :-tw] + c[:-th, :-tw]
+    n = th * tw
+    var = box(c2) - box(c1) ** 2 / n
+    den = np.sqrt(np.maximum(var, 1e-9)) * tn
+    return float(np.max(num / den))
+
+
+def _binary_glyph(crop: np.ndarray, height: float) -> tuple[np.ndarray, float]:
+    """Glyph scaled to `height` samples (digit height; crops carry ~10 % margin top and
+    bottom), thresholded at half its peak, and its stroke half-width in samples."""
+    z = 1.2 * height / crop.shape[0]
+    g = ndimage.zoom(crop, z, order=1)
+    m = g > 0.5 * g.max()
+    dt = ndimage.distance_transform_edt(m)
+    return m, float(np.percentile(dt[m], 95)) if m.any() else 0.0
+
+
+def _glyph_score(win: np.ndarray, ref: np.ndarray, target_h: float) -> float:
+    """
+    Best match of a reference digit to a group number, at equal height and equal stroke
+    weight: slides print group numbers in a bolder weight than element numbers, so both
+    are binarised and the bolder one is thinned to the other's stroke width first.
+    """
+    H = 40.0
+    gm, gs = _binary_glyph(win, H)
+    if not gm.any():
+        return -1.0
+    best = -1.0
+    for s in SIZES:
+        rm, rs = _binary_glyph(ref, H * s)
+        if not rm.any():
+            continue
+        a, b = gm, rm
+        if gs > rs + 0.5:
+            a = ndimage.distance_transform_edt(gm) > gs - rs
+        elif rs > gs + 0.5:
+            b = ndimage.distance_transform_edt(rm) > rs - gs
+        a = ndimage.gaussian_filter(a.astype(float), 1.0)
+        b = ndimage.gaussian_filter(b.astype(float), 1.0)
+        pad = int(0.25 * H)
+        best = max(best, _ncc_max(np.pad(a, pad), b))
+    return best
+
+
+def _pair_fits(pairs: dict, swap: bool):
+    """Per pair: layout and image points of the non-corner bar sets, and their line widths."""
+    out = {}
+    for g, items in pairs.items():
+        centres, _ = _pair_layout(g)
+        src, dst, ws = [], [], []
+        for gg, el, e in items:
+            hc, vc = centres[(gg, el)]
+            a, b = (e.v, e.h) if swap else (e.h, e.v)
+            src += [hc, vc]
+            dst += [(a.x, a.y), (b.x, b.y)]
+            ws += [e.h.w, e.h.w]
+        out[g] = (np.array(src), np.array(dst), np.array(ws))
+    return out
+
+
+def read_group_numbers(img: np.ndarray, elements, K0: int, polarity: float,
+                       candidates: list[int]) -> dict:
+    """
+    Score each candidate K0 (group/element index offset: k = K0 + r) by the printed group
+    numbers. `elements` carry relative indices r and detected H/V bar-set centres (.h/.v
+    with .x, .y, .w in image px). Candidates must differ from K0 by multiples of 12.
+    Returns {"best": K0 or None, "readable": n, "votes": {...}, ...}.
+    """
+    img = np.asarray(img, dtype=np.float64)
+    empty = {"best": None, "readable": 0, "votes": {f"{(K - K0) // 6:+d} groups": 0 for K in candidates},
+             "references": {}, "readings": [], "transposed": None}
+
+    def k_to_ge(k: int) -> tuple[int, int]:        # same index convention as usaf_reader
+        return k // 6, k % 6 + 1
+
+    pairs: dict[int, list] = {}
+    bar_sets = []
+    for e in elements:
+        for s in (e.h, e.v):
+            if s is not None:
+                bar_sets.append((s.x, s.y, s.w))
+        if not e.detected or e.h is None or e.v is None:
+            continue
+        g, el = k_to_ge(K0 + e.r)
+        if el == 1 and g % 2 == 0:
+            continue                                # corner element: placed differently on real slides
+        pairs.setdefault(g - (g % 2), []).append((g, el, e))
+    pairs = {g: it for g, it in pairs.items() if len(it) >= NEAREST_ELEMENTS}
+    bar_sets = np.array(bar_sets) if bar_sets else np.zeros((0, 3))
+    if not pairs:
+        return empty
+
+    # which image bar set is the slide's horizontal-line set (differs on 90-degree turns):
+    # the assignment the layout fits better, summed over all pairs in line widths
+    cost = {}
+    for swap in (False, True):
+        tot = 0.0
+        for src, dst, ws in _pair_fits(pairs, swap).values():
+            tot += _fit_err(src, dst, _fit_affine(src, dst, np.ones(len(src)))) / float(np.median(ws))
+        cost[swap] = tot
+    lo_, hi_ = sorted(cost.values())
+    if hi_ < MIN_TRANSPOSE_RATIO * lo_:
+        out = dict(empty)
+        out["transposed"] = "undecided"
+        return out
+    swap = cost[True] < cost[False]
+    fits = _pair_fits(pairs, swap)
+
+    refs: dict[int, list[np.ndarray]] = {}
+    groups = []                    # (pair g under K0, offset, glyph crop, glyph height in samples)
+    for g in sorted(pairs):
+        src, dst, ws = fits[g]
+        centres, texts = _pair_layout(g)
+
+        def local_map(t):
+            width = gen.LABEL_WIDTH / gen.LABEL_HEIGHT * t.height * len(t.text)
+            at = np.array([t.x + width / 2, t.y + t.height / 2])
+            near = np.argsort(np.sum((src - at) ** 2, 1))[:2 * NEAREST_ELEMENTS]
+            A = _fit_affine(src[near], dst[near], np.ones(len(near)))
+            err = _fit_err(src[near], dst[near], A)
+            if not np.isfinite(err) or err > MAX_FIT_ERR * float(np.median(ws[near])):
+                return None, width, at
+            return A, width, at
+
+        # element numbers: digit-shaped blobs near the layout position, per column
+        cols: dict[str, list] = {}
+        for kind, val, col, t in texts:
+            if kind != "elem" or col == "C":
+                continue
+            A, width, at = local_map(t)
+            if A is None:
+                continue
+            h = t.height
+            if h * math.sqrt(abs(np.linalg.det(A[:2]))) < MIN_REF_PX:
+                continue
+            step = h / SAMPLES_PER_H
+            u0, v0 = t.x - 1.2 * h, t.y - 0.6 * h
+            a, xy = _sample(img, A, u0, t.x + width + 1.2 * h, v0, t.y + 1.6 * h, step)
+            if a is None:
+                continue
+            a, bars = _clean(polarity * a, xy, bar_sets, SAMPLES_PER_H)
+            for b in _blobs(a, bars, u0, v0, step, DIGIT_SIZE[0] * h, DIGIT_SIZE[1] * h):
+                cols.setdefault(col, []).append(
+                    {"digit": val, "du": b["u"] - at[0], "dv": b["v"] - at[1], "D": b["h"], "h": h,
+                     "hr": b["h"] / h, "crop": _crop(a, b["box"]), "u": b["u"], "v": b["v"]})
+        col_height = {}            # tallest accepted element number, per column (µm)
+        used = []                  # positions of accepted element numbers (slide µm)
+        for col, cands in cols.items():
+            best = []
+            for c in cands:        # the placement most numbers of this column agree on
+                agree = {}
+                for o in cands:
+                    # sizes: printed numbers either shrink with the elements (as in the layout)
+                    # or stay one size down the column (as on some real slides), or in between
+                    L = o["h"] / c["h"]
+                    ratio = o["D"] / c["D"]
+                    tol = OFFSET_TOL * max(o["D"], c["D"]) / 0.6
+                    if (0.8 * min(1.0, L) <= ratio <= 1.25 * max(1.0, L)
+                            and abs(o["du"] - c["du"]) < tol and abs(o["dv"] - c["dv"]) < tol):
+                        d = abs(o["du"] - c["du"]) + abs(o["dv"] - c["dv"])
+                        if o["digit"] not in agree or d < agree[o["digit"]][0]:
+                            agree[o["digit"]] = (d, o)
+                if len(agree) > len(best):
+                    best = [o for _, o in agree.values()]
+            if len(best) < MIN_COLUMN_AGREE:
+                continue
+            col_height[col] = max(o["D"] for o in best)      # tallest element number (µm)
+            for o in best:
+                refs.setdefault(o["digit"], []).append(o["crop"])
+                used.append((o["u"], o["v"]))
+
+        # group numbers: the digit-shaped blob nearest the layout position that lies wholly
+        # above its column's first element (so it can't be an element number), is about as
+        # tall as the column's largest element number or taller, and is not one of them
+        for kind, val, col, t in texts:
+            if kind != "group" or col == "C" or col not in col_height:
+                continue
+            A, width, at = local_map(t)
+            if A is None:
+                continue
+            H = t.height
+            if H * math.sqrt(abs(np.linalg.det(A[:2]))) < MIN_GROUP_PX:
+                continue
+            gcol = g if col == "L" else g + 1
+            first = 2 if col == "L" else 1
+            col_top = min(c[1] for c in centres[(gcol, first)]) - 2.5 * gen.line_width_um(gcol, first)
+            min_h = GROUP_MIN_TALLER * col_height[col]
+            step = H / SAMPLES_PER_H
+            u0, v0 = t.x - 1.5 * H, t.y - 1.5 * H
+            a, xy = _sample(img, A, u0, t.x + width + 1.5 * H, v0, t.y + 2.0 * H, step)
+            if a is None:
+                continue
+            a, bars = _clean(polarity * a, xy, bar_sets, SAMPLES_PER_H)
+            ok = []
+            for b in _blobs(a, bars, u0, v0, step, min_h, 3.0 * min_h):
+                if b["bottom"] > col_top + 0.15 * H:
+                    continue
+                if any(abs(b["u"] - uu) < 0.5 * H and abs(b["v"] - vv) < 0.5 * H for uu, vv in used):
+                    continue
+                ok.append((math.hypot(b["u"] - at[0], b["v"] - at[1]), b))
+            if not ok:
+                continue
+            b = min(ok, key=lambda x: x[0])[1]
+            groups.append((g, val, _crop(a, b["box"]), b["h"] / step))
+
+    def digit_score(digit: int, crop: np.ndarray, gh: float) -> float | None:
+        rs = refs.get(digit, [])
+        if not rs:
+            return None
+        return max(_glyph_score(crop, r, gh) for r in rs)
+
+    # every group number is read against every reference digit found on the slide, not only
+    # the digits the hypotheses predict: it counts only when it reads clearly as one digit
+    # (good score, clearly ahead of every other digit). A blurred number that half-matches
+    # several digits therefore never votes.
+    readings = []
+    for g, off, crop, gh in groups:
+        pred = {K: g + off + (K - K0) // 6 for K in candidates}   # digit each hypothesis predicts
+        if not any(d in refs for d in pred.values()):
+            continue
+        sc = {d: digit_score(d, crop, gh) for d in sorted(refs)}
+        order = sorted(sc, key=sc.get, reverse=True)
+        r = {"label": g + off, "digit_scores": sc, "pred": pred, "vote": None, "read": None}
+        if len(order) >= 2 and sc[order[0]] >= MIN_SCORE and sc[order[0]] - sc[order[1]] >= MIN_LEAD:
+            r["read"] = order[0]
+        readings.append(r)
+
+    # a clear reading votes for the hypothesis that predicts that digit, and rules out every
+    # hypothesis that predicts another digit we have references for. A clear reading that no
+    # hypothesis predicts counts against all of them. A hypothesis wins with at least
+    # MIN_VOTES votes, none against it, and every other hypothesis ruled out at least once.
+    votes = []
+    for r in readings:
+        if r["read"] is None:
+            continue
+        win = [K for K, d in r["pred"].items() if d == r["read"]]
+        lost = {K for K, d in r["pred"].items() if d != r["read"] and d in refs}
+        r["vote"] = win[0] if win else "none"
+        votes.append((r["vote"], lost))
+    best = None
+    for c in candidates:
+        mine = [lost for win, lost in votes if win == c]
+        against = [win for win, _ in votes if win != c]
+        ruled_out = set().union(*mine) if mine else set()
+        if len(mine) >= MIN_VOTES and not against and ruled_out >= set(candidates) - {c}:
+            best = c
+
+    def hyp(K):
+        return f"{(K - K0) // 6:+d} groups"
+    out_read = [{"group_under_K0": r["label"],
+                 "predicted": {hyp(K): d for K, d in r["pred"].items()},
+                 "digit_scores": {str(d): round(v, 3) for d, v in r["digit_scores"].items()},
+                 "read_as": r["read"],
+                 "vote": None if r["vote"] is None else ("none of them" if r["vote"] == "none" else hyp(r["vote"]))}
+                for r in readings]
+    return {"best": best, "readable": sum(1 for r in readings if r["read"] is not None),
+            "votes": {hyp(K): sum(1 for w, _ in votes if w == K) for K in candidates},
+            "references": {str(k): len(v) for k, v in sorted(refs.items())}, "readings": out_read,
+            "transposed": bool(swap)}

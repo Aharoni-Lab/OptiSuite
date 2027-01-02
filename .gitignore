@@ -16,4 +16,16 @@ venv/
 
 __pycache__/
 
+<<<<<<< HEAD
 .DS_Store
+=======
+build/
+
+TD.txt
+
+.vscode/
+
+screenshots/
+
+.venv/
+>>>>>>> usaf_target

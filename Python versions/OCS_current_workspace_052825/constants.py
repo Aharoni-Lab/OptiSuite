@@ -1,0 +1,78 @@
+from PyQt5.QtCore import QObject, pyqtSignal
+import pathlib
+
+BACKEND_NATIVE = "native"                                               # fixed
+BACKEND_PYCRO = "pycro"                                                 # fixed
+BACKEND_MINISCOPE = "miniscope"                                         # fixed
+BACKEND_LABELS = {                                                      # fixed
+    BACKEND_NATIVE: "OptiSuite native",
+    BACKEND_PYCRO: "Pycro-Manager",
+    BACKEND_MINISCOPE: "Miniscope",
+}
+MICROSCOPE_DEFAULT_EXPOSURE_US = 33333.33                               # fixed
+PROJECTION_PATTERN_INTERVAL_MS = 1000                                   # configurable
+
+APP_DIR = pathlib.Path(__file__).resolve().parent                       # fixed
+ROOT_DIR = pathlib.Path(__file__).resolve().parents[2]                  # fixed
+CORE_DIR = APP_DIR / "core"                                             # unused
+UI_DIR = APP_DIR / "ui_construct"                                       # unused
+PYCRO_READY_PATH = APP_DIR / ".pycro_core_ready"                        # fixed
+PYCRO_SERVER_PATH = APP_DIR / "pycro_server_headless.py"                # fixed
+PYCRO_BRIDGE_PATH = APP_DIR / "pycro_manager_zmq_bridge.py"             # fixed
+RESOLUTION_APP_PATH = "usaf_interface.resolution_app"                   # fixed
+DEFAULT_CONFIG_PATH = APP_DIR                                           # fixed
+LAST_LOADED_CONFIG_PATH_FILE = APP_DIR / ".last_loaded_config_path"     # fixed
+SCREENSHOT_DIR = ROOT_DIR / "screenshots"                               # configurable: need reset all camera manager and reset the CameraApp variable
+DEFAULT_CAPTURE_DIR = APP_DIR / "captures"                              # fixed
+
+# pycro server:
+# configurable: need restart the pycro server and bridge and reset pycro camera manager
+PYCRO_LOCAL_HOST = "localhost"                                          # pycro headless server host
+DEFAULT_MM_PORT = 4827
+DEFAULT_MM_APP_PATH = r"C:\Program Files\Micro-Manager-2.0"
+DEFAULT_MM_CONFIG = APP_DIR / "inSiliScope_Basic.cfg"
+# DEFAULT_MM_CONFIG = APP_DIR / "MMConfig_Optsuite.cfg"
+
+# stage connection:
+# configurable: need restart the stage connection and backend and reset the CameraApp variable
+NATIVE_STAGE_HOST = "localhost"                                         # native stage host
+NATIVE_STAGE_CMD_PORT = 5555
+NATIVE_STAGE_EVENT_PORT = 5556
+PYCRO_STAGE_HOST = "localhost"                                          # pycro stage host  
+PYCRO_STAGE_CMD_PORT = 5655
+PYCRO_STAGE_EVENT_PORT = 5656
+
+# miniscope connection: independent host, ports different from the stage ZMQ
+MINISCOPE_HOST = "localhost"
+MINISCOPE_CMD_PORT = 5557
+MINISCOPE_EVENT_PORT = 5558
+
+# configurable: need restart the spectrometer
+TLCCS_DLL_CANDIDATES = (
+    "TLCCS_64.dll",
+    r"C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLCCS_64.dll",
+    r"C:\Program Files\IVI Foundation\VISA\Win64\TLCCS\Bin\TLCCS_64.dll",
+    r"C:\Program Files\Thorlabs\Scientific Imaging\ThorSpectra\TLCCS_64.dll",
+)
+
+
+
+
+
+
+
+
+
+
+class StageEventBus(QObject):
+    message = pyqtSignal(str)
+    stage_routine_finished = pyqtSignal()
+
+
+class UiBus(QObject):
+    log = pyqtSignal(str)
+    autofocus_finished = pyqtSignal()
+    auto_solid_apply = pyqtSignal(int)
+    auto_solid_finished = pyqtSignal()
+    power_meter_finished = pyqtSignal(float)
+    spectro_meter_finished = pyqtSignal(object)

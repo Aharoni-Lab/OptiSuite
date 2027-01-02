@@ -1,0 +1,182 @@
+{
+    "default_routine": [
+        [
+            9.907,
+            0.0,
+            80.0,
+            "Start",
+            0
+        ],
+        [
+            22.052,
+            0.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            0.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            21.317,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            29.31,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            37.303,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            45.296,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            53.289,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            43.2,
+            61.282,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            69.027,
+            50.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            69.027,
+            25.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            69.027,
+            0.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            94.107,
+            4.73,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            94.107,
+            4.73,
+            80.0,
+            "auto solid projection",
+            0
+        ],
+        [
+            94.107,
+            4.73,
+            80.0,
+            "resolution",
+            0
+        ],
+        [
+            95.787,
+            25.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            101.547,
+            55.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            9.907,
+            55.0,
+            80.0,
+            "imaging",
+            0
+        ],
+        [
+            9.907,
+            15.0,
+            80.0,
+            "imaging",
+            0
+        ]
+    ],
+    "resolution": {
+        "classifier_model": "target_classifier.pt",
+        "usaf_target": {
+            "contrast": 0.2,
+            "plots": false,
+            "verbose": false,
+            "return_fit": true,
+            "scanline_csv": false,
+            "mtf": false,
+
+            "pixel_size": null,
+            "polarity": "auto",
+            "black_level": 0.0,
+            "out_dir": null,
+            "plot_width": null,
+            "plot_ext": ".png",
+            "skip_isolated": 1,
+            "aberrations": false,
+            "wavelengths_um": [0.47, 0.55, 0.63],
+            "airy_radius_px": null,
+            "na": null
+        },
+        "grid_target": {
+            "pitch_um": null,
+            "magnification": null,
+            "camera_pixel_um": null,
+            "pattern": null
+        },
+        "star_target": {
+            "pixel_size": null,
+            "camera_pixel": null,
+            "magnification": null,
+            "cycles": null,
+            "light": "auto",
+            "method": "fourier",
+            "aberrations": false
+        }
+    },
+    "camera": [
+        {
+            "exposure": 33333.0,
+            "gain": 20.0
+        }
+    ]
+}
+

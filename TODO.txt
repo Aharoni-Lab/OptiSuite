@@ -1,0 +1,3 @@
+compatability with miniscope
+more config on main
+resolution app ui
