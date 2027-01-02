@@ -19,8 +19,8 @@ class MiniscopeCameraManager:
     """CameraManager-compatible backend for the miniscope acquisition process.
 
     Frames are read from a shared memory buffer written by that process.
-    Exposure and gain are changed by sending ZMQ commands through the
-    miniscope worker created by the GUI.
+    Exposure, gain, excitation LED, and EWL focus are changed by sending
+    ZMQ commands through the miniscope worker created by the GUI.
     """
 
     def __init__(self, save_dir=C.DEFAULT_CAPTURE_DIR, send_command=None, shm_name=C.MINISCOPE_SHM_NAME):
@@ -38,6 +38,8 @@ class MiniscopeCameraManager:
         self._attach_logged = False
         self._exposure = float(C.MINISCOPE_DEFAULT_EXPOSURE_US)
         self._gain = float(C.MINISCOPE_DEFAULT_GAIN)
+        self._led = float(C.MINISCOPE_DEFAULT_LED)
+        self._ewl = float(C.MINISCOPE_DEFAULT_EWL)
         self._frame_id = 0
         self._try_attach()
         print(f"[MiniscopeCamera] Ready, shared memory '{self.shm_name}'")
@@ -190,6 +192,18 @@ class MiniscopeCameraManager:
             self._sync_settings_from_header(header)
         return float(self._gain)
 
+    def get_led_range(self, cam_index):
+        return {"min": float(C.MINISCOPE_LED_MIN), "max": float(C.MINISCOPE_LED_MAX)}
+
+    def get_ewl_range(self, cam_index):
+        return {"min": float(C.MINISCOPE_EWL_MIN), "max": float(C.MINISCOPE_EWL_MAX)}
+
+    def get_led(self, cam_index):
+        return float(self._led)
+
+    def get_ewl(self, cam_index):
+        return float(self._ewl)
+
     def _send_setting(self, command, value) -> bool:
         if self.send_command is None:
             print("[MiniscopeCamera] No ZMQ command sender is attached")
@@ -231,8 +245,38 @@ class MiniscopeCameraManager:
             print(f"[MiniscopeCamera] set_gain error: {e}")
             return False, self.get_gain(0)
 
+    def set_led(self, cam_index, value):
+        if cam_index != 0:
+            return False, self.get_led(0)
+        try:
+            v = float(value)
+            v = max(float(C.MINISCOPE_LED_MIN), min(float(C.MINISCOPE_LED_MAX), v))
+            self._led = v
+            if not self._send_setting(C.MINISCOPE_CMD_SET_LED, v):
+                return False, self._led
+            print(f"[MiniscopeCamera] LED → {v}")
+            return True, self._led
+        except Exception as e:
+            print(f"[MiniscopeCamera] set_led error: {e}")
+            return False, self.get_led(0)
+
+    def set_ewl(self, cam_index, value):
+        if cam_index != 0:
+            return False, self.get_ewl(0)
+        try:
+            v = float(value)
+            v = max(float(C.MINISCOPE_EWL_MIN), min(float(C.MINISCOPE_EWL_MAX), v))
+            self._ewl = v
+            if not self._send_setting(C.MINISCOPE_CMD_SET_EWL, v):
+                return False, self._ewl
+            print(f"[MiniscopeCamera] EWL → {v}")
+            return True, self._ewl
+        except Exception as e:
+            print(f"[MiniscopeCamera] set_ewl error: {e}")
+            return False, self.get_ewl(0)
+
     def handle_miniscope_event(self, msg: str) -> None:
-        """Update cached exposure and gain from a miniscope event message."""
+        """Update cached exposure, gain, LED, and EWL from a miniscope event message."""
         try:
             data = json.loads(msg)
         except Exception:
@@ -249,6 +293,16 @@ class MiniscopeCameraManager:
                 self._gain = float(data["gain"])
             except Exception:
                 pass
+        if "led" in data:
+            try:
+                self._led = float(data["led"])
+            except Exception:
+                pass
+        if "ewl" in data:
+            try:
+                self._ewl = float(data["ewl"])
+            except Exception:
+                pass
         command = str(data.get("command") or data.get("event") or "")
         if "value" in data and command in (C.MINISCOPE_CMD_SET_EXPOSURE, "exposure"):
             try:
@@ -258,6 +312,16 @@ class MiniscopeCameraManager:
         if "value" in data and command in (C.MINISCOPE_CMD_SET_GAIN, "gain"):
             try:
                 self._gain = float(data["value"])
+            except Exception:
+                pass
+        if "value" in data and command in (C.MINISCOPE_CMD_SET_LED, "led0", "led", "excitation"):
+            try:
+                self._led = float(data["value"])
+            except Exception:
+                pass
+        if "value" in data and command in (C.MINISCOPE_CMD_SET_EWL, "ewl"):
+            try:
+                self._ewl = float(data["value"])
             except Exception:
                 pass
 
