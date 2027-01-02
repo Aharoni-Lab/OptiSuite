@@ -16,9 +16,7 @@ venv/
 
 __pycache__/
 
-<<<<<<< HEAD
 .DS_Store
-=======
 build/
 
 TD.txt
@@ -28,4 +26,3 @@ TD.txt
 screenshots/
 
 .venv/
->>>>>>> usaf_target
