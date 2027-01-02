@@ -189,6 +189,7 @@ class StagePanelUI:
         self.backend_select = QComboBox()
         self.backend_select.addItem(C.BACKEND_LABELS[C.BACKEND_NATIVE], C.BACKEND_NATIVE)
         self.backend_select.addItem(C.BACKEND_LABELS[C.BACKEND_PYCRO], C.BACKEND_PYCRO)
+        self.backend_select.addItem(C.BACKEND_LABELS[C.BACKEND_MINISCOPE], C.BACKEND_MINISCOPE)
         backend_index = self.backend_select.findData(self.hardware_backend)
         self.backend_select.setCurrentIndex(max(0, backend_index))
         self.backend_select.currentIndexChanged.connect(self.on_backend_changed)

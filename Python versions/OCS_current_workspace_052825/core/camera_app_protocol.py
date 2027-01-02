@@ -48,11 +48,13 @@ from core.power_meter_mixin import PowerMeterMixin
 from core.projection_mixin import ProjectionMixin
 from core.spectrometer_mixin import SpectrometerMixin
 from core.miniscope_mixin import MiniscopeMixin
+from core.pycro_mixin import PycroMixin
 
 from camera_source_router import CharacterizationCameraRouter
 from camera_manager_class_import_120425 import CameraManager
 from pycro_camera_client import PycroManagerCameraManager
 from empty_cam_mgr import EmptyCameraManager
+from miniscope_manager import MiniscopeCameraManager
 
 from ui_construct import CameraAppUI, CameraPanelUI, CharacterizationPlateUI, StagePanelUI
 
@@ -63,7 +65,7 @@ from stage_routine_import_013026 import StageRoutine
 from zmq_pull_listener import ZMQPullListener
 from zmq_push_worker import ZMQWorker
 
-CameraBackend = CameraManager | CharacterizationCameraRouter | EmptyCameraManager | PycroManagerCameraManager
+CameraBackend = CameraManager | CharacterizationCameraRouter | EmptyCameraManager | PycroManagerCameraManager | MiniscopeCameraManager
 FinishedCallback = Callable[[], None]
 StageEvent = dict[str, Any]
 ViewState = dict[str, float]
@@ -91,6 +93,7 @@ class CameraAppHost(
     ProjectionMixin,
     SpectrometerMixin,
     MiniscopeMixin,
+    PycroMixin,
     CameraPreviewMixin,
     CameraAppUI,
     CameraPanelUI,

@@ -9,7 +9,11 @@ BACKEND_LABELS = {                                                      # fixed
     BACKEND_PYCRO: "Pycro-Manager",
     BACKEND_MINISCOPE: "Miniscope",
 }
+# default values of gain and exposure for all cameras and backends
+# will be overridden by the json config setting if avaliable
 MICROSCOPE_DEFAULT_EXPOSURE_US = 33333.33                               # fixed
+CAMERA_DEFAULT_GAIN = 0.0                                               # fixed
+
 PROJECTION_PATTERN_INTERVAL_MS = 1000                                   # configurable
 
 APP_DIR = pathlib.Path(__file__).resolve().parent                       # fixed
@@ -46,6 +50,20 @@ PYCRO_STAGE_EVENT_PORT = 5656
 MINISCOPE_HOST = "localhost"
 MINISCOPE_CMD_PORT = 5557
 MINISCOPE_EVENT_PORT = 5558
+MINISCOPE_CAMERA_NAME = "Miniscope"
+MINISCOPE_SHM_NAME = "optisuite_miniscope_frame"
+MINISCOPE_SHM_MAGIC = 0x4D53434F
+MINISCOPE_SHM_VERSION = 1
+MINISCOPE_SHM_DTYPE_UINT8 = 0
+MINISCOPE_SHM_DTYPE_UINT16 = 1
+MINISCOPE_CMD_SET_EXPOSURE = "set_exposure"
+MINISCOPE_CMD_SET_GAIN = "set_gain"
+MINISCOPE_EXPOSURE_MIN_US = 1.0
+MINISCOPE_EXPOSURE_MAX_US = 1000000.0
+MINISCOPE_GAIN_MIN = 0.0
+MINISCOPE_GAIN_MAX = 100.0
+MINISCOPE_DEFAULT_EXPOSURE_US = MICROSCOPE_DEFAULT_EXPOSURE_US
+MINISCOPE_DEFAULT_GAIN = CAMERA_DEFAULT_GAIN
 
 # configurable: need restart the spectrometer
 TLCCS_DLL_CANDIDATES = (

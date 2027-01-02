@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import sys
 import os
-import socket
-import signal
 import cv2
 import queue
 import subprocess
@@ -26,6 +24,7 @@ from zmq_pull_listener import ZMQPullListener
 from stage_seq_editor import StageSequenceEditorDialog
 from projection_settings import ProjectionSettingsDialog
 from empty_cam_mgr import EmptyCameraManager
+from miniscope_manager import MiniscopeCameraManager
 from power_meter import PowerMeterBus
 from spectro_meter import SpectrometerBus
 
@@ -57,21 +56,53 @@ class CameraApp(QWidget):
         """Return the ZMQ command and event ports for the selected hardware backend."""
         if backend == C.BACKEND_PYCRO:
             return self.pycro_stage_host, self.pycro_stage_cmd_port, self.pycro_stage_event_port
+        if backend == C.BACKEND_MINISCOPE:
+            return self.miniscope_host, self.miniscope_cmd_port, self.miniscope_event_port
         return self.native_stage_host, self.native_stage_cmd_port, self.native_stage_event_port
 
     def _stage_status_prefix(self: CameraAppHost) -> str:
         """Return the stage label prefix shown for the active hardware backend."""
-        return "Pycro stage" if getattr(self, "hardware_backend", C.BACKEND_NATIVE) == C.BACKEND_PYCRO else "C# stage"
+        backend = getattr(self, "hardware_backend", C.BACKEND_NATIVE)
+        if backend == C.BACKEND_PYCRO:
+            return "Pycro stage"
+        if backend == C.BACKEND_MINISCOPE:
+            return "Miniscope"
+        return "C# stage"
 
-    def _apply_microscope_default_exposure(self: CameraAppHost, manager: CameraBackend) -> None:
-        """Apply the default microscope exposure to camera slot 1 if available."""
-        if getattr(manager, "num_cameras", 0) <= 0:
+    def _initialize_camera_settings(self: CameraAppHost) -> None:
+        """Set default exposure and gain on every available camera and matching UI box."""
+        manager = getattr(self, "cam_mgr", None)
+        num_cameras = int(getattr(manager, "num_cameras", 0) or 0)
+        if manager is None or num_cameras <= 0:
             return
-        try:
-            ok, applied = manager.set_exposure(0, C.MICROSCOPE_DEFAULT_EXPOSURE_US)
-            print(f"[Camera] Microscope default exposure set to {applied:.2f} us (ok={ok})")
-        except Exception as e:
-            print(f"[Camera] Could not set microscope default exposure: {e}")
+
+        exposure_default = float(C.MICROSCOPE_DEFAULT_EXPOSURE_US)
+        gain_default = float(C.CAMERA_DEFAULT_GAIN)
+        exposure_boxes = getattr(self, "exposure_inputs", None)
+        gain_boxes = getattr(self, "gain_inputs", None)
+
+        for cam_index in range(num_cameras):
+            applied_exposure = exposure_default
+            applied_gain = gain_default
+            try:
+                ok, applied_exposure = manager.set_exposure(cam_index, exposure_default)
+                print(f"[Camera] default exposure cam{cam_index} set to {float(applied_exposure):.2f} us (ok={ok})")
+            except Exception as e:
+                print(f"[Camera] Could not set default exposure cam{cam_index}: {e}")
+            try:
+                ok, applied_gain = manager.set_gain(cam_index, gain_default)
+                print(f"[Camera] default gain cam{cam_index} set to {float(applied_gain):.2f} (ok={ok})")
+            except Exception as e:
+                print(f"[Camera] Could not set default gain cam{cam_index}: {e}")
+
+            if exposure_boxes is not None and cam_index < len(exposure_boxes):
+                exposure_boxes[cam_index].blockSignals(True)
+                exposure_boxes[cam_index].setValue(float(applied_exposure))
+                exposure_boxes[cam_index].blockSignals(False)
+            if gain_boxes is not None and cam_index < len(gain_boxes):
+                gain_boxes[cam_index].blockSignals(True)
+                gain_boxes[cam_index].setValue(float(applied_gain))
+                gain_boxes[cam_index].blockSignals(False)
 
     def _create_camera_manager(self: CameraAppHost, backend: str) -> CameraBackend:
         """Create the camera manager or fallback manager for the requested backend."""
@@ -79,11 +110,20 @@ class CameraApp(QWidget):
             try:
                 from pycro_camera_client import PycroManagerCameraManager
 
-                manager = PycroManagerCameraManager(save_dir=self.save_dir)
-                self._apply_microscope_default_exposure(manager)
-                return manager
+                return PycroManagerCameraManager(save_dir=self.save_dir)
             except Exception as e:
                 msg = f"Pycro-Manager camera unavailable: {e}"
+                print(f"[Backend] {msg}")
+                return EmptyCameraManager(save_dir=self.save_dir, reason=msg)
+
+        if backend == C.BACKEND_MINISCOPE:
+            try:
+                return MiniscopeCameraManager(
+                    save_dir=self.save_dir,
+                    send_command=self.send_miniscope_message,
+                )
+            except Exception as e:
+                msg = f"Miniscope camera unavailable: {e}"
                 print(f"[Backend] {msg}")
                 return EmptyCameraManager(save_dir=self.save_dir, reason=msg)
 
@@ -96,7 +136,6 @@ class CameraApp(QWidget):
                 except Exception as e:
                     print(f"[Backend] Characterization camera fallback to Daheng/current: {e}")
                     self.characterization_camera_source = "daheng"
-            self._apply_microscope_default_exposure(router)
             return router
         except Exception as e:
             msg = f"Native camera unavailable: {e}"
@@ -239,6 +278,7 @@ class CameraApp(QWidget):
         # create the camera manager for the selected backend
         # use the class instead
         self.cam_mgr = self._create_camera_manager(self.hardware_backend)
+        self._initialize_camera_settings()
         self.camera_slot_count = max(2, self.cam_mgr.num_cameras)
         # Per-camera view state for software zoom/pan
         # zoom: >= 1.0, cx/cy are normalized [0..1] center coordinates in the source frame
@@ -260,6 +300,7 @@ class CameraApp(QWidget):
 
         self.build_ui()
         self._load_saved_config()
+        self._refresh_connection_buttons()
 
         # Timer to update frames
         self.timer = QTimer()
@@ -331,13 +372,15 @@ class CameraApp(QWidget):
             self._refresh_camera_ui_state()
 
     def on_backend_changed(self: CameraAppHost, _index: int | None = None) -> None:
-        """Switch between native and Pycro hardware backends."""
+        """Switch between native, Pycro, and Miniscope hardware backends."""
         backend = self.backend_select.currentData()
         if backend == self.hardware_backend:
             return
 
         if self.zmq_thread or self.zmq_events:
             self.disconnect_zmq()
+        if self.miniscope_zmq_thread or self.miniscope_zmq_events:
+            self.disconnect_miniscope_zmq()
 
         try:
             self.cam_mgr.close()
@@ -366,95 +409,17 @@ class CameraApp(QWidget):
                     self.append_local_log(f"[Backend] failed to start pycro stage bridge: {e}")
 
         self.cam_mgr = self._create_camera_manager(backend)
+        if self.config_path is not None and self.config_path.is_file():
+            self._load_default_cam_config(self.config_path)
+        else:
+            self._initialize_camera_settings()
         self._refresh_camera_ui_state()
+        self._refresh_connection_buttons()
         self.stage_status.setText(f"{self._stage_status_prefix()}: backend selected")
         self.append_local_log(
             f"[Backend] selected {C.BACKEND_LABELS.get(backend, backend)} "
             f"(stage tcp://{self.stage_host}:{self.stage_cmd_port}, events {self.stage_event_port})"
         )
-
-    #---------------------------------------------------------------------------------------------------------------------------------
-    # Pycro Helper Processes Functions
-    #---------------------------------------------------------------------------------------------------------------------------------
-
-    def _stop_pycro_helper_processes(self: CameraAppHost) -> None:
-        """Terminate headless MM and stage-bridge subprocesses if they are running."""
-        for attr in ("_pycro_bridge_proc", "_pycro_headless_proc"):
-            proc = getattr(self, attr, None)
-            if proc is None:
-                continue
-            try:
-                if proc.poll() is None:
-                    if attr == "_pycro_headless_proc" and sys.platform == "win32":
-                        # Ask the child to run stop_headless() via SIGBREAK.
-                        try:
-                            print("Sending SIGBREAK to pycro_server_headless.py")
-                            proc.send_signal(signal.CTRL_BREAK_EVENT)
-                            proc.wait(timeout=15)
-                            print("SIGBREAK sent to pycro_server_headless.py")
-                        except Exception:
-                            pass
-                    else:
-                        proc.terminate()
-                        try:
-                            proc.wait(timeout=3)
-                        except Exception:
-                            proc.kill()
-            except Exception:
-                pass
-            setattr(self, attr, None)
-
-    def _wait_for_local_port(self: CameraAppHost, port: int, timeout_s: float = 20.0) -> bool:
-        """Return True once a local TCP port accepts connections."""
-        deadline = time.time() + float(timeout_s)
-        while time.time() < deadline:
-            try:
-                with socket.create_connection((C.PYCRO_LOCAL_HOST, int(port)), timeout=0.35):
-                    return True
-            except OSError:
-                time.sleep(0.25)
-        return False
-
-    def _start_pycro_headless(self: CameraAppHost) -> bool:
-        """Launch pycro_server_headless.py and wait until Micro-Manager Core is ready."""
-        ready_file = C.PYCRO_READY_PATH
-        try:
-            ready_file.unlink()
-        except OSError:
-            pass
-        kwargs = {"cwd": str(C.APP_DIR)}
-        if sys.platform == "win32":
-            # Needed so we can send CTRL_BREAK_EVENT for graceful stop_headless().
-            kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
-        self._pycro_headless_proc = subprocess.Popen(
-            [sys.executable, str(C.PYCRO_SERVER_PATH)],
-            **kwargs,
-        )
-        deadline = time.monotonic() + 180
-        while time.monotonic() < deadline:
-            if ready_file.exists():
-                return True
-            if self._pycro_headless_proc.poll() is not None:
-                if self._wait_for_local_port(C.DEFAULT_MM_PORT, timeout_s=1.0):
-                    print(f"[Backend] headless exited but port {C.DEFAULT_MM_PORT} is open; starting the stage bridge")
-                    return True
-                break
-            time.sleep(0.25)
-        msg = "[Backend] headless MM Core was not ready"
-        if hasattr(self, "stage_log"):
-            self.append_local_log(msg)
-        else:
-            print(msg)
-        return False
-
-    def _start_pycro_bridge(self: CameraAppHost) -> None:
-        """Launch pycro_manager_zmq_bridge.py after headless MM is up."""
-        self._pycro_bridge_proc = subprocess.Popen(
-            [sys.executable, str(C.PYCRO_BRIDGE_PATH)],
-            cwd=str(C.APP_DIR),
-        )
-
- 
 
     #---------------------------------------------------------------------------------------------------------------------------------
     # Camera Exposure and Gain Functions
@@ -679,6 +644,27 @@ class CameraApp(QWidget):
     #---------------------------------------------------------------------------------------------------------------------------------
     # ZMQ Stage Connection Functions
     #---------------------------------------------------------------------------------------------------------------------------------
+
+    def _refresh_connection_buttons(self: CameraAppHost) -> None:
+        """refresh the click handlers for the connect and disconnect buttons"""
+        try:
+            self.connect_btn.clicked.disconnect()
+        except TypeError:
+            pass
+        try:
+            self.disconnect_btn.clicked.disconnect()
+        except TypeError:
+            pass
+        if self.hardware_backend == C.BACKEND_MINISCOPE:
+            self.connect_btn.setText("Connect Miniscope")
+            self.disconnect_btn.setText("Disconnect Miniscope")
+            self.connect_btn.clicked.connect(self.connect_miniscope_zmq)
+            self.disconnect_btn.clicked.connect(self.disconnect_miniscope_zmq)
+            return
+        self.connect_btn.setText("Connect Stage")
+        self.disconnect_btn.setText("Disconnect Stage")
+        self.connect_btn.clicked.connect(self.connect_zmq)
+        self.disconnect_btn.clicked.connect(self.disconnect_zmq)
 
     def connect_zmq(self: CameraAppHost) -> None:
         """Start ZMQ stage command/event connections and verify the stage responds."""
@@ -1125,6 +1111,8 @@ class CameraApp(QWidget):
         if self.zmq_events:
             self.zmq_events.stop()
             self.zmq_events = None
+        if self.miniscope_zmq_thread or self.miniscope_zmq_events:
+            self.disconnect_miniscope_zmq()
         self.stop_power_meter_stream()
         if self.power_meter_window is not None:
             self.power_meter_window.close()
